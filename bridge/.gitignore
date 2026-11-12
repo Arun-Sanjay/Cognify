@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# Builders' private builds (npx tsc -p . --outDir .build-<name>)
+.build-*/
+# Built helpers (npm run build:tools): curzor-pdf
+bin/

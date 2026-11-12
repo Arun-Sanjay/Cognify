@@ -1,0 +1,4 @@
+{ "id": "blender", "name": "Blender", "shortName": "Blender",
+  "avatar": { "symbol": "cube.transparent", "tint": "#E87D0D" },
+  "appBundleIds": ["org.blenderfoundation.blender"], "appNames": ["Blender"],
+  "appVersionCovered": "Blender 5.2", "packVersion": "2026-11-07" }

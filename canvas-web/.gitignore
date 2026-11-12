@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Pictures from scripts/checkCanvasRendering.mjs
+scripts/output/

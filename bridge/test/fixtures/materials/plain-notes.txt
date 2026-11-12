@@ -1,0 +1,3 @@
+Questions for the tutorial.
+Why does TCP halve the window on a loss?
+What does a duplicate ACK tell the sender?

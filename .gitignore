@@ -1,0 +1,10 @@
+# Machine-local config with API keys (see curzor.local.example.json)
+curzor.local.json
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+
+.DS_Store

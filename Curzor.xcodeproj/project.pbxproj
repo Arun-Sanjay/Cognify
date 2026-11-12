@@ -1,0 +1,515 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		008F343D86837FFD8630EDAE /* ConversationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FFE098530CBF6D8711C33EF /* ConversationView.swift */; };
+		02151DD7DF3E01339491567B /* PushToTalkAudioRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA29EABA27A975BC2AFC8C35 /* PushToTalkAudioRecorder.swift */; };
+		035D66CF4DCC5A92B2E6DE47 /* ScreenCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C82F77C9E97A7A48156844E8 /* ScreenCaptureService.swift */; };
+		0BED525DD4358269FF7B58C4 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF89A5D1BC62F1CCBB3A75C8 /* DesignSystem.swift */; };
+		1273B7A2A9C240735907A100 /* SpokenReplyTextFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E62B245C8C0D61BD80D900B /* SpokenReplyTextFilter.swift */; };
+		16D2F08FAD1B7D827E620FCB /* LessonControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 375A12F8FF37D66A74851E40 /* LessonControlsView.swift */; };
+		18F39641190C45899C22BC4D /* ElevenLabsBatchTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27ED534F8DCA14FDB83D6282 /* ElevenLabsBatchTranscriber.swift */; };
+		3CB60B8BB1974A6A45A518E9 /* CompanionIslandView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9558833DA5755708D8EED36 /* CompanionIslandView.swift */; };
+		3EFE318A0EA8E8F102CF94A5 /* ProjectsSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFBBB2AA33FED834BF72B511 /* ProjectsSession.swift */; };
+		4C83B9EF5136FF7E574096AE /* CompanionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0C1C982DE272D15F188CD5A /* CompanionCoordinator.swift */; };
+		570FCAF0FF9F64A98DC20BAE /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEB7CDE13B5CA7870C3B04E9 /* SettingsView.swift */; };
+		5A292ABB316E84093E444CCD /* CurzorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BB09C9E7C32988379974E03 /* CurzorApp.swift */; };
+		607227D570D33733CFDF90EF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 51F8842F107EFE5CB6183E4D /* Assets.xcassets */; };
+		6C435784BE5C0B8F6D604104 /* SpeechInputConditioner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D946E2F6A805286E598DAC48 /* SpeechInputConditioner.swift */; };
+		6FA48F2B745A8348886A67FF /* ChatRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DF01C0F7F74FA56516E2A25 /* ChatRowView.swift */; };
+		741AE2F5E9B8A70E28F4D6E5 /* CurzorLocalConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F6430F013E1B9F4E4AC5A20 /* CurzorLocalConfiguration.swift */; };
+		7938A4FFE46F52E07392A1D7 /* CompanionIslandController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D39160A5874895FEBD49120E /* CompanionIslandController.swift */; };
+		8601BF5219DEFCDC82BFF179 /* PushToTalkShortcutMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C56036F8370AD9B8B1134C30 /* PushToTalkShortcutMonitor.swift */; };
+		867854964008FF2B0432ED79 /* CurzorDebugLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE4AB73420F435B22E78B727 /* CurzorDebugLog.swift */; };
+		8A3AB40A96F9AA8ABB89F23D /* QuickStepGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB1F0989C1C4B0D176352556 /* QuickStepGuideView.swift */; };
+		944133FC5F878D6658295515 /* CanvasPaneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91AAB6DBC9D23F82652CDB30 /* CanvasPaneView.swift */; };
+		960985CBD17A0B44A2F27280 /* Markdown in Frameworks */ = {isa = PBXBuildFile; productRef = 23F3A724856181FF8AD831A9 /* Markdown */; };
+		99A155269BE78E7397348041 /* CanvasWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95C4A880BE4B6BE8ABAEE131 /* CanvasWebView.swift */; };
+		9CE9BCB90CF42F65AB6799CD /* ClaudeBridgeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 162A7D6AF04B23A6D5C48FB1 /* ClaudeBridgeClient.swift */; };
+		A0416E1DEEE22CB01EEE63AC /* AudioInputDeviceCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99E5253978EA460DA7DDC7CD /* AudioInputDeviceCatalog.swift */; };
+		A2A6529DC1D7203B98D31090 /* GuideStepTargetFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7800574A7388B4B983A35B72 /* GuideStepTargetFinder.swift */; };
+		A582E0D13F17DB982178D4EA /* AppWindowControllers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8294CB5CAE5D8038BF478C75 /* AppWindowControllers.swift */; };
+		A5F92E7FCEFE38AD5D7B991C /* ElevenLabsScribeTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AAD081C0F2539093F964A4 /* ElevenLabsScribeTranscriber.swift */; };
+		ADB024FF125FA91F997DEA22 /* FloatingGuidePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5970DC15699737D52C9C7BED /* FloatingGuidePanel.swift */; };
+		B0B222981C7E934C9976DB7B /* CursorOverlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 326F5BD33218441F09A0947F /* CursorOverlayController.swift */; };
+		BFD34DBF69D6D7389A50C2E9 /* MarkdownMessageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FAD597A67D2DA5EFE8F8827 /* MarkdownMessageView.swift */; };
+		C0DC20E69F276C47A9984A6F /* ElevenLabsStreamingSpeechPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A136E1F8E87A463F49FAFCC9 /* ElevenLabsStreamingSpeechPlayer.swift */; };
+		C16326CEB83E967B442AFFB6 /* CompanionPointerStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6871EF131C1EB89D0D4CBB75 /* CompanionPointerStyle.swift */; };
+		C47978F56E29BB5E14DEA49F /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37526CFD15EB95331D70CA4B /* StatusItemController.swift */; };
+		CE9069F3EF303B12A85D870C /* FullAppView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B514E8C6BEDF58F9B8B890F4 /* FullAppView.swift */; };
+		CEBB5974E8CE1CCAB8B2C9DF /* MaterialViewerWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C780446CAD522570E3CCD2 /* MaterialViewerWindow.swift */; };
+		D321298A63407CEEA276ADF8 /* VoiceTurnLatencyRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26E939FBF4DE15BBE682D899 /* VoiceTurnLatencyRecorder.swift */; };
+		D7D7E1DE53DFC557C7994FAB /* LessonPlanEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90936982C1F46E3EEFDB4606 /* LessonPlanEditorView.swift */; };
+		DD35940C47DA408932172900 /* ProjectPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F547AD83EF71C34DFCB9BE1D /* ProjectPageView.swift */; };
+		ED92B8BC96432729D75F043D /* CanvasSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 802C0501D924D58D18E47022 /* CanvasSession.swift */; };
+		FA7EC08183FD880432FCD329 /* CursorCompanionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91E0B2C5A5BC3C74CF75DE2D /* CursorCompanionView.swift */; };
+		FEDD589DF5722AEC6836B7BF /* LiveCanvasOverlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D224ACAF4D8D76C5111E31B /* LiveCanvasOverlayController.swift */; };
+		FEF40EE618611453910DA778 /* PrepSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C5B88CBBF7A34D69AC3AB18 /* PrepSheetView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0DF01C0F7F74FA56516E2A25 /* ChatRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRowView.swift; sourceTree = "<group>"; };
+		0FFE098530CBF6D8711C33EF /* ConversationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationView.swift; sourceTree = "<group>"; };
+		162A7D6AF04B23A6D5C48FB1 /* ClaudeBridgeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeBridgeClient.swift; sourceTree = "<group>"; };
+		1F6430F013E1B9F4E4AC5A20 /* CurzorLocalConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurzorLocalConfiguration.swift; sourceTree = "<group>"; };
+		1FAD597A67D2DA5EFE8F8827 /* MarkdownMessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownMessageView.swift; sourceTree = "<group>"; };
+		26E939FBF4DE15BBE682D899 /* VoiceTurnLatencyRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTurnLatencyRecorder.swift; sourceTree = "<group>"; };
+		27ED534F8DCA14FDB83D6282 /* ElevenLabsBatchTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevenLabsBatchTranscriber.swift; sourceTree = "<group>"; };
+		2BB09C9E7C32988379974E03 /* CurzorApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurzorApp.swift; sourceTree = "<group>"; };
+		326F5BD33218441F09A0947F /* CursorOverlayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorOverlayController.swift; sourceTree = "<group>"; };
+		37526CFD15EB95331D70CA4B /* StatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemController.swift; sourceTree = "<group>"; };
+		375A12F8FF37D66A74851E40 /* LessonControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonControlsView.swift; sourceTree = "<group>"; };
+		50C780446CAD522570E3CCD2 /* MaterialViewerWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaterialViewerWindow.swift; sourceTree = "<group>"; };
+		51F8842F107EFE5CB6183E4D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5752B6873690B72C45BB8B51 /* Curzor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Curzor.entitlements; sourceTree = "<group>"; };
+		5970DC15699737D52C9C7BED /* FloatingGuidePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingGuidePanel.swift; sourceTree = "<group>"; };
+		5DB9279211CAEF729E78D7C7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		661C71C3D5B7BD7AE80DC0D3 /* Curzor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Curzor.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6871EF131C1EB89D0D4CBB75 /* CompanionPointerStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionPointerStyle.swift; sourceTree = "<group>"; };
+		6D224ACAF4D8D76C5111E31B /* LiveCanvasOverlayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveCanvasOverlayController.swift; sourceTree = "<group>"; };
+		7800574A7388B4B983A35B72 /* GuideStepTargetFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideStepTargetFinder.swift; sourceTree = "<group>"; };
+		7E62B245C8C0D61BD80D900B /* SpokenReplyTextFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenReplyTextFilter.swift; sourceTree = "<group>"; };
+		802C0501D924D58D18E47022 /* CanvasSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasSession.swift; sourceTree = "<group>"; };
+		8294CB5CAE5D8038BF478C75 /* AppWindowControllers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppWindowControllers.swift; sourceTree = "<group>"; };
+		90936982C1F46E3EEFDB4606 /* LessonPlanEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonPlanEditorView.swift; sourceTree = "<group>"; };
+		91AAB6DBC9D23F82652CDB30 /* CanvasPaneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasPaneView.swift; sourceTree = "<group>"; };
+		91E0B2C5A5BC3C74CF75DE2D /* CursorCompanionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorCompanionView.swift; sourceTree = "<group>"; };
+		92AAD081C0F2539093F964A4 /* ElevenLabsScribeTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevenLabsScribeTranscriber.swift; sourceTree = "<group>"; };
+		95C4A880BE4B6BE8ABAEE131 /* CanvasWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasWebView.swift; sourceTree = "<group>"; };
+		99E5253978EA460DA7DDC7CD /* AudioInputDeviceCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioInputDeviceCatalog.swift; sourceTree = "<group>"; };
+		9C5B88CBBF7A34D69AC3AB18 /* PrepSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrepSheetView.swift; sourceTree = "<group>"; };
+		A136E1F8E87A463F49FAFCC9 /* ElevenLabsStreamingSpeechPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevenLabsStreamingSpeechPlayer.swift; sourceTree = "<group>"; };
+		AE4AB73420F435B22E78B727 /* CurzorDebugLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurzorDebugLog.swift; sourceTree = "<group>"; };
+		AFBBB2AA33FED834BF72B511 /* ProjectsSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectsSession.swift; sourceTree = "<group>"; };
+		B514E8C6BEDF58F9B8B890F4 /* FullAppView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullAppView.swift; sourceTree = "<group>"; };
+		B9558833DA5755708D8EED36 /* CompanionIslandView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionIslandView.swift; sourceTree = "<group>"; };
+		C0C1C982DE272D15F188CD5A /* CompanionCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionCoordinator.swift; sourceTree = "<group>"; };
+		C56036F8370AD9B8B1134C30 /* PushToTalkShortcutMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushToTalkShortcutMonitor.swift; sourceTree = "<group>"; };
+		C82F77C9E97A7A48156844E8 /* ScreenCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureService.swift; sourceTree = "<group>"; };
+		D39160A5874895FEBD49120E /* CompanionIslandController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionIslandController.swift; sourceTree = "<group>"; };
+		D946E2F6A805286E598DAC48 /* SpeechInputConditioner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechInputConditioner.swift; sourceTree = "<group>"; };
+		DB1F0989C1C4B0D176352556 /* QuickStepGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickStepGuideView.swift; sourceTree = "<group>"; };
+		EA29EABA27A975BC2AFC8C35 /* PushToTalkAudioRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushToTalkAudioRecorder.swift; sourceTree = "<group>"; };
+		EEB7CDE13B5CA7870C3B04E9 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		F547AD83EF71C34DFCB9BE1D /* ProjectPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectPageView.swift; sourceTree = "<group>"; };
+		FF89A5D1BC62F1CCBB3A75C8 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4EE6BCBAF5B82F519AA45648 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				960985CBD17A0B44A2F27280 /* Markdown in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		134EAFACC8C3CF91C636C4EB = {
+			isa = PBXGroup;
+			children = (
+				850D4A1FB80480A27F815847 /* Curzor */,
+				2F796CF85C18A71555569D74 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		2F796CF85C18A71555569D74 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				661C71C3D5B7BD7AE80DC0D3 /* Curzor.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		850D4A1FB80480A27F815847 /* Curzor */ = {
+			isa = PBXGroup;
+			children = (
+				8294CB5CAE5D8038BF478C75 /* AppWindowControllers.swift */,
+				51F8842F107EFE5CB6183E4D /* Assets.xcassets */,
+				99E5253978EA460DA7DDC7CD /* AudioInputDeviceCatalog.swift */,
+				91AAB6DBC9D23F82652CDB30 /* CanvasPaneView.swift */,
+				802C0501D924D58D18E47022 /* CanvasSession.swift */,
+				95C4A880BE4B6BE8ABAEE131 /* CanvasWebView.swift */,
+				0DF01C0F7F74FA56516E2A25 /* ChatRowView.swift */,
+				162A7D6AF04B23A6D5C48FB1 /* ClaudeBridgeClient.swift */,
+				C0C1C982DE272D15F188CD5A /* CompanionCoordinator.swift */,
+				D39160A5874895FEBD49120E /* CompanionIslandController.swift */,
+				B9558833DA5755708D8EED36 /* CompanionIslandView.swift */,
+				6871EF131C1EB89D0D4CBB75 /* CompanionPointerStyle.swift */,
+				0FFE098530CBF6D8711C33EF /* ConversationView.swift */,
+				91E0B2C5A5BC3C74CF75DE2D /* CursorCompanionView.swift */,
+				326F5BD33218441F09A0947F /* CursorOverlayController.swift */,
+				5752B6873690B72C45BB8B51 /* Curzor.entitlements */,
+				2BB09C9E7C32988379974E03 /* CurzorApp.swift */,
+				AE4AB73420F435B22E78B727 /* CurzorDebugLog.swift */,
+				1F6430F013E1B9F4E4AC5A20 /* CurzorLocalConfiguration.swift */,
+				FF89A5D1BC62F1CCBB3A75C8 /* DesignSystem.swift */,
+				27ED534F8DCA14FDB83D6282 /* ElevenLabsBatchTranscriber.swift */,
+				92AAD081C0F2539093F964A4 /* ElevenLabsScribeTranscriber.swift */,
+				A136E1F8E87A463F49FAFCC9 /* ElevenLabsStreamingSpeechPlayer.swift */,
+				5970DC15699737D52C9C7BED /* FloatingGuidePanel.swift */,
+				B514E8C6BEDF58F9B8B890F4 /* FullAppView.swift */,
+				7800574A7388B4B983A35B72 /* GuideStepTargetFinder.swift */,
+				5DB9279211CAEF729E78D7C7 /* Info.plist */,
+				375A12F8FF37D66A74851E40 /* LessonControlsView.swift */,
+				90936982C1F46E3EEFDB4606 /* LessonPlanEditorView.swift */,
+				6D224ACAF4D8D76C5111E31B /* LiveCanvasOverlayController.swift */,
+				1FAD597A67D2DA5EFE8F8827 /* MarkdownMessageView.swift */,
+				50C780446CAD522570E3CCD2 /* MaterialViewerWindow.swift */,
+				9C5B88CBBF7A34D69AC3AB18 /* PrepSheetView.swift */,
+				F547AD83EF71C34DFCB9BE1D /* ProjectPageView.swift */,
+				AFBBB2AA33FED834BF72B511 /* ProjectsSession.swift */,
+				EA29EABA27A975BC2AFC8C35 /* PushToTalkAudioRecorder.swift */,
+				C56036F8370AD9B8B1134C30 /* PushToTalkShortcutMonitor.swift */,
+				DB1F0989C1C4B0D176352556 /* QuickStepGuideView.swift */,
+				C82F77C9E97A7A48156844E8 /* ScreenCaptureService.swift */,
+				EEB7CDE13B5CA7870C3B04E9 /* SettingsView.swift */,
+				D946E2F6A805286E598DAC48 /* SpeechInputConditioner.swift */,
+				7E62B245C8C0D61BD80D900B /* SpokenReplyTextFilter.swift */,
+				37526CFD15EB95331D70CA4B /* StatusItemController.swift */,
+				26E939FBF4DE15BBE682D899 /* VoiceTurnLatencyRecorder.swift */,
+			);
+			path = Curzor;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2F8669E4538E2EAFCA7D6CFC /* Curzor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA6D16C64B112A3B3275AB2F /* Build configuration list for PBXNativeTarget "Curzor" */;
+			buildPhases = (
+				D3AB25439903F87BA3FE286B /* Sources */,
+				791CF8C4A5B7DB97F7CE59FB /* Resources */,
+				4EE6BCBAF5B82F519AA45648 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Curzor;
+			packageProductDependencies = (
+				23F3A724856181FF8AD831A9 /* Markdown */,
+			);
+			productName = Curzor;
+			productReference = 661C71C3D5B7BD7AE80DC0D3 /* Curzor.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B1530E0D54A4A216395EDD62 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					2F8669E4538E2EAFCA7D6CFC = {
+						DevelopmentTeam = X9QBNJ3K9M;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 9B29026828902A9CC8CF06A8 /* Build configuration list for PBXProject "Curzor" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 134EAFACC8C3CF91C636C4EB;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F5A6715C1D1090794238C0DC /* XCRemoteSwiftPackageReference "swift-markdown" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2F796CF85C18A71555569D74 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2F8669E4538E2EAFCA7D6CFC /* Curzor */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		791CF8C4A5B7DB97F7CE59FB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				607227D570D33733CFDF90EF /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D3AB25439903F87BA3FE286B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A582E0D13F17DB982178D4EA /* AppWindowControllers.swift in Sources */,
+				A0416E1DEEE22CB01EEE63AC /* AudioInputDeviceCatalog.swift in Sources */,
+				944133FC5F878D6658295515 /* CanvasPaneView.swift in Sources */,
+				ED92B8BC96432729D75F043D /* CanvasSession.swift in Sources */,
+				99A155269BE78E7397348041 /* CanvasWebView.swift in Sources */,
+				6FA48F2B745A8348886A67FF /* ChatRowView.swift in Sources */,
+				9CE9BCB90CF42F65AB6799CD /* ClaudeBridgeClient.swift in Sources */,
+				4C83B9EF5136FF7E574096AE /* CompanionCoordinator.swift in Sources */,
+				7938A4FFE46F52E07392A1D7 /* CompanionIslandController.swift in Sources */,
+				3CB60B8BB1974A6A45A518E9 /* CompanionIslandView.swift in Sources */,
+				C16326CEB83E967B442AFFB6 /* CompanionPointerStyle.swift in Sources */,
+				008F343D86837FFD8630EDAE /* ConversationView.swift in Sources */,
+				FA7EC08183FD880432FCD329 /* CursorCompanionView.swift in Sources */,
+				B0B222981C7E934C9976DB7B /* CursorOverlayController.swift in Sources */,
+				5A292ABB316E84093E444CCD /* CurzorApp.swift in Sources */,
+				867854964008FF2B0432ED79 /* CurzorDebugLog.swift in Sources */,
+				741AE2F5E9B8A70E28F4D6E5 /* CurzorLocalConfiguration.swift in Sources */,
+				0BED525DD4358269FF7B58C4 /* DesignSystem.swift in Sources */,
+				18F39641190C45899C22BC4D /* ElevenLabsBatchTranscriber.swift in Sources */,
+				A5F92E7FCEFE38AD5D7B991C /* ElevenLabsScribeTranscriber.swift in Sources */,
+				C0DC20E69F276C47A9984A6F /* ElevenLabsStreamingSpeechPlayer.swift in Sources */,
+				ADB024FF125FA91F997DEA22 /* FloatingGuidePanel.swift in Sources */,
+				CE9069F3EF303B12A85D870C /* FullAppView.swift in Sources */,
+				A2A6529DC1D7203B98D31090 /* GuideStepTargetFinder.swift in Sources */,
+				16D2F08FAD1B7D827E620FCB /* LessonControlsView.swift in Sources */,
+				D7D7E1DE53DFC557C7994FAB /* LessonPlanEditorView.swift in Sources */,
+				FEDD589DF5722AEC6836B7BF /* LiveCanvasOverlayController.swift in Sources */,
+				BFD34DBF69D6D7389A50C2E9 /* MarkdownMessageView.swift in Sources */,
+				CEBB5974E8CE1CCAB8B2C9DF /* MaterialViewerWindow.swift in Sources */,
+				FEF40EE618611453910DA778 /* PrepSheetView.swift in Sources */,
+				DD35940C47DA408932172900 /* ProjectPageView.swift in Sources */,
+				3EFE318A0EA8E8F102CF94A5 /* ProjectsSession.swift in Sources */,
+				02151DD7DF3E01339491567B /* PushToTalkAudioRecorder.swift in Sources */,
+				8601BF5219DEFCDC82BFF179 /* PushToTalkShortcutMonitor.swift in Sources */,
+				8A3AB40A96F9AA8ABB89F23D /* QuickStepGuideView.swift in Sources */,
+				035D66CF4DCC5A92B2E6DE47 /* ScreenCaptureService.swift in Sources */,
+				570FCAF0FF9F64A98DC20BAE /* SettingsView.swift in Sources */,
+				6C435784BE5C0B8F6D604104 /* SpeechInputConditioner.swift in Sources */,
+				1273B7A2A9C240735907A100 /* SpokenReplyTextFilter.swift in Sources */,
+				C47978F56E29BB5E14DEA49F /* StatusItemController.swift in Sources */,
+				D321298A63407CEEA276ADF8 /* VoiceTurnLatencyRecorder.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		2A76F570E8220EB2E6618D87 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = X9QBNJ3K9M;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.2;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		73FD5E9F3A4E89C6D554DC40 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = X9QBNJ3K9M;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.2;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		8E7ECEAB9E261548C8C34F86 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Curzor/Curzor.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Curzor/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.arunsanjay.curzor;
+				PRODUCT_NAME = Curzor;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		AA7C565B3F3552F6757A97FD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Curzor/Curzor.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Curzor/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.arunsanjay.curzor;
+				PRODUCT_NAME = Curzor;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		9B29026828902A9CC8CF06A8 /* Build configuration list for PBXProject "Curzor" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				73FD5E9F3A4E89C6D554DC40 /* Debug */,
+				2A76F570E8220EB2E6618D87 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AA6D16C64B112A3B3275AB2F /* Build configuration list for PBXNativeTarget "Curzor" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7ECEAB9E261548C8C34F86 /* Debug */,
+				AA7C565B3F3552F6757A97FD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F5A6715C1D1090794238C0DC /* XCRemoteSwiftPackageReference "swift-markdown" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/swiftlang/swift-markdown";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.9.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		23F3A724856181FF8AD831A9 /* Markdown */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F5A6715C1D1090794238C0DC /* XCRemoteSwiftPackageReference "swift-markdown" */;
+			productName = Markdown;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = B1530E0D54A4A216395EDD62 /* Project object */;
+}

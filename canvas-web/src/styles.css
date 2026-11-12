@@ -1,0 +1,42 @@
+/* Curzor's canvas: Excalidraw's drawing surface only. Its toolbars, menus and
+   panels are hidden; Curzor draws its own Pro Black toolbar in SwiftUI. */
+
+html,
+body,
+#root,
+.curzor-canvas {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* Dark boards only: white shows as Pro Black (#0A0A0A). On light canvases
+   (a screenshot, the live screen) nothing is inverted, typing included. */
+.curzor-canvas .excalidraw.theme--dark {
+  --theme-filter: invert(96%) hue-rotate(180deg);
+}
+
+/* Excalidraw's own UI. Text editing (the wysiwyg textarea) lives outside it and keeps working. */
+.curzor-canvas .layer-ui__wrapper,
+.curzor-canvas .App-menu,
+.curzor-canvas .App-toolbar-container,
+.curzor-canvas .App-bottom-bar,
+.curzor-canvas .main-menu-trigger,
+.curzor-canvas .help-icon,
+.curzor-canvas .welcome-screen-center,
+.curzor-canvas .welcome-screen-decor,
+.curzor-canvas .layer-ui__wrapper__footer,
+.curzor-canvas .layer-ui__wrapper__top-right,
+.curzor-canvas .FixedSideContainer,
+.curzor-canvas .popover,
+.curzor-canvas .context-menu {
+  display: none !important;
+}
+
+/* The live layer: nothing but the drawing over the screen. */
+.curzor-mode-live .excalidraw,
+.curzor-mode-live .excalidraw .excalidraw-container {
+  background: transparent !important;
+}

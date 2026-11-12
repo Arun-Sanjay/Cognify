@@ -1,0 +1,71 @@
+# XcodeGen spec for Curzor. Regenerate the Xcode project after editing this
+# file (or adding/removing Swift files):  xcodegen generate
+name: Curzor
+
+options:
+  bundleIdPrefix: com.arunsanjay
+  deploymentTarget:
+    macOS: "14.2"
+
+settings:
+  base:
+    MACOSX_DEPLOYMENT_TARGET: "14.2"
+    SWIFT_VERSION: "5.0"
+    # Every type is main-actor isolated unless marked otherwise; audio and
+    # websocket code that runs off the main thread is explicitly `nonisolated`.
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    # Signing with the Apple Development certificate keeps a stable code
+    # identity, so macOS remembers Microphone/Accessibility/Screen Recording
+    # grants across rebuilds (ad-hoc "Sign to Run Locally" can lose them).
+    DEVELOPMENT_TEAM: X9QBNJ3K9M
+    CODE_SIGN_STYLE: Automatic
+
+packages:
+  # Apple's markdown parser (GitHub-flavored), for rendering replies.
+  swift-markdown:
+    url: https://github.com/swiftlang/swift-markdown
+    from: 0.9.0
+
+targets:
+  Curzor:
+    type: application
+    platform: macOS
+    sources:
+      - path: Curzor
+    dependencies:
+      - package: swift-markdown
+        product: Markdown
+    info:
+      path: Curzor/Info.plist
+      properties:
+        CFBundleName: Curzor
+        CFBundleDisplayName: Curzor
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSMinimumSystemVersion: "14.2"
+        # Menu bar app: no Dock icon except while the Curzor window or
+        # Settings is open (the activation policy switches to .regular then).
+        LSUIElement: true
+        NSMicrophoneUsageDescription: Curzor listens while you hold Control+Option so you can talk to it.
+        NSScreenCaptureUsageDescription: Curzor looks at your screen when you ask it to, so it can help with what you're doing.
+        # A Quick Step Guide step being dragged to a new place (GuideStepDragItem).
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.arunsanjay.curzor.guide-step
+            UTTypeDescription: Curzor guide step
+            UTTypeConformsTo: [public.data]
+    entitlements:
+      path: Curzor/Curzor.entitlements
+      properties:
+        # Not sandboxed: Curzor launches the Node bridge and reads/writes ~/Documents/Curzor.
+        com.apple.security.app-sandbox: false
+        com.apple.security.device.audio-input: true
+    settings:
+      base:
+        PRODUCT_NAME: Curzor
+        PRODUCT_BUNDLE_IDENTIFIER: com.arunsanjay.curzor
+        # Rendered by tools/make_app_icon.swift (Pro Black).
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_IDENTITY: Apple Development
+        ENABLE_HARDENED_RUNTIME: NO
+        GENERATE_INFOPLIST_FILE: NO

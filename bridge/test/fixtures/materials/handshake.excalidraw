@@ -1,0 +1,85 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [
+    {
+      "id": "frame1",
+      "type": "frame",
+      "name": "Three-way handshake",
+      "x": -50,
+      "y": -50,
+      "width": 600,
+      "height": 400,
+      "isDeleted": false
+    },
+    {
+      "id": "box1",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 120,
+      "height": 60,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "label1",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "label1",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 20,
+      "text": "Client",
+      "originalText": "Client",
+      "fontSize": 20,
+      "isDeleted": false,
+      "containerId": "box1"
+    },
+    {
+      "id": "label2",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 20,
+      "text": "Server",
+      "originalText": "Server",
+      "fontSize": 20,
+      "isDeleted": false
+    },
+    {
+      "id": "label3",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 20,
+      "text": "SYN,\nSYN-ACK, ACK",
+      "originalText": "SYN, SYN-ACK, ACK",
+      "fontSize": 20,
+      "isDeleted": false
+    },
+    {
+      "id": "label4",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 20,
+      "text": "an erased label",
+      "originalText": "an erased label",
+      "fontSize": 20,
+      "isDeleted": true
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

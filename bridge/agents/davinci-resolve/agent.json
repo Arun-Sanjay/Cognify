@@ -1,0 +1,4 @@
+{ "id": "davinci-resolve", "name": "DaVinci Resolve", "shortName": "Resolve",
+  "avatar": { "symbol": "film.stack", "tint": "#E8A33D" },
+  "appBundleIds": ["com.blackmagic-design.DaVinciResolve"], "appNames": ["DaVinci Resolve"],
+  "appVersionCovered": "DaVinci Resolve 21 (free)", "packVersion": "2026-11-07" }

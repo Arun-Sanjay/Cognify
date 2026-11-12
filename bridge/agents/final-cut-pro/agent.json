@@ -1,0 +1,4 @@
+{ "id": "final-cut-pro", "name": "Final Cut Pro", "shortName": "Final Cut",
+  "avatar": { "symbol": "film.stack", "tint": "#B57BFF" },
+  "appBundleIds": ["com.apple.FinalCutApp", "com.apple.FinalCut"], "appNames": ["Final Cut Pro", "Final Cut Pro Creator Studio"],
+  "appVersionCovered": "Final Cut Pro 12.3 (Apple Creator Studio)", "packVersion": "2026-11-07" }
