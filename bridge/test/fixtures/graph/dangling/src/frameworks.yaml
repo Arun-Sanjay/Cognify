@@ -1,0 +1,2 @@
+frameworks:
+  - {id: TEST-ONE, board: Test, name: Test one, version: "1", level: school, source: {title: T, url: "https://example.org", retrieved: 2026-11-13}}

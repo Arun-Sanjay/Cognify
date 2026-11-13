@@ -1,0 +1,15 @@
+# TOP requires MID requires BASE, and TOP also lists BASE directly: TOP → BASE is redundant.
+file: algebra
+strands: [{id: ALG, name: Algebra}]
+clusters: [{id: ALG.RED, name: Redundant, strand: ALG}]
+skills:
+  - {id: ALG.RED.BASE, name: Base, cluster: ALG.RED, grade: 8, kind: concept, tags: [foundation-root]}
+  - {id: ALG.RED.MID, name: Middle, cluster: ALG.RED, grade: 9, kind: concept, requires: [{skill: ALG.RED.BASE, strength: essential, weight: 0.8, rationale: test}]}
+  - id: ALG.RED.TOP
+    name: Top
+    cluster: ALG.RED
+    grade: 10
+    kind: procedure
+    requires:
+      - {skill: ALG.RED.MID, strength: essential, weight: 0.4, rationale: pass a says mid}
+      - {skill: ALG.RED.BASE, strength: helpful, weight: 0.3, rationale: pass a says base}

@@ -1,0 +1,5 @@
+file: algebra
+pass: b
+edges:
+  - {skill: ALG.QUAD.FACTOR, requires: ALG.QUAD.STANDARD-FORM, strength: helpful, weight: 0.6, rationale: You factorise ax² + bx + c.}
+  - {skill: ALG.QUAD.FORMULA, requires: ALG.QUAD.STANDARD-FORM, strength: essential, weight: 0.9, rationale: 'a, b and c come from the standard form.'}

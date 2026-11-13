@@ -1,0 +1,282 @@
+// Offline checks of the graph pipeline (src/graph/) on small fixture graphs in
+// test/fixtures/graph/: reading, validation (cycles, redundant edges, dangling references,
+// authoring mistakes), pass merging and conf, route priors, the compiled output and the CLI.
+
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { writeCompiledGraph } from "../src/graph/compileGraph.js";
+import { findCycles, findRedundantEdges, mergeEdgeProposals } from "../src/graph/graphEdges.js";
+import { fileMatches } from "../src/graph/graphLocations.js";
+import { runGraphCheck } from "../src/graph/graphPipeline.js";
+import { priorFor } from "../src/graph/routePriors.js";
+import type { EdgeProposal, GraphProblem } from "../src/graph/types.js";
+
+const testDirectory = path.dirname(fileURLToPath(import.meta.url));
+const bridgeDirectory = path.resolve(testDirectory, "../..");
+const fixture = (name: string) => path.join(bridgeDirectory, "test/fixtures/graph", name);
+const graphCli = path.join(testDirectory, "../src/graph/graphCli.js");
+
+function problemsWithCode(problems: GraphProblem[], code: string): GraphProblem[] {
+  return problems.filter((problem) => problem.code === code);
+}
+
+function copyToTemporaryDirectory(name: string): string {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), `cognify-graph-${name}-`));
+  fs.cpSync(fixture(name), directory, { recursive: true });
+  return directory;
+}
+
+const proposal = (skill: string, requires: string, pass: string, strength: "essential" | "helpful", weight: number, rationale = `${pass} says so`): EdgeProposal => ({
+  skill,
+  requires,
+  pass,
+  strength,
+  weight,
+  rationale,
+  location: { file: "test" },
+});
+
+describe("edges", () => {
+  test("passes merge: conf 0.9 from two passes, 0.5 from one; strongest strength; mean weight; every rationale", () => {
+    const edges = mergeEdgeProposals([
+      proposal("A", "B", "a", "helpful", 0.4),
+      proposal("A", "B", "b", "essential", 0.8),
+      proposal("A", "C", "a", "helpful", 0.3),
+    ]);
+    assert.deepEqual(
+      edges.map(({ skill, requires, strength, weight, conf, passes, rationales }) => ({ skill, requires, strength, weight, conf, passes, rationales })),
+      [
+        { skill: "A", requires: "B", strength: "essential", weight: 0.6, conf: 0.9, passes: ["a", "b"], rationales: ["a says so", "b says so"] },
+        { skill: "A", requires: "C", strength: "helpful", weight: 0.3, conf: 0.5, passes: ["a"], rationales: ["a says so"] },
+      ],
+    );
+  });
+
+  test("cycles are reported as a path, self-loops too", () => {
+    const edges = mergeEdgeProposals([proposal("A", "B", "a", "essential", 1), proposal("B", "C", "a", "essential", 1), proposal("C", "A", "a", "essential", 1), proposal("D", "A", "a", "essential", 1), proposal("E", "E", "a", "essential", 1)]);
+    assert.deepEqual(findCycles(edges), [
+      ["A", "B", "C", "A"],
+      ["E", "E"],
+    ]);
+  });
+
+  test("an edge implied by a longer path is redundant", () => {
+    const edges = mergeEdgeProposals([proposal("TOP", "MID", "a", "essential", 1), proposal("MID", "BASE", "a", "essential", 1), proposal("TOP", "BASE", "a", "helpful", 1)]);
+    const redundant = findRedundantEdges(edges);
+    assert.equal(redundant.length, 1);
+    assert.equal(redundant[0].edge.requires, "BASE");
+    assert.deepEqual(redundant[0].via, ["TOP", "MID", "BASE"]);
+  });
+});
+
+describe("route priors (plan §6.2)", () => {
+  test("gap 0.30, taught 0.75 (0.60 on catch-up), otherwise 0.50", () => {
+    assert.equal(priorFor("none", "core", { track: "lateral" }), 0.3);
+    assert.equal(priorFor("intro", "extended", { track: "lateral" }), 0.3);
+    assert.equal(priorFor("core", "core", { track: "lateral" }), 0.75);
+    assert.equal(priorFor("core", "core", { track: "catch-up" }), 0.6);
+    assert.equal(priorFor("intro", "none", { track: "board-switch" }), 0.75);
+    assert.equal(priorFor("none", "intro", { track: "lateral" }), 0.5);
+    assert.equal(priorFor("none", "none", { track: "lateral" }), 0.5);
+  });
+});
+
+describe("the valid fixture", () => {
+  const result = runGraphCheck(fixture("valid"));
+
+  test("has no errors, and only the expected warnings", () => {
+    assert.deepEqual(result.problems.filter((problem) => problem.severity === "error"), []);
+    assert.deepEqual([...new Set(result.problems.map((problem) => problem.code))].sort(), ["distractor-without-misconception", "too-few-items"]);
+    assert.equal(problemsWithCode(result.problems, "too-few-items")[0].id, "CALC.DIFF.CHAIN-RULE"); // the stub
+  });
+
+  test("every item's answer is proven right by the CAS", () => {
+    assert.equal(result.verifications.size, 15);
+    for (const verification of result.verifications.values()) assert.equal(verification.status, "passed", `${verification.itemId}: ${verification.message}`);
+  });
+
+  test("compiles: merged edges with conf, route priors, cluster summaries", () => {
+    const content = result.compiled!.content;
+    assert.equal(content.formatVersion, 1);
+    const factorEdge = content.edges.find((edge) => edge.skill === "ALG.QUAD.FACTOR")!;
+    assert.deepEqual({ strength: factorEdge.strength, weight: factorEdge.weight, conf: factorEdge.conf, passes: factorEdge.passes }, { strength: "essential", weight: 0.7, conf: 0.9, passes: ["a", "b"] });
+    assert.equal(content.edges.find((edge) => edge.skill === "CALC.DIFF.POWER-RULE")!.conf, 0.5);
+    const priors = Object.fromEntries(content.routes[0].priors.map((prior) => [prior.skill, prior.prior]));
+    assert.deepEqual(priors, {
+      "ALG.LIN.SOLVE": 0.75,
+      "ALG.QUAD.FACTOR": 0.5,
+      "ALG.QUAD.FORMULA": 0.3,
+      "ALG.QUAD.STANDARD-FORM": 0.75,
+      "CALC.DIFF.CHAIN-RULE": 0.3,
+      "CALC.DIFF.POWER-RULE": 0.75,
+    });
+    const quadratics = content.clusters.find((cluster) => cluster.id === "ALG.QUAD")!;
+    assert.deepEqual(quadratics.skills, ["ALG.QUAD.FACTOR", "ALG.QUAD.FORMULA", "ALG.QUAD.STANDARD-FORM"]);
+    assert.deepEqual(quadratics.requiresClusters, [{ cluster: "ALG.LIN", edges: 1 }]);
+    assert.equal(quadratics.itemCount, 9);
+    assert.deepEqual(content.relatesTo, [["ALG.QUAD.FACTOR", "ALG.QUAD.FORMULA"]]);
+    assert.equal(content.units.find((unit) => unit.id === "TEST-DIPLOMA/U1")!.covers.length, 2);
+  });
+
+  test("writes Learning Commons-shaped JSONL", () => {
+    const files = result.compiled!.files;
+    const nodes = files["nodes.jsonl"].trim().split("\n").map((line) => JSON.parse(line));
+    const relationships = files["relationships.jsonl"].trim().split("\n").map((line) => JSON.parse(line));
+    const skill = nodes.find((node) => node.identifier === "ALG.QUAD.FORMULA");
+    assert.deepEqual(Object.keys(skill), ["type", "identifier", "labels", "properties"]);
+    assert.equal(skill.type, "node");
+    assert.deepEqual(skill.labels, ["Skill"]);
+    assert.equal(skill.properties.identifier, "ALG.QUAD.FORMULA");
+    const requires = relationships.find((record) => record.label === "requires" && record.source_identifier === "ALG.QUAD.FORMULA");
+    assert.deepEqual(Object.keys(requires), ["type", "identifier", "label", "properties", "source_identifier", "source_labels", "target_identifier", "target_labels"]);
+    assert.equal(requires.properties.relationshipType, "requires");
+    assert.equal(requires.properties.sourceEntityValue, "ALG.QUAD.FORMULA");
+    assert.equal(requires.properties.targetEntityValue, "ALG.QUAD.STANDARD-FORM");
+    assert.equal(requires.properties.conf, 0.9);
+    for (const label of ["hasChild", "covers", "assesses", "targets", "hinders", "relatesTo", "hasOrigin", "hasDestination"]) {
+      assert.ok(relationships.some((record) => record.label === label), `has ${label} relationships`);
+    }
+  });
+
+  test("the build is deterministic and staleness is detected", () => {
+    const again = runGraphCheck(fixture("valid"));
+    assert.equal(again.compiled!.contentHash, result.compiled!.contentHash);
+    assert.deepEqual(again.compiled!.files, result.compiled!.files);
+    const directory = copyToTemporaryDirectory("valid");
+    const fresh = runGraphCheck(directory);
+    assert.deepEqual(fresh.staleBuildFiles, ["build/graph.json", "build/nodes.jsonl", "build/relationships.jsonl"]);
+    writeCompiledGraph(directory, fresh.compiled!);
+    assert.deepEqual(runGraphCheck(directory).staleBuildFiles, []);
+    const skillsFile = path.join(directory, "src/skills/algebra.yaml");
+    fs.writeFileSync(skillsFile, fs.readFileSync(skillsFile, "utf8").replace("confidence: 0.7", "confidence: 0.8"));
+    assert.deepEqual(runGraphCheck(directory).staleBuildFiles, ["build/graph.json", "build/nodes.jsonl"]);
+    const graph = JSON.parse(fs.readFileSync(path.join(directory, "build/graph.json"), "utf8"));
+    assert.match(graph.contentHash, /^sha256:[0-9a-f]{64}$/);
+  });
+});
+
+describe("broken fixtures", () => {
+  test("a cycle is an error that shows the cycle, and nothing compiles", () => {
+    const result = runGraphCheck(fixture("cycle"));
+    const cycles = problemsWithCode(result.problems, "cycle");
+    assert.equal(cycles.length, 1);
+    assert.match(cycles[0].message, /ALG\.CYC\.A → ALG\.CYC\.B → ALG\.CYC\.C → ALG\.CYC\.A/);
+    assert.equal(cycles[0].file, "src/skills/algebra.yaml");
+    assert.equal(cycles[0].line, 6);
+    assert.equal(result.compiled, undefined);
+  });
+
+  test("a redundant edge is a warning in every pass that proposed it, and is dropped from the build", () => {
+    const result = runGraphCheck(fixture("redundant"));
+    const redundant = problemsWithCode(result.problems, "redundant-edge");
+    assert.deepEqual(redundant.map((problem) => problem.file).sort(), ["src/edges-pass-b/algebra.yaml", "src/skills/algebra.yaml"]);
+    assert.match(redundant[0].message, /implied by ALG\.RED\.TOP → ALG\.RED\.MID → ALG\.RED\.BASE/);
+    const edges = result.compiled!.content.edges;
+    assert.deepEqual(edges.map((edge) => `${edge.skill}→${edge.requires}`), ["ALG.RED.MID→ALG.RED.BASE", "ALG.RED.TOP→ALG.RED.MID"]);
+    const top = edges.find((edge) => edge.skill === "ALG.RED.TOP")!;
+    assert.deepEqual({ conf: top.conf, strength: top.strength, weight: top.weight }, { conf: 0.9, strength: "essential", weight: 0.6 });
+    assert.equal(result.compiled!.content.counts.redundantEdgesRemoved, 1);
+  });
+
+  test("every dangling reference is an error naming the record, with a suggestion", () => {
+    const result = runGraphCheck(fixture("dangling"));
+    const dangling = problemsWithCode(result.problems, "dangling-reference");
+    const messages = dangling.map((problem) => `${problem.file} ${problem.id}: ${problem.message}`);
+    const expectations = [
+      /src\/skills\/algebra\.yaml ALG\.QUAD\.FORMULA: requires ALG\.QUAD\.STANDARD-FROM, which doesn't exist \(did you mean ALG\.QUAD\.STANDARD-FORM\?\)/,
+      /ALG\.QUAD\.FORMULA: relates_to ALG\.QUAD\.FACTOR: no such skill/,
+      /ALG\.LINE\.SLOPE: cluster ALG\.LINE doesn't exist/,
+      /items\/algebra\.yaml ALG\.QUAD\.FACTOR\.I1: skill ALG\.QUAD\.FACTOR doesn't exist/,
+      /ALG\.QUAD\.FACTOR\.I1: misconceptions lists MIS\.ALG\.QUAD\.FACTOR\.ROOT-SIGN, which isn't defined/,
+      /src\/mappings\/TEST-ONE\.yaml U1: covers ALG\.QUAD\.DISCRIMINANT, which doesn't exist/,
+      /src\/routes\.yaml catch-up-test: framework TEST-TWO isn't in frameworks\.yaml/,
+    ];
+    for (const expectation of expectations) assert.ok(messages.some((message) => expectation.test(message)), `expected ${expectation} in:\n${messages.join("\n")}`);
+    assert.equal(dangling.length, expectations.length);
+  });
+
+  test("authoring mistakes get precise messages", () => {
+    const result = runGraphCheck(fixture("mistakes"));
+    const find = (code: string, id?: string) => result.problems.filter((problem) => problem.code === code && (id === undefined || problem.id === id));
+    assert.match(find("yaml-escape", "ALG.MIX.MANY.I1")[0].message, /form feed.*single quotes/);
+    assert.equal(find("item-check-invalid", "ALG.MIX.MANY.I1").length, 0, "a damaged answer isn't reported twice");
+    assert.match(find("item-check-failed", "ALG.MIX.MANY.I2")[0].message, /the answer is 0\.4 \(expected 0\.833333\)/);
+    assert.match(find("item-check-failed", "ALG.MIX.MANY.I3")[0].message, /distractor B “0\.5” is also right/);
+    assert.match(find("bad-value", "ALG.MIX.MANY.I4")[0].message, /got “solution”\) \(did you mean solutions\?\)/);
+    assert.match(find("too-many-prerequisites", "ALG.MIX.MANY")[0].message, /5 essential prerequisites \(at most 4\)/);
+    assert.equal(find("too-few-items", "ALG.MIX.MANY")[0].severity, "error"); // it has a mastery_check
+    assert.equal(find("too-few-items", "ALG.MIX.P1")[0].severity, "warning"); // a stub
+    assert.match(find("unknown-field", "ALG.MIX.MANY")[0].message, /requries .*did you mean requires\?/);
+    assert.match(find("later-grade-prerequisite", "ALG.MIX.MANY")[0].message, /grade 9\) requires ALG\.MIX\.P5 \(grade 11\)/);
+    assert.equal(find("bad-id", "ALG.MIX.lower-case").length, 1);
+    assert.match(find("out-of-range", "ALG.MIX.lower-case")[0].message, /grade must be a whole number from 5 to 14 \(got 15\)/);
+    assert.equal(find("orphan", "ALG.MIX.LONELY").length, 1);
+    assert.equal(find("orphan", "ALG.MIX.P1").length, 0, "foundation-root skills may stand alone");
+    assert.equal(find("too-many-manual-items").length, 1);
+    assert.ok(result.problems.every((problem) => problem.file && problem.message), "every problem names its file");
+    assert.ok(problemsWithCode(result.problems, "yaml-escape").every((problem) => problem.line === 3));
+  });
+});
+
+describe("graph:check and graph:build (the CLI)", () => {
+  const run = (args: string[]): { status: number; output: string } => {
+    try {
+      return { status: 0, output: execFileSync(process.execPath, [graphCli, ...args], { encoding: "utf8" }) };
+    } catch (error) {
+      const failure = error as { status: number; stdout: string; stderr: string };
+      return { status: failure.status, output: `${failure.stdout}${failure.stderr}` };
+    }
+  };
+
+  test("check prints problems grouped by file and id with per-file counts, and exits 1 on errors", () => {
+    const broken = run(["check", "--graph", fixture("dangling")]);
+    assert.equal(broken.status, 1);
+    assert.match(broken.output, /\nsrc\/skills\/algebra\.yaml\n {2}ALG\.QUAD\.STANDARD-FORM \(line 5\)\n/);
+    assert.match(broken.output, /\n {2}ALG\.QUAD\.FORMULA \(line 11\)\n {4}error {4}relates_to ALG\.QUAD\.FACTOR: no such skill {2}\[dangling-reference\]\n/);
+    assert.match(broken.output, /Per file:/);
+    assert.match(broken.output, /7 errors, 4 warnings/);
+    const valid = run(["check", "--graph", fixture("valid")]);
+    assert.equal(valid.status, 0, valid.output);
+  });
+
+  test("--summary counts problems by code", () => {
+    const summary = run(["check", "--graph", fixture("dangling"), "--summary"]);
+    assert.match(summary.output, /By problem \(count, code, one example\):\n +7 {2}error {4}dangling-reference/);
+    assert.doesNotMatch(summary.output, /\n {4}error {4}/);
+  });
+
+  test("--file narrows the output and the exit code to matching files", () => {
+    const routes = run(["check", "--graph", fixture("dangling"), "--file", "routes.yaml", "--errors-only"]);
+    assert.equal(routes.status, 1);
+    assert.match(routes.output, /catch-up-test/);
+    assert.doesNotMatch(routes.output, /STANDARD-FROM/);
+    assert.match(routes.output, /6 more errors in other files/);
+    assert.equal(fileMatches("src/skills/algebra.yaml", "algebra"), true);
+    assert.equal(fileMatches("items/algebra.yaml", "algebra"), true);
+    assert.equal(fileMatches("items/algebra.yaml", "items/algebra.yaml"), true);
+    assert.equal(fileMatches("items/calculus.yaml", "algebra"), false);
+  });
+
+  test("--item shows one item's check, choice by choice", () => {
+    const item = run(["check", "--graph", fixture("valid"), "--item", "ALG.LIN.SOLVE.I3"]);
+    assert.equal(item.status, 0, item.output);
+    assert.match(item.output, /result: passed/);
+    assert.match(item.output, /B {2}\\frac\{6\}\{5\} {2}→ {2}failed/);
+  });
+
+  test("build refuses to write while errors remain, and writes graph/build otherwise", () => {
+    const broken = copyToTemporaryDirectory("cycle");
+    assert.equal(run(["build", "--graph", broken]).status, 1);
+    assert.equal(fs.existsSync(path.join(broken, "build")), false);
+    const valid = copyToTemporaryDirectory("valid");
+    const built = run(["build", "--graph", valid]);
+    assert.equal(built.status, 0, built.output);
+    assert.deepEqual(fs.readdirSync(path.join(valid, "build")).sort(), ["graph.json", "nodes.jsonl", "relationships.jsonl"]);
+    assert.match(run(["check", "--graph", valid]).output, /graph\/build is up to date/);
+  });
+});

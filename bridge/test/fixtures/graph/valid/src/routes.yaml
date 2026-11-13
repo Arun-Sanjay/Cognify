@@ -1,0 +1,6 @@
+routes:
+  - id: lateral-test
+    name: Test diploma to test BE
+    track: lateral
+    origin: [TEST-DIPLOMA]
+    destination: [TEST-BE]

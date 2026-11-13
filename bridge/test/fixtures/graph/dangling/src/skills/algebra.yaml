@@ -1,0 +1,24 @@
+file: algebra
+strands: [{id: ALG, name: Algebra}]
+clusters: [{id: ALG.QUAD, name: Quadratics, strand: ALG}]
+skills:
+  - id: ALG.QUAD.STANDARD-FORM
+    name: Standard form
+    cluster: ALG.QUAD
+    grade: 10
+    kind: representation
+    tags: [foundation-root]
+  - id: ALG.QUAD.FORMULA
+    name: Quadratic formula
+    cluster: ALG.QUAD
+    grade: 10
+    kind: procedure
+    requires:
+      - {skill: ALG.QUAD.STANDARD-FROM, strength: essential, weight: 0.9, rationale: typo in the id}
+    relates_to: [ALG.QUAD.FACTOR]
+  - id: ALG.LINE.SLOPE
+    name: Slope of a line
+    cluster: ALG.LINE
+    grade: 9
+    kind: concept
+    tags: [foundation-root]

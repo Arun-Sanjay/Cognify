@@ -1,0 +1,29 @@
+file: calculus
+items:
+  - id: CALC.DIFF.POWER-RULE.I1
+    skill: CALC.DIFF.POWER-RULE
+    kind: expression
+    difficulty: 1
+    prompt: 'Differentiate $y = 4x^3 - 5x + 2$.'
+    answer: '\frac{dy}{dx} = 12x^2 - 5'
+    solution: ['d/dx of 4x^3 is 12x^2', 'd/dx of -5x is -5']
+    verify: {type: derivative, of: '4x^3 - 5x + 2', variable: x}
+    provenance: llm
+  - id: CALC.DIFF.POWER-RULE.I2
+    skill: CALC.DIFF.POWER-RULE
+    kind: expression
+    difficulty: 2
+    prompt: 'Differentiate $f(x) = \frac{2}{x^2}$.'
+    answer: '-\frac{4}{x^3}'
+    solution: ['f(x) = 2x^{-2}', "f'(x) = -4x^{-3}"]
+    verify: {type: derivative, of: '\frac{2}{x^2}', variable: x}
+    provenance: llm
+  - id: CALC.DIFF.POWER-RULE.I3
+    skill: CALC.DIFF.POWER-RULE
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find the slope of $y = x^4$ at $x = 2$.'
+    answer: '32'
+    solution: ["y' = 4x^3", "y'(2) = 32"]
+    verify: {type: evaluate, expression: '4x^3', at: {x: '2'}}
+    provenance: llm

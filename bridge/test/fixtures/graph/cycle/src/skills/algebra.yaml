@@ -1,0 +1,9 @@
+# A requires B requires C requires A: a cycle. D hangs off A.
+file: algebra
+strands: [{id: ALG, name: Algebra}]
+clusters: [{id: ALG.CYC, name: Cycle, strand: ALG}]
+skills:
+  - {id: ALG.CYC.A, name: Skill A, cluster: ALG.CYC, grade: 9, kind: concept, requires: [{skill: ALG.CYC.B, strength: essential, weight: 0.5, rationale: test}]}
+  - {id: ALG.CYC.B, name: Skill B, cluster: ALG.CYC, grade: 9, kind: concept, requires: [{skill: ALG.CYC.C, strength: essential, weight: 0.5, rationale: test}]}
+  - {id: ALG.CYC.C, name: Skill C, cluster: ALG.CYC, grade: 9, kind: concept, requires: [{skill: ALG.CYC.A, strength: helpful, weight: 0.5, rationale: test}]}
+  - {id: ALG.CYC.D, name: Skill D, cluster: ALG.CYC, grade: 9, kind: concept, requires: [{skill: ALG.CYC.A, strength: essential, weight: 0.5, rationale: test}]}

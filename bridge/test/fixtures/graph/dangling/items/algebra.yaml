@@ -1,0 +1,11 @@
+file: algebra
+items:
+  - id: ALG.QUAD.FACTOR.I1
+    skill: ALG.QUAD.FACTOR
+    kind: solutions
+    difficulty: 1
+    prompt: 'Solve $x^2 - 1 = 0$.'
+    answer: 'x = \pm 1'
+    solution: ['(x - 1)(x + 1) = 0']
+    verify: {type: solutions, equation: 'x^2 - 1 = 0', variable: x, expected_count: 2}
+    misconceptions: [MIS.ALG.QUAD.FACTOR.ROOT-SIGN]

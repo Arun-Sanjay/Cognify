@@ -1,0 +1,74 @@
+file: algebra
+strands:
+  - {id: ALG, name: Algebra}
+clusters:
+  - {id: ALG.LIN, name: Linear equations, strand: ALG}
+  - {id: ALG.QUAD, name: Quadratic equations, strand: ALG}
+skills:
+  - id: ALG.LIN.SOLVE
+    name: Solve a linear equation in one variable
+    cluster: ALG.LIN
+    grade: 8
+    kind: procedure
+    description: Undo operations on both sides in order until the variable stands alone.
+    gateway: true
+    tags: [foundation-root]
+    mastery_check: Solves three linear equations with brackets and negative numbers.
+    misconceptions:
+      - id: MIS.ALG.LIN.SOLVE.SIGN-CHANGE
+        text: Moves a term to the other side without changing its sign.
+        remediation: Do the same operation to both sides and write it down.
+      - id: MIS.ALG.LIN.SOLVE.SUBTRACT-COEFFICIENT
+        text: Subtracts the coefficient instead of dividing by it.
+        remediation: 5x means 5 times x, so undo it by dividing by 5.
+    requires: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.QUAD.STANDARD-FORM
+    name: Write a quadratic equation in standard form
+    cluster: ALG.QUAD
+    grade: 10
+    kind: representation
+    description: Expand and collect terms so the equation reads ax² + bx + c = 0.
+    mastery_check: Rewrites three products or rearranged quadratics as ax² + bx + c = 0.
+    requires:
+      - {skill: ALG.LIN.SOLVE, strength: essential, weight: 0.6, rationale: Moving terms across the equals sign is the same move.}
+    provenance: llm
+    confidence: 0.6
+    version: 1
+  - id: ALG.QUAD.FACTOR
+    name: Solve a quadratic equation by factorising
+    cluster: ALG.QUAD
+    grade: 10
+    kind: procedure
+    description: Split the middle term, factorise, and set each factor to zero.
+    mastery_check: Solves three factorisable quadratics, including one with a negative root.
+    misconceptions:
+      - id: MIS.ALG.QUAD.FACTOR.ROOT-SIGN
+        text: Reads the roots of (x − 2)(x − 3) = 0 as −2 and −3.
+        remediation: Set each factor to zero and solve x − 2 = 0.
+    requires:
+      - {skill: ALG.QUAD.STANDARD-FORM, strength: essential, weight: 0.8, rationale: Factorising starts from the standard form.}
+    relates_to: [ALG.QUAD.FORMULA]
+    provenance: llm
+    confidence: 0.6
+    version: 1
+  - id: ALG.QUAD.FORMULA
+    name: Solve a quadratic equation with the quadratic formula
+    cluster: ALG.QUAD
+    grade: 10
+    kind: procedure
+    description: Read a, b and c from the standard form and substitute them into the formula.
+    gateway: true
+    mastery_check: Solves three quadratics with the formula, one with irrational roots.
+    misconceptions:
+      - id: MIS.ALG.QUAD.FORMULA.SIGN-B
+        text: Uses +b instead of −b in the formula.
+        remediation: The formula starts with −b; substitute b with its sign in brackets.
+    requires:
+      - {skill: ALG.QUAD.STANDARD-FORM, strength: essential, weight: 0.9, rationale: 'The formula needs a, b and c from the standard form.'}
+    provenance: llm
+    confidence: 0.6
+    version: 1

@@ -1,0 +1,4 @@
+# Pass b agrees on TOP → MID with other numbers, and repeats the redundant TOP → BASE.
+edges:
+  - {skill: ALG.RED.TOP, requires: ALG.RED.MID, strength: helpful, weight: 0.8, rationale: pass b says mid}
+  - {skill: ALG.RED.TOP, requires: ALG.RED.BASE, strength: helpful, weight: 0.2, rationale: pass b says base}

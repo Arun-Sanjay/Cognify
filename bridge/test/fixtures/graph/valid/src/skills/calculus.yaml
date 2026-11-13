@@ -1,0 +1,25 @@
+file: calculus
+strands:
+  - {id: CALC, name: Calculus}
+clusters:
+  - {id: CALC.DIFF, name: Differentiation, strand: CALC}
+skills:
+  - id: CALC.DIFF.POWER-RULE
+    name: Differentiate a power of x
+    cluster: CALC.DIFF
+    grade: 11
+    kind: procedure
+    description: Bring the power down and lower it by one, term by term.
+    mastery_check: Differentiates three polynomials, one with a negative power.
+    requires:
+      - {skill: ALG.LIN.SOLVE, strength: helpful, weight: 0.2, rationale: Comfort with symbols and coefficients.}
+    provenance: llm
+    confidence: 0.6
+    version: 1
+  - id: CALC.DIFF.CHAIN-RULE
+    name: Differentiate a composite function with the chain rule
+    cluster: CALC.DIFF
+    grade: 12
+    kind: procedure
+    requires:
+      - {skill: CALC.DIFF.POWER-RULE, strength: essential, weight: 0.7, rationale: The outer function is usually a power.}

@@ -1,0 +1,10 @@
+{
+  "//": "Builds only the graph pipeline and grading (src/graph, src/grading) into .build-graph, for npm run graph:check / graph:build. Separate from tsconfig.json so the graph scripts never write dist/ (the app runs the bridge from there) and never fail on unrelated bridge files.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": ".build-graph",
+    "rootDir": ".",
+    "sourceMap": false
+  },
+  "include": ["src/graph/**/*.ts", "src/grading/**/*.ts"]
+}

@@ -9,12 +9,17 @@
     "build": "tsc -p .",
     "build:tools": "mkdir -p bin && DEVELOPER_DIR=\"${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}\" xcrun swiftc -O ../tools/cognify-pdf.swift -o bin/cognify-pdf",
     "harness": "npm run build && node dist/harness/bridgeHarness.js",
-    "test": "npm run build && node --test --test-reporter=spec 'dist/test/**/*.test.js'"
+    "test": "npm run build && node --test --test-reporter=spec 'dist/test/**/*.test.js'",
+    "graph:check": "tsc -p tsconfig.graph.json && node .build-graph/src/graph/graphCli.js check",
+    "graph:build": "tsc -p tsconfig.graph.json && node .build-graph/src/graph/graphCli.js build"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "0.3.299",
+    "@cortex-js/compute-engine": "0.173.0",
     "@modelcontextprotocol/sdk": "1.32.1",
     "lz-string": "1.5.0",
+    "mathjs": "15.2.0",
+    "yaml": "2.9.1",
     "zod": "4.6.7"
   },
   "devDependencies": {

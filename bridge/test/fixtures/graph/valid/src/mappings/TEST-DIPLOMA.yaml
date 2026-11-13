@@ -1,0 +1,20 @@
+framework: TEST-DIPLOMA
+units:
+  - id: U1
+    course_code: TD01
+    semester: 1
+    unit: "1"
+    title: Algebra basics
+    section_ref: {doc: Test diploma syllabus, page: "3"}
+    hours: 8
+    covers:
+      - {skill: ALG.LIN.SOLVE, depth: core, order: 1}
+      - {skill: ALG.QUAD.STANDARD-FORM, depth: intro, order: 2}
+  - id: U2
+    course_code: TD01
+    semester: 2
+    unit: "4"
+    title: Differentiation
+    section_ref: {doc: Test diploma syllabus, page: "7"}
+    covers:
+      - {skill: CALC.DIFF.POWER-RULE, depth: core, order: 1}

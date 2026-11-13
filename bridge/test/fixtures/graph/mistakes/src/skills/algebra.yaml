@@ -1,0 +1,29 @@
+file: algebra
+strands: [{id: ALG, name: Algebra}]
+clusters: [{id: ALG.MIX, name: Mistakes, strand: ALG}]
+skills:
+  - {id: ALG.MIX.P1, name: P1, cluster: ALG.MIX, grade: 8, kind: concept, tags: [foundation-root]}
+  - {id: ALG.MIX.P2, name: P2, cluster: ALG.MIX, grade: 8, kind: concept, tags: [foundation-root]}
+  - {id: ALG.MIX.P3, name: P3, cluster: ALG.MIX, grade: 8, kind: concept, tags: [foundation-root]}
+  - {id: ALG.MIX.P4, name: P4, cluster: ALG.MIX, grade: 8, kind: concept, tags: [foundation-root]}
+  - {id: ALG.MIX.P5, name: P5, cluster: ALG.MIX, grade: 11, kind: concept, tags: [foundation-root]}
+  - id: ALG.MIX.MANY
+    name: Five essential prerequisites
+    cluster: ALG.MIX
+    grade: 9
+    kind: procedure
+    description: Has too many essential prerequisites, one from a later grade.
+    mastery_check: Not really.
+    requires:
+      - {skill: ALG.MIX.P1, strength: essential, weight: 0.5, rationale: test}
+      - {skill: ALG.MIX.P2, strength: essential, weight: 0.5, rationale: test}
+      - {skill: ALG.MIX.P3, strength: essential, weight: 0.5, rationale: test}
+      - {skill: ALG.MIX.P4, strength: essential, weight: 0.5, rationale: test}
+      - {skill: ALG.MIX.P5, strength: essential, weight: 0.5, rationale: test}
+    requries: []
+  - id: ALG.MIX.lower-case
+    name: Bad id
+    cluster: ALG.MIX
+    grade: 15
+    kind: skill
+  - {id: ALG.MIX.LONELY, name: Orphan, cluster: ALG.MIX, grade: 9, kind: concept}

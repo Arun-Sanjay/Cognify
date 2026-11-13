@@ -1,0 +1,3 @@
+framework: TEST-ONE
+units:
+  - {id: U1, course_code: T1, class: 10, unit: "1", title: Quadratics, section_ref: {doc: Test book, chapter: "4"}, covers: [{skill: ALG.QUAD.FORMULA, depth: core, order: 1}, {skill: ALG.QUAD.DISCRIMINANT, depth: core, order: 2}]}

@@ -1,0 +1,13 @@
+framework: TEST-BE
+units:
+  - id: M1
+    course_code: TBE101
+    semester: 1
+    unit: "1"
+    title: Equations and calculus
+    section_ref: {doc: Test BE syllabus, chapter: "1"}
+    covers:
+      - {skill: ALG.QUAD.FACTOR, depth: intro, order: 1}
+      - {skill: ALG.QUAD.FORMULA, depth: core, order: 2}
+      - {skill: CALC.DIFF.POWER-RULE, depth: core, order: 3}
+      - {skill: CALC.DIFF.CHAIN-RULE, depth: core, order: 4}

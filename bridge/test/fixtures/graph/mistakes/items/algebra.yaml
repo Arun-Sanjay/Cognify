@@ -1,0 +1,46 @@
+file: algebra
+items:
+  - id: ALG.MIX.MANY.I1
+    skill: ALG.MIX.MANY
+    kind: numeric
+    difficulty: 1
+    prompt: "Simplify $\frac{1}{2} + \frac{1}{3}$."
+    answer: "\frac{5}{6}"
+    solution: [add]
+    verify: {type: evaluate, expression: '\frac{1}{2} + \frac{1}{3}'}
+  - id: ALG.MIX.MANY.I2
+    skill: ALG.MIX.MANY
+    kind: numeric
+    difficulty: 1
+    prompt: 'What is $\frac{1}{2} + \frac{1}{3}$?'
+    answer: '\frac{2}{5}'
+    solution: [add tops and bottoms]
+    verify: {type: evaluate, expression: '\frac{1}{2} + \frac{1}{3}'}
+  - id: ALG.MIX.MANY.I3
+    skill: ALG.MIX.MANY
+    kind: mcq
+    difficulty: 1
+    prompt: 'What is $\sin 30^\circ$?'
+    choices:
+      - {latex: '\frac{1}{2}', correct: true}
+      - {latex: '0.5'}
+      - {latex: '\frac{\sqrt{3}}{2}'}
+    solution: [standard value]
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\sin\frac{\pi}{6}'}
+  - id: ALG.MIX.MANY.I4
+    skill: ALG.MIX.MANY
+    kind: numeric
+    difficulty: 2
+    prompt: 'Solve $x^2 = 4$ (positive root.'
+    answer: '2'
+    solution: [root]
+    verify: {type: solution, equation: 'x^2 = 4'}
+  - id: ALG.MIX.MANY.I5
+    skill: ALG.MIX.MANY
+    kind: worked
+    difficulty: 3
+    prompt: 'Prove that $\sqrt{2}$ is irrational.'
+    solution: [assume p/q in lowest terms, both even, contradiction]
+    verify: {type: manual, reason: proof}

@@ -1,0 +1,128 @@
+file: algebra
+items:
+  - id: ALG.LIN.SOLVE.I1
+    skill: ALG.LIN.SOLVE
+    kind: solutions
+    difficulty: 1
+    prompt: 'Solve $3x + 5 = 20$.'
+    answer: 'x = 5'
+    solution: ['3x = 15', 'x = 5']
+    verify: {type: solutions, equation: '3x + 5 = 20', variable: x, expected_count: 1}
+    provenance: llm
+  - id: ALG.LIN.SOLVE.I2
+    skill: ALG.LIN.SOLVE
+    kind: numeric
+    difficulty: 2
+    prompt: 'An autorickshaw charges ₹30 plus ₹15 per km. A ride cost ₹105. How many km was it?'
+    answer: '5'
+    solution: ['30 + 15k = 105', '15k = 75', 'k = 5']
+    verify: {type: substitute, equation: '30 + 15k = 105', variable: k}
+    provenance: llm
+  - id: ALG.LIN.SOLVE.I3
+    skill: ALG.LIN.SOLVE
+    kind: mcq
+    difficulty: 1
+    prompt: 'Which value of $x$ solves $5x - 7 = 13$?'
+    choices:
+      - {latex: '4', correct: true}
+      - {latex: '\frac{6}{5}', misconception: MIS.ALG.LIN.SOLVE.SIGN-CHANGE}
+      - {latex: '15', misconception: MIS.ALG.LIN.SOLVE.SUBTRACT-COEFFICIENT}
+    solution: ['5x = 20', 'x = 4']
+    verify:
+      type: mcq
+      check: {type: solutions, equation: '5x - 7 = 13', variable: x, expected_count: 1}
+    misconceptions: [MIS.ALG.LIN.SOLVE.SIGN-CHANGE, MIS.ALG.LIN.SOLVE.SUBTRACT-COEFFICIENT]
+    provenance: llm
+  - id: ALG.QUAD.STANDARD-FORM.I1
+    skill: ALG.QUAD.STANDARD-FORM
+    kind: expression
+    difficulty: 1
+    prompt: 'Write $(x + 2)(x - 3) = 0$ in the form $ax^2 + bx + c = 0$.'
+    answer: 'x^2 - x - 6 = 0'
+    solution: ['x^2 - 3x + 2x - 6 = 0', 'x^2 - x - 6 = 0']
+    verify: {type: equivalent, expected: '(x + 2)(x - 3) = 0'}
+    provenance: llm
+  - id: ALG.QUAD.STANDARD-FORM.I2
+    skill: ALG.QUAD.STANDARD-FORM
+    kind: expression
+    difficulty: 2
+    prompt: 'Write $x(2x + 1) = 3$ in the form $ax^2 + bx + c = 0$.'
+    answer: '2x^2 + x - 3 = 0'
+    solution: ['2x^2 + x = 3', '2x^2 + x - 3 = 0']
+    verify: {type: equivalent, expected: 'x(2x + 1) = 3'}
+    provenance: llm
+  - id: ALG.QUAD.STANDARD-FORM.I3
+    skill: ALG.QUAD.STANDARD-FORM
+    kind: expression
+    difficulty: 2
+    prompt: 'Expand $(x - 4)^2$.'
+    answer: 'x^2 - 8x + 16'
+    solution: ['(x - 4)(x - 4)', 'x^2 - 8x + 16']
+    verify: {type: equivalent, expected: '(x - 4)^2'}
+    provenance: llm
+  - id: ALG.QUAD.FACTOR.I1
+    skill: ALG.QUAD.FACTOR
+    kind: solutions
+    difficulty: 1
+    prompt: 'Solve $x^2 - 5x + 6 = 0$ by factorising.'
+    answer: 'x = 2, x = 3'
+    solution: ['(x - 2)(x - 3) = 0', 'x = 2 or x = 3']
+    verify: {type: solutions, equation: 'x^2 - 5x + 6 = 0', variable: x, expected_count: 2}
+    provenance: llm
+  - id: ALG.QUAD.FACTOR.I2
+    skill: ALG.QUAD.FACTOR
+    kind: solutions
+    difficulty: 2
+    prompt: 'Solve $x^2 + 2x - 15 = 0$.'
+    answer: 'x = -5 \text{ or } x = 3'
+    solution: ['(x + 5)(x - 3) = 0', 'x = -5 or x = 3']
+    verify: {type: solutions, equation: 'x^2 + 2x - 15 = 0', variable: x, expected_count: 2}
+    provenance: llm
+  - id: ALG.QUAD.FACTOR.I3
+    skill: ALG.QUAD.FACTOR
+    kind: mcq
+    difficulty: 1
+    prompt: 'What are the roots of $(x - 2)(x - 7) = 0$?'
+    choices:
+      - {latex: 'x = 2, x = 7', correct: true}
+      - {latex: 'x = -2, x = -7', misconception: MIS.ALG.QUAD.FACTOR.ROOT-SIGN}
+      - {latex: 'x = 14'}
+    solution: ['x - 2 = 0 or x - 7 = 0', 'x = 2 or x = 7']
+    verify:
+      type: mcq
+      check: {type: solutions, equation: '(x - 2)(x - 7) = 0', variable: x, expected_count: 2}
+    misconceptions: [MIS.ALG.QUAD.FACTOR.ROOT-SIGN]
+    provenance: llm
+  - id: ALG.QUAD.FORMULA.I1
+    skill: ALG.QUAD.FORMULA
+    kind: solutions
+    difficulty: 2
+    prompt: 'Solve $x^2 - 4x + 1 = 0$ with the quadratic formula.'
+    answer: 'x = 2 \pm \sqrt{3}'
+    solution: ['x = \frac{4 \pm \sqrt{16 - 4}}{2}', 'x = 2 \pm \sqrt{3}']
+    verify: {type: solutions, equation: 'x^2 - 4x + 1 = 0', variable: x, expected_count: 2}
+    provenance: llm
+  - id: ALG.QUAD.FORMULA.I2
+    skill: ALG.QUAD.FORMULA
+    kind: solutions
+    difficulty: 3
+    prompt: 'Solve $2x^2 + 3x - 1 = 0$.'
+    answer: 'x = \frac{-3 \pm \sqrt{17}}{4}'
+    solution: ['a = 2, b = 3, c = -1', 'x = \frac{-3 \pm \sqrt{9 + 8}}{4}']
+    verify: {type: solutions, equation: '2x^2 + 3x - 1 = 0', variable: x, expected_count: 2}
+    provenance: llm
+  - id: ALG.QUAD.FORMULA.I3
+    skill: ALG.QUAD.FORMULA
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which pair solves $x^2 + 6x + 4 = 0$?'
+    choices:
+      - {latex: 'x = -3 \pm \sqrt{5}', correct: true}
+      - {latex: 'x = 3 \pm \sqrt{5}', misconception: MIS.ALG.QUAD.FORMULA.SIGN-B}
+      - {latex: 'x = -3 \pm \sqrt{13}'}
+    solution: ['x = \frac{-6 \pm \sqrt{36 - 16}}{2}', 'x = -3 \pm \sqrt{5}']
+    verify:
+      type: mcq
+      check: {type: solutions, equation: 'x^2 + 6x + 4 = 0', variable: x, expected_count: 2}
+    misconceptions: [MIS.ALG.QUAD.FORMULA.SIGN-B]
+    provenance: llm

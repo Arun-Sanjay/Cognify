@@ -1,0 +1,14 @@
+# Test fixture: two made-up frameworks (not real syllabi).
+frameworks:
+  - id: TEST-DIPLOMA
+    board: Test Board
+    name: Test diploma mathematics
+    version: "2020"
+    level: diploma
+    source: {title: Test diploma syllabus, url: "https://example.org/diploma", retrieved: 2026-11-13, notes: fixture}
+  - id: TEST-BE
+    board: Test University
+    name: Test first-year engineering mathematics
+    version: "2025"
+    level: be
+    source: {title: Test BE syllabus, url: "https://example.org/be", retrieved: 2026-11-13}
