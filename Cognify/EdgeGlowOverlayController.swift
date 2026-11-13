@@ -194,6 +194,11 @@ final class EdgeGlowOverlayController {
         ))
         // The glow hugs the physical edge, notch and menu bar included.
         hostingView.safeAreaRegions = []
+        // The panel's size comes from the screen, never from the SwiftUI
+        // content. With the default sizing options an idle glow (an empty
+        // view) shrinks the window to 0×0, and nothing ever grows it back,
+        // so no glow or screenshot flash would ever show.
+        hostingView.sizingOptions = []
         hostingView.frame = NSRect(origin: .zero, size: screen.frame.size)
         glowPanel.contentView = hostingView
         glowPanel.setFrame(screen.frame, display: false)
