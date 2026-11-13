@@ -35,6 +35,19 @@
 // batched: it sits inside the one continuous reply. (Clicky, the reference
 // app, uses a single [POINT:x,y:label] tag at the end of a reply; markers are
 // that idea, allowed after every sentence.)
+//
+// Repairs: two slips Claude makes in long live drawings are fixed here, so
+// the mark is drawn instead of being read aloud (seen 2026-11-12 in Curzor):
+//   [[box 5,1,925,230,1075,290|Start]]   → [[draw:box 5,1,925,230,1075,290|Start]]
+//   [[[draw:box 5,1,880,700,1120,790|S6]]]  → [[draw:box 5,1,880,700,1120,790|S6]]
+// Only screenshot marks (box, circle, line, label, arrow-to) are repaired
+// without "draw:", and only when the repaired marker parses. A named block
+// without "draw:" ([[node a|A]], [[remove a]], [[note x|y]]) is NOT repaired:
+// those look exactly like wiki links. An Obsidian link [[note taking|notes]]
+// would become a note on the canvas, and "[[remove duplicates]]" would delete
+// something. A mark's shape (a verb, then "5,1,") never occurs in a link.
+
+import { parseDrawMarker } from "./canvasMarkers.js";
 
 export type PointMarker = {
   screenshotNumber: number;
@@ -44,15 +57,30 @@ export type PointMarker = {
   label: string;
 };
 
-/** A marker's kind is the word after "[[". */
+/** A marker's kind is the word after "[[" ("draw" for a repaired [[box …]] mark). */
 export type ReplyMarkerName = "point" | "guide" | "step" | "canvas" | "draw" | "lesson";
 
 export type ReplyStreamPiece =
   | { kind: "text"; text: string }
-  /** A complete marker; parse it with parsePointMarker, parseGuideMarker, parseCanvasMarker/parseDrawMarker or parseLessonMarker. */
+  /**
+   * A complete marker; parse it with parsePointMarker, parseGuideMarker,
+   * parseCanvasMarker/parseDrawMarker or parseLessonMarker. A repaired one
+   * comes as it should have been written ("[[draw:box …]]").
+   */
   | { kind: "marker"; name: ReplyMarkerName; raw: string };
 
-const markerOpenings: Array<{ name: ReplyMarkerName; opening: string; maximumLength: number }> = [
+type MarkerOpening = {
+  name: ReplyMarkerName;
+  opening: string;
+  maximumLength: number;
+  /** A screenshot mark written without "draw:" ([[box 5,1,…]]): repaired when it parses (see the top of the file). */
+  isMarkWithoutDrawPrefix?: true;
+};
+
+/** The drawing verbs that take screenshot pixels; the only ones repaired without "draw:". */
+const markVerbsRepairedWithoutDrawPrefix = ["box", "circle", "line", "label", "arrow-to"];
+
+const markerOpenings: MarkerOpening[] = [
   // A point marker is short; past this, "[[point:" wasn't a marker after all.
   { name: "point", opening: "[[point:", maximumLength: 160 },
   // Guide markers carry a step's text.
@@ -63,8 +91,44 @@ const markerOpenings: Array<{ name: ReplyMarkerName; opening: string; maximumLen
   { name: "draw", opening: "[[draw:", maximumLength: 600 },
   // Lesson markers (Phase 6): a struggle carries a concept and a sentence or two.
   { name: "lesson", opening: "[[lesson:", maximumLength: 600 },
+  // Screenshot marks without "draw:". On 2026-11-12 Sonnet wrote all 15 marks
+  // of a live drawing this way; nothing was drawn and the coordinates were
+  // read aloud.
+  ...markVerbsRepairedWithoutDrawPrefix.map(
+    (verb): MarkerOpening => ({ name: "draw", opening: `[[${verb} `, maximumLength: 600, isMarkWithoutDrawPrefix: true }),
+  ),
 ];
 const markerClosing = "]]";
+
+/** What follows "[[box " in a mark: the screenshot number, a comma, the display number, a comma. */
+const markShapeAfterVerbPattern = /^ *\d+ *, *\d+ *,/;
+/** The start of that shape, not complete yet ("", "5", "5,", "5, 1"): wait for more of the stream. */
+const markShapeAfterVerbStartPattern = /^ *(?:\d+ *(?:, *(?:\d+ *)?)?)?$/;
+
+/**
+ * Whether text after a prefix-less opening ("[[line ") is a mark: "mark"
+ * ("5,1,…"), "text" ("integrals]]", "maker", a wiki link), or "undecided"
+ * when the stream hasn't said yet ("5, 1"). Deciding this early keeps a wiki
+ * link like [[label maker]] from being held back.
+ */
+function classifyTextAfterMarkVerb(textAfterVerb: string): "mark" | "text" | "undecided" {
+  if (markShapeAfterVerbPattern.test(textAfterVerb)) return "mark";
+  return markShapeAfterVerbStartPattern.test(textAfterVerb) ? "undecided" : "text";
+}
+
+/**
+ * "[[[draw:box …|S6]]]": the "]" that matches an extra "[" goes too. A
+ * label's own bracket stays: "[[[draw:node arr|a[0]]]" keeps all three, as
+ * "[[draw:node arr|a[0]]]" does (its "[" is unclosed in the body, so it needs
+ * a third "]").
+ */
+function withoutExtraClosingBracket(rawMarker: string): string {
+  if (!rawMarker.endsWith("]]]")) return rawMarker;
+  const markerBody = rawMarker.replace(/\]+$/, "").slice(2);
+  const closingBracketRunLength = rawMarker.length - 2 - markerBody.length;
+  const unclosedBracketsInBody = Math.max(0, (markerBody.match(/\[/g) ?? []).length - (markerBody.match(/\]/g) ?? []).length);
+  return closingBracketRunLength > markerClosing.length + unclosedBracketsInBody ? rawMarker.slice(0, -1) : rawMarker;
+}
 const markerPattern = /^\[\[point:\s*(\d+)\s*,\s*(\d+)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\|\s*([^\]]{1,40}?)\s*\]\]$/;
 
 export function parsePointMarker(rawMarker: string): PointMarker | null {
@@ -135,33 +199,63 @@ export class ReplyMarkerStreamParser {
 
       emitText(this.pendingText.slice(0, openingIndex));
       const candidate = this.pendingText.slice(openingIndex);
-      const matchedOpening = markerOpenings.find(({ opening }) => candidate.startsWith(opening));
-      const couldBecomeMarker = matchedOpening !== undefined || markerOpenings.some(({ opening }) => opening.startsWith(candidate));
+      // "[[[draw:…": one bracket too many (1 of 16 replays of a long live
+      // drawing lost a mark this way). The marker is read without it. The
+      // extra bracket stays in pendingText while the marker streams in, so
+      // it's still known on the next delta.
+      const hasExtraOpeningBracket = candidate.startsWith("[[[");
+      const markerCandidate = hasExtraOpeningBracket ? candidate.slice(1) : candidate;
+      /** Not a marker after all ("[[Daily note]]", "arr[[0]]", "[[line integrals]]"): its brackets are text, read on after them. */
+      const releaseOpeningAsText = () => {
+        if (hasExtraOpeningBracket) {
+          // Only the first "[" is text for sure; the rest is read again ("[[[[draw:…" still finds its marker).
+          emitText("[");
+          this.pendingText = markerCandidate;
+        } else {
+          emitText("[[");
+          this.pendingText = candidate.slice(2);
+        }
+      };
+
+      const matchedOpening = markerOpenings.find(({ opening }) => markerCandidate.startsWith(opening));
+      const couldBecomeMarker = matchedOpening !== undefined || markerOpenings.some(({ opening }) => opening.startsWith(markerCandidate));
       if (!couldBecomeMarker) {
         // "[[" that isn't a marker (code, wiki-style links): plain text.
-        emitText("[[");
-        this.pendingText = candidate.slice(2);
+        releaseOpeningAsText();
         continue;
       }
+      if (matchedOpening?.isMarkWithoutDrawPrefix) {
+        // "[[line " could be a mark or prose ("[[line integrals]]"): decide from what follows the verb.
+        const shapeVerdict = classifyTextAfterMarkVerb(markerCandidate.slice(matchedOpening.opening.length));
+        if (shapeVerdict === "text" || (shapeVerdict === "undecided" && isEndOfReply)) {
+          releaseOpeningAsText();
+          continue;
+        }
+        if (shapeVerdict === "undecided") {
+          this.pendingText = candidate; // wait for more
+          break;
+        }
+        // A mark attempt: from here on it is read like any marker, and never shown or spoken.
+      }
 
-      const closingIndex = candidate.indexOf(markerClosing);
+      const closingIndex = markerCandidate.indexOf(markerClosing);
       const maximumLength = matchedOpening?.maximumLength ?? 160;
       // A marker is one line, and a point marker's label can't hold "]", so a
       // line break (or, in a point marker, a lone "]") before the closing
       // means Claude never finished it. Drop just the broken marker and keep
       // the text after it; holding on would swallow the next sentence.
       if (matchedOpening) {
-        const brokenMarkerEndIndex = findBrokenMarkerEnd(candidate, matchedOpening.name, closingIndex);
+        const brokenMarkerEndIndex = findBrokenMarkerEnd(markerCandidate, matchedOpening.name, closingIndex);
         if (brokenMarkerEndIndex !== null) {
-          console.error(`[marker] dropped a broken marker: ${candidate.slice(0, brokenMarkerEndIndex).slice(0, 120)}`);
-          this.pendingText = candidate.slice(brokenMarkerEndIndex);
+          console.error(`[marker] dropped a broken marker: ${markerCandidate.slice(0, brokenMarkerEndIndex).slice(0, 120)}`);
+          this.pendingText = markerCandidate.slice(brokenMarkerEndIndex);
           continue;
         }
       }
       if (closingIndex === -1) {
-        if (isEndOfReply || candidate.length > maximumLength) {
+        if (isEndOfReply || markerCandidate.length > maximumLength) {
           // Never completed: drop an obvious marker attempt (logged), keep anything else as text.
-          if (matchedOpening) console.error(`[marker] dropped an unfinished marker: ${candidate.slice(0, 120)}`);
+          if (matchedOpening) console.error(`[marker] dropped an unfinished marker: ${markerCandidate.slice(0, 120)}`);
           else emitText(candidate);
           this.pendingText = "";
           break;
@@ -171,22 +265,36 @@ export class ReplyMarkerStreamParser {
       }
       if (!matchedOpening) {
         // "[[p]]": closed before it could match an opening, so not a marker.
-        emitText("[[");
-        this.pendingText = candidate.slice(2);
+        releaseOpeningAsText();
         continue;
       }
 
       // A label ending in "]" ("a[0]") puts a third bracket before the closing
       // pair: the marker ends at the last "]" of the run, not the first two.
       let markerEndIndex = closingIndex + markerClosing.length;
-      while (candidate[markerEndIndex] === "]") markerEndIndex += 1;
-      if (markerEndIndex === candidate.length && !isEndOfReply && candidate[markerEndIndex - 1] === "]") {
+      while (markerCandidate[markerEndIndex] === "]") markerEndIndex += 1;
+      if (markerEndIndex === markerCandidate.length && !isEndOfReply && markerCandidate[markerEndIndex - 1] === "]") {
         this.pendingText = candidate; // the run of "]" may go on in the next delta
         break;
       }
-      const rawMarker = candidate.slice(0, markerEndIndex);
+      let rawMarker = markerCandidate.slice(0, markerEndIndex);
+      this.pendingText = markerCandidate.slice(markerEndIndex);
+      if (hasExtraOpeningBracket) {
+        rawMarker = withoutExtraClosingBracket(rawMarker);
+        console.error(`[marker] repaired a marker written with an extra "[": ${rawMarker.slice(0, 80)}`);
+      }
+      if (matchedOpening.isMarkWithoutDrawPrefix) {
+        const repairedMarker = `[[draw:${rawMarker.slice(2)}`;
+        if (parseDrawMarker(repairedMarker)) {
+          console.error(`[marker] repaired a drawing marker written without "draw:": ${rawMarker.slice(0, 80)}`);
+          pieces.push({ kind: "marker", name: "draw", raw: repairedMarker });
+        } else {
+          // It has a mark's shape ("[[box 5,1,10]]"), so it's no prose: dropped, never shown or spoken.
+          console.error(`[marker] dropped a malformed drawing marker written without "draw:": ${rawMarker.slice(0, 120)}`);
+        }
+        continue;
+      }
       pieces.push({ kind: "marker", name: matchedOpening.name, raw: rawMarker });
-      this.pendingText = candidate.slice(rawMarker.length);
     }
     return pieces;
   }

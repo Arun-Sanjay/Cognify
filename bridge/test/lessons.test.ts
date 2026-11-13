@@ -104,7 +104,7 @@ const conceptSheet = `# TCP congestion control: concept sheet\n\n## Key ideas\n\
 type PresentedRequest = LessonTurnRequest & { turnId: string };
 
 async function makePlayerEnvironment(options: { presentDelayMilliseconds?: number } = {}) {
-  const rootDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "curzor-lessons-test-"));
+  const rootDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "cognify-lessons-test-"));
   const projectChatsDirectory = path.join(rootDirectory, "projects", "Computer Networks", "chats");
   const otherChatsDirectory = path.join(rootDirectory, "chats");
   const chatFolderPathOf = (requestedSessionId: string) =>

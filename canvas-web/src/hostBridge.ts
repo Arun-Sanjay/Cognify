@@ -1,8 +1,8 @@
 // Messages from the canvas page to the Swift app.
 //
-// The app registers a WKScriptMessageHandler named "curzorCanvas"
+// The app registers a WKScriptMessageHandler named "cognifyCanvas"
 // (CanvasWebView.swift). In a plain browser (the rendering checks in
-// scripts/), messages collect in window.curzorCanvasMessages instead.
+// scripts/), messages collect in window.cognifyCanvasMessages instead.
 
 /**
  * One thing the user did to one of Claude's elements (by element ID), as
@@ -46,18 +46,18 @@ export type HostMessage =
 
 declare global {
   interface Window {
-    webkit?: { messageHandlers?: { curzorCanvas?: { postMessage: (message: unknown) => void } } };
-    curzorCanvasMessages?: HostMessage[];
+    webkit?: { messageHandlers?: { cognifyCanvas?: { postMessage: (message: unknown) => void } } };
+    cognifyCanvasMessages?: HostMessage[];
   }
 }
 
 export function postToHost(message: HostMessage): void {
-  const handler = window.webkit?.messageHandlers?.curzorCanvas;
+  const handler = window.webkit?.messageHandlers?.cognifyCanvas;
   if (handler) {
     // Excalidraw's elements are plain objects, but strip anything a
     // structured clone can't carry (functions, DOM references).
     handler.postMessage(JSON.parse(JSON.stringify(message)));
   } else {
-    (window.curzorCanvasMessages ??= []).push(message);
+    (window.cognifyCanvasMessages ??= []).push(message);
   }
 }

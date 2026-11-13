@@ -2,5 +2,5 @@ node_modules/
 dist/
 # Builders' private builds (npx tsc -p . --outDir .build-<name>)
 .build-*/
-# Built helpers (npm run build:tools): curzor-pdf
+# Built helpers (npm run build:tools): cognify-pdf
 bin/

@@ -1,0 +1,98 @@
+//
+//  CognifyApp.swift
+//  Cognify
+//
+//  Entry point. Cognify is a menu bar app (LSUIElement): no Dock icon until
+//  the Cognify window or Settings is open. Everything is created by the app
+//  delegate: the central CompanionCoordinator, the island, the cursor
+//  overlay, the two windows, the floating guide, and the menu bar icon.
+//
+
+import AppKit
+import SwiftUI
+
+@main
+struct CognifyApp: App {
+    @NSApplicationDelegateAdaptor(CognifyAppDelegate.self) private var cognifyAppDelegate
+
+    var body: some Scene {
+        // SwiftUI requires at least one scene; an empty Settings scene adds
+        // no window and nothing to the Dock.
+        Settings {
+            EmptyView()
+        }
+        // The menu bar shown while a window is open. Settings is our own
+        // window, so its menu item is replaced.
+        .commands {
+            CommandGroup(replacing: .appSettings) {
+                Button("Settings…") { cognifyAppDelegate.showSettings() }
+                    .keyboardShortcut(",")
+            }
+            CommandGroup(replacing: .newItem) {
+                Button("New Chat") { cognifyAppDelegate.createNewChat() }
+                    .keyboardShortcut("n")
+            }
+        }
+    }
+}
+
+@MainActor
+final class CognifyAppDelegate: NSObject, NSApplicationDelegate {
+    private let companionCoordinator = CompanionCoordinator()
+    private var statusItemController: StatusItemController?
+    private var cursorOverlayController: CursorOverlayController?
+    private var companionIslandController: CompanionIslandController?
+    private var settingsWindowController: SettingsWindowController?
+    private var fullAppWindowController: FullAppWindowController?
+    private var floatingGuidePanelController: FloatingGuidePanelController?
+    private var liveCanvasOverlayController: LiveCanvasOverlayController?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        cursorOverlayController = CursorOverlayController(companionCoordinator: companionCoordinator)
+        cursorOverlayController?.start()
+        settingsWindowController = SettingsWindowController(companionCoordinator: companionCoordinator)
+        fullAppWindowController = FullAppWindowController(
+            companionCoordinator: companionCoordinator,
+            onOpenSettings: { [weak self] in self?.showSettings() }
+        )
+        companionIslandController = CompanionIslandController(
+            companionCoordinator: companionCoordinator,
+            onOpenSettings: { [weak self] in self?.showSettings() },
+            onOpenFullApp: { [weak self] islandFrame in self?.showFullApp(growingFrom: islandFrame) }
+        )
+        companionIslandController?.start()
+        floatingGuidePanelController = FloatingGuidePanelController(companionCoordinator: companionCoordinator)
+        floatingGuidePanelController?.start()
+        let liveCanvasOverlayController = LiveCanvasOverlayController(canvasSession: companionCoordinator.canvasSession)
+        liveCanvasOverlayController.start()
+        companionCoordinator.liveCanvasWindowNumbers = { [weak liveCanvasOverlayController] in liveCanvasOverlayController?.canvasWindowNumbers ?? [] }
+        self.liveCanvasOverlayController = liveCanvasOverlayController
+        statusItemController = StatusItemController(
+            onOpenFullApp: { [weak self] in self?.showFullApp() },
+            onOpenSettings: { [weak self] in self?.showSettings() }
+        )
+        companionCoordinator.start()
+
+        // First launch (or a permission was revoked): open Settings, whose
+        // Permissions section shows what still needs granting.
+        if !companionCoordinator.allPermissionsGranted {
+            showSettings()
+        }
+    }
+
+    func showSettings() { settingsWindowController?.show() }
+    func showFullApp(growingFrom sourceFrame: CGRect? = nil) { fullAppWindowController?.show(growingFrom: sourceFrame) }
+    func createNewChat() { Task { await companionCoordinator.createNewChat() } }
+
+    /// Clicking the Dock icon with no window open brings the Cognify window back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { showFullApp() }
+        return true
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        companionCoordinator.stop()
+        companionIslandController?.stop()
+        cursorOverlayController?.stop()
+    }
+}

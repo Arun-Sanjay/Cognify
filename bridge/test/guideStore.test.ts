@@ -9,7 +9,7 @@ import { parseGuideMarker } from "../src/guideMarkers.js";
 import { GuideStore } from "../src/guideStore.js";
 
 async function makeStore(): Promise<{ store: GuideStore; sessionId: string }> {
-  const chatFolderPath = await fs.mkdtemp(path.join(os.tmpdir(), "curzor-guide-test-"));
+  const chatFolderPath = await fs.mkdtemp(path.join(os.tmpdir(), "cognify-guide-test-"));
   return { store: new GuideStore(async () => chatFolderPath), sessionId: "test-session" };
 }
 

@@ -2,7 +2,7 @@
 //
 // Layout:
 //   <chatsRootDirectory>/<folder>/            one folder per chat; the user may rename it
-//     .curzor-chat.json                       identity file (backup record of the real IDs)
+//     .cognify-chat.json                       identity file (backup record of the real IDs)
 //     messages.jsonl                          the app's own message log, one record per line
 //     transcript-backup.jsonl                 copy of Claude Code's transcript, refreshed after every turn
 //   <projectsRootDirectory>/<project>/chats/<folder>/   a project's chats (Phase 6), same layout
@@ -28,7 +28,7 @@ import {
 import type { ChatMessageRecord, ChatSummary } from "./protocol.js";
 import { findLatestScreenshotImagePath } from "./screenshotStore.js";
 
-const identityFileName = ".curzor-chat.json";
+const identityFileName = ".cognify-chat.json";
 const messagesFileName = "messages.jsonl";
 export const transcriptBackupFileName = "transcript-backup.jsonl";
 
@@ -275,7 +275,7 @@ export class ChatStore {
   async deleteChat(sessionId: string): Promise<void> {
     const folderPath = await this.resolveChatFolderPath(sessionId);
     const indexEntry = this.chatIndex.chatsBySessionId[sessionId];
-    const trashFolderName = `${(await this.makeChatSummary(indexEntry)).displayTitle} (Curzor chat)`;
+    const trashFolderName = `${(await this.makeChatSummary(indexEntry)).displayTitle} (Cognify chat)`;
     const trashedFolderPath = await findUnusedPath(trashDirectory, makeSafeFolderName(trashFolderName) || sessionId);
     await fs.rename(folderPath, trashedFolderPath);
     delete this.chatIndex.chatsBySessionId[sessionId];
@@ -564,7 +564,7 @@ export async function findUnusedPath(directory: string, name: string): Promise<s
 
 /**
  * Renames the folder into place. Both ends are normally on one volume
- * (~/Documents/Curzor), but a projects root on another disk (an override)
+ * (~/Documents/Cognify), but a projects root on another disk (an override)
  * needs a copy and delete instead.
  */
 async function moveFolder(sourceFolderPath: string, destinationFolderPath: string): Promise<void> {

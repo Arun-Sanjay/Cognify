@@ -1,15 +1,15 @@
-# XcodeGen spec for Curzor. Regenerate the Xcode project after editing this
+# XcodeGen spec for Cognify. Regenerate the Xcode project after editing this
 # file (or adding/removing Swift files):  xcodegen generate
-name: Curzor
+name: Cognify
 
 options:
   bundleIdPrefix: com.arunsanjay
   deploymentTarget:
-    macOS: "14.2"
+    macOS: "27.0"
 
 settings:
   base:
-    MACOSX_DEPLOYMENT_TARGET: "14.2"
+    MACOSX_DEPLOYMENT_TARGET: "27.0"
     SWIFT_VERSION: "5.0"
     # Every type is main-actor isolated unless marked otherwise; audio and
     # websocket code that runs off the main thread is explicitly `nonisolated`.
@@ -28,42 +28,42 @@ packages:
     from: 0.9.0
 
 targets:
-  Curzor:
+  Cognify:
     type: application
     platform: macOS
     sources:
-      - path: Curzor
+      - path: Cognify
     dependencies:
       - package: swift-markdown
         product: Markdown
     info:
-      path: Curzor/Info.plist
+      path: Cognify/Info.plist
       properties:
-        CFBundleName: Curzor
-        CFBundleDisplayName: Curzor
+        CFBundleName: Cognify
+        CFBundleDisplayName: Cognify
         CFBundleShortVersionString: "0.1.0"
         CFBundleVersion: "1"
-        LSMinimumSystemVersion: "14.2"
-        # Menu bar app: no Dock icon except while the Curzor window or
+        LSMinimumSystemVersion: "27.0"
+        # Menu bar app: no Dock icon except while the Cognify window or
         # Settings is open (the activation policy switches to .regular then).
         LSUIElement: true
-        NSMicrophoneUsageDescription: Curzor listens while you hold Control+Option so you can talk to it.
-        NSScreenCaptureUsageDescription: Curzor looks at your screen when you ask it to, so it can help with what you're doing.
+        NSMicrophoneUsageDescription: "Cognify listens while you hold the fn (🌐) key, or the talk key you picked in Settings, so you can talk to it."
+        NSScreenCaptureUsageDescription: Cognify looks at your screen when you ask it to, so it can help with what you're doing.
         # A Quick Step Guide step being dragged to a new place (GuideStepDragItem).
         UTExportedTypeDeclarations:
-          - UTTypeIdentifier: com.arunsanjay.curzor.guide-step
-            UTTypeDescription: Curzor guide step
+          - UTTypeIdentifier: com.arunsanjay.cognify.guide-step
+            UTTypeDescription: Cognify guide step
             UTTypeConformsTo: [public.data]
     entitlements:
-      path: Curzor/Curzor.entitlements
+      path: Cognify/Cognify.entitlements
       properties:
-        # Not sandboxed: Curzor launches the Node bridge and reads/writes ~/Documents/Curzor.
+        # Not sandboxed: Cognify launches the Node bridge and reads/writes ~/Documents/Cognify.
         com.apple.security.app-sandbox: false
         com.apple.security.device.audio-input: true
     settings:
       base:
-        PRODUCT_NAME: Curzor
-        PRODUCT_BUNDLE_IDENTIFIER: com.arunsanjay.curzor
+        PRODUCT_NAME: Cognify
+        PRODUCT_BUNDLE_IDENTIFIER: com.arunsanjay.cognify
         # Rendered by tools/make_app_icon.swift (Pro Black).
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_IDENTITY: Apple Development

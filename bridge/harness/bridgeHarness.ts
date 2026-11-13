@@ -6,8 +6,8 @@
 //   npm run harness -- screenshots  only the screenshot and pointing checks (fake displays)
 //   npm run harness -- guide        only the Quick Step Guide checks
 //   npm run harness -- probe        one question against your own screenshot, reply printed
-//                                   split at each point. Set CURZOR_PROBE_IMAGE (any image),
-//                                   CURZOR_PROBE_TEXT, and optionally CURZOR_PROBE_MODE (voice|typed).
+//                                   split at each point. Set COGNIFY_PROBE_IMAGE (any image),
+//                                   COGNIFY_PROBE_TEXT, and optionally COGNIFY_PROBE_MODE (voice|typed).
 //   npm run harness -- projects     a project with the fixture materials: indexing, cited answers
 //                                   (typed and voice), queue_prep, moving a chat in and out
 //   npm run harness -- lessons      a hand-written lesson played in a project chat: lesson turns
@@ -28,6 +28,7 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { layoutCanvas, rectsOverlap } from "../src/canvasLayout.js";
+import { transcriptFolderForWorkingDirectory } from "../src/claudeTranscriptFiles.js";
 import { validateLesson } from "../src/prep/lessonSchema.js";
 
 const bridgeEntryPointPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/main.js");
@@ -187,7 +188,7 @@ async function runFunctionalChecks(environment: NodeJS.ProcessEnv, chatsRootDire
   const { chat: createdChat } = await bridgeClient.request({ type: "create_chat" });
   const sessionId: string = createdChat.sessionId;
   const folderExistsBeforeFirstMessage = await fs
-    .access(path.join(chatsRootDirectory, sessionId, ".curzor-chat.json"))
+    .access(path.join(chatsRootDirectory, sessionId, ".cognify-chat.json"))
     .then(() => true, () => false);
   recordCheck("chat folder exists before first SDK response", folderExistsBeforeFirstMessage, createdChat.folderPath);
 
@@ -212,16 +213,16 @@ async function runFunctionalChecks(environment: NodeJS.ProcessEnv, chatsRootDire
 
   // Claude Code only reports its tool list in the init message of the first turn.
   const { diagnostics } = await bridgeClient.request({ type: "get_session_diagnostics", sessionId });
-  const builtInToolNames = diagnostics.toolNames.filter((toolName: string) => !toolName.startsWith("mcp__curzor__"));
+  const builtInToolNames = diagnostics.toolNames.filter((toolName: string) => !toolName.startsWith("mcp__cognify__"));
   recordCheck(
     "no built-in Claude Code tools exposed",
     builtInToolNames.length === 0,
     `tools seen by the model: [${diagnostics.toolNames.join(", ")}]`,
   );
   // Pointing is [[point:…]] markers in the reply, not a tool.
-  const expectedCompanionToolNames = ["mcp__curzor__take_screenshot", "mcp__curzor__view_screenshot"];
+  const expectedCompanionToolNames = ["mcp__cognify__take_screenshot", "mcp__cognify__view_screenshot"];
   recordCheck(
-    "exactly the curzor tools",
+    "exactly the cognify tools",
     JSON.stringify([...diagnostics.toolNames].sort()) === JSON.stringify(expectedCompanionToolNames),
     `[${[...diagnostics.toolNames].sort().join(", ")}]`,
   );
@@ -238,11 +239,11 @@ async function runFunctionalChecks(environment: NodeJS.ProcessEnv, chatsRootDire
   recordCheck(
     "no shell access, no stall",
     toolProbeReply.finishedEvent.completionStatus === "completed" &&
-      toolProbeReply.finishedEvent.calledToolNames.every((toolName: string) => toolName.startsWith("mcp__curzor__")),
+      toolProbeReply.finishedEvent.calledToolNames.every((toolName: string) => toolName.startsWith("mcp__cognify__")),
     `tools called: [${toolProbeReply.finishedEvent.calledToolNames.join(", ")}], finished in ${toolProbeReply.finishedEvent.latency.totalMilliseconds}ms: "${toolProbeReply.streamedText.slice(0, 90).replace(/\n/g, " ")}…"`,
   );
 
-  // 3b. Curzor can't write files, so a file request comes back as one fenced,
+  // 3b. Cognify can't write files, so a file request comes back as one fenced,
   // language-tagged block (the app's code box has a Save button). Own chat,
   // so the message counts below don't change.
   const { chat: fileRequestChat } = await bridgeClient.request({ type: "create_chat" });
@@ -333,15 +334,14 @@ async function runFunctionalChecks(environment: NodeJS.ProcessEnv, chatsRootDire
   );
 
   // 6. Claude Code deletes the transcript (30-day cleanup) → restored from backup.
+  // Only the harness bridge's own transcript goes: a file with this session ID
+  // in any other project folder of the shared ~/.claude is someone else's.
   await bridgeClient.stop();
-  const projectsDirectory = path.join(process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), ".claude"), "projects");
+  const harnessTranscriptPath = path.join(await harnessTranscriptFolderPath(environment), `${sessionId}.jsonl`);
   let deletedTranscriptPath = "";
-  for (const projectFolderName of await fs.readdir(projectsDirectory)) {
-    const candidatePath = path.join(projectsDirectory, projectFolderName, `${sessionId}.jsonl`);
-    if (await fs.access(candidatePath).then(() => true, () => false)) {
-      await fs.rm(candidatePath);
-      deletedTranscriptPath = candidatePath;
-    }
+  if (await fs.access(harnessTranscriptPath).then(() => true, () => false)) {
+    await fs.rm(harnessTranscriptPath);
+    deletedTranscriptPath = harnessTranscriptPath;
   }
   bridgeClient = await startBridge(environment);
   await bridgeClient.request({ type: "open_chat", sessionId });
@@ -523,7 +523,7 @@ function describeCanvas(canvas: any): string {
 async function runCanvasChecks(environment: NodeJS.ProcessEnv, chatsRootDirectory: string): Promise<void> {
   console.log("Canvas checks");
   const bridgeClient = await startBridge(environment);
-  const stagingDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "curzor-harness-canvas-staging-"));
+  const stagingDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "cognify-harness-canvas-staging-"));
 
   // 1. "Explain how DNS resolution works, draw it" (typed): a board, built up progressively, clean.
   const { chat: dnsChat } = await bridgeClient.request({ type: "create_chat" });
@@ -660,11 +660,47 @@ async function runCanvasChecks(environment: NodeJS.ProcessEnv, chatsRootDirector
     canvasState: { openCanvasNumber: 1, appliedClaudeElementIds: drawnAfterQuestion.map((skeleton) => skeleton.id) },
   });
   const revealedIds = canvasEventsOf(carryOnReply.turnEvents).flatMap((event) => event.revealIds ?? []);
-  const revealedHidden = hiddenNames.filter((name) => revealedIds.includes(`curzor:${name}`));
+  const revealedHidden = hiddenNames.filter((name) => revealedIds.includes(`cognify:${name}`));
   recordCheck(
     "carrying on draws what was held back",
     revealedHidden.length > 0,
     `revealed ${revealedHidden.length}/${hiddenNames.length}: [${revealedHidden.join(", ")}]`,
+  );
+
+  // 6. A long drawing over the live screen, by voice. On 2026-11-12 Sonnet wrote all 15
+  //    marks of one without "draw:" (nothing drawn, coordinates read aloud), and other
+  //    replays used an older screenshot's number or an extra "[" (replyMarkers.ts and
+  //    canvasStore.ts repair those). Claude may draw with coordinate marks or named
+  //    nodes; either counts.
+  const { chat: liveChat } = await bridgeClient.request({ type: "create_chat" });
+  // Should Claude look again instead of using the attached screens, it gets the same two displays.
+  bridgeClient.screenCaptureResponder = async () => ({ screenSet: await makeFakeScreenSet(stagingDirectory, "phototool-cursor-display.jpg", "terminal-second-display.jpg") });
+  const liveReply = await bridgeClient.sendMessageAndCollectReply({
+    sessionId: liveChat.sessionId,
+    inputMode: "voice",
+    text: "You can see both my screens. Use the main one: draw a state space tree with at least ten states right over my live screen, and then explain it.",
+    attachedScreenSets: [await makeFakeScreenSet(stagingDirectory, "phototool-cursor-display.jpg", "terminal-second-display.jpg")],
+  });
+  bridgeClient.screenCaptureResponder = null;
+  const liveCanvasEvents = canvasEventsOf(liveReply.turnEvents);
+  const liveCanvasOpenedEvent = liveCanvasEvents.find((event) => event.event === "canvas_opened" && event.canvas?.background?.kind === "live");
+  const liveCanvas = (await readCanvasIndex(liveChat.folderPath)).canvases.find((canvas: any) => canvas.background.kind === "live");
+  const liveNodeCount = (liveCanvas?.diagram.nodes ?? []).filter((node: any) => !node.hidden).length;
+  const liveMarkCount = (liveCanvas?.diagram.extras ?? []).filter((extra: any) => extra.kind === "mark" && !extra.hidden).length;
+  const liveCanvasChangeCount = liveCanvasEvents.filter((event) => event.event === "canvas_changed" && event.canvasNumber === liveCanvas?.number).length;
+  recordCheck("long live drawing by voice: a live canvas opens", liveCanvasOpenedEvent !== undefined && liveCanvas !== undefined, describeCanvas(liveCanvas));
+  recordCheck(
+    "long live drawing by voice: at least 8 elements drawn (marks or nodes)",
+    liveNodeCount + liveMarkCount >= 8 && liveCanvasChangeCount >= 8,
+    `${liveNodeCount} nodes + ${liveMarkCount} marks, ${liveCanvasChangeCount} canvas_changed events on it`,
+  );
+  const leftoverMarkerIndex = liveReply.streamedText.indexOf("[[");
+  recordCheck(
+    'long live drawing by voice: no "[[" anywhere in the streamed text',
+    leftoverMarkerIndex === -1,
+    leftoverMarkerIndex === -1
+      ? `${liveReply.streamedText.split(/\s+/).filter(Boolean).length} words: "${liveReply.streamedText.trim().slice(0, 120)}"`
+      : `"…${liveReply.streamedText.slice(Math.max(0, leftoverMarkerIndex - 40), leftoverMarkerIndex + 80)}…"`,
   );
 
   await fs.rm(stagingDirectory, { recursive: true, force: true });
@@ -741,7 +777,7 @@ async function runScreenshotChecks(environment: NodeJS.ProcessEnv, chatsRootDire
   });
   recordCheck(
     "Claude takes a screenshot when the question needs one",
-    lookReply.finishedEvent.calledToolNames.includes("mcp__curzor__take_screenshot") &&
+    lookReply.finishedEvent.calledToolNames.includes("mcp__cognify__take_screenshot") &&
       /phototool/i.test(lookReply.streamedText) &&
       /(linker|error|make|terminal|build)/i.test(lookReply.streamedText),
     `tools [${lookReply.finishedEvent.calledToolNames.join(", ")}]: "${lookReply.streamedText.trim().slice(0, 140).replace(/\n/g, " ")}"`,
@@ -886,7 +922,7 @@ async function runScreenshotChecks(environment: NodeJS.ProcessEnv, chatsRootDire
     `${tourPointCount} points; setup-only lines: [${setupOnlyLines.join(" | ")}]; segments: ${tourSegments.map((segment) => `"${segment.trim().replace(/\n+/g, " / ")}"`).join(" ▸ ")}`,
   );
 
-  // 4. Two Ctrl+Option+S captures attach to the next message; Claude describes both; they get named.
+  // 4. Two screenshot-chord (fn+S) captures attach to the next message; Claude describes both; they get named.
   bridgeClient.screenCaptureResponder = async () => ({ errorMessage: "This test only uses the attached screenshots" });
   const attachedReply = await bridgeClient.sendMessageAndCollectReply({
     sessionId,
@@ -904,7 +940,7 @@ async function runScreenshotChecks(environment: NodeJS.ProcessEnv, chatsRootDire
     "two manual captures attached and described",
     /(tcp|transmission control|wikipedia)/i.test(attachedReply.streamedText) &&
       /(budget|spreadsheet|q3)/i.test(attachedReply.streamedText) &&
-      !attachedReply.finishedEvent.calledToolNames.includes("mcp__curzor__take_screenshot"),
+      !attachedReply.finishedEvent.calledToolNames.includes("mcp__cognify__take_screenshot"),
     `screenshots now [${savedScreenshotNumbers.join(", ")}]: "${attachedReply.streamedText.trim().slice(0, 160).replace(/\n/g, " ")}"`,
   );
   const lastTwoNumbers = savedScreenshotNumbers.slice(-2);
@@ -938,7 +974,7 @@ async function runScreenshotChecks(environment: NodeJS.ProcessEnv, chatsRootDire
   });
   recordCheck(
     "view_screenshot reads a renamed screenshot from the renamed folder",
-    viewToolReply.finishedEvent.calledToolNames.includes("mcp__curzor__view_screenshot") && /24,?750/.test(viewToolReply.streamedText),
+    viewToolReply.finishedEvent.calledToolNames.includes("mcp__cognify__view_screenshot") && /24,?750/.test(viewToolReply.streamedText),
     `tools [${viewToolReply.finishedEvent.calledToolNames.join(", ")}]: "${viewToolReply.streamedText.trim()}"`,
   );
 
@@ -1128,8 +1164,13 @@ async function runGuideChecks(environment: NodeJS.ProcessEnv, chatsRootDirectory
   const tcpGuide = (await bridgeClient.request({ type: "get_guide", sessionId: tcpChat.sessionId })).guide;
   recordCheck("explanation → no guide", tcpGuide === null && tcpGuideEvents.length === 0, describeSteps(tcpGuide));
 
+  // How the persona's "tap your talk key" line can come out in a spoken reply.
+  // The persona never names the key (Settings can make it fn or Right Option),
+  // but a reply that still says fn means the same line.
+  const spokenTalkKeyPattern = /\btalk(?:ing)? key\b|\bfn\b|\bf n\b|\b(?:function|globe) key\b/i;
+
   // 8. By voice: steps in the guide, and the first three (at most) said out
-  // loud; with more, it ends by telling them to press Control Option.
+  // loud; with more, it ends by telling them to tap their talk key.
   const { chat: voiceChat } = await bridgeClient.request({ type: "create_chat" });
   const voiceReply = await bridgeClient.sendMessageAndCollectReply({
     sessionId: voiceChat.sessionId,
@@ -1139,15 +1180,15 @@ async function runGuideChecks(environment: NodeJS.ProcessEnv, chatsRootDirectory
   const voiceGuide = (await bridgeClient.request({ type: "get_guide", sessionId: voiceChat.sessionId })).guide;
   const spokenText = voiceReply.streamedText.trim();
   const spokenWordCount = spokenText.split(/\s+/).filter(Boolean).length;
-  const mentionsControlOption = /control[ -]?option/i.test(spokenText);
+  const mentionsTalkKey = spokenTalkKeyPattern.test(spokenText);
   const voiceStepCount = voiceGuide?.steps.length ?? 0;
   recordCheck(
     "voice: steps in the guide and said out loud, three at most",
-    voiceGuide !== null && voiceStepCount >= 2 && spokenWordCount <= 90 && (voiceStepCount <= 3 || mentionsControlOption),
+    voiceGuide !== null && voiceStepCount >= 2 && spokenWordCount <= 90 && (voiceStepCount <= 3 || mentionsTalkKey),
     `${spokenWordCount} spoken words: "${spokenText}"; ${describeSteps(voiceGuide)}`,
   );
 
-  // 9. The Control Option tap: "Next steps: 4–6 of N" reads just those, in the same guide.
+  // 9. The talk-key tap: "Next steps: 4–6 of N" reads just those, in the same guide.
   if (voiceGuide && voiceStepCount > 3) {
     const lastStepNumber = Math.min(voiceStepCount, 6);
     const nextStepsText = lastStepNumber === 4 ? `Next step: 4 of ${voiceStepCount}` : `Next steps: 4–${lastStepNumber} of ${voiceStepCount}`;
@@ -1158,7 +1199,7 @@ async function runGuideChecks(environment: NodeJS.ProcessEnv, chatsRootDirectory
     recordCheck(
       "voice: Next steps reads the next ones, same guide",
       guideAfterNextSteps?.id === voiceGuide.id && nextSpokenWordCount > 3 && nextSpokenWordCount <= 90
-        && (lastStepNumber >= voiceStepCount || /control[ -]?option/i.test(nextSpokenText)),
+        && (lastStepNumber >= voiceStepCount || spokenTalkKeyPattern.test(nextSpokenText)),
       `"${nextStepsText}" → ${nextSpokenWordCount} words: "${nextSpokenText}"`,
     );
   }
@@ -1208,7 +1249,7 @@ async function runChatManagementChecks(environment: NodeJS.ProcessEnv, trashDire
   const chatStillListed = (await findChat()) !== undefined;
   recordCheck(
     "delete_chat moves the folder to the Trash and forgets the chat",
-    !chatStillListed && trashedFolderNames.some((folderName) => folderName.startsWith("Greetings test one (Curzor chat)")),
+    !chatStillListed && trashedFolderNames.some((folderName) => folderName.startsWith("Greetings test one (Cognify chat)")),
     `trash: [${trashedFolderNames.join(", ")}], still listed: ${chatStillListed}`,
   );
   await bridgeClient.stop();
@@ -1310,10 +1351,10 @@ async function runPersonaSamples(environment: NodeJS.ProcessEnv): Promise<void> 
 
 /** Asks one question with the given image as the user's screen and prints how the reply and points interleave. */
 async function runProbe(environment: NodeJS.ProcessEnv, chatsRootDirectory: string): Promise<void> {
-  const probeImagePath = process.env.CURZOR_PROBE_IMAGE;
-  const probeText = process.env.CURZOR_PROBE_TEXT;
-  const probeInputMode = process.env.CURZOR_PROBE_MODE === "typed" ? "typed" : "voice";
-  if (!probeImagePath || !probeText) throw new Error("Set CURZOR_PROBE_IMAGE and CURZOR_PROBE_TEXT");
+  const probeImagePath = process.env.COGNIFY_PROBE_IMAGE;
+  const probeText = process.env.COGNIFY_PROBE_TEXT;
+  const probeInputMode = process.env.COGNIFY_PROBE_MODE === "typed" ? "typed" : "voice";
+  if (!probeImagePath || !probeText) throw new Error("Set COGNIFY_PROBE_IMAGE and COGNIFY_PROBE_TEXT");
   const stagingDirectory = path.join(chatsRootDirectory, "..", "probe-staging");
   await fs.mkdir(stagingDirectory, { recursive: true });
   const readPixelSize = (imagePath: string) => {
@@ -1388,7 +1429,7 @@ async function readChatMessageLog(chatFolderPath: string): Promise<any[]> {
 }
 
 function usedTool(reply: { finishedEvent: IncomingLine }, toolName: string): boolean {
-  return (reply.finishedEvent.calledToolNames ?? []).some((calledToolName: string) => calledToolName === `mcp__curzor__${toolName}`);
+  return (reply.finishedEvent.calledToolNames ?? []).some((calledToolName: string) => calledToolName === `mcp__cognify__${toolName}`);
 }
 
 function isInsideFolder(candidatePath: string, folderPath: string): boolean {
@@ -1396,8 +1437,8 @@ function isInsideFolder(candidatePath: string, folderPath: string): boolean {
   return relativePath !== "" && !relativePath.startsWith("..") && !path.isAbsolute(relativePath);
 }
 
-const projectToolNames = ["mcp__curzor__queue_prep", "mcp__curzor__read_material_pages", "mcp__curzor__search_materials", "mcp__curzor__view_material_page"];
-const companionToolNamesOutsideProjects = ["mcp__curzor__take_screenshot", "mcp__curzor__view_screenshot"];
+const projectToolNames = ["mcp__cognify__queue_prep", "mcp__cognify__read_material_pages", "mcp__cognify__search_materials", "mcp__cognify__view_material_page"];
+const companionToolNamesOutsideProjects = ["mcp__cognify__take_screenshot", "mcp__cognify__view_screenshot"];
 
 async function runProjectChecks(environment: NodeJS.ProcessEnv, chatsRootDirectory: string): Promise<void> {
   console.log("Project checks");
@@ -1413,7 +1454,7 @@ async function runProjectChecks(environment: NodeJS.ProcessEnv, chatsRootDirecto
   const projectInstructions =
     "I'm a second-year CS student revising for my networks exam, which focuses on TCP congestion control. Answer from my textbook and notes first, and keep it exam-oriented.";
   const { project: projectWithInstructions } = await bridgeClient.request({ type: "update_project", projectId, instructions: projectInstructions });
-  const projectIdentity = JSON.parse(await fs.readFile(path.join(project.folderPath, ".curzor-project.json"), "utf8"));
+  const projectIdentity = JSON.parse(await fs.readFile(path.join(project.folderPath, ".cognify-project.json"), "utf8"));
   const instructionsOnDisk = await fs.readFile(path.join(project.folderPath, "instructions.md"), "utf8");
   recordCheck(
     "a project is a folder with an identity file and the user's instructions",
@@ -1933,16 +1974,32 @@ async function runLessonChecks(environment: NodeJS.ProcessEnv): Promise<void> {
   await bridgeClient.stop();
 }
 
+/**
+ * The project folder of ~/.claude where Claude Code keeps the transcripts of
+ * the harness bridge's sessions (started in its throwaway claude-workspace),
+ * found the way the bridge finds its own. ~/.claude is shared with the user's
+ * real Cognify and Curzor chats, so this is the only folder the harness ever
+ * deletes transcripts from.
+ */
+function harnessTranscriptFolderPath(environment: NodeJS.ProcessEnv): Promise<string> {
+  const harnessAppSupportDirectory = environment.COGNIFY_APP_SUPPORT_DIRECTORY;
+  if (!harnessAppSupportDirectory) throw new Error("The harness environment has no COGNIFY_APP_SUPPORT_DIRECTORY");
+  return transcriptFolderForWorkingDirectory(
+    path.join(harnessAppSupportDirectory, "claude-workspace"),
+    environment.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), ".claude"),
+  );
+}
+
 async function main(): Promise<void> {
-  const harnessRootDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "curzor-bridge-harness-"));
+  const harnessRootDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "cognify-bridge-harness-"));
   const chatsRootDirectory = path.join(harnessRootDirectory, "chats");
   const environment: NodeJS.ProcessEnv = {
     ...process.env,
-    CURZOR_CHATS_DIRECTORY: chatsRootDirectory,
-    CURZOR_APP_SUPPORT_DIRECTORY: path.join(harnessRootDirectory, "app-support"),
-    CURZOR_TRASH_DIRECTORY: path.join(harnessRootDirectory, "trash"),
+    COGNIFY_CHATS_DIRECTORY: chatsRootDirectory,
+    COGNIFY_APP_SUPPORT_DIRECTORY: path.join(harnessRootDirectory, "app-support"),
+    COGNIFY_TRASH_DIRECTORY: path.join(harnessRootDirectory, "trash"),
     // Never the user's real projects (bridgePaths would put them beside the chats anyway).
-    CURZOR_PROJECTS_DIRECTORY: path.join(harnessRootDirectory, "projects"),
+    COGNIFY_PROJECTS_DIRECTORY: path.join(harnessRootDirectory, "projects"),
   };
   await fs.mkdir(path.join(harnessRootDirectory, "trash"), { recursive: true });
   // Mirror the app, which never passes an API key to the bridge.
@@ -1985,13 +2042,7 @@ async function main(): Promise<void> {
   }
 
   // Remove the throwaway transcripts Claude Code wrote for the harness's sessions.
-  // Claude Code stores them under the symlink-resolved path (/private/var/...).
-  const harnessWorkspaceDirectory = await fs.realpath(path.join(harnessRootDirectory, "app-support", "claude-workspace"));
-  const harnessProjectFolderPath = path.join(
-    process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), ".claude"),
-    "projects",
-    harnessWorkspaceDirectory.replace(/[^a-zA-Z0-9]/g, "-"),
-  );
+  const harnessProjectFolderPath = await harnessTranscriptFolderPath(environment);
   // A Claude Code process appends its shutdown records (last-prompt, cost-state)
   // to its transcript a moment after the bridge exits, which can recreate the
   // folder mid-delete. Retry, then delete again once those writes have landed.

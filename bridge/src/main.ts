@@ -1,4 +1,4 @@
-// Entry point for the Curzor bridge process.
+// Entry point for the Cognify bridge process.
 //
 // The Swift app launches this once (`node dist/src/main.js`) and keeps it
 // running for the app's lifetime. It reads newline-delimited JSON commands
@@ -608,7 +608,7 @@ class BridgeController {
       sessionId,
       modelAlias,
       startMode: transcriptAvailability === "no_transcript_exists" ? "create_with_preassigned_id" : "resume_existing",
-      mcpServers: { curzor: createCompanionToolServer(this.makeToolContext(sessionId, sessionContext.projectId)) },
+      mcpServers: { cognify: createCompanionToolServer(this.makeToolContext(sessionId, sessionContext.projectId)) },
       systemPrompt: sessionContext.systemPrompt,
     });
     this.activeChatSession = chatSession;
@@ -1138,7 +1138,7 @@ class BridgeController {
 
   // MARK: Screenshots
 
-  /** What the curzor tools need, bound to one chat (and its project, for the materials tools and queue_prep). */
+  /** What the cognify tools need, bound to one chat (and its project, for the materials tools and queue_prep). */
   private makeToolContext(sessionId: string, projectId: string | null): CompanionToolContext {
     return {
       sessionId,
@@ -1374,7 +1374,7 @@ class BridgeController {
     return screenshot;
   }
 
-  /** Ctrl+Option+S captures. One that can't be saved is skipped rather than blocking the message. */
+  /** Screenshot-chord captures (fn+S, or Right Option+S). One that can't be saved is skipped rather than blocking the message. */
   private async saveAttachedScreenSets(sessionId: string, attachedScreenSets: CapturedScreenSet[]): Promise<StoredScreenshot[]> {
     const savedScreenshots: StoredScreenshot[] = [];
     for (const attachedScreenSet of attachedScreenSets) {
@@ -1477,7 +1477,7 @@ class BridgeController {
       { type: "text", text: markedMessageText },
       {
         type: "text",
-        text: `(The user attached screenshot${attachedScreenshots.length === 1 ? "" : "s"} ${attachedNumbers} with Ctrl+Option+S, taken just before this message.)`,
+        text: `(The user attached screenshot${attachedScreenshots.length === 1 ? "" : "s"} ${attachedNumbers} with their screenshot shortcut, taken just before this message.)`,
       },
     ];
     for (const attachedScreenshot of attachedScreenshots) {

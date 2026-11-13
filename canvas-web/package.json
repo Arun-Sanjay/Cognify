@@ -1,8 +1,8 @@
 {
-  "name": "curzor-canvas-web",
+  "name": "cognify-canvas-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Curzor's drawing canvas: Excalidraw in a web view, driven by the Swift app (Phase 5).",
+  "description": "Cognify's drawing canvas: Excalidraw in a web view, driven by the Swift app (Phase 5).",
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit -p . && vite build",

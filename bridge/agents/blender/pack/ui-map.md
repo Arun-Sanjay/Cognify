@@ -4,7 +4,7 @@ Checked against the installed Blender 5.2.3 (its bundled UI scripts and RNA) and
 
 ## Pointing in Blender: read first
 
-- **Blender draws its whole interface itself on the GPU (Metal).** macOS Accessibility sees the window and little else: no buttons, menus, fields or tabs. This is a long-standing Blender limitation that hasn't been tested live in Curzor yet. Expect the Accessibility finder to miss and rely on screenshot text recognition, then the visual locator.
+- **Blender draws its whole interface itself on the GPU (Metal).** macOS Accessibility sees the window and little else: no buttons, menus, fields or tabs. This is a long-standing Blender limitation that hasn't been tested live in Cognify yet. Expect the Accessibility finder to miss and rely on screenshot text recognition, then the visual locator.
 - **Blender's menus (File, Edit, Render, Window, Help) are drawn inside the Blender window**, in its Topbar. They're not in the macOS menu bar.
 - **Text to aim at:** menu names, the mode dropdown ("Object Mode"), the transform orientation dropdown ("Global"), workspace tabs, panel headers, field labels, and the viewport's top-left text ("User Perspective", "(1) Collection | Cube").
 - **Icon-only controls have no text**, so recognition finds nothing. These include the Properties tabs, the shading buttons, the overlay, gizmo and X-ray toggles, the snapping magnet, the toolbar tools and the navigation gizmo. Describe them by position and icon, and use the visual locator.

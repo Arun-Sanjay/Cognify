@@ -2,7 +2,7 @@
 // (background indexing, re-indexing, linked folders), BM25 search, reading
 // and rendering pages, and the materials tools Claude uses. Images are
 // "described" by a fake (no Claude calls); PDFs use the built helper
-// (bridge/bin/curzor-pdf, `npm run build:tools`) and pdftotext when present.
+// (bridge/bin/cognify-pdf, `npm run build:tools`) and pdftotext when present.
 //
 // The fixtures are made by test/fixtures/materials/makeMaterialFixtures.mjs.
 
@@ -35,7 +35,7 @@ import { ProjectStore } from "../src/projectStore.js";
 // Two levels up from the compiled test (dist/test or .build-*/test) is bridge/.
 const bridgeDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixturesDirectory = path.join(bridgeDirectory, "test/fixtures/materials");
-const pdfHelperPath = path.join(bridgeDirectory, "bin/curzor-pdf");
+const pdfHelperPath = path.join(bridgeDirectory, "bin/cognify-pdf");
 const isPdfHelperBuilt = await isExecutableFile(pdfHelperPath);
 const isPdftotextInstalled = await isExecutableFile(pdftotextFallbackPath);
 const fixture = (fileName: string) => path.join(fixturesDirectory, fileName);
@@ -61,7 +61,7 @@ async function makeMaterialsSetup(
   testContext: TestContext,
   options: { pdfHelperPath?: string | null; describeImage?: (imagePath: string) => Promise<string> } = {},
 ): Promise<MaterialsTestSetup> {
-  const rootDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "curzor-materials-test-"));
+  const rootDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "cognify-materials-test-"));
   const projectStore = new ProjectStore(path.join(rootDirectory, "projects"));
   const project = await projectStore.createProject("Computer Networks");
   const updates: MaterialsTestSetup["updates"] = [];
@@ -112,7 +112,7 @@ function textOfToolResult(toolResult: { content: Array<{ type: string; text?: st
 
 // MARK: - Extraction
 
-test("PDF: per-page text from the PDFKit helper, labelled with the PDF's own page labels", { skip: !isPdfHelperBuilt && "bin/curzor-pdf isn't built" }, async () => {
+test("PDF: per-page text from the PDFKit helper, labelled with the PDF's own page labels", { skip: !isPdfHelperBuilt && "bin/cognify-pdf isn't built" }, async () => {
   const pages = await extractPdfPages(fixture("congestion-control.pdf"), pdfHelperPath);
   assert.deepEqual(pages.map((page) => [page.number, page.label]), [
     [1, "p. xiii"],
@@ -127,15 +127,15 @@ test("PDF: per-page text from the PDFKit helper, labelled with the PDF's own pag
 });
 
 test("PDF without the helper: pdftotext reads the whole file, split at form feeds, pages \"p. N\"", { skip: !isPdftotextInstalled && "pdftotext isn't installed" }, async () => {
-  for (const missingHelperPath of [null, "/nonexistent/curzor-pdf"]) {
+  for (const missingHelperPath of [null, "/nonexistent/cognify-pdf"]) {
     const pages = await extractPdfPages(fixture("congestion-control.pdf"), missingHelperPath);
     assert.deepEqual(pages.map((page) => page.label), ["p. 1", "p. 2", "p. 3", "p. 4", "p. 5"]);
     assert.match(pages[3].text, /A timeout halves ssthresh/);
   }
 });
 
-test("PDF: a damaged file fails with the helper's own message", { skip: !isPdfHelperBuilt && "bin/curzor-pdf isn't built" }, async (testContext) => {
-  const scratchDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "curzor-broken-pdf-"));
+test("PDF: a damaged file fails with the helper's own message", { skip: !isPdfHelperBuilt && "bin/cognify-pdf isn't built" }, async (testContext) => {
+  const scratchDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "cognify-broken-pdf-"));
   testContext.after(() => fs.rm(scratchDirectory, { recursive: true, force: true }));
   const brokenPdfPath = path.join(scratchDirectory, "broken.pdf");
   await fs.writeFile(brokenPdfPath, "this is not a PDF");
@@ -192,7 +192,7 @@ test("documents: an .rtfd bundle (a folder) is copied whole and indexed; .html i
 });
 
 test("images for Claude: HEIC and images over 2000 px become JPEGs within 2000 px; small PNGs are sent as they are", async (testContext) => {
-  const scratchDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "curzor-images-test-"));
+  const scratchDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "cognify-images-test-"));
   testContext.after(() => fs.rm(scratchDirectory, { recursive: true, force: true }));
   const heicPath = path.join(scratchDirectory, "photo.heic");
   const largePngPath = path.join(scratchDirectory, "large.png");
@@ -381,7 +381,7 @@ test("adding: a taken name gets \" 2\"; unknown formats and folders refuse the c
   assert.match(keynoteMaterial.errorMessage ?? "", /Export it as a PDF and add that/);
 });
 
-test("a file that can't be read is failed, with a message; removing a material deletes its copy and never reuses its ID", { skip: !isPdfHelperBuilt && "bin/curzor-pdf isn't built" }, async (testContext) => {
+test("a file that can't be read is failed, with a message; removing a material deletes its copy and never reuses its ID", { skip: !isPdfHelperBuilt && "bin/cognify-pdf isn't built" }, async (testContext) => {
   const setup = await makeMaterialsSetup(testContext);
   const [brokenPdfPath] = await writeNotes(setup.rootDirectory, { "broken.pdf": "not a pdf" });
   const [brokenMaterial, noteMaterial] = await addAndIndex(setup, [brokenPdfPath, fixture("tcp-notes.md")]);
@@ -403,7 +403,7 @@ test("a file that can't be read is failed, with a message; removing a material d
 
 // MARK: - Search
 
-test("search ranks the page about the query first, with the label its citation uses", { skip: !isPdfHelperBuilt && "bin/curzor-pdf isn't built" }, async (testContext) => {
+test("search ranks the page about the query first, with the label its citation uses", { skip: !isPdfHelperBuilt && "bin/cognify-pdf isn't built" }, async (testContext) => {
   const setup = await makeMaterialsSetup(testContext);
   await addAndIndex(setup, [fixture("congestion-control.pdf"), fixture("lecture-slides.pptx")]);
   const searchHits = await setup.materialIndex.search(setup.projectId, "slow start threshold");
@@ -518,7 +518,7 @@ test("readPages returns at most 5 pages; past the end and unknown materials are 
   assert.equal((await setup.materialIndex.getMaterialPage(setup.projectId, "m1", 30)).page, null);
 });
 
-test("renderPage: a PDF page as a PNG, an image as itself, other kinds have no page images", { skip: !isPdfHelperBuilt && "bin/curzor-pdf isn't built" }, async (testContext) => {
+test("renderPage: a PDF page as a PNG, an image as itself, other kinds have no page images", { skip: !isPdfHelperBuilt && "bin/cognify-pdf isn't built" }, async (testContext) => {
   const setup = await makeMaterialsSetup(testContext);
   await addAndIndex(setup, [fixture("congestion-control.pdf"), fixture("whiteboard.png"), fixture("tcp-notes.md")]);
   const pageImage = await setup.materialIndex.renderPage(setup.projectId, "m1", 2);
@@ -602,10 +602,15 @@ test("a linked folder is indexed in place, skipping hidden folders, node_modules
     await fs.writeFile(path.join(vaultFolderPath, relativePath), contents);
   }
   await fs.copyFile(fixture("sawtooth.excalidraw.md"), path.join(vaultFolderPath, "Sawtooth.excalidraw.md"));
-  // A Curzor project or chat folder inside the vault is never read as notes.
-  await fs.mkdir(path.join(vaultFolderPath, "Curzor chat"), { recursive: true });
-  await fs.writeFile(path.join(vaultFolderPath, "Curzor chat", ".curzor-chat.json"), "{}");
-  await fs.writeFile(path.join(vaultFolderPath, "Curzor chat", "notes.md"), "# chat notes");
+  // A Cognify project or chat folder inside the vault is never read as notes, nor is Curzor's.
+  await fs.mkdir(path.join(vaultFolderPath, "Cognify chat"), { recursive: true });
+  await fs.writeFile(path.join(vaultFolderPath, "Cognify chat", ".cognify-chat.json"), "{}");
+  await fs.writeFile(path.join(vaultFolderPath, "Cognify chat", "notes.md"), "# chat notes");
+  await fs.mkdir(path.join(vaultFolderPath, "Curzor project", "chats", "Curzor chat"), { recursive: true });
+  await fs.writeFile(path.join(vaultFolderPath, "Curzor project", ".curzor-project.json"), "{}");
+  await fs.writeFile(path.join(vaultFolderPath, "Curzor project", "instructions.md"), "# Curzor instructions");
+  await fs.writeFile(path.join(vaultFolderPath, "Curzor project", "chats", "Curzor chat", ".curzor-chat.json"), "{}");
+  await fs.writeFile(path.join(vaultFolderPath, "Curzor project", "chats", "Curzor chat", "notes.md"), "# Curzor chat notes");
 
   const linkedMaterials = await setup.materialIndex.linkFolder(setup.projectId, vaultFolderPath);
   assert.deepEqual(linkedMaterials.map((material) => [material.materialId, material.title, material.kind, material.linkId]), [
@@ -716,7 +721,7 @@ test("a hand-edited index entry with an unusable ID or file name is ignored, nev
 
 // MARK: - Tools and citations
 
-test("the tools give Claude hits, pages and page images with their exact citations", { skip: !isPdfHelperBuilt && "bin/curzor-pdf isn't built" }, async (testContext) => {
+test("the tools give Claude hits, pages and page images with their exact citations", { skip: !isPdfHelperBuilt && "bin/cognify-pdf isn't built" }, async (testContext) => {
   const setup = await makeMaterialsSetup(testContext);
   await addAndIndex(setup, [fixture("congestion-control.pdf"), fixture("lecture-slides.pptx"), fixture("tcp-notes.md")]);
   const tools = createMaterialTools(setup.materialIndex, setup.projectId);

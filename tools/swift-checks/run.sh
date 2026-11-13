@@ -1,0 +1,56 @@
+#!/bin/bash
+# Offline Swift checks. There is no Swift test target, and xcodebuild from the
+# terminal is off limits (it can invalidate Cognify's permission grants), so
+# each check program here is compiled together with the app sources it checks
+# into a small command-line program, which is run. Nothing is built into the
+# app, nothing is launched, nothing goes over the network.
+#
+#   tools/swift-checks/run.sh        (from anywhere; exit status 0 = all passed)
+#
+# Uses Xcode's own swiftc (the Command Line Tools' swift is broken on this
+# machine) with the app's language settings (Swift 5 mode, main-actor default
+# isolation, the same upcoming features), so the sources compile as in Xcode.
+set -euo pipefail
+
+CHECKS_DIRECTORY="$(cd "$(dirname "$0")" && pwd)"
+REPOSITORY_ROOT="$(cd "$CHECKS_DIRECTORY/../.." && pwd)"
+DEVELOPER_DIRECTORY="/Applications/Xcode.app/Contents/Developer"
+SWIFT_COMPILER="$DEVELOPER_DIRECTORY/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+MACOS_SDK="$DEVELOPER_DIRECTORY/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+
+# The programs are built in a throwaway folder outside the repository.
+BUILD_DIRECTORY="$(mktemp -d "${TMPDIR:-/tmp}/cognify-swift-checks.XXXXXX")"
+trap 'rm -rf "$BUILD_DIRECTORY"' EXIT
+
+FAILED_CHECK_PROGRAMS=""
+
+# compile_and_run NAME SOURCE…: builds NAME from the sources and runs it.
+compile_and_run() {
+  local check_program_name="$1"
+  shift
+  echo "== $check_program_name"
+  if ! "$SWIFT_COMPILER" -parse-as-library \
+      -sdk "$MACOS_SDK" -target "$(uname -m)-apple-macos27.0" \
+      -swift-version 5 -default-isolation MainActor \
+      -enable-upcoming-feature NonisolatedNonsendingByDefault -enable-upcoming-feature InferIsolatedConformances \
+      "$@" -o "$BUILD_DIRECTORY/$check_program_name"; then
+    echo "FAIL  $check_program_name did not compile"
+    FAILED_CHECK_PROGRAMS="$FAILED_CHECK_PROGRAMS $check_program_name"
+    return 0
+  fi
+  if ! "$BUILD_DIRECTORY/$check_program_name"; then
+    FAILED_CHECK_PROGRAMS="$FAILED_CHECK_PROGRAMS $check_program_name"
+  fi
+}
+
+# What of a voice reply is spoken: code fences, marker-shaped text, citations.
+compile_and_run SpokenReplyTextFilterChecks \
+  "$CHECKS_DIRECTORY/SpokenReplyTextFilterChecks.swift" \
+  "$REPOSITORY_ROOT/Cognify/SpokenReplyTextFilter.swift"
+
+echo ""
+if [ -n "$FAILED_CHECK_PROGRAMS" ]; then
+  echo "Swift checks FAILED:$FAILED_CHECK_PROGRAMS"
+  exit 1
+fi
+echo "All Swift checks passed."

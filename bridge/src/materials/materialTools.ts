@@ -1,5 +1,5 @@
 // The materials tools (Phase 6): how Claude finds and reads a project's
-// materials, in project chats (the Integrator adds them to the curzor MCP
+// materials, in project chats (the Integrator adds them to the cognify MCP
 // server) and in prep (prep/prepStageQuery.ts).
 //
 //   search_materials      the best pages for a query (BM25), each with a snippet and its citation

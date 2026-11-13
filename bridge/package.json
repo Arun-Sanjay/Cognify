@@ -1,13 +1,13 @@
 {
-  "name": "curzor-bridge",
+  "name": "cognify-bridge",
   "version": "0.1.0",
   "private": true,
-  "description": "Long-running Claude Agent SDK bridge for the Curzor macOS app. Speaks newline-delimited JSON over stdin/stdout.",
+  "description": "Long-running Claude Agent SDK bridge for the Cognify macOS app. Speaks newline-delimited JSON over stdin/stdout.",
   "type": "module",
   "main": "dist/src/main.js",
   "scripts": {
     "build": "tsc -p .",
-    "build:tools": "mkdir -p bin && DEVELOPER_DIR=\"${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}\" xcrun swiftc -O ../tools/curzor-pdf.swift -o bin/curzor-pdf",
+    "build:tools": "mkdir -p bin && DEVELOPER_DIR=\"${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}\" xcrun swiftc -O ../tools/cognify-pdf.swift -o bin/cognify-pdf",
     "harness": "npm run build && node dist/harness/bridgeHarness.js",
     "test": "npm run build && node --test --test-reporter=spec 'dist/test/**/*.test.js'"
   },

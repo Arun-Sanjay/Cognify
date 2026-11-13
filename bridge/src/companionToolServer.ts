@@ -1,7 +1,7 @@
 // The in-process MCP server that holds every tool a companion session can use.
 //
 // These are the ONLY tools Claude sees: built-in Claude Code tools are removed
-// with `tools: []` in ClaudeChatSession. Tools are named mcp__curzor__<name>.
+// with `tools: []` in ClaudeChatSession. Tools are named mcp__cognify__<name>.
 //
 //   take_screenshot   capture every display now; saved as the chat's next numbered screenshot
 //   view_screenshot   look again at an earlier screenshot by number ("go back to screenshot 3")

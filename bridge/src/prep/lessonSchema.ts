@@ -221,7 +221,7 @@ export const conceptUnitSchema = z.object({
   narration: z
     .string()
     .min(1)
-    .describe("Exactly what Curzor says out loud, with whiteboard markers in it: [[canvas:new board LAYOUT|TITLE]] first, then [[draw:…]] markers right after the sentences that introduce each thing."),
+    .describe("Exactly what Cognify says out loud, with whiteboard markers in it: [[canvas:new board LAYOUT|TITLE]] first, then [[draw:…]] markers right after the sentences that introduce each thing."),
   sources: sourcesDraftSchema,
 });
 export type ConceptUnitDraft = z.infer<typeof conceptUnitSchema>;
@@ -231,7 +231,7 @@ export const walkthroughUnitSchema = z.object({
   narration: z
     .string()
     .min(1)
-    .describe("Exactly what Curzor says out loud: why and what, then the first steps (three at most), then that the rest are in the checklist. No markers."),
+    .describe("Exactly what Cognify says out loud: why and what, then the first steps (three at most), then that the rest are in the checklist. No markers."),
   steps: z
     .array(
       z.object({

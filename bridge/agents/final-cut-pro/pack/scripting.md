@@ -88,7 +88,7 @@ Validated with xmllint against the shipped 1.14 DTD. It has two interview pieces
     <effect id="r4" name="Basic Title" uid=".../Titles.localized/Bumper:Opener.localized/Basic Title.localized/Basic Title.moti"/>
   </resources>
   <library>
-    <event name="Curzor Import">
+    <event name="Cognify Import">
       <project name="Rough Cut">
         <sequence format="r1" duration="450450/30000s" tcStart="0s" tcFormat="NDF" audioLayout="stereo" audioRate="48k">
           <spine>
@@ -115,7 +115,7 @@ How the timing works:
 - The B-roll's `offset` 3.003 s is in that clip's source time, so it lands 2.002 s into the timeline.
 - The sequence `duration` is the sum of the spine items.
 
-## Workflow Extensions (Apple's SDK, for a future Curzor helper)
+## Workflow Extensions (Apple's SDK, for a future Cognify helper)
 
 - A macOS **container app** carries an extension built from Xcode's Final Cut Pro Workflow Extension template, using the `ProExtensionHost` framework.
 - It opens in a floating window from the toolbar's **Extensions** button, which appears only when extensions are installed.
@@ -125,7 +125,7 @@ How the timing works:
   - The observer's callbacks include `activeSequenceChanged()` and `playheadTimeChanged()`, plus a selected-time-range change.
   - Proxy objects: `FCPXLibrary`, `FCPXEvent`, `FCPXProject`, `FCPXSequence`.
   - Don't move the playhead from inside the playhead-changed callback.
-- Data goes in and out by **dragging FCPXML**; there is no direct timeline editing. Later this could let Curzor read the exact playhead without screenshots.
+- Data goes in and out by **dragging FCPXML**; there is no direct timeline editing. Later this could let Cognify read the exact playhead without screenshots.
 
 ## Command Editor and keyboard
 

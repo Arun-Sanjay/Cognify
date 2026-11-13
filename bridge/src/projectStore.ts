@@ -2,7 +2,7 @@
 //
 // Layout (docs/phase6-spec.md → Storage):
 //   <projectsRootDirectory>/<Project Name>/     the folder name is the project's name (renamable, never parsed)
-//     .curzor-project.json    identity: { formatVersion: 1, projectId, createdAt, nextLessonNumber? }
+//     .cognify-project.json    identity: { formatVersion: 1, projectId, createdAt, nextLessonNumber? }
 //     instructions.md         how to teach this subject (plain markdown; the user may edit it in any editor)
 //     settings.json           { defaultModel: "sonnet" | "opus" | "haiku" | null }
 //     links.json              { formatVersion: 1, links: [{ linkId, path, title }] }: folders indexed in place
@@ -29,7 +29,7 @@ import path from "node:path";
 import { findUnusedPath, isFileNotFoundError, makeSafeFolderName, writeJsonFileAtomically } from "./chatStore.js";
 import type { CompanionModelAlias, LearnerNote, ProjectSummary } from "./protocol.js";
 
-const identityFileName = ".curzor-project.json";
+const identityFileName = ".cognify-project.json";
 const instructionsFileName = "instructions.md";
 const settingsFileName = "settings.json";
 const linksFileName = "links.json";
@@ -557,7 +557,7 @@ async function countChatsOnDisk(folderPath: string): Promise<number> {
   const hasIdentity = await Promise.all(
     chatFolderEntries
       .filter((entry) => entry.isDirectory())
-      .map((entry) => fs.access(path.join(folderPath, chatsFolderName, entry.name, ".curzor-chat.json")).then(() => true, () => false)),
+      .map((entry) => fs.access(path.join(folderPath, chatsFolderName, entry.name, ".cognify-chat.json")).then(() => true, () => false)),
   );
   return hasIdentity.filter(Boolean).length;
 }

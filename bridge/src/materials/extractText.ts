@@ -6,7 +6,7 @@
 // Extraction runs once per file version (MaterialIndex re-runs it when the
 // file's size or modification time changes), in the background, using the
 // tools macOS already has:
-//   PDF        tools/curzor-pdf (PDFKit; per-page text and the PDF's own page labels),
+//   PDF        tools/cognify-pdf (PDFKit; per-page text and the PDF's own page labels),
 //              else pdftotext (Homebrew poppler) on the whole file, split on form feeds
 //   .pptx      /usr/bin/unzip: each slide's <a:t> text in presentation order, plus its speaker notes
 //   documents  /usr/bin/textutil -convert txt, split into sections of about 500 words at paragraph breaks
@@ -41,7 +41,7 @@ const exportAsPdfAdvice = "Export it as a PDF and add that";
 
 type MaterialFileType = {
   kind: MaterialKind;
-  /** Set for formats Curzor recognises but can't read: the material is added as failed with this message. */
+  /** Set for formats Cognify recognises but can't read: the material is added as failed with this message. */
   unreadableReason: string | null;
 };
 
@@ -51,8 +51,8 @@ const materialFileTypesBySuffix: Array<[suffix: string, fileType: MaterialFileTy
   [".excalidraw", { kind: "drawing", unreadableReason: null }],
   [".pdf", { kind: "pdf", unreadableReason: null }],
   [".pptx", { kind: "slides", unreadableReason: null }],
-  [".key", { kind: "slides", unreadableReason: `Curzor can't read Keynote files. ${exportAsPdfAdvice}.` }],
-  [".ppt", { kind: "slides", unreadableReason: `Curzor can't read old PowerPoint (.ppt) files. ${exportAsPdfAdvice}.` }],
+  [".key", { kind: "slides", unreadableReason: `Cognify can't read Keynote files. ${exportAsPdfAdvice}.` }],
+  [".ppt", { kind: "slides", unreadableReason: `Cognify can't read old PowerPoint (.ppt) files. ${exportAsPdfAdvice}.` }],
   [".docx", { kind: "document", unreadableReason: null }],
   [".doc", { kind: "document", unreadableReason: null }],
   [".rtf", { kind: "document", unreadableReason: null }],
@@ -60,7 +60,7 @@ const materialFileTypesBySuffix: Array<[suffix: string, fileType: MaterialFileTy
   [".odt", { kind: "document", unreadableReason: null }],
   [".html", { kind: "document", unreadableReason: null }],
   [".htm", { kind: "document", unreadableReason: null }],
-  [".pages", { kind: "document", unreadableReason: `Curzor can't read Pages files. ${exportAsPdfAdvice}.` }],
+  [".pages", { kind: "document", unreadableReason: `Cognify can't read Pages files. ${exportAsPdfAdvice}.` }],
   [".md", { kind: "note", unreadableReason: null }],
   [".markdown", { kind: "note", unreadableReason: null }],
   [".txt", { kind: "note", unreadableReason: null }],
@@ -72,7 +72,7 @@ const materialFileTypesBySuffix: Array<[suffix: string, fileType: MaterialFileTy
   [".webp", { kind: "image", unreadableReason: null }],
 ];
 
-/** What kind of material a file is, by its name; null when Curzor doesn't take it at all. */
+/** What kind of material a file is, by its name; null when Cognify doesn't take it at all. */
 export function materialFileTypeForFileName(fileName: string): MaterialFileType | null {
   const lowercaseFileName = fileName.toLowerCase();
   for (const [suffix, fileType] of materialFileTypesBySuffix) {
@@ -103,7 +103,7 @@ export function isMaterialBundleName(fileName: string): boolean {
 export class MaterialExtractionError extends Error {}
 
 export type MaterialExtractionOptions = {
-  /** tools/curzor-pdf, or null (or a path that doesn't exist yet) to use pdftotext. */
+  /** tools/cognify-pdf, or null (or a path that doesn't exist yet) to use pdftotext. */
   pdfHelperPath: string | null;
   describeImage: (imagePath: string) => Promise<string>;
 };
@@ -151,7 +151,7 @@ export async function extractPdfPages(filePath: string, pdfHelperPath: string | 
       // The helper's own errors ("The PDF is password-protected") are the answer; pdftotext would fail the same way.
       const helperMessage = helperErrorMessage(helperError.stderr);
       if (helperError.code === 1 && helperMessage) throw new MaterialExtractionError(helperMessage);
-      console.error(`[materials] curzor-pdf failed on ${filePath}, trying pdftotext: ${String(error)}`);
+      console.error(`[materials] cognify-pdf failed on ${filePath}, trying pdftotext: ${String(error)}`);
     }
   }
   return extractPdfPagesWithPdftotext(filePath);
@@ -159,7 +159,7 @@ export async function extractPdfPages(filePath: string, pdfHelperPath: string | 
 
 async function extractPdfPagesWithPdftotext(filePath: string): Promise<MaterialPage[]> {
   if (!(await isExecutableFile(pdftotextFallbackPath))) {
-    throw new MaterialExtractionError("Curzor can't read PDFs yet: build its PDF helper (cd bridge && npm run build:tools)");
+    throw new MaterialExtractionError("Cognify can't read PDFs yet: build its PDF helper (cd bridge && npm run build:tools)");
   }
   let pdfText: string;
   try {

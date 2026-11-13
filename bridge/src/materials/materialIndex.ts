@@ -59,8 +59,13 @@ const maximumFilesPerLinkedFolder = 10_000;
 const skippedFolderNames = new Set(["node_modules"]);
 /** A material of a linked folder that went missing says this; it's back to normal when the folder returns. */
 const missingLinkedFolderMessagePrefix = "The linked folder";
-/** A folder holding one of these is Curzor's own (a project or a chat): never indexed as notes. */
-const curzorIdentityFileNames = new Set([".curzor-project.json", ".curzor-chat.json"]);
+/**
+ * A folder holding one of these is an app's own (a project or a chat):
+ * never indexed as notes. Curzor's too, the app Cognify was forked from: a
+ * linked Curzor folder (to reuse its project's textbooks) would otherwise
+ * index Curzor's chats, their screenshots of the user's screen included.
+ */
+const appOwnedIdentityFileNames = new Set([".cognify-project.json", ".cognify-chat.json", ".curzor-project.json", ".curzor-chat.json"]);
 
 type MaterialIndexFile = {
   formatVersion: 1;
@@ -134,8 +139,8 @@ export class MaterialIndex {
   /**
    * Copies the files into the project's materials/ folder (a name already
    * there gets " 2") and indexes them in the background. Returns them with
-   * status "indexing" (or "failed" for formats Curzor can't read, like
-   * Keynote, with what to do instead). Files Curzor doesn't take at all, or
+   * status "indexing" (or "failed" for formats Cognify can't read, like
+   * Keynote, with what to do instead). Files Cognify doesn't take at all, or
    * folders, refuse the whole command, so nothing is half-added.
    */
   async addMaterials(projectId: string, filePaths: string[]): Promise<StoredMaterial[]> {
@@ -158,7 +163,7 @@ export class MaterialIndex {
     }
     if (refusedFileNames.length > 0) {
       throw new Error(
-        `Curzor can't read ${refusedFileNames.map((fileName) => `“${fileName}”`).join(", ")}. ` +
+        `Cognify can't read ${refusedFileNames.map((fileName) => `“${fileName}”`).join(", ")}. ` +
           "It reads PDFs, PowerPoint (.pptx), documents (.docx, .rtf, .odt, .html), notes (.md, .txt), Excalidraw drawings and images.",
       );
     }
@@ -214,7 +219,7 @@ export class MaterialIndex {
   /**
    * Links a folder (an Obsidian vault folder) and indexes its files in place:
    * every supported file in it and its subfolders, except hidden folders
-   * (.obsidian, .trash, .git), node_modules and Curzor's own folders.
+   * (.obsidian, .trash, .git), node_modules and Cognify's or Curzor's own folders.
    * Linking a folder again is a refresh, and brings back files removed from
    * the project before. Returns that folder's materials.
    */
@@ -712,7 +717,7 @@ function makeNewMaterial(
   fileVersion: FileVersion,
 ): StoredMaterial {
   const fileType = materialFileTypeForFileName(file.fileName);
-  if (!fileType) throw new Error(`Curzor can't read “${file.fileName}”`);
+  if (!fileType) throw new Error(`Cognify can't read “${file.fileName}”`);
   const materialId = `m${indexFile.nextMaterialNumber}`;
   indexFile.nextMaterialNumber += 1;
   return {
@@ -735,7 +740,7 @@ function fileDiffersFromIndexedVersion(material: StoredMaterial, fileVersion: Fi
   return material.sourceSize !== fileVersion.size || material.sourceModifiedAt !== fileVersion.modifiedAt;
 }
 
-/** A changed file: queued for indexing again (unless it's a format Curzor can't read). Its old pages stay searchable meanwhile. */
+/** A changed file: queued for indexing again (unless it's a format Cognify can't read). Its old pages stay searchable meanwhile. */
 function markForIndexing(material: StoredMaterial, fileVersion: FileVersion): StoredMaterial {
   const fileType = materialFileTypeForFileName(material.fileName);
   if (fileType?.unreadableReason) {
@@ -795,7 +800,7 @@ type FoundMaterialFile = {
   version: FileVersion;
 };
 
-/** A file (or .rtfd bundle) Curzor takes, with its stats; null for anything else. Symbolic links to files count; to folders, not (no loops). */
+/** A file (or .rtfd bundle) Cognify takes, with its stats; null for anything else. Symbolic links to files count; to folders, not (no loops). */
 async function describeFoundFile(filePath: string, relativePath: string, folderEntry: Dirent): Promise<FoundMaterialFile | null> {
   const fileName = folderEntry.name;
   const fileType = materialFileTypeForFileName(fileName);
@@ -813,8 +818,8 @@ async function describeFoundFile(filePath: string, relativePath: string, folderE
 /**
  * Every material file under a linked folder, walking subfolders but not
  * hidden ones (.obsidian, .trash, .git), node_modules, or folders that are
- * Curzor's own (a project or chat folder inside the vault). Throws when the
- * folder itself can't be read.
+ * Cognify's or Curzor's own (a project or chat folder inside the vault).
+ * Throws when the folder itself can't be read.
  */
 async function listMaterialFilesInFolder(rootFolderPath: string): Promise<FoundMaterialFile[]> {
   const foundFiles: FoundMaterialFile[] = [];
@@ -828,7 +833,7 @@ async function listMaterialFilesInFolder(rootFolderPath: string): Promise<FoundM
       if (depth === 0) throw error;
       return; // A subfolder we can't read is skipped, not fatal.
     }
-    if (depth > 0 && folderEntries.some((folderEntry) => curzorIdentityFileNames.has(folderEntry.name))) return;
+    if (depth > 0 && folderEntries.some((folderEntry) => appOwnedIdentityFileNames.has(folderEntry.name))) return;
     folderEntries.sort((firstEntry, secondEntry) => firstEntry.name.localeCompare(secondEntry.name));
     for (const folderEntry of folderEntries) {
       if (foundFiles.length >= maximumFilesPerLinkedFolder) {

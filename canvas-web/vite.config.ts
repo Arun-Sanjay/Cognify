@@ -1,5 +1,5 @@
-// Builds the canvas into dist/ for Curzor's web views (CanvasWebView.swift
-// serves it through the curzor-canvas:// scheme). Relative paths, one page.
+// Builds the canvas into dist/ for Cognify's web views (CanvasWebView.swift
+// serves it through the cognify-canvas:// scheme). Relative paths, one page.
 import react from "@vitejs/plugin-react";
 import { cpSync } from "node:fs";
 import { defineConfig } from "vite";

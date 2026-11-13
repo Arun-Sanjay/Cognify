@@ -1,6 +1,6 @@
 # Scripting Blender 5.2 with bpy
 
-For when Curzor acts inside Blender through its add-on. Every example below ran headless on the user's Blender 5.2.3 (`--factory-startup -b`). Anything marked "UI only" needs a real window and wasn't run.
+For when Cognify acts inside Blender through its add-on. Every example below ran headless on the user's Blender 5.2.3 (`--factory-startup -b`). Anything marked "UI only" needs a real window and wasn't run.
 
 ## The three entry points
 
@@ -27,7 +27,7 @@ with bpy.context.temp_override(**view3d_override()):
 ```
 
 - **Threads:** bpy is not thread-safe. Code arriving on the add-on's socket thread must run on the main thread: queue it and drain the queue from `bpy.app.timers.register(callback)`.
-- **Undo:** direct data changes don't create undo steps. After a scripted change, call `bpy.ops.ed.undo_push(message="Curzor: bevel cube")` so ⌘Z undoes it as one step.
+- **Undo:** direct data changes don't create undo steps. After a scripted change, call `bpy.ops.ed.undo_push(message="Cognify: bevel cube")` so ⌘Z undoes it as one step.
 - **References go stale** after undo, redo, file load or deleting data. Keep names, and look them up again (`bpy.data.objects.get(name)`).
 - **Names can change:** creating "Cube" when one exists gives "Cube.001". Always use the returned object, never assume the name.
 

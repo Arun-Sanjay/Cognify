@@ -94,7 +94,7 @@ test("every layout keeps boxes apart, with notes", () => {
       };
       const { skeletons, boxesByName } = layoutCanvas(diagram);
       assertNoOverlaps(boxesByName, `${layout} ${direction}`);
-      assert.ok(skeletons.every((skeleton) => skeleton.id.startsWith("curzor:")), "every Claude element ID starts with curzor:");
+      assert.ok(skeletons.every((skeleton) => skeleton.id.startsWith("cognify:")), "every Claude element ID starts with cognify:");
       assert.equal(new Set(skeletons.map((skeleton) => skeleton.id)).size, skeletons.length, `${layout}: element IDs are unique`);
     }
   }
@@ -144,7 +144,7 @@ test("Claude's new node extends the user's own box, clear of it", () => {
 // MARK: Store
 
 async function makeCanvasStore(): Promise<{ store: CanvasStore; sessionId: string; context: CanvasTurnContext }> {
-  const chatFolderPath = await fs.mkdtemp(path.join(os.tmpdir(), "curzor-canvas-test-"));
+  const chatFolderPath = await fs.mkdtemp(path.join(os.tmpdir(), "cognify-canvas-test-"));
   const screenshot: StoredScreenshot = {
     number: 4,
     createdAt: new Date().toISOString(),
@@ -172,7 +172,7 @@ test("an interrupted drawing: what wasn't drawn stays hidden until Claude writes
   }
   // The voice only got as far as the browser and resolver: the app saved just those.
   const active = await store.getActiveCanvas(sessionId);
-  const drawnSkeletons = store.skeletonsFor(active!.canvas, null).filter((skeleton) => ["curzor:browser", "curzor:resolver"].includes(skeleton.id));
+  const drawnSkeletons = store.skeletonsFor(active!.canvas, null).filter((skeleton) => ["cognify:browser", "cognify:resolver"].includes(skeleton.id));
   await store.saveScene(sessionId, 1, { elements: drawnSkeletons.map((skeleton) => ({ ...skeleton })), files: {} }, null, false);
   const { hiddenDescriptions } = await store.reconcileHiddenElements(sessionId);
   assert.deepEqual(hiddenDescriptions.sort(), ["browser>resolver", 'root ("Root")']);
@@ -181,11 +181,11 @@ test("an interrupted drawing: what wasn't drawn stays hidden until Claude writes
   const afterNote = await store.applyDrawMarker(sessionId, parseDrawMarker("[[draw:note resolver|Your ISP's]]")!, context);
   assert.equal(afterNote.kind, "changed");
   const idsAfterNote = afterNote.kind === "changed" ? afterNote.skeletons.map((skeleton) => skeleton.id) : [];
-  assert.ok(!idsAfterNote.includes("curzor:root"), "root still hidden");
+  assert.ok(!idsAfterNote.includes("cognify:root"), "root still hidden");
   // Carrying on: writing root again draws it, in the place it always had.
   const afterRoot = await store.applyDrawMarker(sessionId, parseDrawMarker("[[draw:node root|Root]]")!, context);
-  assert.ok(afterRoot.kind === "changed" && afterRoot.revealIds.includes("curzor:root"));
-  assert.ok(afterRoot.kind === "changed" && afterRoot.skeletons.some((skeleton) => skeleton.id === "curzor:root"));
+  assert.ok(afterRoot.kind === "changed" && afterRoot.revealIds.includes("cognify:root"));
+  assert.ok(afterRoot.kind === "changed" && afterRoot.skeletons.some((skeleton) => skeleton.id === "cognify:root"));
 });
 
 test("marks over a screenshot use its pixels; over the live screen, global points", async () => {
@@ -208,16 +208,71 @@ test("marks over a screenshot use its pixels; over the live screen, global point
   assert.ok(Math.abs(points[1][0] - 1280) < 0.01 && Math.abs(points[1][1] - 800) < 0.01, "spans the display in points");
 });
 
+test("a live mark on an older screenshot counts only when its display's geometry is this turn's", async (testContext) => {
+  const loggedLines: string[] = [];
+  testContext.mock.method(console, "error", (line: unknown) => void loggedLines.push(String(line)));
+  // The failed turn's two displays (2026-11-12): this turn's screenshot is 5.
+  const builtInDisplay = { isCursorDisplay: true, displayName: "Built-in", pixelWidth: 2000, pixelHeight: 1299, frame: { x: 0, y: 0, width: 1512, height: 982 } };
+  const externalDisplay = { isCursorDisplay: false, displayName: "KG241Q P", pixelWidth: 1920, pixelHeight: 1080, frame: { x: 1512, y: 0, width: 1920, height: 1080 } };
+  const makeScreenshot = (number: number, displays: Array<typeof builtInDisplay>): StoredScreenshot => ({
+    number,
+    createdAt: new Date().toISOString(),
+    source: "claude",
+    description: null,
+    displays: displays.map((display, index) => ({ ...display, fileName: `${number}-${index + 1}.jpg` })),
+  });
+  const screenshotsByNumber = new Map([
+    // Earlier in the chat, the same displays as now.
+    [1, makeScreenshot(1, [builtInDisplay, externalDisplay])],
+    // The built-in display captured at another size.
+    [2, makeScreenshot(2, [{ ...builtInDisplay, pixelWidth: 1600, pixelHeight: 1039 }, externalDisplay])],
+    // The cursor was on the external display, so it was display 1 then.
+    [3, makeScreenshot(3, [{ ...externalDisplay, isCursorDisplay: true }, { ...builtInDisplay, isCursorDisplay: false }])],
+    [5, makeScreenshot(5, [builtInDisplay, externalDisplay])],
+  ]);
+  const chatFolderPath = await fs.mkdtemp(path.join(os.tmpdir(), "cognify-canvas-test-"));
+  const store = new CanvasStore(async () => chatFolderPath);
+  const context: CanvasTurnContext = {
+    thisTurnScreenshots: new Map([[5, screenshotsByNumber.get(5)!]]),
+    findScreenshot: async (screenshotNumber) => screenshotsByNumber.get(screenshotNumber) ?? null,
+    screenshotImagePath: async () => null,
+    drawingCanvas: { number: null },
+  };
+  await store.applyCanvasMarker("s", parseCanvasMarker("[[canvas:new live|State space tree]]")!, context);
+
+  // Screenshot 1 has this turn's geometry: drawn exactly where screenshot 5's pixels are.
+  const onOlderScreenshot = await store.applyDrawMarker("s", parseDrawMarker("[[draw:box 1,1,925,230,1075,290|Start state]]")!, context);
+  assert.equal(onOlderScreenshot.kind, "changed");
+  const onOtherDisplay = await store.applyDrawMarker("s", parseDrawMarker("[[draw:label 1,2,960,540|Middle]]")!, context);
+  assert.equal(onOtherDisplay.kind, "changed");
+  const marks = (await store.getActiveCanvas("s"))!.canvas.diagram.extras.filter((extra) => extra.kind === "mark");
+  const expectedBoxValues = [(925 / 2000) * 1512, (230 / 1299) * 982, (1075 / 2000) * 1512, (290 / 1299) * 982];
+  assert.ok(
+    marks[0].kind === "mark" && marks[0].values.every((value, index) => Math.abs(value - expectedBoxValues[index]) < 0.01),
+    `the box is in screenshot 5's place: ${JSON.stringify(marks[0])}`,
+  );
+  // Display 2's top in top-down global points: 982 - (0 + 1080) = -98.
+  assert.ok(marks[1].kind === "mark" && Math.abs(marks[1].values[0] - (1512 + 960)) < 0.01 && Math.abs(marks[1].values[1] - (-98 + 540)) < 0.01, `the label is on display 2: ${JSON.stringify(marks[1])}`);
+
+  // A different pixel size, display 1 being another display then, or no such screenshot: ignored, as before.
+  for (const marker of ["[[draw:box 2,1,925,230,1075,290|A]]", "[[draw:box 3,1,925,230,1075,290|B]]", "[[draw:box 4,1,925,230,1075,290|C]]", "[[draw:box 1,3,1,1,2,2|D]]"]) {
+    const outcome = await store.applyDrawMarker("s", parseDrawMarker(marker)!, context);
+    assert.equal(outcome.kind, "ignored", marker);
+  }
+  assert.equal((await store.getActiveCanvas("s"))!.canvas.diagram.extras.filter((extra) => extra.kind === "mark").length, 2, "only the two accepted marks are kept");
+  assert.equal(loggedLines.filter((line) => line.includes("accepted a live mark on screenshot 1")).length, 2, "each accepted older mark is logged");
+});
+
 test("the user's shapes get names, and a dragged Claude node stays put", async () => {
   const { store, sessionId, context } = await makeCanvasStore();
   await store.applyCanvasMarker(sessionId, parseCanvasMarker("[[canvas:new board|Flow]]")!, context);
   await store.applyDrawMarker(sessionId, parseDrawMarker("[[draw:node send|Send]]")!, context);
   const active = await store.getActiveCanvas(sessionId);
-  const [sendSkeleton] = store.skeletonsFor(active!.canvas, null).filter((skeleton) => skeleton.id === "curzor:send");
+  const [sendSkeleton] = store.skeletonsFor(active!.canvas, null).filter((skeleton) => skeleton.id === "cognify:send");
   const draggedSend = { ...sendSkeleton, x: Number(sendSkeleton.x) + 300, y: Number(sendSkeleton.y) + 200 };
   const userBox = { id: "abc123", type: "rectangle", x: 0, y: 500, width: 160, height: 70 };
   await store.saveScene(sessionId, 1, { elements: [draggedSend, userBox], files: {} }, null, true, [
-    { kind: "moved", id: "curzor:send", x: draggedSend.x, y: draggedSend.y, width: Number(sendSkeleton.width), height: Number(sendSkeleton.height), resized: false },
+    { kind: "moved", id: "cognify:send", x: draggedSend.x, y: draggedSend.y, width: Number(sendSkeleton.width), height: Number(sendSkeleton.height), resized: false },
   ]);
 
   const after = await store.getActiveCanvas(sessionId);
@@ -242,14 +297,14 @@ test("a sequence keeps every message, repeated pairs included, and none is wrong
   assert.equal(active!.canvas.diagram.edges.length, 3, "three messages");
   const skeletons = store.skeletonsFor(active!.canvas, null);
   const messageIds = skeletons.filter((skeleton) => skeleton.type === "arrow").map((skeleton) => skeleton.id);
-  assert.deepEqual(messageIds, ["curzor:client>server", "curzor:server>client", "curzor:client>server~2"]);
+  assert.deepEqual(messageIds, ["cognify:client>server", "cognify:server>client", "cognify:client>server~2"]);
   // Everything was drawn: the app says so, and nothing is held back.
   const hidden = await store.reconcileHiddenElements(sessionId, { openCanvasNumber: 1, appliedClaudeElementIds: skeletons.map((skeleton) => skeleton.id) });
   assert.deepEqual(hidden.hiddenDescriptions, []);
   // Arrows are described by name, so the second client>server can be edited or removed.
   assert.match(store.describeForClaude(active!.canvas, null, []), /client>server~2 "ACK"/);
   // The voice was cut before ACK: writing it again (carrying on) is the same message, not a fourth.
-  const withoutAck = skeletons.map((skeleton) => skeleton.id).filter((id) => !id.startsWith("curzor:client>server~2"));
+  const withoutAck = skeletons.map((skeleton) => skeleton.id).filter((id) => !id.startsWith("cognify:client>server~2"));
   const heldBack = await store.reconcileHiddenElements(sessionId, { openCanvasNumber: 1, appliedClaudeElementIds: withoutAck });
   assert.deepEqual(heldBack.hiddenDescriptions, ['client>server~2 ("ACK")']);
   context.drawingCanvas.number = 1;
@@ -266,7 +321,7 @@ test("the app decides what's open and what was drawn", async () => {
   await store.applyDrawMarker(sessionId, parseDrawMarker("[[draw:node a|A]]")!, context);
   await store.applyDrawMarker(sessionId, parseDrawMarker("[[draw:node b|B]]")!, context);
   // Only A reached the user (the voice stopped before B).
-  assert.deepEqual((await store.reconcileHiddenElements(sessionId, { openCanvasNumber: 1, appliedClaudeElementIds: ["curzor:a", "curzor:_title"] })).hiddenDescriptions, ['b ("B")']);
+  assert.deepEqual((await store.reconcileHiddenElements(sessionId, { openCanvasNumber: 1, appliedClaudeElementIds: ["cognify:a", "cognify:_title"] })).hiddenDescriptions, ['b ("B")']);
   // The app has no canvas open (a relaunch, a chat switch): neither has the bridge.
   assert.deepEqual((await store.reconcileHiddenElements(sessionId, { openCanvasNumber: null, appliedClaudeElementIds: [] })).hiddenDescriptions, []);
   assert.equal(await store.getActiveCanvas(sessionId), null);
@@ -283,23 +338,23 @@ test("what the user erases leaves Claude's drawing, with its arrows and notes", 
     await store.applyDrawMarker(sessionId, parseDrawMarker(marker)!, context);
   }
   await store.saveScene(sessionId, 1, { elements: [], files: {} }, null, true, [
-    { kind: "erased", id: "curzor:cache" },
-    { kind: "relabeled", id: "curzor:a", text: "Start" },
+    { kind: "erased", id: "cognify:cache" },
+    { kind: "relabeled", id: "cognify:a", text: "Start" },
   ]);
   const canvas = (await store.getActiveCanvas(sessionId))!.canvas;
   const skeletonIds = store.skeletonsFor(canvas, null).map((skeleton) => skeleton.id);
-  assert.ok(skeletonIds.includes("curzor:a") && !skeletonIds.some((id) => id.includes("cache") || id.startsWith("curzor:_n")), `left: ${skeletonIds.join(", ")}`);
+  assert.ok(skeletonIds.includes("cognify:a") && !skeletonIds.some((id) => id.includes("cache") || id.startsWith("cognify:_n")), `left: ${skeletonIds.join(", ")}`);
   assert.equal(canvas.diagram.nodes.find((node) => node.name === "a")!.label, "Start");
   const description = store.describeForClaude(canvas, null, []);
   assert.match(description, /The user erased cache/);
   assert.doesNotMatch(description, /a>cache/);
   // Nothing that hangs on the erased box is reported as "not drawn yet".
-  const reconcile = await store.reconcileHiddenElements(sessionId, { openCanvasNumber: 1, appliedClaudeElementIds: ["curzor:a"] });
+  const reconcile = await store.reconcileHiddenElements(sessionId, { openCanvasNumber: 1, appliedClaudeElementIds: ["cognify:a"] });
   assert.deepEqual(reconcile.hiddenDescriptions, []);
   // Undo brings it back, arrow and note included.
-  await store.saveScene(sessionId, 1, { elements: [], files: {} }, null, true, [{ kind: "restored", id: "curzor:cache" }]);
+  await store.saveScene(sessionId, 1, { elements: [], files: {} }, null, true, [{ kind: "restored", id: "cognify:cache" }]);
   const restoredIds = store.skeletonsFor((await store.getActiveCanvas(sessionId))!.canvas, null).map((skeleton) => skeleton.id);
-  assert.ok(["curzor:cache", "curzor:a>cache", "curzor:_n1"].every((id) => restoredIds.includes(id)), `back: ${restoredIds.join(", ")}`);
+  assert.ok(["cognify:cache", "cognify:a>cache", "cognify:_n1"].every((id) => restoredIds.includes(id)), `back: ${restoredIds.join(", ")}`);
 });
 
 test("Clear everything erases what wasn't drawn yet too; decorations the user erased stay gone", async () => {
@@ -308,12 +363,12 @@ test("Clear everything erases what wasn't drawn yet too; decorations the user er
   for (const marker of ["[[draw:node a|A]]", "[[draw:node b|B]]", "[[draw:note a|First]]"]) {
     await store.applyDrawMarker(sessionId, parseDrawMarker(marker)!, context);
   }
-  await store.saveScene(sessionId, 1, { elements: [], files: {} }, null, true, [{ kind: "erased", id: "curzor:_n1/pointer" }, { kind: "erased", id: titleElementId }]);
+  await store.saveScene(sessionId, 1, { elements: [], files: {} }, null, true, [{ kind: "erased", id: "cognify:_n1/pointer" }, { kind: "erased", id: titleElementId }]);
   const afterDecorations = store.skeletonsFor((await store.getActiveCanvas(sessionId))!.canvas, null).map((skeleton) => skeleton.id);
-  assert.ok(afterDecorations.includes("curzor:_n1") && !afterDecorations.includes("curzor:_n1/pointer") && !afterDecorations.includes(titleElementId));
+  assert.ok(afterDecorations.includes("cognify:_n1") && !afterDecorations.includes("cognify:_n1/pointer") && !afterDecorations.includes(titleElementId));
   // b was never drawn (the voice stopped); then the user clears everything.
-  await store.reconcileHiddenElements(sessionId, { openCanvasNumber: 1, appliedClaudeElementIds: ["curzor:a", "curzor:_n1"] });
-  await store.saveScene(sessionId, 1, { elements: [], files: {} }, null, true, [{ kind: "erased", id: "curzor:a" }, { kind: "erased", id: "curzor:_n1" }, { kind: "clearedEverything" }]);
+  await store.reconcileHiddenElements(sessionId, { openCanvasNumber: 1, appliedClaudeElementIds: ["cognify:a", "cognify:_n1"] });
+  await store.saveScene(sessionId, 1, { elements: [], files: {} }, null, true, [{ kind: "erased", id: "cognify:a" }, { kind: "erased", id: "cognify:_n1" }, { kind: "clearedEverything" }]);
   const canvas = (await store.getActiveCanvas(sessionId))!.canvas;
   assert.deepEqual(store.skeletonsFor(canvas, null), []);
   const reconcile = await store.reconcileHiddenElements(sessionId, { openCanvasNumber: 1, appliedClaudeElementIds: [] });
@@ -325,7 +380,7 @@ test("the user's changes are numbered: events say how far Claude's drawing has g
   await store.applyCanvasMarker(sessionId, parseCanvasMarker("[[canvas:new board|Flow]]")!, context);
   const first = await store.applyDrawMarker(sessionId, parseDrawMarker("[[draw:node a|A]]")!, context);
   assert.ok(first.kind === "changed" && first.userChangesThrough === 0);
-  await store.saveScene(sessionId, 1, { elements: [], files: {} }, null, true, [{ kind: "relabeled", id: "curzor:a", text: "Start" }], 1_700_000_000_123);
+  await store.saveScene(sessionId, 1, { elements: [], files: {} }, null, true, [{ kind: "relabeled", id: "cognify:a", text: "Start" }], 1_700_000_000_123);
   const second = await store.applyDrawMarker(sessionId, parseDrawMarker("[[draw:node b|B]]")!, context);
   assert.ok(second.kind === "changed" && second.userChangesThrough === 1_700_000_000_123);
   // An older number arriving late never lowers it.
@@ -343,7 +398,7 @@ test("a canvas Claude opened that never appeared is held back whole, and Claude 
   const reopened = await store.applyCanvasMarker(sessionId, parseCanvasMarker("[[canvas:open 1]]")!, context);
   assert.ok(reopened.kind === "opened" && reopened.skeletons.length === 0, "nothing shows until Claude writes it again");
   const browser = await store.applyDrawMarker(sessionId, parseDrawMarker("[[draw:node browser|Browser]]")!, context);
-  assert.ok(browser.kind === "changed" && browser.revealIds.includes("curzor:browser"));
+  assert.ok(browser.kind === "changed" && browser.revealIds.includes("cognify:browser"));
 });
 
 test("the user switching canvases mid-reply doesn't move Claude's pen", async () => {
@@ -396,10 +451,10 @@ test("a loop back is drawn as an arc and doesn't flip the order", () => {
   assert.deepEqual([...findBackEdgeNames(nodes, edges)].sort(), ["reply>request", "server>request"]);
   const { boxesByName, skeletons } = layoutCanvas({ title: "Loop", layout: "flowchart", direction: "right", theme: "dark", nodes, edges, extras: [] });
   assert.ok(boxesByName.get("request")!.x < boxesByName.get("server")!.x && boxesByName.get("server")!.x < boxesByName.get("reply")!.x, "left to right as written");
-  const loopArrow = skeletons.find((skeleton) => skeleton.id === "curzor:reply>request")!;
+  const loopArrow = skeletons.find((skeleton) => skeleton.id === "cognify:reply>request")!;
   assert.equal((loopArrow.points as number[][]).length, 3, "an arc");
-  const forward = skeletons.find((skeleton) => skeleton.id === "curzor:request>server")!;
-  const backward = skeletons.find((skeleton) => skeleton.id === "curzor:server>request")!;
+  const forward = skeletons.find((skeleton) => skeleton.id === "cognify:request>server")!;
+  const backward = skeletons.find((skeleton) => skeleton.id === "cognify:server>request")!;
   assert.notDeepEqual(forward.points, backward.points, "a pair going both ways doesn't overlap");
 });
 
@@ -411,7 +466,7 @@ test("Claude's names can't collide with the title or the bridge's own names", as
   }
   const skeletonIds = store.skeletonsFor((await store.getActiveCanvas(sessionId))!.canvas, null).map((skeleton) => skeleton.id);
   assert.equal(new Set(skeletonIds).size, skeletonIds.length, `unique: ${skeletonIds.join(", ")}`);
-  assert.ok(skeletonIds.includes("curzor:title") && skeletonIds.includes("curzor:_title"));
+  assert.ok(skeletonIds.includes("cognify:title") && skeletonIds.includes("cognify:_title"));
 });
 
 test("a label ending in ] doesn't cut the marker short", () => {
@@ -487,7 +542,7 @@ test("loop arrows arc clear of the boxes in between", () => {
   for (const testCase of cases) {
     const nodes = testCase.nodes.map((name, index) => makeNode(name, name === "valid" ? "Check input" : name, index + 1));
     const { boxesByName, skeletons } = layoutCanvas({ title: "", layout: "flowchart", direction: testCase.direction, theme: "dark", nodes, edges: testCase.edges, extras: [] });
-    const loop = skeletons.find((skeleton) => skeleton.id === `curzor:${testCase.loop}`)!;
+    const loop = skeletons.find((skeleton) => skeleton.id === `cognify:${testCase.loop}`)!;
     const [from, to] = testCase.loop.split(">");
     for (const [name, rect] of boxesByName) {
       if (name === from || name === to) continue;
@@ -509,7 +564,7 @@ test("a loop on one box goes out of its top and back, not through its middle", (
     edges: [{ from: "retry", to: "retry", style: "arrow", label: "again" }],
     extras: [],
   });
-  const loop = skeletons.find((skeleton) => skeleton.id === "curzor:retry>retry")!;
+  const loop = skeletons.find((skeleton) => skeleton.id === "cognify:retry>retry")!;
   const points = loop.points as number[][];
   assert.ok(Math.hypot(points[2][0], points[2][1]) > 20, "it has length");
   assert.ok(Number(loop.y) + Math.min(...points.map((point) => point[1])) < boxesByName.get("retry")!.y - 20, "it rises above the box");
@@ -517,7 +572,7 @@ test("a loop on one box goes out of its top and back, not through its middle", (
 
 test("group frames hold only their members, in every layout", () => {
   const frameOf = (skeletons: Array<Record<string, unknown>>, groupName: string) => {
-    const frame = skeletons.find((skeleton) => skeleton.id === `curzor:${groupName}`)!;
+    const frame = skeletons.find((skeleton) => skeleton.id === `cognify:${groupName}`)!;
     return { x: Number(frame.x), y: Number(frame.y), width: Number(frame.width), height: Number(frame.height) };
   };
   // Tree: com and net grouped, org between them in the order written.
@@ -542,7 +597,7 @@ test("group frames hold only their members, in every layout", () => {
     extras: [{ kind: "group", name: "g", title: "Mine", members: ["app", "net"] }],
   });
   // A stack keeps its order, so app and net get an outline each, transport outside both.
-  for (const outline of stack.skeletons.filter((skeleton) => String(skeleton.id).startsWith("curzor:g/outline-"))) {
+  for (const outline of stack.skeletons.filter((skeleton) => String(skeleton.id).startsWith("cognify:g/outline-"))) {
     assert.ok(!rectsOverlap({ x: Number(outline.x), y: Number(outline.y), width: Number(outline.width), height: Number(outline.height) }, stack.boxesByName.get("tr")!), "stack: transport stays out");
   }
   // Flowchart a>b>c with {a, c}: one frame would hold b, so each member gets its own outline.
@@ -555,7 +610,7 @@ test("group frames hold only their members, in every layout", () => {
     edges: [{ from: "a", to: "b", style: "arrow", label: null }, { from: "b", to: "c", style: "arrow", label: null }],
     extras: [{ kind: "group", name: "g", title: "Ends", members: ["a", "c"] }],
   });
-  const outlines = flow.skeletons.filter((skeleton) => String(skeleton.id) === "curzor:g" || String(skeleton.id).startsWith("curzor:g/") && skeleton.type === "rectangle");
+  const outlines = flow.skeletons.filter((skeleton) => String(skeleton.id) === "cognify:g" || String(skeleton.id).startsWith("cognify:g/") && skeleton.type === "rectangle");
   assert.equal(outlines.length, 2);
   for (const outline of outlines) assert.ok(!rectsOverlap({ x: Number(outline.x), y: Number(outline.y), width: Number(outline.width), height: Number(outline.height) }, flow.boxesByName.get("b")!));
   // Two groups side by side in one rank don't overlap, nor does one's title the other's frame.
@@ -637,7 +692,7 @@ test("a loop back with siblings in the way goes around them", () => {
   const edges = [arrow("login", "check"), arrow("check", "twofa"), arrow("check", "locked"), arrow("twofa", "home"), arrow("twofa", "check", "wrong code")];
   for (const direction of ["down", "right"] as const) {
     const { boxesByName, skeletons } = layoutCanvas({ title: "", layout: "flowchart", direction, theme: "dark", nodes, edges, extras: [] });
-    const loop = skeletons.find((skeleton) => skeleton.id === "curzor:twofa>check")!;
+    const loop = skeletons.find((skeleton) => skeleton.id === "cognify:twofa>check")!;
     for (const [name, rect] of boxesByName) {
       if (name === "twofa" || name === "check") continue;
       for (const sample of arcSamples(loop)) {
@@ -655,7 +710,7 @@ test("a self-loop goes where there's room, not into a sibling", () => {
     { from: "retry", to: "retry", style: "arrow", label: "again" },
   ];
   const { boxesByName, skeletons } = layoutCanvas({ title: "", layout: "flowchart", direction: "right", theme: "dark", nodes, edges, extras: [] });
-  const loop = skeletons.find((skeleton) => skeleton.id === "curzor:retry>retry")!;
+  const loop = skeletons.find((skeleton) => skeleton.id === "cognify:retry>retry")!;
   const okRect = boxesByName.get("ok")!;
   for (const point of loop.points as number[][]) {
     const x = Number(loop.x) + point[0];
@@ -675,7 +730,7 @@ test("a stack keeps its order when a group's layers aren't next to each other", 
     extras: [{ kind: "group", name: "sw", title: "Software", members: ["app", "net"] }],
   });
   assert.ok(boxesByName.get("app")!.y < boxesByName.get("tr")!.y && boxesByName.get("tr")!.y < boxesByName.get("net")!.y, "in the order written");
-  const outlines = skeletons.filter((skeleton) => String(skeleton.id).startsWith("curzor:sw/outline-"));
+  const outlines = skeletons.filter((skeleton) => String(skeleton.id).startsWith("cognify:sw/outline-"));
   assert.equal(outlines.length, 2, "an outline per layer");
   for (const outline of outlines) assert.ok(!rectsOverlap({ x: Number(outline.x), y: Number(outline.y), width: Number(outline.width), height: Number(outline.height) }, boxesByName.get("tr")!));
 });
@@ -731,7 +786,7 @@ test("a canvas Claude reopened but never showed keeps what the user saw; only th
   const reconcile = await store.reconcileHiddenElements(sessionId, { openCanvasNumber: null, appliedClaudeElementIds: [], shownCanvasNumbers: [] });
   assert.deepEqual(reconcile.neverShownCanvases.map(({ isNew, hiddenDescriptions }) => ({ isNew, hiddenDescriptions })), [{ isNew: false, hiddenDescriptions: ['root ("Root")'] }]);
   const reopened = (await store.getCanvas(sessionId, 1))!.skeletons.map((skeleton) => skeleton.id);
-  assert.ok(seen.every((id) => reopened.includes(id)) && !reopened.includes("curzor:root"), `kept: ${reopened.join(", ")}`);
+  assert.ok(seen.every((id) => reopened.includes(id)) && !reopened.includes("cognify:root"), `kept: ${reopened.join(", ")}`);
 });
 
 test("a held-back repeated message can be carried on by its ~2 name, and an erased one comes back in place", async () => {
@@ -741,12 +796,12 @@ test("a held-back repeated message can be carried on by its ~2 name, and an eras
   for (const marker of ["[[draw:node client|Client]]", "[[draw:node server|Server]]", "[[draw:arrow client>server|SYN]]", "[[draw:arrow server>client|SYN-ACK]]", "[[draw:arrow client>server|ACK]]"]) {
     await store.applyDrawMarker(sessionId, parseDrawMarker(marker)!, context);
   }
-  const drawn = store.skeletonsFor((await store.getActiveCanvas(sessionId))!.canvas, null).map((skeleton) => skeleton.id).filter((id) => !id.startsWith("curzor:client>server~2"));
+  const drawn = store.skeletonsFor((await store.getActiveCanvas(sessionId))!.canvas, null).map((skeleton) => skeleton.id).filter((id) => !id.startsWith("cognify:client>server~2"));
   await store.reconcileHiddenElements(sessionId, { openCanvasNumber: 1, appliedClaudeElementIds: drawn });
   const carried = await store.applyDrawMarker(sessionId, parseDrawMarker("[[draw:arrow client>server~2|ACK]]")!, context);
-  assert.ok(carried.kind === "changed" && carried.revealIds.includes("curzor:client>server~2"));
+  assert.ok(carried.kind === "changed" && carried.revealIds.includes("cognify:client>server~2"));
   // The user erases SYN; asked to bring it back, Claude writes it again: the same message, in its place.
-  await store.saveScene(sessionId, 1, { elements: [], files: {} }, null, true, [{ kind: "erased", id: "curzor:client>server" }]);
+  await store.saveScene(sessionId, 1, { elements: [], files: {} }, null, true, [{ kind: "erased", id: "cognify:client>server" }]);
   await store.applyDrawMarker(sessionId, parseDrawMarker("[[draw:arrow client>server|SYN]]")!, context);
   const edges = (await store.getActiveCanvas(sessionId))!.canvas.diagram.edges;
   assert.deepEqual(edges.map((edge) => [edge.name, edge.erasedByUser ?? false]), [["client>server", false], ["server>client", false], ["client>server~2", false]]);
@@ -757,14 +812,14 @@ test("after Clear everything a fresh drawing has its title and none of the old d
   await store.applyCanvasMarker(sessionId, parseCanvasMarker("[[canvas:new board|DNS]]")!, context);
   await store.applyDrawMarker(sessionId, parseDrawMarker("[[draw:node browser|Browser]]")!, context);
   await store.saveScene(sessionId, 1, { elements: [], files: {} }, null, true, [
-    { kind: "moved", id: "curzor:browser", x: 900, y: 500, width: 150, height: 60, resized: false },
+    { kind: "moved", id: "cognify:browser", x: 900, y: 500, width: 150, height: 60, resized: false },
     { kind: "clearedEverything" },
   ]);
   await store.applyDrawMarker(sessionId, parseDrawMarker("[[draw:node browser|Your browser]]")!, context);
   const canvas = (await store.getActiveCanvas(sessionId))!.canvas;
   const skeletons = store.skeletonsFor(canvas, null);
   assert.ok(skeletons.some((skeleton) => skeleton.id === titleElementId), "the title is back");
-  const browser = skeletons.find((skeleton) => skeleton.id === "curzor:browser")!;
+  const browser = skeletons.find((skeleton) => skeleton.id === "cognify:browser")!;
   assert.ok(Number(browser.x) < 300, `at its layout spot (x ${browser.x})`);
 });
 
@@ -772,18 +827,18 @@ test("erasing a tree's connecting line sticks", async () => {
   const { store, sessionId, context } = await makeCanvasStore();
   await store.applyCanvasMarker(sessionId, parseCanvasMarker("[[canvas:new board tree|DNS]]")!, context);
   for (const marker of ["[[draw:node root|Root]]", "[[draw:node com|.com|under=root]]"]) await store.applyDrawMarker(sessionId, parseDrawMarker(marker)!, context);
-  await store.saveScene(sessionId, 1, { elements: [], files: {} }, null, true, [{ kind: "erased", id: "curzor:root>com" }]);
+  await store.saveScene(sessionId, 1, { elements: [], files: {} }, null, true, [{ kind: "erased", id: "cognify:root>com" }]);
   const ids = store.skeletonsFor((await store.getActiveCanvas(sessionId))!.canvas, null).map((skeleton) => skeleton.id);
-  assert.ok(!ids.includes("curzor:root>com") && ids.includes("curzor:com"));
+  assert.ok(!ids.includes("cognify:root>com") && ids.includes("cognify:com"));
 });
 
 test("a message to a party that isn't drawn yet waits with it; a timeline's axis never shows alone", async () => {
   const { store, sessionId, context } = await makeCanvasStore();
   await store.applyCanvasMarker(sessionId, parseCanvasMarker("[[canvas:new board sequence|TCP]]")!, context);
   for (const marker of ["[[draw:node client|Client]]", "[[draw:node server|Server]]"]) await store.applyDrawMarker(sessionId, parseDrawMarker(marker)!, context);
-  await store.reconcileHiddenElements(sessionId, { openCanvasNumber: 1, appliedClaudeElementIds: ["curzor:client", "curzor:client/lifeline"] });
+  await store.reconcileHiddenElements(sessionId, { openCanvasNumber: 1, appliedClaudeElementIds: ["cognify:client", "cognify:client/lifeline"] });
   const fin = await store.applyDrawMarker(sessionId, parseDrawMarker("[[draw:arrow client>server|FIN]]")!, context);
-  assert.ok(fin.kind === "changed" && !fin.skeletons.some((skeleton) => skeleton.id.startsWith("curzor:client>server")), "FIN waits for server");
+  assert.ok(fin.kind === "changed" && !fin.skeletons.some((skeleton) => skeleton.id.startsWith("cognify:client>server")), "FIN waits for server");
 
   await store.applyCanvasMarker(sessionId, parseCanvasMarker("[[canvas:new board timeline|History]]")!, context);
   for (const marker of ["[[draw:node web|The web]]", "[[draw:node mobile|Mobile]]"]) await store.applyDrawMarker(sessionId, parseDrawMarker(marker)!, context);
@@ -799,7 +854,7 @@ test("a box beside a group frame is the user's, not an annotation; a word beside
   for (const marker of ["[[draw:node a|Client]]", "[[draw:node b|Server]]", "[[draw:arrow a>b]]", "[[draw:group mine|Your side|a]]"]) await store.applyDrawMarker(sessionId, parseDrawMarker(marker)!, context);
   const canvas = (await store.getActiveCanvas(sessionId))!.canvas;
   const skeletons = store.skeletonsFor(canvas, null);
-  const aRect = skeletons.find((skeleton) => skeleton.id === "curzor:a")!;
+  const aRect = skeletons.find((skeleton) => skeleton.id === "cognify:a")!;
   const sceneElements = skeletons.filter((skeleton) => skeleton.type !== "arrow").map((skeleton) => ({ ...skeleton }));
   const userBox = { id: "box1", type: "rectangle", x: Number(aRect.x), y: Number(aRect.y) + Number(aRect.height) + 14, width: 150, height: 90 };
   const userWord = { id: "word1", type: "text", text: "why?", x: Number(aRect.x) + Number(aRect.width) + 12, y: Number(aRect.y), width: 50, height: 25 };

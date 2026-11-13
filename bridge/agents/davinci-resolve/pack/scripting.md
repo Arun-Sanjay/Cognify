@@ -8,7 +8,7 @@ Sources:
 
 ## Bottom line for this machine
 
-- **External scripting is Studio only.** This means connecting from Terminal or another app, Curzor included.
+- **External scripting is Studio only.** This means connecting from Terminal or another app, Cognify included.
   - The manual: Preferences > System > General > "External scripting using: (Resolve Studio only) … When set to None, only scripting in the Console window is allowed."
   - The README: "In DaVinci Resolve Studio, Preferences > System > General, you can configure external scripting." Studio listens on port 1144.
   - In free, `scriptapp("Resolve")` from outside is expected to return `None`. Not tested here because Resolve wasn't running.
@@ -16,7 +16,7 @@ Sources:
 - **The MCP server for AI assistants ("File > Setup AI Assistants") is Studio.** The app looks for `Contents/Applications/ResolveMCP` and `DaVinciResolve.mcpb`; neither exists in this free install.
 - **Workflow Integrations** (Electron plugins) are Studio.
 - **Unverified: Lua inside Resolve.** Lua run from Workspace > Scripts or Workspace > Console may still work in free. A third-party report says free 21.1 still lists `.lua` scripts and stopped listing `.py`. Test with the probe below before relying on it.
-- **For Curzor today**: on this free install, control Resolve through the UI (Accessibility and clicks) and teach. Use the API when the user has Studio, or after the Lua probe succeeds. The scripts below are written for Studio.
+- **For Cognify today**: on this free install, control Resolve through the UI (Accessibility and clicks) and teach. Use the API when the user has Studio, or after the Lua probe succeeds. The scripts below are written for Studio.
 
 ## Where scripts go (Workspace > Scripts)
 
@@ -87,7 +87,7 @@ Inside Resolve, `resolve`, `fusion` and `bmd` are predefined globals. Render-tri
 
 ## Probe: does Lua work in this free install?
 
-Save as `~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/Curzor Probe.lua`, restart Resolve, run Workspace > Scripts > Curzor Probe, and read Workspace > Console:
+Save as `~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/Cognify Probe.lua`, restart Resolve, run Workspace > Scripts > Cognify Probe, and read Workspace > Console:
 
 ```lua
 local resolveApp = resolve or bmd.scriptapp("Resolve")

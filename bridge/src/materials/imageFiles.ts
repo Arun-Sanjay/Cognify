@@ -49,7 +49,7 @@ export async function readImageForClaude(imagePath: string): Promise<ImageForCla
  * is sent as JPEG.
  */
 export async function renderPdfPageForClaude(pdfHelperPath: string | null, pdfPath: string, pageNumber: number): Promise<ImageForClaude> {
-  const scratchDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "curzor-page-"));
+  const scratchDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "cognify-page-"));
   try {
     const renderedPagePath = path.join(scratchDirectory, "page.png");
     if (pdfHelperPath && (await isExecutableFile(pdfHelperPath))) {
@@ -69,7 +69,7 @@ export async function renderPdfPageForClaude(pdfHelperPath: string | null, pdfPa
         { timeout: imageToolTimeoutMilliseconds, encoding: "utf8" },
       );
     } else {
-      throw new MaterialExtractionError("Curzor can't draw PDF pages yet: build its PDF helper (cd bridge && npm run build:tools)");
+      throw new MaterialExtractionError("Cognify can't draw PDF pages yet: build its PDF helper (cd bridge && npm run build:tools)");
     }
     const renderedPageBytes = await fs.readFile(renderedPagePath);
     if (renderedPageBytes.length <= maximumImageBytes) return { mimeType: "image/png", base64: renderedPageBytes.toString("base64") };
@@ -99,7 +99,7 @@ async function readImageProperties(imagePath: string): Promise<ImageProperties> 
 
 /** A JPEG copy, scaled down (never up) to the long-edge limit; a second, smaller try if it's still too heavy. */
 async function convertToJpegWithinLimits(imagePath: string, longEdgePixels: number): Promise<ImageForClaude> {
-  const scratchDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "curzor-image-"));
+  const scratchDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "cognify-image-"));
   try {
     const attempts = [
       { maximumLongEdge: maximumImageLongEdgePixels, jpegQuality: 85 },

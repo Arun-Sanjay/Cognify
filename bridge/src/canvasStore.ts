@@ -41,7 +41,7 @@ import {
   layoutCanvas,
   rectsOverlap,
 } from "./canvasLayout.js";
-import type { ScreenFrame, StoredScreenshot } from "./protocol.js";
+import type { ScreenFrame, StoredScreenshot, StoredScreenshotDisplay } from "./protocol.js";
 
 const canvasesFolderName = "canvases";
 /** Over the live screen, labels keep below the menu bar. */
@@ -166,7 +166,11 @@ export type CanvasMarkerOutcome =
 
 /** The turn a marker belongs to: which screenshots it may use. */
 export type CanvasTurnContext = {
-  /** Screenshots taken or attached during this turn (live drawing needs one of these). */
+  /**
+   * Screenshots taken or attached during this turn (live drawing needs one of
+   * these; a mark on an older one counts only with the same geometry, see
+   * findLiveMarkDisplay).
+   */
   thisTurnScreenshots: Map<number, StoredScreenshot>;
   /** Any of the chat's screenshots (annotating an older one is fine). */
   findScreenshot: (screenshotNumber: number) => Promise<StoredScreenshot | null>;
@@ -777,7 +781,7 @@ export class CanvasStore {
     const drawingFolderPath = path.join(vaultDirectory, pluginFolderName);
     await fs.mkdir(drawingFolderPath, { recursive: true });
 
-    const baseName = sanitizeFileName(`${canvas.title} (${chatTitle})`) || `Curzor canvas ${canvasNumber}`;
+    const baseName = sanitizeFileName(`${canvas.title} (${chatTitle})`) || `Cognify canvas ${canvasNumber}`;
     const embeddedFileLines: string[] = [];
     const files = (scene.files ?? {}) as Record<string, { mimeType?: string; dataURL?: string }>;
     for (const [fileId, file] of Object.entries(files)) {
@@ -796,7 +800,7 @@ export class CanvasStore {
       .map((element) => `${String(element.text ?? "").replace(/\n/g, " ")} ^${String(element.id).replace(/[^a-zA-Z0-9-]/g, "")}`);
     // The plugin reads uncompressed JSON in a ```json block (it compresses on its next save).
     const drawingJson = JSON.stringify(
-      { type: "excalidraw", version: 2, source: "https://curzor.local", elements: scene.elements, appState: { viewBackgroundColor: canvas.background.kind === "board" ? "#ffffff" : "#ffffff", gridSize: null }, files: {} },
+      { type: "excalidraw", version: 2, source: "https://cognify.local", elements: scene.elements, appState: { viewBackgroundColor: canvas.background.kind === "board" ? "#ffffff" : "#ffffff", gridSize: null }, files: {} },
       null,
       2,
     );
@@ -972,9 +976,8 @@ export class CanvasStore {
       return fitsImage ? { values, bounds: { x: 0, y: 0, width: imagePixelWidth, height: imagePixelHeight } } : null;
     }
     if (canvas.background.kind === "live") {
-      const screenshot = turnContext.thisTurnScreenshots.get(screenshotNumber);
-      const display = screenshot?.displays[displayNumber - 1];
-      if (!screenshot || !display) return null;
+      const display = await this.findLiveMarkDisplay(screenshotNumber, displayNumber, turnContext);
+      if (!display) return null;
       const mainDisplayHeight = canvas.background.mainDisplayHeight;
       const displayTop = mainDisplayHeight - (display.frame.y + display.frame.height);
       return {
@@ -988,6 +991,43 @@ export class CanvasStore {
       };
     }
     return null; // a board has no screenshot to point into
+  }
+
+  /**
+   * The display a mark over the live screen is in: normally one of this
+   * turn's screenshots (the fresh-screenshot rule: the screen may have
+   * changed since an older one).
+   *
+   * A screenshot from earlier in the chat is accepted only when that display
+   * has exactly the frame and pixel size of the same-numbered display in one
+   * of this turn's screenshots. Then its pixels land on the same spot of the
+   * live screen whichever of the two images Claude really measured. Why: in 3
+   * of 16 replays of a long live drawing, Sonnet wrote every mark against
+   * screenshot 1 from earlier in the chat instead of this turn's 5, and the
+   * whole drawing was ignored. Same-numbered, because display 1 is whichever
+   * display had the cursor: when that was another display back then, Claude
+   * measured this turn's display 1 and the old number would put the mark on
+   * the wrong screen.
+   */
+  private async findLiveMarkDisplay(
+    screenshotNumber: number,
+    displayNumber: number,
+    turnContext: CanvasTurnContext,
+  ): Promise<StoredScreenshotDisplay | null> {
+    const thisTurnScreenshot = turnContext.thisTurnScreenshots.get(screenshotNumber);
+    if (thisTurnScreenshot) return thisTurnScreenshot.displays[displayNumber - 1] ?? null;
+    const olderDisplay = (await turnContext.findScreenshot(screenshotNumber))?.displays[displayNumber - 1];
+    if (!olderDisplay) return null;
+    for (const screenshot of turnContext.thisTurnScreenshots.values()) {
+      const thisTurnDisplay = screenshot.displays[displayNumber - 1];
+      if (thisTurnDisplay && displaysHaveSameGeometry(thisTurnDisplay, olderDisplay)) {
+        console.error(
+          `[canvas] accepted a live mark on screenshot ${screenshotNumber} display ${displayNumber}, which isn't from this turn: same geometry as screenshot ${screenshot.number}'s`,
+        );
+        return thisTurnDisplay;
+      }
+    }
+    return null;
   }
 
   private async makeSummary(sessionId: string, canvas: StoredCanvas): Promise<CanvasSummary> {
@@ -1037,7 +1077,7 @@ export class CanvasStore {
     const sceneFile = {
       type: "excalidraw",
       version: 2,
-      source: "https://curzor.local",
+      source: "https://cognify.local",
       elements: scene.elements,
       appState: { viewBackgroundColor: canvas.background.kind === "live" ? "transparent" : "#ffffff", gridSize: null },
       files: scene.files ?? {},
@@ -1215,6 +1255,18 @@ function describeElementType(type: string): string {
 }
 
 /** The main display's height (the one at the origin), from a screenshot's display frames. */
+/** The same frame on the screen and the same image size, so the same pixel is the same point. */
+function displaysHaveSameGeometry(firstDisplay: StoredScreenshotDisplay, secondDisplay: StoredScreenshotDisplay): boolean {
+  return (
+    firstDisplay.pixelWidth === secondDisplay.pixelWidth &&
+    firstDisplay.pixelHeight === secondDisplay.pixelHeight &&
+    firstDisplay.frame.x === secondDisplay.frame.x &&
+    firstDisplay.frame.y === secondDisplay.frame.y &&
+    firstDisplay.frame.width === secondDisplay.frame.width &&
+    firstDisplay.frame.height === secondDisplay.frame.height
+  );
+}
+
 function mainDisplayHeightOf(screenshot: StoredScreenshot): number {
   const mainDisplay = screenshot.displays.find((display) => display.frame.x === 0 && display.frame.y === 0);
   if (mainDisplay) return mainDisplay.frame.height;

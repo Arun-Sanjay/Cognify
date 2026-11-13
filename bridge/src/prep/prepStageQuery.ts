@@ -1,7 +1,7 @@
 // One prep stage as a one-shot Claude Code query with Opus (the default
 // PrepStageQuery; tests inject a fake).
 //
-// Same isolation as every other Claude process Curzor starts (see
+// Same isolation as every other Claude process Cognify starts (see
 // claudeChatSession.ts and screenshotNamer.ts): the subscription login only
 // (API keys stripped from the environment), no built-in tools, none of the
 // user's settings, MCP servers or claude.ai connectors, nothing persisted.

@@ -1,5 +1,5 @@
 // Offline tests for what a project chat gets (Phase 6): the persona's
-// project section, the materials tools and queue_prep on the curzor MCP
+// project section, the materials tools and queue_prep on the cognify MCP
 // server, and [[lesson:…]] markers in the reply stream. No Claude calls: the
 // tool server is driven by an in-memory MCP client, prep by a fake.
 
@@ -61,7 +61,7 @@ async function connectToToolServer(toolContext: CompanionToolContext): Promise<C
   const toolServer = createCompanionToolServer(toolContext);
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await toolServer.instance.connect(serverTransport);
-  const client = new Client({ name: "curzor-test", version: "1.0.0" });
+  const client = new Client({ name: "cognify-test", version: "1.0.0" });
   await client.connect(clientTransport);
   return client;
 }
@@ -117,14 +117,14 @@ test("a project prompt with no materials yet says not to cite anything", () => {
   assert.ok(prompt.includes("don't cite anything"));
 });
 
-test("outside a project the curzor server offers only the screenshot tools", async () => {
+test("outside a project the cognify server offers only the screenshot tools", async () => {
   const client = await connectToToolServer({ sessionId: "chat-1", screenshotStore: unusedScreenshotStore, captureAndSaveScreenshot: async () => assert.fail("not called") });
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map((listedTool) => listedTool.name).sort(), ["take_screenshot", "view_screenshot"]);
   await client.close();
 });
 
-test("in a project the curzor server adds the materials tools and queue_prep", async () => {
+test("in a project the cognify server adds the materials tools and queue_prep", async () => {
   const queuedPrepRequests: ClaudePrepRequest[] = [];
   const client = await connectToToolServer({
     sessionId: "chat-1",

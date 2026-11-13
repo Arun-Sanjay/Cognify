@@ -227,7 +227,7 @@ function defaultAnswer(stage: StageName, prompt: string): unknown {
 function makeFakeStageQuery(override?: (call: StageCall, callsSoFar: StageCall[]) => unknown | Promise<unknown> | undefined) {
   const calls: StageCall[] = [];
   const runStageQuery: PrepStageQuery = async (request) => {
-    assert.ok(request.systemPrompt.includes("You prepare lessons for Curzor"));
+    assert.ok(request.systemPrompt.includes("You prepare lessons for Cognify"));
     assert.equal(request.projectId, projectId);
     const requestMatch = /The request \([^)]*\): "([^"]*)"/.exec(request.prompt);
     const call: StageCall = { ...stageOf(request.prompt), prompt: request.prompt, outputSchema: request.outputSchema, abortSignal: request.abortSignal, jobRequest: requestMatch?.[1] ?? "" };
@@ -248,7 +248,7 @@ type Environment = {
 };
 
 async function makeEnvironment(): Promise<Environment> {
-  const rootDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "curzor-prep-test-"));
+  const rootDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "cognify-prep-test-"));
   const projectStore = makeFakeProjectStore(rootDirectory);
   const materialIndex = makeFakeMaterialIndex();
   const queueFilePath = path.join(rootDirectory, "Application Support", "prep-queue.json");

@@ -1,7 +1,7 @@
 // Usage (from the repo root):
-//   DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swift tools/make_app_icon.swift Curzor/Assets.xcassets/AppIcon.appiconset
+//   DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swift tools/make_app_icon.swift Cognify/Assets.xcassets/AppIcon.appiconset
 //
-// Renders Curzor's app icon (Pro Black): a black squircle with a silver rim
+// Renders Cognify's app icon (Pro Black): a black squircle with a silver rim
 // light and a silver cursor-with-rays mark, at every macOS icon size.
 import AppKit
 

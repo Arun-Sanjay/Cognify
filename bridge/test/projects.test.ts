@@ -19,7 +19,7 @@ type ThrowawayStores = {
 };
 
 async function makeStores(testContext: TestContext): Promise<ThrowawayStores> {
-  const rootDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "curzor-projects-test-"));
+  const rootDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "cognify-projects-test-"));
   testContext.after(() => fs.rm(rootDirectory, { recursive: true, force: true }));
   const projectsRootDirectory = path.join(rootDirectory, "projects");
   const chatsRootDirectory = path.join(rootDirectory, "chats");
@@ -54,7 +54,7 @@ test("a new project is a folder with its identity, instructions, settings, links
   assert.deepEqual([project.materialCount, project.chatCount, project.lessonCount], [0, 0, 0]);
   assert.ok(Date.parse(project.updatedAt) >= Date.parse(project.createdAt) - 1000);
 
-  const identity = await readJson(path.join(project.folderPath, ".curzor-project.json"));
+  const identity = await readJson(path.join(project.folderPath, ".cognify-project.json"));
   assert.equal(identity.formatVersion, 1);
   assert.equal(identity.projectId, project.projectId);
   assert.equal(identity.createdAt, project.createdAt);

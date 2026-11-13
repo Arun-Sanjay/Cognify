@@ -44,7 +44,7 @@ export type ChatMessageRecord = {
   completionStatus?: "completed" | "interrupted" | "error";
   /**
    * Screenshots belonging to this message, by per-chat number: on a user
-   * message the ones attached with Ctrl+Option+S, on an assistant message
+   * message the ones attached with the screenshot chord (fn+S), on an assistant message
    * the ones Claude took during the reply.
    */
   screenshotNumbers?: number[];
@@ -90,7 +90,7 @@ export type StoredScreenshot = {
   /** Per-chat number, starting at 1. Never reused. */
   number: number;
   createdAt: string;
-  /** "manual": Ctrl+Option+S. "claude": the take_screenshot tool. */
+  /** "manual": the screenshot chord (fn+S). "claude": the take_screenshot tool. */
   source: "manual" | "claude";
   /** Short description from background naming; null until named (or when naming is off). */
   description: string | null;
@@ -142,7 +142,7 @@ export type BridgeCommand =
       sessionId: string;
       text: string;
       inputMode: TurnInputMode;
-      /** Ctrl+Option+S captures queued since the last message, oldest first. */
+      /** Screenshot-chord (fn+S) captures queued since the last message, oldest first. */
       attachedScreenSets?: CapturedScreenSet[];
       /** Asked from the guide about this step: Claude is told which step it's about. */
       aboutStepId?: string;
@@ -387,7 +387,7 @@ export type BridgeEvent =
   /**
    * Claude's drawing changed (a [[draw:…]] marker, at this place in the
    * reply). `skeletons` is every Claude element as it should look now
-   * (Excalidraw element skeletons, IDs starting "curzor:"); the app replaces
+   * (Excalidraw element skeletons, IDs starting "cognify:"); the app replaces
    * its Claude elements with these and leaves the user's alone. `revealIds`
    * are the ones that just appeared, for the draw-in animation.
    */

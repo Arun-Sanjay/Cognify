@@ -10,12 +10,12 @@ const homeDirectory = os.homedir();
 
 /** Visible, user-renamable chat folders live here (one folder per chat). */
 export const chatsRootDirectory =
-  process.env.CURZOR_CHATS_DIRECTORY ?? path.join(homeDirectory, "Documents", "Curzor", "chats");
+  process.env.COGNIFY_CHATS_DIRECTORY ?? path.join(homeDirectory, "Documents", "Cognify", "chats");
 
 /** App-owned private state: the chat index and the latency log. */
 export const appSupportDirectory =
-  process.env.CURZOR_APP_SUPPORT_DIRECTORY ??
-  path.join(homeDirectory, "Library", "Application Support", "Curzor");
+  process.env.COGNIFY_APP_SUPPORT_DIRECTORY ??
+  path.join(homeDirectory, "Library", "Application Support", "Cognify");
 
 export const chatIndexFilePath = path.join(appSupportDirectory, "chat-index.json");
 export const latencyLogFilePath = path.join(appSupportDirectory, "latency-log.jsonl");
@@ -33,7 +33,7 @@ export const claudeConfigDirectory =
   process.env.CLAUDE_CONFIG_DIR ?? path.join(homeDirectory, ".claude");
 
 /** Deleted chats are moved here (the user's Trash, so Finder can put them back). */
-export const trashDirectory = process.env.CURZOR_TRASH_DIRECTORY ?? path.join(homeDirectory, ".Trash");
+export const trashDirectory = process.env.COGNIFY_TRASH_DIRECTORY ?? path.join(homeDirectory, ".Trash");
 
 // MARK: - Projects (Phase 6)
 
@@ -50,16 +50,16 @@ const bridgeDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)
  * (the chat rescan looks inside every project's chats/).
  */
 export const projectsRootDirectory =
-  process.env.CURZOR_PROJECTS_DIRECTORY ??
-  (process.env.CURZOR_CHATS_DIRECTORY
-    ? path.join(path.dirname(path.resolve(process.env.CURZOR_CHATS_DIRECTORY)), "projects")
-    : path.join(homeDirectory, "Documents", "Curzor", "projects"));
+  process.env.COGNIFY_PROJECTS_DIRECTORY ??
+  (process.env.COGNIFY_CHATS_DIRECTORY
+    ? path.join(path.dirname(path.resolve(process.env.COGNIFY_CHATS_DIRECTORY)), "projects")
+    : path.join(homeDirectory, "Documents", "Cognify", "projects"));
 
 /** The prep queue: which jobs exist, in order (each job's state is its lesson folder's prep.json). */
 export const prepQueueFilePath = path.join(appSupportDirectory, "prep-queue.json");
 
 /**
- * The PDFKit helper (tools/curzor-pdf.swift), built by `npm run build:tools`.
+ * The PDFKit helper (tools/cognify-pdf.swift), built by `npm run build:tools`.
  * It may not exist; PDF text then comes from pdftotext (see materials/extractText.ts).
  */
-export const pdfHelperPath = path.join(bridgeDirectory, "bin", "curzor-pdf");
+export const pdfHelperPath = path.join(bridgeDirectory, "bin", "cognify-pdf");

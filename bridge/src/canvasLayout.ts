@@ -9,7 +9,7 @@
 // Layout runs again after every marker, on everything known so far. It is
 // deterministic, keeps elements the user placed (or moved) where they are,
 // and never overlaps two boxes (unit-tested in test/canvasLayout.test.ts).
-// Every Claude element ID starts with "curzor:", which is how the web app
+// Every Claude element ID starts with "cognify:", which is how the web app
 // tells Claude's elements from the user's.
 
 import type { CanvasColorName, CanvasDirection, CanvasEdgeStyle, CanvasLayoutKind, CanvasNodeShape } from "./canvasMarkers.js";
@@ -44,7 +44,7 @@ export type CanvasEdge = {
   style: CanvasEdgeStyle;
   label: string | null;
   /**
-   * Its identity (element ID "curzor:<name>"): "a>b", or "a>b~2" for the
+   * Its identity (element ID "cognify:<name>"): "a>b", or "a>b~2" for the
    * second message between the same two in a sequence diagram. Defaults to "a>b".
    */
   name?: string;
@@ -108,7 +108,7 @@ export type ElementSkeleton = Record<string, unknown> & { id: string; type: stri
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
-export const claudeElementIdPrefix = "curzor:";
+export const claudeElementIdPrefix = "cognify:";
 export function claudeElementId(name: string): string {
   return `${claudeElementIdPrefix}${name}`;
 }
@@ -717,7 +717,7 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
       roundness: { type: 3 },
       // The label's color is set: it would otherwise take the box's light outline.
       label: { id: claudeElementId(`${itemName}/label`), text: item.text, fontSize: smallFontSize, fontFamily: fontFamilyExcalifont, textAlign: "left", strokeColor },
-      customData: { curzorOwnerIds: [claudeElementId(item.column)] },
+      customData: { cognifyOwnerIds: [claudeElementId(item.column)] },
     });
   }
 
@@ -763,7 +763,7 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
       const arrowSkeleton = makeArrowSkeleton(edge, fromRect, fromShape, toRect, toShape, bow, placedByName.has(edge.from), placedByName.has(edge.to), obstacles, diagram.direction);
       // Which of Claude's boxes it hangs on: the page drops it with them when the user erases one.
       const ownerIds = [edge.from, edge.to].filter((name) => placedByName.has(name)).map(claudeElementId);
-      arrowSkeleton.customData = { ...(arrowSkeleton.customData as Record<string, unknown> | undefined), curzorOwnerIds: ownerIds };
+      arrowSkeleton.customData = { ...(arrowSkeleton.customData as Record<string, unknown> | undefined), cognifyOwnerIds: ownerIds };
       skeletons.push(arrowSkeleton);
     }
   }
@@ -799,7 +799,7 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
       // member gets its own dashed outline instead, the title over the first.
       const outlinePadding = 12;
       members.forEach(({ member, rect }) => {
-        // Every outline is a part of the group (curzor:<group> is only ever the single frame).
+        // Every outline is a part of the group (cognify:<group> is only ever the single frame).
         const outlineId = claudeElementId(`${group.name}/outline-${member}`);
         groupFrameIds.add(outlineId);
         const pinnedOutline = pinnedTopLefts[outlineId];
@@ -843,7 +843,7 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
       backgroundColor: "transparent",
       strokeWidth: 3,
       roughness: 1.5,
-      customData: { curzorOwnerIds: placedByName.has(extra.target) ? [claudeElementId(extra.target)] : [] },
+      customData: { cognifyOwnerIds: placedByName.has(extra.target) ? [claudeElementId(extra.target)] : [] },
     });
   }
 
@@ -885,7 +885,7 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
         roughness: 1,
         roundness: { type: 3 },
         label: { id: claudeElementId(`${extra.name}/label`), text: extra.text, fontSize: smallFontSize, fontFamily: fontFamilyExcalifont },
-        customData: { curzorOwnerIds: placedByName.has(extra.target) ? [claudeElementId(extra.target)] : [] },
+        customData: { cognifyOwnerIds: placedByName.has(extra.target) ? [claudeElementId(extra.target)] : [] },
       });
       const fromPoint = borderPoint(noteRect, "rectangle", center(targetRect));
       const toPoint = borderPoint(targetRect, placedByName.get(extra.target)?.node.shape ?? "rectangle", center(noteRect));
@@ -901,8 +901,8 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
         roughness: 1,
         // Unbound, so the page moves its ends itself: the start with the note, the end with its target.
         customData: {
-          curzorOwnerIds: [claudeElementId(extra.name), ...(placedByName.has(extra.target) ? [claudeElementId(extra.target)] : [])],
-          curzorEnds: { start: claudeElementId(extra.name), ...(placedByName.has(extra.target) ? { end: claudeElementId(extra.target) } : {}) },
+          cognifyOwnerIds: [claudeElementId(extra.name), ...(placedByName.has(extra.target) ? [claudeElementId(extra.target)] : [])],
+          cognifyEnds: { start: claudeElementId(extra.name), ...(placedByName.has(extra.target) ? { end: claudeElementId(extra.target) } : {}) },
         },
       });
     } else if (extra.kind === "mark") {
@@ -1186,7 +1186,7 @@ function makeArrowSkeleton(
       ...arrowheads,
       ...label,
       // Unbound: the page moves it with its box.
-      customData: { curzorEnds: { start: claudeElementId(edge.from), end: claudeElementId(edge.to) } },
+      customData: { cognifyEnds: { start: claudeElementId(edge.from), end: claudeElementId(edge.to) } },
     };
   }
   let start = borderPoint(fromRect, fromShape, center(toRect));
@@ -1508,7 +1508,7 @@ function makeMarkSkeletons(mark: Extract<CanvasExtra, { kind: "mark" }>, scale: 
           roughness: 1,
           endArrowhead: "arrow",
           // Its start follows the label box when the user drags it.
-          customData: { curzorEnds: { start: `${id}/label` } },
+          customData: { cognifyEnds: { start: `${id}/label` } },
         },
       ];
     }

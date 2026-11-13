@@ -29,7 +29,7 @@ import type { CompanionModelAlias, TurnInputMode, TurnLatencyMeasurement } from 
 const alwaysDisallowedBuiltInToolNames = ["AskUserQuestion", "ExitPlanMode", "EnterPlanMode"];
 
 /** Prefix every tool from our in-process MCP server gets. */
-export const companionMcpServerName = "curzor";
+export const companionMcpServerName = "cognify";
 export const companionToolNamePrefix = `mcp__${companionMcpServerName}__`;
 
 /**
@@ -58,7 +58,7 @@ export function makeSubscriptionOnlyEnvironment(): Record<string, string | undef
   const subprocessEnvironment: Record<string, string | undefined> = { ...process.env };
   delete subprocessEnvironment.ANTHROPIC_API_KEY;
   delete subprocessEnvironment.ANTHROPIC_AUTH_TOKEN;
-  subprocessEnvironment.CLAUDE_AGENT_SDK_CLIENT_APP = "curzor/0.1";
+  subprocessEnvironment.CLAUDE_AGENT_SDK_CLIENT_APP = "cognify/0.1";
   // Keep the persona clean: no auto-memory notes or CLAUDE.md files leaking in.
   subprocessEnvironment.CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1";
   subprocessEnvironment.CLAUDE_CODE_DISABLE_CLAUDE_MDS = "1";
@@ -66,7 +66,7 @@ export function makeSubscriptionOnlyEnvironment(): Record<string, string | undef
 }
 
 /**
- * Flag settings for every Claude Code process Curzor starts. They apply even
+ * Flag settings for every Claude Code process Cognify starts. They apply even
  * with settingSources: [] and only affect these sessions, never the user's
  * own Claude Code setup.
  */

@@ -138,7 +138,7 @@ const pptxParts = {
     `</p:txBody></p:sp></p:spTree></p:cSld></p:notes>`,
 };
 
-const scratchDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "curzor-material-fixtures-"));
+const scratchDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "cognify-material-fixtures-"));
 try {
   const pptxSourceDirectory = path.join(scratchDirectory, "pptx");
   for (const [partName, partContents] of Object.entries(pptxParts)) {

@@ -1,12 +1,12 @@
-// Curzor's canvas: Excalidraw, with its own UI hidden, driven by the Swift
+// Cognify's canvas: Excalidraw, with its own UI hidden, driven by the Swift
 // app (CanvasWebView.swift). One page serves every surface: a board in the
 // full window or the island, a screenshot being annotated, and the
 // transparent layer over the live screen (one web view per display).
 //
-// The app calls window.curzorCanvas (see CanvasController); the page answers
-// through the "curzorCanvas" message handler (see hostBridge.ts).
+// The app calls window.cognifyCanvas (see CanvasController); the page answers
+// through the "cognifyCanvas" message handler (see hostBridge.ts).
 //
-// Claude's elements (IDs "curzor:…") come from the bridge's layout as
+// Claude's elements (IDs "cognify:…") come from the bridge's layout as
 // skeletons and are rebuilt on every change; the user's elements are left
 // alone. What the user does to Claude's elements (drags, erases, undo,
 // relabels, recolors) is measured against a baseline (Claude's elements as
@@ -31,9 +31,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { postToHost, type UserChangeRecord } from "./hostBridge";
 
 /** Every Claude element ID starts with this (bridge/src/canvasLayout.ts). */
-const claudeElementIdPrefix = "curzor:";
+const claudeElementIdPrefix = "cognify:";
 /** The screenshot under an annotation canvas: never one of Claude's (it's never replaced). */
-const backgroundElementId = "curzor:_background";
+const backgroundElementId = "cognify:_background";
 
 export type CanvasMode = "board" | "screenshot" | "live";
 
@@ -128,7 +128,7 @@ function isSkeletonErased(overlay: UserOverlay, skeleton: Record<string, unknown
   if (isErasedInOverlay(overlay, String(skeleton.id ?? ""))) return true;
   const containerId = skeleton.containerId;
   if (typeof containerId === "string" && isErasedInOverlay(overlay, containerId)) return true;
-  const ownerIds = (skeleton.customData as { curzorOwnerIds?: unknown } | undefined)?.curzorOwnerIds;
+  const ownerIds = (skeleton.customData as { cognifyOwnerIds?: unknown } | undefined)?.cognifyOwnerIds;
   return Array.isArray(ownerIds) && ownerIds.some((ownerId) => typeof ownerId === "string" && isErasedInOverlay(overlay, ownerId));
 }
 
@@ -184,7 +184,7 @@ function mapPointWithBox(point: Point, change: { from: Rect; to: Rect }): Point 
  */
 function shiftBoundEnds(skeleton: Record<string, unknown>, boxChanges: Map<string, { from: Rect; to: Rect }>): Record<string, unknown> {
   if (boxChanges.size === 0 || !isLinearElement({ type: String(skeleton.type) })) return skeleton;
-  const taggedEnds = (skeleton.customData as { curzorEnds?: { start?: string; end?: string } } | undefined)?.curzorEnds;
+  const taggedEnds = (skeleton.customData as { cognifyEnds?: { start?: string; end?: string } } | undefined)?.cognifyEnds;
   const startId = String((skeleton.start as { id?: string } | undefined)?.id ?? taggedEnds?.start ?? "");
   const endId = String((skeleton.end as { id?: string } | undefined)?.id ?? taggedEnds?.end ?? "");
   const startChange = boxChanges.get(startId);
@@ -921,7 +921,7 @@ class CanvasController {
 
 declare global {
   interface Window {
-    curzorCanvas?: CanvasController;
+    cognifyCanvas?: CanvasController;
   }
 }
 
@@ -936,7 +936,7 @@ export function CanvasApp() {
     if (!excalidrawAPI || controllerRef.current) return;
     const controller = new CanvasController(excalidrawAPI, setTheme, setMode);
     controllerRef.current = controller;
-    window.curzorCanvas = controller;
+    window.cognifyCanvas = controller;
     postToHost({ kind: "ready" });
   }, [excalidrawAPI]);
 
@@ -956,7 +956,7 @@ export function CanvasApp() {
   // The first frame already has the right background (a live layer is transparent from the start).
   const initialBackground = initialMode === "live" ? "transparent" : initialMode === "board" ? "#ffffff" : "#0a0a0b";
   return (
-    <div className={`curzor-canvas curzor-mode-${mode}`}>
+    <div className={`cognify-canvas cognify-mode-${mode}`}>
       <Excalidraw
         excalidrawAPI={setExcalidrawAPI}
         theme={theme}

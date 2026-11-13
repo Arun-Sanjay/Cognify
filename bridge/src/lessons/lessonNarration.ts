@@ -50,7 +50,11 @@ export function scanNarrationMarkers(text: string): NarrationMarkerScan {
     const nameMatch = /^\[\[([a-z]+):/i.exec(text.slice(openingIndex, openingIndex + 12));
     const markerName = nameMatch?.[1].toLowerCase() as NarrationMarkerName | undefined;
     if (!markerName || !knownMarkerNames.includes(markerName)) {
-      problems.push(`"${excerpt(text, openingIndex)}" has a "[[" that isn't a marker (it would be read out)`);
+      // Rejected whatever the live stream would make of it: a wiki link
+      // ("[[Daily note]]") is shown and spoken as text, and a mark written
+      // without "draw:" ([[box 5,1,…]]) is repaired and drawn live
+      // (replyMarkers.ts). Prepared narration never relies on those repairs.
+      problems.push(`"${excerpt(text, openingIndex)}" has a "[[" that isn't a marker (it would be shown as text, or drawn live if it's a mark missing "draw:")`);
       searchFrom = openingIndex + 2;
       continue;
     }
