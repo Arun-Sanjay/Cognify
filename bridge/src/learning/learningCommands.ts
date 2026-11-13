@@ -3,7 +3,7 @@
 //
 //   graphCommands.ts      graph_get
 //   learnerCommands.ts    learner_get, routes_list, learner_enrol, learner_change_route,
-//                         learner_export, learner_erase
+//                         learner_export, learner_erase, learner_set_language
 //   placementCommands.ts  placement_start, placement_resume, placement_answer,
 //                         placement_pause, placement_abandon, placement_result
 //   practiceCommands.ts   practice_next, practice_submit, practice_hint
@@ -17,7 +17,15 @@
 // about; main.ts turns it into ok: false with the message and the code.
 
 import { handleGraphGet } from "./graphCommands.js";
-import { handleLearnerChangeRoute, handleLearnerEnrol, handleLearnerErase, handleLearnerExport, handleLearnerGet, handleRoutesList } from "./learnerCommands.js";
+import {
+  handleLearnerChangeRoute,
+  handleLearnerEnrol,
+  handleLearnerErase,
+  handleLearnerExport,
+  handleLearnerGet,
+  handleLearnerSetLanguage,
+  handleRoutesList,
+} from "./learnerCommands.js";
 import type { LearningBridgeEvent, LearningCommand, LearningCommandType, LearningReplyByCommand } from "./learningProtocol.js";
 import type { LearningRuntime } from "./learningRuntime.js";
 import {
@@ -76,6 +84,7 @@ export const learningCommandHandlers: LearningCommandHandlers = {
   set_exam_date: handleSetExamDate,
   learner_export: handleLearnerExport,
   learner_erase: handleLearnerErase,
+  learner_set_language: handleLearnerSetLanguage,
 };
 
 export function resolveLearningRuntime(source: LearningRuntimeSource): LearningRuntime {

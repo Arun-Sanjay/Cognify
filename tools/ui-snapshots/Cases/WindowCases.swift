@@ -33,14 +33,16 @@ func windowSnapshotCases() -> [UISnapshotCase] {
         UISnapshotCase("window-today-wide", size: CGSize(width: 960, height: 1450)) {
             WindowScreenPage { TodayScreenContent(date: WindowSampleData.morningDate) }
         },
-        UISnapshotCase("window-learn", size: CGSize(width: detailWidth, height: 700)) {
+        // The whole start page: its length, language and subject chips push the plan down.
+        UISnapshotCase("window-learn", size: CGSize(width: detailWidth, height: 1280)) {
             WindowScreenPage { LearnScreenContent(onStartChat: {}, pushToTalkKeyName: "fn") }
         },
         UISnapshotCase("window-map", size: CGSize(width: detailWidth, height: 860)) {
             // 0.8 s in: the "ready to learn" pulse at its brightest.
             WindowScreenPage { KnowledgeMapScreenContent(fixedTime: 0.8) }
         },
-        UISnapshotCase("window-practice", size: CGSize(width: detailWidth, height: 600)) {
+        // Tall enough for the whole Practice page (its header and the skill list under the card).
+        UISnapshotCase("window-practice", size: CGSize(width: detailWidth, height: 1180)) {
             WindowScreenPage { PracticeScreenContent() }
         },
         UISnapshotCase("window-subject-page", size: CGSize(width: detailWidth, height: 800)) {

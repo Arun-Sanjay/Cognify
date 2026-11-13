@@ -9,6 +9,7 @@
     "build": "tsc -p .",
     "build:tools": "mkdir -p bin && DEVELOPER_DIR=\"${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}\" xcrun swiftc -O ../tools/cognify-pdf.swift -o bin/cognify-pdf",
     "harness": "npm run build && node dist/harness/bridgeHarness.js",
+    "audit:tutor": "npm run build && node dist/harness/tutorAudit.js",
     "test": "npm run build && node --test --test-reporter=spec 'dist/test/**/*.test.js'",
     "graph:check": "tsc -p tsconfig.graph.json && node .build-graph/src/graph/graphCli.js check",
     "graph:build": "tsc -p tsconfig.graph.json && node .build-graph/src/graph/graphCli.js build"

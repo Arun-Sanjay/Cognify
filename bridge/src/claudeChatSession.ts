@@ -49,6 +49,27 @@ export type ChatSessionStartMode =
   | "resume_existing";
 
 /**
+ * Audit runs only (the tutor audit's real-Claude mode sets it; the app never
+ * does): COGNIFY_EPHEMERAL_CLAUDE_SESSIONS=1 runs every chat's Claude Code
+ * with persistSession: false, so no transcript is written to
+ * ~/.claude/projects. Nothing can be resumed in this mode, so nothing looks
+ * for a transcript either: a session that starts again (a dead process, a
+ * changed prompt) starts fresh under the same ID, without its earlier turns.
+ */
+export function claudeSessionsAreEphemeral(environment: NodeJS.ProcessEnv = process.env): boolean {
+  return environment.COGNIFY_EPHEMERAL_CLAUDE_SESSIONS === "1";
+}
+
+/**
+ * Audit runs only (COGNIFY_LOG_CLAUDE_USAGE=1): each finished turn logs its
+ * token use and the session's running cost estimate to stderr as one
+ * "[usage] …" line, so a run can be sized. The app never sets it.
+ */
+function claudeUsageIsLogged(environment: NodeJS.ProcessEnv = process.env): boolean {
+  return environment.COGNIFY_LOG_CLAUDE_USAGE === "1";
+}
+
+/**
  * The Claude Code subprocess environment: ours, minus Anthropic API
  * credentials. The SDK replaces (not merges) the environment when `env` is
  * set, so start from our own. ANTHROPIC_API_KEY is removed because Claude
@@ -183,6 +204,8 @@ export class ClaudeChatSession {
   private startingTurn: { wasInterruptedBeforeStart: boolean } | null = null;
   private isClosed = false;
   private latestDiagnostics: SessionDiagnostics | null = null;
+  /** No transcript on disk, and none looked for (claudeSessionsAreEphemeral). */
+  readonly isEphemeral: boolean;
 
   constructor(params: {
     sessionId: string;
@@ -191,10 +214,14 @@ export class ClaudeChatSession {
     mcpServers: Options["mcpServers"];
     /** Defaults to the persona for a chat outside any project. */
     systemPrompt?: string;
+    /** Defaults to COGNIFY_EPHEMERAL_CLAUDE_SESSIONS. */
+    ephemeral?: boolean;
   }) {
     this.sessionId = params.sessionId;
     this.modelAlias = params.modelAlias;
-    this.startMode = params.startMode;
+    this.isEphemeral = params.ephemeral ?? claudeSessionsAreEphemeral();
+    // An ephemeral session has nothing to resume.
+    this.startMode = this.isEphemeral ? "create_with_preassigned_id" : params.startMode;
     this.mcpServers = params.mcpServers;
     this.systemPrompt = params.systemPrompt ?? buildCompanionSystemPrompt();
   }
@@ -223,7 +250,7 @@ export class ClaudeChatSession {
 
   private async startClaudeCodeProcess(): Promise<void> {
     const modelAliasAtStartup = this.modelAlias;
-    if (this.startMode === "create_with_preassigned_id" && (await findLiveTranscriptPath(this.sessionId))) {
+    if (!this.isEphemeral && this.startMode === "create_with_preassigned_id" && (await findLiveTranscriptPath(this.sessionId))) {
       this.startMode = "resume_existing";
     }
     const warmQuery: WarmQuery = await startup({ options: this.buildQueryOptions() });
@@ -270,7 +297,7 @@ export class ClaudeChatSession {
       // and replies start sooner.
       thinking: { type: "disabled" },
       includePartialMessages: true,
-      persistSession: true,
+      persistSession: !this.isEphemeral,
       stderr: (stderrText) => console.error(`[claude-code ${this.sessionId.slice(0, 8)}] ${stderrText.trimEnd()}`),
     };
   }
@@ -501,6 +528,7 @@ export class ClaudeChatSession {
     }
 
     if (sdkMessage.type === "result") {
+      if (claudeUsageIsLogged()) this.logUsage(sdkMessage);
       if (!this.activeTurn) return;
       if (this.activeTurn.wasInterruptedByUser) {
         this.finishActiveTurn("interrupted");
@@ -552,6 +580,25 @@ export class ClaudeChatSession {
         totalMilliseconds: Date.now() - activeTurn.sentAtMilliseconds,
       },
     });
+  }
+
+  /**
+   * One "[usage]" line per finished turn: this turn's main-loop tokens, and
+   * the session's running cost estimate (the SDK's total is cumulative over a
+   * streaming session, so the last line of a session is its total).
+   */
+  private logUsage(result: Extract<SDKMessage, { type: "result" }>): void {
+    const usage = result.usage;
+    const fields = {
+      session: this.sessionId,
+      input: usage?.input_tokens ?? 0,
+      output: usage?.output_tokens ?? 0,
+      cacheRead: usage?.cache_read_input_tokens ?? 0,
+      cacheWrite: usage?.cache_creation_input_tokens ?? 0,
+      runningCostUsd: result.total_cost_usd ?? 0,
+      durationMs: result.duration_ms ?? 0,
+    };
+    console.error(`[usage] ${JSON.stringify(fields)}`);
   }
 
   private warnAboutUnexpectedToolsOrCredentials(diagnostics: SessionDiagnostics): void {

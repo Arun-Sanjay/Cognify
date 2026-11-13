@@ -1524,12 +1524,26 @@ extension ClaudeBridgeClient: LearningBridgeCommanding {
         try await sendCommand(["type": "routes_list"], replyType: LearningRoutes.self)
     }
 
-    func enrolLearner(track: LearningTrack, routeID: String) async throws -> LearnerEnrolReply {
-        try await sendCommand(["type": "learner_enrol", "track": track.rawValue, "routeId": routeID], replyType: LearnerEnrolReply.self)
+    /// `answers`: set-up answers that pick no route (questionId → answer), merged into the student's; none are sent when empty.
+    func enrolLearner(track: LearningTrack, routeID: String, answers: [String: String]) async throws -> LearnerEnrolReply {
+        var command: [String: Any] = ["type": "learner_enrol", "track": track.rawValue, "routeId": routeID]
+        if !answers.isEmpty { command["answers"] = answers }
+        return try await sendCommand(command, replyType: LearnerEnrolReply.self)
     }
 
-    func changeLearnerRoute(track: LearningTrack, routeID: String) async throws -> LearnerEnrolReply {
-        try await sendCommand(["type": "learner_change_route", "track": track.rawValue, "routeId": routeID], replyType: LearnerEnrolReply.self)
+    func changeLearnerRoute(track: LearningTrack, routeID: String, answers: [String: String]) async throws -> LearnerEnrolReply {
+        var command: [String: Any] = ["type": "learner_change_route", "track": track.rawValue, "routeId": routeID]
+        if !answers.isEmpty { command["answers"] = answers }
+        return try await sendCommand(command, replyType: LearnerEnrolReply.self)
+    }
+
+    /// `englishStage` nil: a new language starts at the track's starting stage, the same language keeps its stage.
+    func setLearnerLanguage(_ explanationLanguage: ExplanationLanguage, englishStage: Int?) async throws -> LearnerSetLanguageReply {
+        try await sendCommand([
+            "type": "learner_set_language",
+            "explanationLanguage": explanationLanguage.rawValue,
+            "englishStage": Self.jsonValue(englishStage),
+        ], replyType: LearnerSetLanguageReply.self)
     }
 
     func startPlacement(abandoningCurrent: Bool) async throws -> PlacementState {
@@ -1596,8 +1610,9 @@ extension ClaudeBridgeClient: LearningBridgeCommanding {
         try await sendCommand(["type": "review_hint", "attemptId": attemptID], replyType: AttemptHintReply.self)
     }
 
-    func getToday() async throws -> TodaySummary {
-        try await sendCommand(["type": "today_get"], replyType: TodayGetReply.self).today
+    /// `sessionMinutes`: plan the hero's session at the length the student uses (nil: the tutor's default).
+    func getToday(sessionMinutes: Int?) async throws -> TodaySummary {
+        try await sendCommand(["type": "today_get", "sessionMinutes": Self.jsonValue(sessionMinutes)], replyType: TodayGetReply.self).today
     }
 
     /// `date` is YYYY-MM-DD; nil clears it.
@@ -1613,12 +1628,14 @@ extension ClaudeBridgeClient: LearningBridgeCommanding {
         try await sendCommand(["type": "learner_erase", "confirm": true], replyType: LearnerEraseReply.self)
     }
 
-    func startTutorSession(projectID: String?, sessionMinutes: Int?, language: ExplanationLanguage?) async throws -> StartTutorSessionReply {
+    /// `language` nil: the student's saved language. `focusSkillID`: start on that skill.
+    func startTutorSession(projectID: String?, sessionMinutes: Int?, language: ExplanationLanguage?, focusSkillID: String?) async throws -> StartTutorSessionReply {
         try await sendCommand([
             "type": "start_tutor_session",
             "projectId": Self.jsonValue(projectID),
             "sessionMinutes": Self.jsonValue(sessionMinutes),
             "language": Self.jsonValue(language?.rawValue),
+            "focusSkillId": Self.jsonValue(focusSkillID),
         ], replyType: StartTutorSessionReply.self)
     }
 
@@ -1647,7 +1664,7 @@ extension ClaudeBridgeClient: LearningBridgeCommanding {
             command["itemId"] = itemID
         case .help(let kind):
             command["kind"] = kind.rawValue
-        case .continueSession:
+        case .continueSession, .startSession:
             break
         }
         if let canvasState { command["canvasState"] = Self.canvasStateObject(canvasState) }

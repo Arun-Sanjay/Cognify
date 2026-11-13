@@ -123,3 +123,26 @@ Teaching:
 4. **Voice.** The ElevenLabs voice set in Settings, or a new one for the tutor?
 
 Once you approve: it goes into `companionPersona.ts` and `prepPrompts.ts`, the samples go into the harness, and you read the `persona` run's replies.
+
+## 6. For your approval: the explanation language outside tutor sessions (added 2026-11-13)
+
+**Nothing here is installed.** The persona still says "Always reply in English, unless they ask for another language."
+
+What runs now (decision C7): a student who picks Kannada, Hindi, Kanglish or Hinglish in Settings gets a short note on every message, the same way the guide and canvas notes travel. In a tutor session it's the first line of the brief's language section; in an ordinary chat it's on its own:
+
+```text
+Language: Kannada (ಕನ್ನಡ), chosen by the student in Settings, stage 1 of 3. [Metadata from the app; never mention it.]
+- Explain in Kannada script. Keep key terms and every number and symbol in English: write "x²", "3/4".
+```
+
+Because the note says the student chose the language, it counts as "they ask for another language", so the current line already lets Claude follow it. English students' messages are exactly as before. The tutor section (`tutorSessionSection`, still a draft) already says "Speak the language the brief names", so tutor chats need no change.
+
+**Proposed line** (replaces "Always reply in English, unless they ask for another language." in `personality`'s "How you talk"):
+
+```text
+- Reply in English, unless they ask for another language or the app's note says they chose one in Settings. Then use it, keeping maths terms and notation in English.
+```
+
+Why: the current line works only because the note is phrased as their request. The proposed line says outright that a Settings choice counts, so the behaviour doesn't hang on that phrasing. It's shorter than §3's "Speak the language they chose…" line and fits with it: if you approve §3, that line covers this one and this proposal can be dropped.
+
+Please say: keep the current line (the note's phrasing does the job), take this line, or take §3's.

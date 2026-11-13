@@ -31,6 +31,17 @@ const valueCueWords: readonly (readonly [string, string])[] = [
 /** The stand-in for any other Kannada or Hindi word: in none of the guard's word lists (references, counts, cues). */
 export const indicWordStandIn = "word";
 
+/**
+ * Whether a Kannada or Hindi word states a value when a number follows it
+ * (ಉತ್ತರ, ಬೆಲೆ, ಮೌಲ್ಯ, ಪರಿಹಾರ, उत्तर, मान, हल, inflected or not). The answer
+ * guard (tutor/answerGuard.ts) counts a number right after one as asserted
+ * as the answer: both languages put the verb last, so the cue sits just
+ * before the number ("x का मान 5 है").
+ */
+export function isIndicValueCue(word: string): boolean {
+  return valueCue(word.normalize("NFC")) !== undefined;
+}
+
 /** The cue a Kannada or Hindi word gives when a number follows it ("ಉತ್ತರವು" is still ಉತ್ತರ), or undefined. */
 function valueCue(word: string): string | undefined {
   for (const [cueWord, cue] of valueCueWords) {

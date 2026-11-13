@@ -5,9 +5,11 @@
 //  What the practice and placement screens keep while they're off screen,
 //  for as long as the app runs: the answer the student was typing or the
 //  choice they had picked (so pausing the placement test, or switching away
-//  from Practice and back, never loses it), the skill they chose to
-//  practise, which window requests Practice has already acted on, and the
-//  reviews done in the current review session.
+//  from Practice and back, never loses it), how many answers were sent for
+//  each question (an unreadable one uses no try, so the bridge's tries can't
+//  tell two checks apart), the skill they chose to practise, which window
+//  requests Practice has already acted on, and the reviews done in the
+//  current review session.
 //
 //  Why not in the views: FullAppView rebuilds a screen each time the window
 //  shows it, and LearningFlowHost is rebuilt for each flow, so a view's
@@ -28,6 +30,9 @@ final class PracticeSessionMemory {
     /// Questions in the order their drafts were written, so old ones can be let go.
     private var draftOrder: [String] = []
     private static let maximumKeptDrafts = 40
+    /// Answers sent per question, kept after the draft goes (the last check's feedback still shows).
+    private var checksSentByQuestionID: [String: Int] = [:]
+    private var checkOrder: [String] = []
 
     /// The skill the student picked to practise; nil lets the bridge pick each time.
     var chosenSkillID: String?
@@ -59,6 +64,20 @@ final class PracticeSessionMemory {
         draftLatexByQuestionID[questionID] = nil
         selectedChoiceByQuestionID[questionID] = nil
         draftOrder.removeAll { $0 == questionID }
+    }
+
+    func checksSent(forQuestion questionID: String) -> Int {
+        checksSentByQuestionID[questionID] ?? 0
+    }
+
+    /// An answer to this question is on its way to the bridge.
+    func noteCheckSent(forQuestion questionID: String) {
+        checksSentByQuestionID[questionID, default: 0] += 1
+        checkOrder.removeAll { $0 == questionID }
+        checkOrder.append(questionID)
+        while checkOrder.count > Self.maximumKeptDrafts {
+            checksSentByQuestionID[checkOrder.removeFirst()] = nil
+        }
     }
 
     /// True the first time it's asked about a request, false after.

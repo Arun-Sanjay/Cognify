@@ -18,9 +18,12 @@
 //  window. Before there's a graph, a route or a bridge, the page says so
 //  plainly and points at what to do (the track setup for a route).
 //
-//  A Map skill's "practise" arrives as `learning.windowRequest`
-//  (.practice(skillID:)); this screen acts on each request once
-//  (PracticeSessionMemory remembers which).
+//  A Map skill's "practise" (or a Shortcut, or a cognify:// link) arrives as
+//  `learning.windowRequest` (.practice(skillID:)); this screen acts on each
+//  request once (PracticeSessionMemory remembers which), by asking for a
+//  question on that skill. If an unanswered question on that skill is
+//  already on screen it stays; if the screen is busy (a check on its way),
+//  the request waits for it.
 //
 
 import AppKit
@@ -37,6 +40,8 @@ struct PracticeView: View {
     @State private var pendingAction: PracticePendingAction?
     @State private var selectedChoiceID: String?
     @State private var questionShownAt = Date()
+    /// A window request's skill that came while an answer was on its way: practised once it's back.
+    @State private var waitingRequestSkillID: String?
 
     private let memory = PracticeSessionMemory.shared
 
@@ -58,6 +63,11 @@ struct PracticeView: View {
         }
         .onChange(of: learning.windowRequest) { _, request in handle(request) }
         .onChange(of: learning.practiceAttempt?.attemptId) { _, attemptID in attemptDidChange(to: attemptID) }
+        .onChange(of: pendingAction) { _, action in
+            guard action == nil, let skillID = waitingRequestSkillID else { return }
+            waitingRequestSkillID = nil
+            practise(skillID: skillID)
+        }
     }
 
     private var state: PracticeScreenState {
@@ -67,7 +77,8 @@ struct PracticeView: View {
             showsAllSkills: showsAllSkills,
             pendingAction: pendingAction,
             draftLatex: learning.practiceAttempt.map { memory.draftLatex(forQuestion: $0.attemptId) } ?? "",
-            selectedChoiceID: selectedChoiceID
+            selectedChoiceID: selectedChoiceID,
+            checksSent: learning.practiceAttempt.map { memory.checksSent(forQuestion: $0.attemptId) }
         )
     }
 
@@ -124,8 +135,9 @@ struct PracticeView: View {
     }
 
     private func submit(_ answer: LearnerAnswer) {
-        guard let attempt = learning.practiceAttempt else { return }
+        guard let attempt = learning.practiceAttempt, pendingAction == nil else { return }
         let timeTakenMilliseconds = Int(Date().timeIntervalSince(questionShownAt) * 1000)
+        memory.noteCheckSent(forQuestion: attempt.attemptId)
         run(.submit) {
             await learning.submitPractice(answer, timeTakenMilliseconds: timeTakenMilliseconds)
             if learning.practiceAttempt?.attemptId == attempt.attemptId, learning.practiceAttempt?.finished == true {
@@ -148,11 +160,21 @@ struct PracticeView: View {
         selectedChoiceID = attemptID.flatMap { memory.selectedChoice(forQuestion: $0) }
     }
 
-    /// A Map skill's "practise": start that skill, once per request.
+    /// A Map skill's "practise": a question on that skill, once per request.
     private func handle(_ request: LearningWindowRequest?) {
         guard let request, case .practice(let skillID) = request.screen, memory.takeWindowRequest(request.id) else { return }
+        // No skill: the request only asked for this screen.
         guard let skillID else { return }
-        practise(skillID: skillID)
+        // Already answering a question on it: keep that one rather than throw it away.
+        if let attempt = learning.practiceAttempt, attempt.skill.skillId == skillID, !attempt.finished {
+            memory.chosenSkillID = skillID
+            return
+        }
+        if pendingAction == nil {
+            practise(skillID: skillID)
+        } else {
+            waitingRequestSkillID = skillID
+        }
     }
 }
 
@@ -229,6 +251,8 @@ struct PracticeScreenState {
     var filter: PracticeSkillFilter = .all
     var showsAllSkills = false
     var errorMessage: String?
+    /// Answers sent for the question on screen (PracticeSessionMemory): tells two checks with the same result apart.
+    var checksSent: Int?
     /// The question on screen ended with a bridge restart (not-found): offer a new one.
     var attemptExpired = false
     var isSampleData = false
@@ -253,7 +277,8 @@ struct PracticeScreenState {
         showsAllSkills: Bool,
         pendingAction: PracticePendingAction?,
         draftLatex: String,
-        selectedChoiceID: String?
+        selectedChoiceID: String?,
+        checksSent: Int? = nil
     ) -> PracticeScreenState {
         let skills = skillSummaries(graph: learning.graph, learner: learning.learner)
         let error = learning.errorNotice(during: [.practice])
@@ -272,6 +297,7 @@ struct PracticeScreenState {
             skills: skills,
             showsAllSkills: showsAllSkills,
             errorMessage: error?.message,
+            checksSent: checksSent,
             attemptExpired: error?.code == .notFound,
             isSampleData: learning.isShowingSampleData
         )
@@ -452,7 +478,8 @@ struct PracticeScreenContent: View {
             skillChange: state.skillChange,
             draftLatex: state.draftLatex,
             selectedChoiceID: state.selectedChoiceID,
-            isChecking: state.pendingAction == .submit
+            isChecking: state.pendingAction == .submit,
+            checksSent: state.checksSent
         )
         cardState.animatesMasteryChange = state.animatesMasteryChange
         cardState.showsSampleBadge = state.isSampleData

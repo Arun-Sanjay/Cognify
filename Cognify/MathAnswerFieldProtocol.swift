@@ -8,8 +8,15 @@
 //
 //      app → page   window.cognifyMathField.receive({v: 1, kind: …})
 //                   setPrompt, setValue, focus, clear, setDisabled, showFeedback
+//                   renderMath (the prompt-only page only)
 //      page → app   the "cognifyMathField" message handler, each with v: 1
 //                   ready, valueChanged, submit, dontKnow, heightChanged, focusChanged
+//                   mathRendered, mathFailed (the prompt-only page only)
+//
+//  The prompt-only page (?promptOnly=1) has no field: it draws a question
+//  on its own, or one formula at a time for MathPromptView.swift's renderer
+//  to photograph; it refuses the field's commands, and the field's page
+//  refuses renderMath.
 //
 //  The view and its web view are in MathAnswerField.swift. This file is
 //  Foundation only, so tools/swift-checks/MathAnswerFieldChecks.swift checks
@@ -58,11 +65,15 @@ enum MathAnswerFieldPageStyle: Equatable {
     case embeddedInCard
     /// On its own: the page's own "I don't know" and feedback words.
     case standalone
+    /// No field: a question on its own (setPrompt), or one formula at a
+    /// time for the app to photograph (renderMath; MathPromptView.swift).
+    case promptOnly
 
     var pageQuery: String {
         switch self {
         case .embeddedInCard: "?embedded=1"
         case .standalone: ""
+        case .promptOnly: "?promptOnly=1"
         }
     }
 }
@@ -90,6 +101,42 @@ struct MathAnswerFieldConfiguration: Equatable {
     var focusesOnNewQuestion: Bool = false
 }
 
+// MARK: - The prompt-only page's formulas
+
+/// One formula's picture, as MathPromptView asks for it: the same formula at
+/// the same size in the same style is the same picture.
+struct MathFormulaKey: Hashable {
+    var latex: String
+    var isDisplay: Bool
+    /// CSS px on the page, which become points in the picture.
+    var fontSize: Double
+
+    init(latex: String, isDisplay: Bool, fontSize: Double) {
+        self.latex = latex.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.isDisplay = isDisplay
+        self.fontSize = fontSize
+    }
+}
+
+/// A renderMath command: a formula, and the ID its answer (mathRendered or mathFailed) carries.
+struct MathFormulaRenderRequest: Equatable {
+    var requestID: String
+    var key: MathFormulaKey
+}
+
+/// Where the page drew a formula: the rect to photograph, in CSS px (= points) from the page's top left.
+struct MathFormulaRenderResult: Equatable {
+    var requestID: String
+    var x: Double
+    var y: Double
+    var width: Double
+    var height: Double
+    /// The formula's baseline, down from the rect's top.
+    var baseline: Double
+    /// MathLive's reading of it ("x squared minus 1"), for VoiceOver.
+    var spokenText: String
+}
+
 // MARK: - App → page
 
 enum MathAnswerPageCommand: Equatable {
@@ -100,6 +147,8 @@ enum MathAnswerPageCommand: Equatable {
     case setDisabled(Bool)
     /// Nil takes the feedback away.
     case showFeedback(MathAnswerFeedback?)
+    /// The prompt-only page: draw one formula, black on nothing, and say where (mathRendered or mathFailed).
+    case renderMath(MathFormulaRenderRequest)
 
     static let protocolVersion = 1
 
@@ -124,6 +173,12 @@ enum MathAnswerPageCommand: Equatable {
             object["kind"] = "showFeedback"
             object["result"] = feedback.map { $0.result.rawValue as Any } ?? NSNull()
             object["text"] = feedback?.text ?? ""
+        case .renderMath(let request):
+            object["kind"] = "renderMath"
+            object["requestId"] = request.requestID
+            object["latex"] = request.key.latex
+            object["isDisplay"] = request.key.isDisplay
+            object["fontSize"] = request.key.fontSize
         }
         return object
     }
@@ -178,6 +233,10 @@ enum MathAnswerPageMessage: Equatable {
     case dontKnow
     case heightChanged(Double)
     case focusChanged(isFocused: Bool)
+    /// The prompt-only page drew renderMath's formula: where it is, to photograph.
+    case mathRendered(MathFormulaRenderResult)
+    /// The prompt-only page couldn't draw renderMath's formula (the app keeps its text).
+    case mathFailed(requestID: String, error: String)
 
     /// Reads a message body from WKScriptMessage (a dictionary of NSNumbers
     /// and strings). Nil for another protocol version, an unknown kind or a
@@ -203,6 +262,21 @@ enum MathAnswerPageMessage: Equatable {
         case "focusChanged":
             guard let isFocused = (message["isFocused"] as? NSNumber)?.boolValue else { return nil }
             self = .focusChanged(isFocused: isFocused)
+        case "mathRendered":
+            let numbers = ["x", "y", "width", "height", "baseline"].compactMap { (message[$0] as? NSNumber)?.doubleValue }
+            guard let requestID = message["requestId"] as? String, numbers.count == 5, numbers[2] > 0, numbers[3] > 0 else { return nil }
+            self = .mathRendered(MathFormulaRenderResult(
+                requestID: requestID,
+                x: numbers[0],
+                y: numbers[1],
+                width: numbers[2],
+                height: numbers[3],
+                baseline: numbers[4],
+                spokenText: message["spokenText"] as? String ?? ""
+            ))
+        case "mathFailed":
+            guard let requestID = message["requestId"] as? String else { return nil }
+            self = .mathFailed(requestID: requestID, error: message["error"] as? String ?? "")
         default:
             return nil
         }
@@ -274,7 +348,9 @@ enum MathAnswerReadableText {
     }
 
     static func readable<S: StringProtocol>(fromLatex latex: S) -> String {
+        // A whole number before a fraction is a mixed number: 1\tfrac{1}{12} reads 1 1/12, never 11/12.
         var text = String(latex).trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: #"(\d)\s*\\([dt]?frac)"#, with: "$1 \\\\$2", options: .regularExpression)
         // Each pass rewrites the outermost fractions and roots; repeat for the ones inside them.
         for _ in 0..<8 {
             var rewritten = text
@@ -304,14 +380,23 @@ enum MathAnswerReadableText {
     /// shorter one it starts with (\leq before \le, \cdots before \cdot,
     /// \left( before \left before \le).
     private static let symbolReplacements: [(String, String)] = [
+        ("\\Leftrightarrow", "⇔"), ("\\leftrightarrow", "↔"), ("\\Leftarrow", "⇐"), ("\\leftarrow", "←"),
+        ("\\Rightarrow", "⇒"), ("\\rightarrow", "→"), ("\\iff", "⇔"), ("\\implies", "⇒"),
         ("\\left(", "("), ("\\right)", ")"), ("\\left[", "["), ("\\right]", "]"), ("\\left|", "|"), ("\\right|", "|"),
         ("\\left", ""), ("\\right", ""),
-        ("\\times", "×"), ("\\cdots", "⋯"), ("\\ldots", "…"), ("\\cdot", "·"), ("\\div", "÷"), ("\\pm", "±"), ("\\mp", "∓"),
+        ("\\times", "×"), ("\\cdots", "⋯"), ("\\ldots", "…"), ("\\dots", "…"), ("\\cdot", "·"), ("\\div", "÷"), ("\\pm", "±"), ("\\mp", "∓"),
         ("\\leq", "≤"), ("\\geq", "≥"), ("\\neq", "≠"), ("\\le", "≤"), ("\\ge", "≥"), ("\\ne", "≠"),
-        ("\\approx", "≈"), ("\\infty", "∞"), ("\\to", "→"), ("\\circ", "°"), ("\\degree", "°"),
-        ("\\pi", "π"), ("\\theta", "θ"), ("\\alpha", "α"), ("\\beta", "β"), ("\\lambda", "λ"),
-        ("\\sin", "sin"), ("\\cos", "cos"), ("\\tan", "tan"), ("\\ln", "ln"), ("\\log", "log"), ("\\exp", "exp"),
-        ("\\,", " "), ("\\;", " "), ("\\ ", " "), ("\\!", ""),
+        ("\\approx", "≈"), ("\\equiv", "≡"), ("\\propto", "∝"), ("\\infty", "∞"), ("\\int", "∫"), ("\\notin", "∉"), ("\\in", "∈"),
+        ("\\sum", "∑"), ("\\prod", "∏"), ("\\partial", "∂"), ("\\nabla", "∇"),
+        ("\\subseteq", "⊆"), ("\\subset", "⊂"), ("\\cup", "∪"), ("\\cap", "∩"), ("\\emptyset", "∅"),
+        ("\\angle", "∠"), ("\\triangle", "△"), ("\\perp", "⊥"), ("\\parallel", "∥"), ("\\therefore", "∴"),
+        ("\\to", "→"), ("\\circ", "°"), ("\\degree", "°"), ("\\%", "%"),
+        ("\\pi", "π"), ("\\theta", "θ"), ("\\alpha", "α"), ("\\beta", "β"), ("\\gamma", "γ"), ("\\Delta", "Δ"), ("\\delta", "δ"),
+        ("\\varepsilon", "ε"), ("\\epsilon", "ε"), ("\\lambda", "λ"), ("\\mu", "μ"), ("\\rho", "ρ"), ("\\Sigma", "Σ"), ("\\sigma", "σ"),
+        ("\\varphi", "φ"), ("\\phi", "φ"), ("\\omega", "ω"), ("\\Omega", "Ω"),
+        ("\\sin", "sin"), ("\\cos", "cos"), ("\\tan", "tan"), ("\\sec", "sec"), ("\\csc", "cosec"), ("\\cot", "cot"),
+        ("\\ln", "ln"), ("\\log", "log"), ("\\exp", "exp"), ("\\lim", "lim"), ("\\max", "max"), ("\\min", "min"),
+        ("\\quad", " "), ("\\,", " "), ("\\;", " "), ("\\ ", " "), ("\\!", ""),
     ]
 
     /// A fraction's or root's part in brackets when it has more than one

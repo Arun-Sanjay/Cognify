@@ -260,8 +260,52 @@ enum LearningSampleData {
         routeId: routes.tracks[0].routes[0].routeId,
         routeName: routes.tracks[0].routes[0].name,
         createdAt: "2026-11-02T10:00:00.000Z",
-        exam: ExamCountdown(date: "2026-12-08", label: "Maths 1 end-sem", daysLeft: 25)
+        exam: ExamCountdown(date: "2026-12-08", label: "Maths 1 end-sem", daysLeft: 25),
+        profileAnswers: ["medium": "english", "academic-year": "2026-27"]
     )
+
+    // MARK: - The explanation language
+
+    /// A lateral-entry student who hasn't chosen: English (stage 3), "Move toward English" on.
+    static let languageProfileEnglish = LearnerLanguageProfile(explanationLanguage: .english, englishStage: 3, moveTowardEnglish: true, changedAt: nil)
+    /// Kannada at lateral entry's starting stage (mostly English, Kannada to re-explain).
+    static let languageProfileKannada = LearnerLanguageProfile(
+        explanationLanguage: .kannada,
+        englishStage: 2,
+        moveTowardEnglish: true,
+        changedAt: "2026-11-12T18:00:00.000Z"
+    )
+
+    /// The bridge's speechChoiceFor("english").
+    static let speechChoiceEnglish = LearnerSpeechChoice(
+        speechToText: LearnerSpeechToTextChoice(model: .scribeV2Realtime, languageCode: "en", multilingualMode: false, onDeviceLocale: "en-IN"),
+        textToSpeech: LearnerTextToSpeechChoice(model: .elevenFlashV2_5, transport: .multiContextSocket, languageCode: nil)
+    )
+
+    /// The bridge's speechChoiceFor("kannada"): Kannada speaks over Text to Dialogue with v4 Turbo.
+    static let speechChoiceKannada = speechChoice(for: .kannada)
+
+    /// What the bridge's speechChoiceFor(language) answers with its default options
+    /// (bridge/src/languages/speechLanguages.ts), for previews and snapshots only:
+    /// the app always takes the real one from the bridge.
+    static func speechChoice(for language: ExplanationLanguage) -> LearnerSpeechChoice {
+        let code: String = switch language {
+        case .kannada, .kannadaEnglish: "kn"
+        case .hindi, .hindiEnglish: "hi"
+        case .english, .unrecognized: "en"
+        }
+        let isMix = language == .kannadaEnglish || language == .hindiEnglish
+        let isKannada = code == "kn"
+        return LearnerSpeechChoice(
+            speechToText: LearnerSpeechToTextChoice(model: .scribeV2Realtime, languageCode: code, multilingualMode: false, onDeviceLocale: "\(code)-IN"),
+            textToSpeech: LearnerTextToSpeechChoice(
+                model: isKannada ? .elevenV4Turbo : .elevenFlashV2_5,
+                transport: isKannada ? .textToDialogue : .multiContextSocket,
+                // A mix leaves the language unset (the model detects it), as English does.
+                languageCode: code == "en" || isMix ? nil : code
+            )
+        )
+    }
 
     /// Each skill's status for the sample student: Class 8 solid, a Class 9 gap, calculus under way.
     private static let sampleStatuses: [String: LearnerSkillStatus] = [
@@ -321,7 +365,9 @@ enum LearningSampleData {
             goalSkillIds: skillSeeds.filter { $0.grade >= 12 }.map(\.id),
             readySkillIds: skills.filter { $0.status == .ready }.map(\.skillId),
             nextSkillIds: ["ALG.NUM.SURDS", "ALG.LOG.LAWS", "ENG.LINALG.DETERMINANT"],
-            latestPlacement: PlacementOverview(placementId: "placement-sample", status: .finished, startedAt: "2026-11-02T10:05:00.000Z", finishedAt: "2026-11-03T17:40:00.000Z", answeredCount: 28, aboutTotal: 30)
+            latestPlacement: PlacementOverview(placementId: "placement-sample", status: .finished, startedAt: "2026-11-02T10:05:00.000Z", finishedAt: "2026-11-03T17:40:00.000Z", answeredCount: 28, aboutTotal: 30),
+            languageProfile: languageProfileEnglish,
+            speech: speechChoiceEnglish
         )
     }()
 
@@ -333,7 +379,9 @@ enum LearningSampleData {
         goalSkillIds: [],
         readySkillIds: [],
         nextSkillIds: [],
-        latestPlacement: nil
+        latestPlacement: nil,
+        languageProfile: LearnerLanguageProfile(explanationLanguage: .english, englishStage: 3, moveTowardEnglish: false, changedAt: nil),
+        speech: speechChoiceEnglish
     )
 
     // MARK: - Items
@@ -503,7 +551,8 @@ enum LearningSampleData {
         skill: AttemptSkill(skillId: "ALG.QUAD.STANDARD-FORM", name: "Write a quadratic in standard form", gradeLabel: "Class 10", clusterName: "Quadratics"),
         detail: "Review 1 of 3",
         triesUsed: 0,
-        maximumTries: 2,
+        // Reviews have one graded try (the FSRS rating is of that try).
+        maximumTries: 1,
         hintsGiven: [],
         nextHintLevel: 1,
         finished: false,

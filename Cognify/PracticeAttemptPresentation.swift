@@ -13,7 +13,9 @@
 //  solution shows only once the attempt is over; any hint makes the attempt
 //  aided (practice) or caps a review at Hard, and the card says so once one
 //  is given; unreadable and cannot-grade answers were not recorded, and the
-//  card says that too.
+//  card says that too. Tries and hints are the attempt's own: a
+//  prerequisite probe ("Quick check") has one try and no hints, a review one
+//  try, and an unreadable answer doesn't use a try up, so nothing assumes two.
 //
 
 import SwiftUI
@@ -24,6 +26,9 @@ extension PracticeCardState {
     ///   - feedback: the last check of this attempt (nil before the first).
     ///   - draftLatex: what the student had typed, put back if the card is drawn again.
     ///   - isChecking: an answer is on its way to the bridge.
+    ///   - checksSent: answers sent for this attempt so far (PracticeSessionMemory),
+    ///     which tells two checks with the same result apart: an unreadable
+    ///     answer doesn't use up a try, so the tries used can't. Nil counts tries.
     static func forAttempt(
         _ attempt: LearningAttempt,
         feedback: AnswerFeedback?,
@@ -32,7 +37,8 @@ extension PracticeCardState {
         selectedChoiceID: String?,
         isChecking: Bool,
         choiceKeysEnabled: Bool = false,
-        focusesOnNewQuestion: Bool = true
+        focusesOnNewQuestion: Bool = true,
+        checksSent: Int? = nil
     ) -> PracticeCardState {
         let item = attempt.item
         // Feedback for an earlier item (a stale reply) never shows on this one.
@@ -45,12 +51,14 @@ extension PracticeCardState {
             questionID: attempt.attemptId,
             promptMarkdown: item.promptMarkdown,
             draftLatex: draftLatex,
-            feedback: currentFeedback.flatMap { PracticeVerdictPresentation.fieldFeedback(for: $0, checkNumber: max(attempt.triesUsed, 1)) },
+            feedback: currentFeedback.flatMap { PracticeVerdictPresentation.fieldFeedback(for: $0, checkNumber: checkNumber(attempt: attempt, checksSent: checksSent, isChecking: isChecking)) },
             isChecking: isChecking,
             isFinished: attempt.finished,
-            offersHelp: true,
+            // Hint shows while the attempt has hints to give or has given some (then disabled at the top rung).
+            offersHelp: attempt.nextHintLevel != nil || !attempt.hintsGiven.isEmpty,
             focusesOnNewQuestion: focusesOnNewQuestion
         )
+        state.noHelpNote = PracticeHintPresentation.noHelpNote(maximumTries: attempt.maximumTries)
         state.mode = isReview ? .review : .practice
         state.choices = item.isMultipleChoice ? item.choices : nil
         state.selectedChoiceID = selectedChoiceID
@@ -76,6 +84,14 @@ extension PracticeCardState {
         }
         state.nextButtonTitle = isReview ? "Next review" : "Next question"
         return state
+    }
+
+    /// Which check the feedback on screen answers. The one still being
+    /// checked doesn't count yet: until its grade is back, the feedback on
+    /// screen is the last check's, and a new number would show it again.
+    static func checkNumber(attempt: LearningAttempt, checksSent: Int?, isChecking: Bool) -> Int {
+        guard let checksSent else { return max(attempt.triesUsed, 1) }
+        return max(checksSent - (isChecking ? 1 : 0), attempt.triesUsed, 1)
     }
 
     /// A placement question: no hints, no right or wrong, I don't know prominent.
@@ -192,6 +208,12 @@ enum PracticeHintPresentation {
     /// A hinted review is rated at most Hard, so it comes back sooner.
     static let reviewHelpText = "A hint, one step at a time. With a hint, this skill comes back for review sooner."
     static let reviewCostNote = "Hint used: this skill comes back for review a little sooner."
+
+    /// Where the Hint button would be when the attempt has none: a quick
+    /// check (one try) says so, other problems that it's theirs alone.
+    static func noHelpNote(maximumTries: Int) -> String {
+        maximumTries == 1 ? "One try, no hints: a quick check" : "On your own: no hints on this one"
+    }
 }
 
 /// A skill's status in words and its colour (the Map's language: mastered

@@ -43,9 +43,9 @@ test("the design's Kannada example, stage 1, by voice (explanation-pipeline.md �
   assert.equal(
     brief,
     [
-      "Language: Kannada (ಕನ್ನಡ), stage 1 of 3.",
+      "Language: Kannada (ಕನ್ನಡ), chosen by the student in Settings, stage 1 of 3.",
       `- Explain in Kannada script. Keep key terms and every number and symbol in English: write "denominator", "numerator", "x²", "3/4".`,
-      "- Gloss once, the first time this session: denominator (ಛೇದ), numerator (ಅಂಶ).",
+      "- Gloss once this session: denominator (ಛೇದ), numerator (ಅಂಶ).",
       "- Gloss every time, as the Kannada word is easily confused: hypotenuse (ವಿಕರ್ಣ).",
       "- Already glossed or known, no gloss: fraction, LCM.",
       `- Careful: ಕರ್ಣ means diagonal in Kannada books; for hypotenuse say "hypotenuse (ವಿಕರ್ಣ)".`,
@@ -60,7 +60,7 @@ test("the design's Hinglish example, stage 2: mostly English, Hindi to re-explai
   assert.equal(
     brief,
     [
-      "Language: Hinglish (Hindi-English mix), stage 2 of 3: mostly English sentences, Hindi where it helps.",
+      "Language: Hinglish (Hindi-English mix), chosen by the student in Settings, stage 2 of 3: mostly English sentences, Hindi where it helps.",
       "- Their last answer was wrong: re-explain it in Hindi (Devanagari), keeping key terms, numbers and symbols in English.",
       "- Key terms in English; gloss only new ones: derivative (अवकलज).",
     ].join("\n"),
@@ -81,7 +81,7 @@ test("stage 0 glosses even known terms once per session; stage 3 glosses nothing
   const stage0 = planLanguageBrief(kannada(0), terms("TERM.NUM.FRACTION"), ledger, session);
   assert.deepEqual(stage0.glossTermIds, ["TERM.NUM.FRACTION"]);
   const stage3 = planLanguageBrief(kannada(3), terms("TERM.NUM.FRACTION", "TERM.GEO.HYPOTENUSE"), ledger, { ...session, inputMode: "voice" });
-  assert.equal(stage3.text, "Language: Kannada (ಕನ್ನಡ), stage 3 of 3: English; Kannada only if they ask.");
+  assert.equal(stage3.text, "Language: Kannada (ಕನ್ನಡ), chosen by the student in Settings, stage 3 of 3: English; Kannada only if they ask.");
   assert.deepEqual(stage3.glossTermIds, []);
 });
 
@@ -92,7 +92,7 @@ test("confidence: a low Kannada word is offered for explaining, never as the boo
   assert.deepEqual(plan.explainingWordTermIds, ["TERM.MAT.MATRIX", "TERM.MAT.DETERMINANT"]);
   // The same terms in Hindi are high-confidence book words (NCERT, CBSE XII): glossed.
   const hindi = planLanguageBrief({ explanationLanguage: "hindi", englishStage: 1, moveTowardEnglish: false }, terms("TERM.MAT.MATRIX"), emptyExposureLedger(), session);
-  assert.match(hindi.text, /Gloss once, the first time this session: matrix \(आव्यूह\)\./);
+  assert.match(hindi.text, /Gloss once this session: matrix \(आव्यूह\)\./);
   assert.match(hindi.text, /^- Explain in Devanagari\./m);
 });
 
@@ -107,7 +107,7 @@ test("a word with several meanings is glossed every turn, even after this sessio
 test("a language diagnosis drops this topic one stage and asks for the word problem in their language", () => {
   const plan = planLanguageBrief(kannada(2), terms("TERM.ALG.LINEAR_EQUATION"), emptyExposureLedger(), { ...session, languageDiagnosisThisTopic: true });
   assert.equal(plan.stage, 1);
-  assert.match(plan.text, /^Language: Kannada \(ಕನ್ನಡ\), stage 1 of 3\.$/m);
+  assert.match(plan.text, /^Language: Kannada \(ಕನ್ನಡ\), chosen by the student in Settings, stage 1 of 3\.$/m);
   assert.match(plan.text, /- They solved the bare equation but not the word problem: re-explain the problem's words in Kannada\./);
 });
 

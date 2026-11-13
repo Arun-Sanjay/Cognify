@@ -9,10 +9,14 @@
 // the state does. It rides on every turn, so it stays under about 150 words:
 // each list is capped.
 //
+// It says the language is the student's own choice (they picked it in
+// Settings), which is what lets the persona's "Always reply in English,
+// unless they ask for another language" yield to it in any chat.
+//
 // Example (Kannada, stage 1, a voice turn):
-//   Language: Kannada (ಕನ್ನಡ), stage 1 of 3.
+//   Language: Kannada (ಕನ್ನಡ), chosen by the student in Settings, stage 1 of 3.
 //   - Explain in Kannada script. Keep key terms and every number and symbol in English: write "denominator", "LCM", "x²", "3/4".
-//   - Gloss once, the first time this session: denominator (ಛೇದ), numerator (ಅಂಶ).
+//   - Gloss once this session: denominator (ಛೇದ), numerator (ಅಂಶ).
 //   - Already glossed or known, no gloss: fraction, LCM.
 //   - Careful: ಕರ್ಣ means diagonal in Kannada books; for hypotenuse say "hypotenuse (ವಿಕರ್ಣ)".
 //   - Spoken reply: say maths the English way ("x squared", "three by four").
@@ -59,7 +63,7 @@ export interface LanguageBriefPlan {
 }
 
 /** Per-list caps that keep the section under about 150 words. */
-export const languageBriefLimits = Object.freeze({ glossed: 6, alwaysGlossed: 3, known: 6, explainingWords: 3, falseFriends: 2 });
+export const languageBriefLimits = Object.freeze({ glossed: 5, alwaysGlossed: 3, known: 6, explainingWords: 3, falseFriends: 2 });
 
 const metadataNote = "[Metadata from the app; never mention it.]";
 
@@ -85,7 +89,7 @@ export function planLanguageBrief(profile: LanguageProfile, terms: readonly Glos
   const script = scriptNames[indic];
   const lines: string[] = [];
 
-  lines.push(`Language: ${languageDisplayNames[language]}, stage ${stage} of 3${stageSummary(stage, languageName)}.${context.standalone ? ` ${metadataNote}` : ""}`);
+  lines.push(`Language: ${languageDisplayNames[language]}, chosen by the student in Settings, stage ${stage} of 3${stageSummary(stage, languageName)}.${context.standalone ? ` ${metadataNote}` : ""}`);
   const examples = [...uniqueTerms.slice(0, 2).map((term) => `"${term.englishForms[0]}"`), `"x²"`, `"3/4"`].join(", ");
   if (stage <= 1) {
     lines.push(`- Explain in ${script}. Keep key terms and every number and symbol in English: write ${examples}.`);
@@ -99,7 +103,7 @@ export function planLanguageBrief(profile: LanguageProfile, terms: readonly Glos
 
   if (groups.glossed.length > 0) {
     const listed = groups.glossed.slice(0, languageBriefLimits.glossed);
-    lines.push(`- ${stage <= 1 ? "Gloss once, the first time this session" : "Key terms in English; gloss only new ones"}: ${listed.map((term) => glossed(term, indic)).join(", ")}.`);
+    lines.push(`- ${stage <= 1 ? "Gloss once this session" : "Key terms in English; gloss only new ones"}: ${listed.map((term) => glossed(term, indic)).join(", ")}.`);
     plan.glossTermIds.push(...listed.map((term) => term.id));
   }
   if (groups.alwaysGlossed.length > 0) {

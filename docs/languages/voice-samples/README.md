@@ -8,4 +8,4 @@ Three short clips from the live probe on 2026-11-13: your ElevenLabs voice, `ele
 | `kanglish-language-unset.wav` | ಮೇಲಿನ 3 numerator, ಕೆಳಗಿನ 4 denominator. | unset |
 | `kanglish-language-kn.wav` | ಮೇಲಿನ 3 numerator, ಕೆಳಗಿನ 4 denominator. | `kn` |
 
-What to decide: compare the last two. If the `kn` one sounds better (the digits and the English words included), the Kannada player should pass `languageCode: "kn"` for Kannada (and stay unset for Kanglish). Until then it passes nothing (`ElevenLabsDialogueSpeechPlayer(languageCode: nil)` in CompanionCoordinator).
+What to decide: compare the last two. If the `kn` one sounds better (the digits and the English words included), set `VoiceLanguageChoice.textToDialogueForcesLanguageCode = true` in `Cognify/ElevenLabsVoiceLanguage.swift` (Kannada then forces `kn`, Kanglish stays unset) and flip the C8 check in `tools/swift-checks/VoiceLanguageChoiceChecks.swift` (`checkTheKannadaVoiceLeavesItsLanguageUnset`). Until then the Kannada voice sends no language code.

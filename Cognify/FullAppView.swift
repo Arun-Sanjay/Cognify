@@ -6,8 +6,8 @@
 //  sidebar (Liquid Glass on macOS 26+) with search, then the detail pane
 //  showing one destination (FullWindowNavigation):
 //
-//    Today · Learn · Map · Practice     the four screens (placeholders until
-//                                       Phases 2 to 6 bring their data)
+//    Today · Learn · Map · Practice     the four learning screens (the
+//                                       student's own data, LearningController)
 //    LIBRARY                            subjects (projects, in code and storage),
 //      ▸ Computer Networks              each with its chats folding under it and
 //          chats… / New Chat in …       a "New Chat in …" row; the row opens the
@@ -31,9 +31,13 @@
 //  Learning (docs/learning-protocol.md): the four screens read the
 //  coordinator's LearningController. Its full-window flows (track setup, the
 //  placement test and its result, a review session) are drawn over the whole
-//  window by LearningFlowHost, and a learning action can ask the window for a
-//  screen (`learning.windowRequest`). A tutor session's chat shows on Learn,
-//  not as a plain conversation.
+//  window by LearningFlowHost; while one is up, everything under it (the
+//  sidebar, the screen, the toolbar) is switched off, so no shortcut or
+//  click reaches past it. A learning action can ask the window for a screen
+//  (`learning.windowRequest`), followed once each, also when it was made
+//  before the window existed. A tutor session's chat shows on Learn, not as
+//  a plain conversation: a board Claude opens there stays beside the
+//  session, and so does the session's Quick Step Guide (the inspector).
 //
 
 import AppKit
@@ -95,6 +99,10 @@ struct FullAppView: View {
         .onAppear {
             showRequestedProjectPage()
             leaveProjectPageIfItsSubjectIsGone()
+            // A screen asked for before this window existed (a widget link or
+            // a Shortcut that launched Cognify, a session started from Siri):
+            // onChange below only hears the requests made after it appears.
+            follow(learning.windowRequest)
         }
         .onChange(of: projectsSession.requestedProjectPageID) { _, _ in showRequestedProjectPage() }
         // The subjects arrived (the window opened before the bridge was ready;
@@ -105,8 +113,8 @@ struct FullAppView: View {
         // would pull the window off the screen it reopened on.
         .onChange(of: companionCoordinator.activeChatSessionID) { previousSessionID, newSessionID in
             guard previousSessionID != nil, newSessionID != nil else { return }
-            // A tutor session's chat is shown on Learn, with its practice card.
-            if let newSessionID, learning.tutor?.chatSessionId == newSessionID {
+            // A running tutor session's chat is shown on Learn, with its practice card.
+            if let newSessionID, learning.tutorSessionShownOnLearn?.chatSessionId == newSessionID {
                 navigation.show(.learn)
             } else {
                 navigation.showConversation()
@@ -114,10 +122,17 @@ struct FullAppView: View {
         }
         // Claude opened a board, or the user reopened one: it shows beside the
         // chat, so a window on screen goes to the conversation (hidden, the
-        // island shows the board instead).
+        // island shows the board instead). A tutor session's board shows
+        // beside the session on Learn, so the window goes there instead: the
+        // conversation would lose the session's header and plan.
         .onReceive(canvasSession.revealRequests) { _ in
             isCanvasShown = true
-            if companionCoordinator.isFullWindowVisible { navigation.showConversation() }
+            guard companionCoordinator.isFullWindowVisible else { return }
+            if isActiveChatsTutorSessionRunning {
+                navigation.show(.learn)
+            } else {
+                navigation.showConversation()
+            }
         }
         // A subject that's gone (its folder moved away) has no page to show.
         .onChange(of: projectsSession.projects.map(\.projectId)) { _, _ in leaveProjectPageIfItsSubjectIsGone() }
@@ -196,12 +211,15 @@ struct FullAppView: View {
                             Label("New Chat", systemImage: "square.and.pencil")
                         }
                         .help(projectsSession.project(withID: navigation.shownProjectPageID).map { "New chat in \($0.name)" } ?? "New chat")
+                        .disabled(isCoveredByLearningFlow)
                     }
                 }
                 // Wide enough for a row's name, time and thumbnail side by side.
                 .navigationSplitViewColumnWidth(min: 270, ideal: 300, max: 400)
+                .coveredByLearningFlow(isCoveredByLearningFlow)
         } detail: {
             detailPane
+                .coveredByLearningFlow(isCoveredByLearningFlow)
         }
         // Learning's full-window flows cover the sidebar and the screen beneath.
         .overlay {
@@ -212,9 +230,29 @@ struct FullAppView: View {
             }
         }
         .animation(FullWindowNavigation.destinationChangeAnimation, value: learning.presentedFlow)
-        .onChange(of: learning.windowRequest) { _, request in
-            if let request { showLearningScreen(request.screen) }
+        .onChange(of: isCoveredByLearningFlow) { _, isCovered in
+            if isCovered { giveUpTheKeyboard() }
         }
+        .onChange(of: learning.windowRequest) { _, request in follow(request) }
+    }
+
+    /// A learning flow is drawn over the window: what's under it takes no clicks or keys.
+    private var isCoveredByLearningFlow: Bool { learning.presentedFlow != nil }
+
+    /// A text field or the maths field (a web view) keeps the keyboard under
+    /// the overlay unless it's taken away, and Return would still reach it.
+    /// Done as the flow appears, before its own field asks for the keyboard;
+    /// only in this window (Settings may be the key window).
+    private func giveUpTheKeyboard() {
+        guard let window = NSApp.windows.first(where: { $0.frameAutosaveName == FullAppWindowController.windowFrameAutosaveName }),
+              window.firstResponder is NSView else { return }
+        window.makeFirstResponder(nil)
+    }
+
+    /// Whether the active chat is a running tutor session: Learn shows it, with its board and guide.
+    private var isActiveChatsTutorSessionRunning: Bool {
+        guard let tutor = learning.tutorSessionShownOnLearn else { return false }
+        return tutor.chatSessionId == companionCoordinator.activeChatSessionID
     }
 
     private var detailPane: some View {
@@ -236,10 +274,21 @@ struct FullAppView: View {
         case .learn:
             LearnView(
                 learning: learning,
+                companionCoordinator: companionCoordinator,
                 onStartChat: { createNewChatThenShowIt() },
                 pushToTalkKeyName: companionCoordinator.pushToTalkKey.nameInText
             )
             .navigationTitle("Learn")
+            // A guide Claude makes during a session shows beside it, as on the conversation.
+            .toolbar {
+                if isActiveChatsTutorSessionRunning {
+                    ToolbarItem(placement: .primaryAction) { guideToggle.disabled(isCoveredByLearningFlow) }
+                }
+            }
+            .inspector(isPresented: learnGuideInspectorBinding) {
+                guideInspector
+                    .inspectorColumnWidth(min: 260, ideal: 300, max: 380)
+            }
         case .map:
             KnowledgeMapView(learning: learning)
                 .navigationTitle("Map")
@@ -257,11 +306,13 @@ struct FullAppView: View {
         case .conversation:
             conversationDetail
                 .navigationTitle(companionCoordinator.activeChatSummary?.displayTitle ?? "Cognify")
+                // Each item is switched off under a learning flow itself: the
+                // toolbar sits above the flow's overlay, out of its reach.
                 .toolbar {
-                    ToolbarItem(placement: .primaryAction) { modelMenu }
-                    ToolbarItem(placement: .primaryAction) { chatActionsMenu }
-                    ToolbarItem(placement: .primaryAction) { canvasMenu }
-                    ToolbarItem(placement: .primaryAction) { guideToggle }
+                    ToolbarItem(placement: .primaryAction) { modelMenu.disabled(isCoveredByLearningFlow) }
+                    ToolbarItem(placement: .primaryAction) { chatActionsMenu.disabled(isCoveredByLearningFlow) }
+                    ToolbarItem(placement: .primaryAction) { canvasMenu.disabled(isCoveredByLearningFlow) }
+                    ToolbarItem(placement: .primaryAction) { guideToggle.disabled(isCoveredByLearningFlow) }
                 }
                 .inspector(isPresented: guideInspectorBinding) {
                     guideInspector
@@ -270,8 +321,15 @@ struct FullAppView: View {
         }
     }
 
-    /// A screen a learning action asked for. Map and Practice take the skill from
-    /// `learning.windowRequest` themselves (they're showing it when they read it).
+    /// A screen a learning action asked for, once per request: a window shown
+    /// again later (or rebuilt) doesn't go back to where an old request took it.
+    private func follow(_ request: LearningWindowRequest?) {
+        guard let request, navigation.takeLearningRequest(request.id) else { return }
+        showLearningScreen(request.screen)
+    }
+
+    /// Map and Practice take the skill from `learning.windowRequest`
+    /// themselves (they're showing it when they read it).
     private func showLearningScreen(_ screen: LearningWindowScreen) {
         switch screen {
         case .today: navigation.show(.today)
@@ -608,6 +666,14 @@ struct FullAppView: View {
         )
     }
 
+    /// On Learn, only while the session runs (the start page and the summary have no chat to guide).
+    private var learnGuideInspectorBinding: Binding<Bool> {
+        Binding(
+            get: { isGuideInspectorShown && companionCoordinator.activeChatGuide != nil && isActiveChatsTutorSessionRunning },
+            set: { isGuideInspectorShown = $0 }
+        )
+    }
+
     @ViewBuilder
     private var guideInspector: some View {
         if let guide = companionCoordinator.activeChatGuide {
@@ -658,6 +724,19 @@ struct FullAppView: View {
             }
             .help("Rename, show screenshots, or delete this chat")
         }
+    }
+}
+
+// MARK: - Under a Learning Flow
+
+private extension View {
+    /// Under a flow's overlay: no clicks, no shortcuts (Return, Esc, the
+    /// arrow keys) and nothing for VoiceOver, which would otherwise read the
+    /// covered screen beside the flow.
+    func coveredByLearningFlow(_ isCovered: Bool) -> some View {
+        self
+            .disabled(isCovered)
+            .accessibilityHidden(isCovered)
     }
 }
 

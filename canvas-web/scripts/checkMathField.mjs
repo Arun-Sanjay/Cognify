@@ -1,7 +1,10 @@
 // Drives the built maths answer page (dist/mathfield.html) in headless Chrome
 // exactly as MathAnswerField.swift does (window.cognifyMathField.receive),
 // types into it with the real keyboard, presses the maths keyboard's keys,
-// checks every message the page posts, and saves pictures to look at.
+// checks every message the page posts, and saves pictures to look at. Then
+// the prompt-only page (?promptOnly=1) as MathPromptView.swift's renderer
+// drives it: a question on its own, and formulas drawn one at a time, each
+// photographed from the rect the page reports.
 //
 //   cd canvas-web && npm run build && npm run check:mathfield
 //   COGNIFY_MATHFIELD_CHECK_OUTPUT=/some/folder npm run check:mathfield
@@ -282,6 +285,106 @@ try {
   record("at 400 pt every key's label fits its key", keyOverflow.length === 0, keyOverflow.join(", "));
   await shoot(narrow.page, "narrow-demo-keyboard");
   await narrow.page.close();
+
+  // 4. The prompt-only page: no field; a question on its own; formulas for the app to photograph.
+  const promptOnly = await openFieldPage("?promptOnly=1", 520);
+  const promptOnlyReady = (await messagesOfKind(promptOnly.page, "ready"))[0];
+  const promptOnlyParts = await promptOnly.page.evaluate(() => ({
+    fields: document.querySelectorAll("math-field").length,
+    buttons: document.querySelectorAll("button").length,
+    keyboards: document.querySelectorAll(".mf-keyboard").length,
+  }));
+  record("prompt-only: ready, with no field, buttons or keyboard", promptOnlyReady?.protocolVersion === 1 && promptOnlyParts.fields === 0 && promptOnlyParts.buttons === 0 && promptOnlyParts.keyboards === 0, JSON.stringify({ promptOnlyReady, promptOnlyParts }));
+  const promptOnlyFonts = await promptOnly.page.evaluate(() => ["KaTeX_Main", "KaTeX_Math"].every((family) => document.fonts.check(`20px ${family}`)));
+  record("prompt-only: MathLive's main fonts are loaded before ready", promptOnlyFonts);
+
+  await clearMessages(promptOnly.page);
+  const promptOnlyReply = await send(promptOnly.page, { kind: "setPrompt", markdown: "Which of these equals $\\dfrac{x^2-1}{x-1}$ when $x \\ne 1$?\n\n$$x + 1$$" });
+  await pause(300);
+  const promptOnlyPrompt = await promptOnly.page.evaluate(() => ({ formulas: document.querySelectorAll(".mf-prompt .ML__latex").length, display: document.querySelectorAll(".mf-prompt .prompt-display-math").length }));
+  const promptOnlyHeights = await messagesOfKind(promptOnly.page, "heightChanged");
+  record(
+    "prompt-only: setPrompt draws the question, sized to its content, and reports the height",
+    promptOnlyReply.ok && promptOnlyPrompt.formulas === 3 && promptOnlyPrompt.display === 1 && promptOnlyHeights.at(-1)?.height === (await contentHeight(promptOnly.page)),
+    JSON.stringify({ promptOnlyPrompt, height: promptOnlyHeights.at(-1) }),
+  );
+  await shoot(promptOnly.page, "prompt-only-question");
+
+  const fieldCommandReplies = await Promise.all([
+    send(promptOnly.page, { kind: "focus" }),
+    send(promptOnly.page, { kind: "setValue", latex: "x" }),
+    send(promptOnly.page, { kind: "showFeedback", result: "correct", text: "Right" }),
+  ]);
+  record("prompt-only: the answer field's commands are refused with a reason", fieldCommandReplies.every((reply) => reply.ok === false && /prompt-only/.test(reply.error)), fieldCommandReplies.map((reply) => reply.error).join(" | "));
+  await send(promptOnly.page, { kind: "setPrompt", markdown: null });
+  await pause(150);
+  record("prompt-only: an empty prompt hides the question", await promptOnly.page.evaluate(() => document.querySelector(".mf-prompt").hidden));
+
+  // Formulas one at a time, as the app's renderer sends them; each picture is cut from the reported rect.
+  const formulas = [
+    { requestId: "inline-polynomial", latex: "x^2-5x+6", isDisplay: false, fontSize: 30 },
+    { requestId: "inline-fraction", latex: "\\frac{x^2-1}{x-1}", isDisplay: false, fontSize: 30 },
+    { requestId: "display-integral", latex: "\\int_0^1 f(x)\\,dx", isDisplay: true, fontSize: 30 },
+    { requestId: "choice-root", latex: "2\\sqrt{18}", isDisplay: true, fontSize: 32 },
+    { requestId: "arrow", latex: "\\overrightarrow{AB}", isDisplay: false, fontSize: 30 },
+    { requestId: "matrix", latex: "\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}", isDisplay: true, fontSize: 30 },
+  ];
+  await clearMessages(promptOnly.page);
+  const rendered = [];
+  for (const formula of formulas) {
+    const reply = await send(promptOnly.page, { v: 1, kind: "renderMath", ...formula });
+    await promptOnly.page.waitForFunction((requestId) => (window.cognifyMathFieldMessages ?? []).some((message) => message.requestId === requestId), { timeout: 5000 }, formula.requestId);
+    const message = (await messages(promptOnly.page)).find((posted) => posted.requestId === formula.requestId);
+    rendered.push({ formula, reply, message });
+    if (message?.kind === "mathRendered") {
+      await promptOnly.page.screenshot({ path: path.join(outputDirectory, `mathfield-render-${formula.requestId}.png`), clip: { x: message.x, y: message.y, width: message.width, height: message.height }, omitBackground: true });
+    }
+  }
+  const renderProblems = rendered.filter(({ reply, message, formula }) => {
+    if (!reply.ok || message?.kind !== "mathRendered") return true;
+    const isWhole = [message.x, message.y, message.width, message.height].every(Number.isInteger);
+    const roomy = message.width > formula.fontSize * 0.8 && message.height > formula.fontSize * 1.2 && message.width < formula.fontSize * 30;
+    const baselineInside = message.baseline > 0 && message.baseline < message.height;
+    return !(isWhole && roomy && baselineInside && message.spokenText.length > 0);
+  });
+  record(
+    "prompt-only: renderMath draws each formula and reports a whole-number rect round it with its baseline and spoken text",
+    renderProblems.length === 0,
+    renderProblems.length ? JSON.stringify(renderProblems) : rendered.map(({ message }) => `${message.requestId} ${message.width}×${message.height} baseline ${message.baseline}`).join("; "),
+  );
+  const arrow = rendered.find(({ formula }) => formula.requestId === "arrow")?.message;
+  record("prompt-only: a stretchy arrow's wide drawing doesn't blow up the rect", arrow?.kind === "mathRendered" && arrow.width < 300, JSON.stringify(arrow));
+  const ink = await promptOnly.page.evaluate(() => {
+    const stage = document.querySelector(".mp-stage");
+    return { color: getComputedStyle(stage).color, background: getComputedStyle(stage).backgroundColor, bodyBackground: getComputedStyle(document.body).backgroundColor };
+  });
+  record("prompt-only: formulas are drawn in black on nothing (the app uses them as masks)", ink.color === "rgb(0, 0, 0)" && ink.background === "rgba(0, 0, 0, 0)" && ink.bodyBackground === "rgba(0, 0, 0, 0)", JSON.stringify(ink));
+
+  await clearMessages(promptOnly.page);
+  await send(promptOnly.page, { kind: "renderMath", requestId: "unknown-command", latex: "\\notacommand{x}" });
+  await promptOnly.page.waitForFunction(() => (window.cognifyMathFieldMessages ?? []).some((message) => message.requestId === "unknown-command"), { timeout: 5000 });
+  const failed = (await messagesOfKind(promptOnly.page, "mathFailed"))[0];
+  record("prompt-only: LaTeX MathLive can't read is reported as mathFailed (the app keeps its text)", failed?.requestId === "unknown-command" && /unknown-command/.test(failed.error), JSON.stringify(failed));
+
+  // Two renderMath commands sent at once are drawn one after the other: both are answered, in order.
+  await clearMessages(promptOnly.page);
+  await Promise.all([
+    send(promptOnly.page, { kind: "renderMath", requestId: "first", latex: "a^2+b^2", fontSize: 20 }),
+    send(promptOnly.page, { kind: "renderMath", requestId: "second", latex: "c^2", fontSize: 20 }),
+  ]);
+  await promptOnly.page.waitForFunction(() => (window.cognifyMathFieldMessages ?? []).filter((message) => message.kind === "mathRendered").length === 2, { timeout: 5000 });
+  const order = (await messagesOfKind(promptOnly.page, "mathRendered")).map((message) => message.requestId);
+  record("prompt-only: formulas sent together are drawn one at a time, in order", order.join(",") === "first,second", order.join(","));
+
+  const promptOnlyOtherProblems = promptOnly.problems.filter((problem) => !problem.includes("refused a command"));
+  record("prompt-only: no errors, no failed requests, nothing fetched from outside", promptOnlyOtherProblems.length === 0 && promptOnly.outsideRequests.length === 0, [...promptOnlyOtherProblems, ...promptOnly.outsideRequests].join(" | "));
+  await promptOnly.page.close();
+
+  // 5. The answer field's page refuses renderMath (it has no stage).
+  const fieldForRefusal = await openFieldPage("?embedded=1", 400);
+  const renderOnField = await send(fieldForRefusal.page, { kind: "renderMath", requestId: "nope", latex: "x" });
+  record("the answer field's page refuses renderMath with a reason", renderOnField.ok === false && /prompt-only/.test(renderOnField.error), renderOnField.error);
+  await fieldForRefusal.page.close();
 } finally {
   await browser.close();
   server.close();

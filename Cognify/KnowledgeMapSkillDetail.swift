@@ -17,8 +17,6 @@ struct KnowledgeMapSkillActions {
     var practiseUnavailableReason: String?
     var canLearn = false
     var learnUnavailableReason: String?
-    /// An honest note under the buttons (a tutor session plans its own start).
-    var learnCaption: String?
     var isStartingTutorSession = false
 }
 
@@ -312,8 +310,8 @@ struct KnowledgeMapSkillDetailPanel: View {
             Label("Learn this", systemImage: "sparkles")
         }
         .disabled(!actions.canLearn || actions.isStartingTutorSession)
-        .help(actions.learnUnavailableReason ?? "Start a tutor session")
-        .accessibilityHint(actions.learnUnavailableReason ?? "Starts a tutor session on the Learn screen")
+        .help(actions.learnUnavailableReason ?? "Start a tutor session on this skill")
+        .accessibilityHint(actions.learnUnavailableReason ?? "Starts a tutor session on this skill, on the Learn screen")
     }
 
     private var practiseButton: some View {
@@ -325,13 +323,12 @@ struct KnowledgeMapSkillDetailPanel: View {
         .accessibilityHint(actions.practiseUnavailableReason ?? "Opens Practice with questions on this skill")
     }
 
-    /// Why a button can't be used (once each), then the note about how sessions start.
+    /// Why a button can't be used (once each).
     private var captions: [String] {
         var captions: [String] = []
         for reason in [actions.learnUnavailableReason, actions.practiseUnavailableReason].compactMap({ $0 }) where !captions.contains(reason) {
             captions.append(reason)
         }
-        if actions.canLearn, let learnCaption = actions.learnCaption { captions.append(learnCaption) }
         return captions
     }
 

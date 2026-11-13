@@ -212,6 +212,89 @@ test("enrolment creates the student once, then changes the route, setting a plac
   );
 });
 
+test("set-up answers that pick no route are kept with the student, merged on a route change, exported and erased", async () => {
+  await withHarness(
+    async (harness) => {
+      const enrolled = await harness.run({
+        type: "learner_enrol",
+        track: "lateral",
+        routeId: fixtureRouteId,
+        answers: { medium: " kannada ", "academic-year": "2026-27" },
+      });
+      assert.deepEqual(enrolled.learner.student!.profileAnswers, { medium: "kannada", "academic-year": "2026-27" });
+      assert.deepEqual((await harness.run({ type: "learner_get" })).student!.profileAnswers, { medium: "kannada", "academic-year": "2026-27" });
+
+      // The same route again with a new answer: only the answers change, with no event.
+      const eventsBefore = harness.events.length;
+      const same = await harness.run({ type: "learner_enrol", track: "lateral", routeId: fixtureRouteId, answers: { "academic-year": "2027-28" } });
+      assert.deepEqual(same.learner.student!.profileAnswers, { medium: "kannada", "academic-year": "2027-28" });
+      assert.equal(harness.events.length, eventsBefore);
+
+      // A route change merges: an empty answer removes one, questions left out keep theirs.
+      const changed = await harness.run({ type: "learner_change_route", track: "lateral", routeId: "lateral-other", answers: { medium: "", goal: "board exam" } });
+      assert.deepEqual(changed.learner.student!.profileAnswers, { "academic-year": "2027-28", goal: "board exam" });
+      const unchanged = await harness.run({ type: "learner_change_route", track: "lateral", routeId: fixtureRouteId });
+      assert.deepEqual(unchanged.learner.student!.profileAnswers, { "academic-year": "2027-28", goal: "board exam" });
+
+      await rejectsWith(harness.run({ type: "learner_change_route", track: "lateral", routeId: fixtureRouteId, answers: { medium: 3 as unknown as string } }), "invalid-request");
+      await rejectsWith(harness.run({ type: "learner_change_route", track: "lateral", routeId: fixtureRouteId, answers: ["kannada"] as unknown as Record<string, string> }), "invalid-request");
+      await rejectsWith(harness.run({ type: "learner_change_route", track: "lateral", routeId: fixtureRouteId, answers: { medium: "x".repeat(201) } }), "invalid-request");
+
+      const folderPath = path.join(harness.folder, "export");
+      await harness.run({ type: "learner_export", folderPath });
+      const profile = JSON.parse(fs.readFileSync(path.join(folderPath, "learner-profile.json"), "utf8"));
+      assert.deepEqual(profile.profileAnswers, { "academic-year": "2027-28", goal: "board exam" });
+
+      await harness.run({ type: "learner_erase", confirm: true });
+      const again = await harness.run({ type: "learner_enrol", track: "lateral", routeId: fixtureRouteId });
+      assert.deepEqual(again.learner.student!.profileAnswers, {});
+    },
+    { graph: twoRouteGraph() },
+  );
+});
+
+test("graph_get sends a skeleton's view while the map is being written, and itemCount counts only items code can grade", async () => {
+  await withHarness(
+    async (harness) => {
+      const reply = await harness.run({ type: "graph_get" });
+      assert.equal(reply.graph.status, "building");
+      assert.ok(reply.view, "the Map draws the graph being written");
+      assert.equal(reply.view.skills.length, fixtureGraphContent().skills.length);
+      assert.ok(reply.view.skills.every((skill) => skill.itemCount === 0));
+    },
+    { graph: skeletonGraphContent() },
+  );
+  const content = fixtureGraphContent();
+  const solveItems = content.items.filter((item) => item.skill === "ALG.LIN.SOLVE");
+  // One item a person still has to check, and one worked item: neither is practice or placement material.
+  const withUngradable = {
+    ...content,
+    contentHash: "sha256:ungradable",
+    items: [...content.items, { ...solveItems[0], id: "ALG.LIN.SOLVE.CHECK-ME", needsReview: true }, { ...solveItems[0], id: "ALG.LIN.SOLVE.WORKED", kind: "worked" as const }],
+  };
+  await withHarness(
+    async (harness) => {
+      const view = (await harness.run({ type: "graph_get" })).view!;
+      assert.equal(view.skills.find((skill) => skill.skillId === "ALG.LIN.SOLVE")!.itemCount, solveItems.length);
+    },
+    { graph: withUngradable },
+  );
+});
+
+test("learner_get fills inScope and goalSkillIds from the route, for the Map's My route switch and goal diamonds", async () => {
+  await withHarness(async (harness) => {
+    await enrolFixtureStudent(harness);
+    const learner = await harness.run({ type: "learner_get" });
+    // Goals: what the destination teaches at core or extended depth.
+    const destinationSkills = fixtureGraphContent().routes[0].destinationSkills;
+    assert.ok(learner.goalSkillIds.length > 0);
+    assert.ok(learner.goalSkillIds.every((goal) => destinationSkills.includes(goal)));
+    for (const goal of learner.goalSkillIds) assert.equal(learner.skills.find((skill) => skill.skillId === goal)!.inScope, true, goal);
+    assert.ok(learner.skills.some((skill) => skill.inScope && !learner.goalSkillIds.includes(skill.skillId)), "what the goals rest on is in scope too");
+    assert.ok(learner.skills.some((skill) => !skill.inScope), "a skill off the route is out of scope");
+  });
+});
+
 test("enrolment and route changes refuse unknown routes, the wrong track, and a change before enrolling", async () => {
   await withHarness(async (harness) => {
     await rejectsWith(harness.run({ type: "learner_change_route", track: "lateral", routeId: fixtureRouteId }), "no-student");
@@ -259,7 +342,7 @@ test("learner_export writes the JSON, the CSVs, the profile and evidence.jsonl t
     assert.equal(reply.folderPath, folderPath);
     assert.equal(reply.exportedAt, harness.now().toISOString());
     const names = reply.files.map((file) => path.basename(file)).sort();
-    assert.deepEqual(names, [...Object.values(learnerExportFileNames), "evidence.jsonl", "learner-profile.json"].sort());
+    assert.deepEqual(names, [...Object.values(learnerExportFileNames), "evidence.jsonl", "learner-profile.json", "language-profile.json", "term-exposure.json"].sort());
     for (const file of reply.files) assert.ok(fs.existsSync(file), file);
 
     const json = JSON.parse(fs.readFileSync(path.join(folderPath, learnerExportFileNames.json), "utf8"));
@@ -315,4 +398,14 @@ test("a graph rebuilt under the student keeps their state and is announced", asy
     assert.ok(reply.student);
     assert.deepEqual(harness.events.map((event) => event.event), ["graph_updated", "learner_updated"]);
   });
+});
+
+test("the evaluation reads the learner store's own rows: recordedAt (or recorded_at) is the time", () => {
+  const text = [
+    '{"studentId":"S01","recordedAt":"2027-01-14T10:31:05Z","skillId":"A","itemId":"a1","phase":"tutor","c":1,"pPredBefore":0.6}',
+    '{"student_id":"S01","recorded_at":"2027-01-14T10:32:05Z","skill_id":"A","phase":"review","c":0}',
+  ].join("\n");
+  const parsed = parseLearnerEvidence(text, "rows.jsonl");
+  assert.deepEqual(parsed.problems, []);
+  assert.deepEqual(parsed.answers.map((answer) => answer.timeMilliseconds), [Date.parse("2027-01-14T10:31:05Z"), Date.parse("2027-01-14T10:32:05Z")]);
 });

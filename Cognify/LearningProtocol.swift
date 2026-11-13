@@ -223,6 +223,24 @@ struct LearningStudent: Codable, Equatable {
     var routeName: String?
     var createdAt: String
     var exam: ExamCountdown?
+    /// Answers to set-up questions that pick no route (medium of instruction, academic year,
+    /// catch-up goals), questionId → answer, as learner_enrol / learner_change_route gave them.
+    var profileAnswers: [String: String] = [:]
+}
+
+extension LearningStudent {
+    // Written out (in an extension, so the memberwise init stays) only so a
+    // bridge built before set-up answers existed still decodes: no answers.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        studentId = try container.decode(String.self, forKey: .studentId)
+        track = try container.decode(LearningTrack.self, forKey: .track)
+        routeId = try container.decodeIfPresent(String.self, forKey: .routeId)
+        routeName = try container.decodeIfPresent(String.self, forKey: .routeName)
+        createdAt = try container.decode(String.self, forKey: .createdAt)
+        exam = try container.decodeIfPresent(ExamCountdown.self, forKey: .exam)
+        profileAnswers = try container.decodeIfPresent([String: String].self, forKey: .profileAnswers) ?? [:]
+    }
 }
 
 struct LearnerSkillState: Codable, Equatable, Identifiable {
@@ -268,6 +286,11 @@ struct LearnerState: Codable, Equatable {
     var readySkillIds: [String]
     var nextSkillIds: [String]
     var latestPlacement: PlacementOverview?
+    /// The language explanations are in (English at the track's default until the student chooses).
+    /// nil only from a bridge built before languages.
+    var languageProfile: LearnerLanguageProfile? = nil
+    /// That language's speech-to-text and text-to-speech settings.
+    var speech: LearnerSpeechChoice? = nil
 
     func skill(withID skillID: String) -> LearnerSkillState? { skills.first { $0.skillId == skillID } }
     func count(of status: LearnerSkillStatus) -> Int { statusCounts[status.rawValue] ?? 0 }
@@ -343,6 +366,73 @@ struct LearnerEnrolReply: Codable, Equatable {
     var learner: LearnerState
     var created: Bool
     var abandonedPlacementId: String?
+}
+
+// MARK: - The explanation language (plan §8 item 9; docs/languages/)
+
+/// bridge/src/languages/languageTypes.ts LanguageProfile.
+struct LearnerLanguageProfile: Codable, Equatable {
+    var explanationLanguage: ExplanationLanguage
+    /// How far along the move toward English: 0 their language with every key term glossed once
+    /// a session, 1 only terms not yet known glossed, 2 mostly English, 3 English (always 3 for English).
+    var englishStage: Int
+    /// "Move toward English": the tutor may suggest the next stage (the app offers it, never applies it silently).
+    var moveTowardEnglish: Bool
+    /// ISO 8601; nil until the student changes anything.
+    var changedAt: String?
+
+    static let englishStages = 0...3
+}
+
+/// languages/speechLanguages.ts ScribeModel.
+enum LearnerSpeechToTextModel: String, LearningWireEnum {
+    case scribeV2Realtime = "scribe_v2_realtime"
+    case scribeV3Live = "scribe_v3_live"
+    case unrecognized
+}
+
+/// languages/speechLanguages.ts TextToSpeechModel.
+enum LearnerTextToSpeechModel: String, LearningWireEnum {
+    case elevenFlashV2_5 = "eleven_flash_v2_5"
+    case elevenV4Turbo = "eleven_v4_turbo"
+    case unrecognized
+}
+
+/// Which ElevenLabs socket speaks it: the multi-context TTS socket
+/// (ElevenLabsStreamingSpeechPlayer) or Text to Dialogue (the Kannada voice).
+enum LearnerTextToSpeechTransport: String, LearningWireEnum {
+    case multiContextSocket = "tts-multi-context"
+    case textToDialogue = "text-to-dialogue"
+    case unrecognized
+}
+
+struct LearnerSpeechToTextChoice: Codable, Equatable {
+    var model: LearnerSpeechToTextModel
+    /// Scribe's `language_code`: "en", "hi" or "kn".
+    var languageCode: String
+    /// scribe_v3_live's multilingual mode (the mixes, when trialled).
+    var multilingualMode: Bool
+    /// The same language for the on-device transcriber: "en-IN", "hi-IN" or "kn-IN" (OnDeviceSpeechLanguage's raw values).
+    var onDeviceLocale: String
+}
+
+struct LearnerTextToSpeechChoice: Codable, Equatable {
+    var model: LearnerTextToSpeechModel
+    var transport: LearnerTextToSpeechTransport
+    /// The socket's `language_code`; nil leaves it unset (the model detects the language), as English does.
+    var languageCode: String?
+}
+
+/// languages/speechLanguages.ts SpeechChoice: how to listen and speak in the explanation language.
+struct LearnerSpeechChoice: Codable, Equatable {
+    var speechToText: LearnerSpeechToTextChoice
+    var textToSpeech: LearnerTextToSpeechChoice
+}
+
+/// learner_set_language's reply.
+struct LearnerSetLanguageReply: Codable, Equatable {
+    var languageProfile: LearnerLanguageProfile
+    var speech: LearnerSpeechChoice
 }
 
 // MARK: - Items as the student sees them
@@ -1009,8 +1099,10 @@ enum TutorTurnAction: Equatable {
     case submitAnswer(itemID: String, answer: LearnerAnswer, timeTakenMilliseconds: Int?)
     case dontKnow(itemID: String)
     case help(TutorHelpKind)
-    /// "Got it, carry on"; also the session's first turn.
+    /// "Got it, carry on."
     case continueSession
+    /// The session's first turn, sent right after its chat opens: a tutor_continue that reads "Let's start.".
+    case startSession
 
     /// What the chat shows as the student's message (the bridge saves the same).
     var displayText: String {
@@ -1023,6 +1115,7 @@ enum TutorTurnAction: Equatable {
         case .help(.answer): return "Can you show me the answer?"
         case .help(.unrecognized): return "Can you help?"
         case .continueSession: return "Got it, carry on."
+        case .startSession: return "Let's start."
         }
     }
 
@@ -1031,7 +1124,7 @@ enum TutorTurnAction: Equatable {
         case .submitAnswer: "submit_answer"
         case .dontKnow: "tutor_dont_know"
         case .help: "tutor_help"
-        case .continueSession: "tutor_continue"
+        case .continueSession, .startSession: "tutor_continue"
         }
     }
 }
@@ -1048,6 +1141,8 @@ enum LearnerUpdateReason: String, LearningWireEnum {
     case examDate = "exam-date"
     case erased
     case rebuilt
+    /// The explanation language or English stage changed (learner_set_language).
+    case language
     case unrecognized
 }
 
@@ -1060,7 +1155,8 @@ enum LearningBridgeEvent: Equatable {
     case practiceItem(sessionID: String, turnID: String?, card: TutorPracticeCard)
     case answerGraded(sessionID: String, turnID: String?, feedback: AnswerFeedback)
     case tutorState(sessionID: String, tutor: TutorStateView)
-    case tutorSessionFinished(sessionID: String, summary: TutorSessionSummaryView)
+    /// `englishStageSuggestion`: the English stage (0–3) to offer next, or nil. Offered, never applied silently.
+    case tutorSessionFinished(sessionID: String, summary: TutorSessionSummaryView, englishStageSuggestion: Int?)
 
     static let eventNames: Set<String> = [
         "learner_updated", "graph_updated", "practice_item", "answer_graded", "tutor_state", "tutor_session_finished",
@@ -1090,9 +1186,10 @@ enum LearningBridgeEvent: Equatable {
             let payload = try decoder.decode(Payload.self, from: lineData)
             return .tutorState(sessionID: payload.sessionId, tutor: payload.tutor)
         case "tutor_session_finished":
-            struct Payload: Decodable { let sessionId: String; let summary: TutorSessionSummaryView }
+            struct Payload: Decodable { let sessionId: String; let summary: TutorSessionSummaryView; let englishStageSuggestion: Int? }
             let payload = try decoder.decode(Payload.self, from: lineData)
-            return .tutorSessionFinished(sessionID: payload.sessionId, summary: payload.summary)
+            let suggestion = payload.englishStageSuggestion.flatMap { LearnerLanguageProfile.englishStages.contains($0) ? $0 : nil }
+            return .tutorSessionFinished(sessionID: payload.sessionId, summary: payload.summary, englishStageSuggestion: suggestion)
         default:
             return nil
         }

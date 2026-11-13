@@ -168,8 +168,10 @@ nonisolated struct MarkerShapedTextSpeechFilter {
     /// A held span this long without "]]" isn't a marker; it's spoken as it was.
     static let maximumHeldCharacters = 600
 
-    /// The bridge's marker words, each followed by a colon (`[[point:…]]`, `[[draw:…]]`).
-    private static let markerWordPattern = #"^\s*(point|guide|step|canvas|draw|lesson)\s*:"#
+    /// The bridge's marker words, each followed by a colon (`[[point:…]]`,
+    /// `[[draw:…]]`), the tutor's too (`[[practice:item-id]]` puts a card up,
+    /// `[[hint:2]]` names the hint level a reply used; `replyMarkers.ts`).
+    private static let markerWordPattern = #"^\s*(point|guide|step|canvas|draw|lesson|practice|hint)\s*:"#
     /// A canvas mark written without `draw:`: its verb, then a number (`box 5,1,…`, `arrow-to 3,1,…`).
     private static let markVerbFollowedByNumberPattern = #"^\s*(box|circle|line|label|arrow-to)\s*[-+]?\d"#
     /// Three or more numbers in a row, separated by commas: coordinates, whatever came before them.

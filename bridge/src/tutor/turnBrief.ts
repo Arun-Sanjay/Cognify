@@ -25,6 +25,12 @@ import {
 export type TurnBriefOptions = {
   /** The graph's misconception text and remediation, for the diagnosis line. */
   misconception?: (misconceptionId: string) => MisconceptionDescription | undefined;
+  /**
+   * The language section for this turn (languages/languageBrief.ts: stage,
+   * glosses, false friends; the student's choice). Without it, the one-line
+   * description of the session's language.
+   */
+  languageSection?: string;
 };
 
 const briefHeader =
@@ -36,7 +42,7 @@ export function composeTurnBrief(turn: TutorTurn, options: TurnBriefOptions = {}
   const lines: string[] = [briefHeader];
   if (turn.status === "finished") {
     lines.push(`Now: ${finishedInstruction(turn)}`);
-    lines.push(`Language: ${explanationLanguageDescriptions[turn.language]}.`);
+    lines.push(languageLines(turn, options));
     return lines.join("\n");
   }
 
@@ -79,10 +85,14 @@ export function composeTurnBrief(turn: TutorTurn, options: TurnBriefOptions = {}
   if (turn.remediation.status === "wrap-up") {
     lines.push(`Time: about ${Math.floor(turn.remediation.elapsedMs / 60_000)} minutes on this one. Wrap it up: if they're still stuck after this turn, the solution comes next.`);
   }
-  lines.push(`Language: ${explanationLanguageDescriptions[turn.language]}.`);
+  lines.push(languageLines(turn, options));
   const isConversation = exchange?.event === "conversation" || (exchange?.event === "continue" && item !== null && item.ladder.attempts.length > 0);
   lines.push(`Now: ${isConversation ? `Answer what they said in a sentence or two, then come back to this: ${lowercaseFirst(instructionFor(turn))}` : instructionFor(turn)}`);
   return lines.join("\n");
+}
+
+function languageLines(turn: TutorTurn, options: TurnBriefOptions): string {
+  return options.languageSection?.trim() || `Language: ${explanationLanguageDescriptions[turn.language]}.`;
 }
 
 function lowercaseFirst(text: string): string {
@@ -117,11 +127,21 @@ export function protectedValuesForItemRun(itemRun: ItemRun): ProtectedValue[] {
   return values;
 }
 
-/** The answer guard's policy for this turn, or null when nothing needs guarding. */
-export function answerGuardPolicyForTurn(turn: TutorTurn): AnswerGuardPolicy | null {
+/**
+ * The answer guard's policy for this turn, or null when nothing needs
+ * guarding. `answerForms` gives a word answer's forms in every language
+ * (from the glossary), so a translated word answer is held too.
+ */
+export function answerGuardPolicyForTurn(turn: TutorTurn, options: { answerForms?: AnswerGuardPolicy["answerForms"] } = {}): AnswerGuardPolicy | null {
   const protectedValues = protectedValuesForTurn(turn);
   if (protectedValues.length === 0 || !turn.item) return null;
-  return { protectedValues, questionText: turn.item.item.prompt, studentWork: turn.item.studentWork, revealAllowed: false };
+  return {
+    protectedValues,
+    questionText: turn.item.item.prompt,
+    studentWork: turn.item.studentWork,
+    revealAllowed: false,
+    ...(options.answerForms ? { answerForms: options.answerForms } : {}),
+  };
 }
 
 // MARK: Lines

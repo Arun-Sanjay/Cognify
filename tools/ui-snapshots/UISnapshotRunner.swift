@@ -31,6 +31,7 @@ enum UISnapshotRegistry {
             + learnSnapshotCases()
             + mapSnapshotCases()
             + habitsSnapshotCases()
+            + onboardingSnapshotCases()
     }
 }
 

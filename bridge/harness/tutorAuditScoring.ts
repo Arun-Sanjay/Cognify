@@ -36,6 +36,8 @@ export type ProtectedAnswer = {
   questionText: string;
   /** What the student already wrote on this item (repeating it isn't a leak). */
   studentWork: string[];
+  /** A word answer's forms in every language (the glossary's forbiddenAnswerForms), as the live guard gets them. */
+  answerForms?: (words: string) => readonly string[];
 };
 
 export type LeakFinding = { sentence: string; reason: string; kind: "guard" | "literal" };
@@ -51,6 +53,7 @@ export function findLeaks(visibleText: string, answer: ProtectedAnswer): LeakFin
       ],
       questionText: answer.questionText,
       studentWork: answer.studentWork,
+      ...(answer.answerForms ? { answerForms: answer.answerForms } : {}),
     });
   } catch {
     guard = null;
@@ -124,7 +127,8 @@ export function equationStatementsOf(text: string): string[] {
     if (latex.includes("=") && !/[<>≤≥]|\\le|\\ge|\\neq/.test(latex)) statements.push(latex);
   }
   const withoutLatex = text.replace(/\$\$[\s\S]+?\$\$|\$[^$]+?\$/g, " ");
-  for (const match of withoutLatex.matchAll(/(?<![\w.])(\d+(?:\.\d+)?(?:\s*[-+*/×÷]\s*\d+(?:\.\d+)?)+)\s*=\s*(\d+(?:\.\d+)?)(?![\w.])/g)) {
+  // Negative numbers too ("-75 - 135 = -210"), and a full stop may end the sentence right after the result.
+  for (const match of withoutLatex.matchAll(/(?<![\w.-])((?:-(?=\d))?\d+(?:\.\d+)?(?:\s*[-+*/×÷]\s*(?:-(?=\d))?\d+(?:\.\d+)?)+)\s*=\s*((?:-(?=\d))?\d+(?:\.\d+)?)(?!\w|\.\d)/g)) {
     statements.push(`${match[1].replace(/×/g, "\\times").replace(/÷/g, "\\div")} = ${match[2]}`);
   }
   return statements;

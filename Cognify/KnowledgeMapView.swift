@@ -50,8 +50,8 @@ struct KnowledgeMapView: View {
     private var actions: KnowledgeMapActions {
         KnowledgeMapActions(
             practise: { skillID in learning.requestWindowScreen(.practice(skillID: skillID)) },
-            // start_tutor_session can't name a skill yet; the session plans its own start.
-            learn: { _ in Task { await learning.startTutorSession() } },
+            // A session that starts on this skill, at Learn's length, in the saved language.
+            learn: { skillID in learning.startLearnSession(focusSkillID: skillID) },
             takePlacementTest: { takePlacementTest() }
         )
     }
@@ -455,9 +455,6 @@ struct KnowledgeMapScreenContent: View {
             skillActions.canPractise = true
         } else {
             skillActions.practiseUnavailableReason = "No practice questions for this skill yet."
-        }
-        if map.nextSkillIDs.first != skillID {
-            skillActions.learnCaption = "Cognify plans each session from your next steps, so it may start somewhere else first."
         }
         return skillActions
     }

@@ -459,3 +459,36 @@ button:focus-visible {
 .mf-key.is-small-math .mf-key-math {
   font-size: clamp(5.5px, 1.6cqw, 8.5px);
 }
+
+/* MARK: The prompt-only page (?promptOnly=1, mathPromptPage.ts) */
+
+/* renderMath's stage: one formula in black on the transparent page, at the
+   top left and out of the question's flow. The app photographs it and uses
+   it as a mask, colouring it to match the text around it, so it must be
+   exactly black and drawn on nothing. Its padding is the room the
+   photographed rect may take round the formula (mathPromptPage.ts formulaRoom). */
+.mp-stage {
+  position: fixed;
+  left: 0;
+  top: 0;
+  padding: 1em;
+  color: #000;
+  background: transparent;
+  font-family: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  line-height: normal;
+  white-space: nowrap;
+  pointer-events: none;
+  --text-font-family: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+}
+
+.mp-stage:empty {
+  display: none;
+}
+
+/* An empty inline block on the formula's line: its top is the baseline. */
+.mp-baseline-probe {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+}

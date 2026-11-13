@@ -7,6 +7,13 @@
 // App → page: window.cognifyMathField.receive(command), which answers
 // { ok: true } or { ok: false, error } so the app can log a bad call.
 //
+// Two pages speak it. The answer field (the default) takes every command
+// but renderMath. The prompt-only page (?promptOnly=1, mathPromptPage.ts)
+// has no field: it takes setPrompt, to draw a question on its own, and
+// renderMath, which draws one formula for the app to photograph
+// (MathPromptView.swift draws maths as pictures of MathLive's rendering).
+// Each page refuses the other's commands with a reason.
+//
 // Pure: no DOM, so the checks in scripts/tests run it under plain Node.
 
 export const MATH_FIELD_PROTOCOL_VERSION = 1;
@@ -34,7 +41,18 @@ export type PageMessage =
   /** The content height changed (a tall fraction, the keyboard opening): size the web view to it. */
   | { kind: "heightChanged"; height: number }
   /** The field gained or lost the keyboard focus (a panel must be key while it has it). */
-  | { kind: "focusChanged"; isFocused: boolean };
+  | { kind: "focusChanged"; isFocused: boolean }
+  /**
+   * Prompt-only page: renderMath's formula is drawn and stays drawn until
+   * the next renderMath. The rect (CSS px from the page's top left, whole
+   * numbers) holds all of it with room to spare: the app photographs the
+   * rect and trims it to the ink. `baseline` is the formula's baseline,
+   * measured down from the rect's top. `spokenText` is MathLive's reading of
+   * it, for VoiceOver.
+   */
+  | { kind: "mathRendered"; requestId: string; x: number; y: number; width: number; height: number; baseline: number; spokenText: string }
+  /** Prompt-only page: renderMath's LaTeX couldn't be drawn (MathLive can't read it). The app keeps its plain-text version. */
+  | { kind: "mathFailed"; requestId: string; error: string };
 
 /** What the app tells the page. */
 export type HostCommand =
@@ -53,7 +71,20 @@ export type HostCommand =
    * student edits the answer the page takes the tint away itself (the answer
    * is no longer the one checked) and keeps the words.
    */
-  | { kind: "showFeedback"; result: FeedbackResult | null; text: string };
+  | { kind: "showFeedback"; result: FeedbackResult | null; text: string }
+  /**
+   * Prompt-only page: draws one formula alone, in black on the transparent
+   * page (the app uses it as a mask and colours it itself), at `fontSize`
+   * CSS px, in display style or inline (text) style; then posts mathRendered
+   * with where it is, or mathFailed. One at a time: a second waits for the first.
+   */
+  | { kind: "renderMath"; requestId: string; latex: string; isDisplay: boolean; fontSize: number };
+
+/** The commands the prompt-only page takes; the answer field takes every other one. */
+export const promptOnlyCommandKinds: readonly HostCommand["kind"][] = ["setPrompt", "renderMath"];
+
+/** A formula's size limits for renderMath, in CSS px. */
+export const renderMathFontSizeRange = { minimum: 6, maximum: 200, fallback: 15 } as const;
 
 export type ParsedHostCommand = { ok: true; command: HostCommand } | { ok: false; error: string };
 
@@ -95,9 +126,26 @@ export function parseHostCommand(input: unknown): ParsedHostCommand {
       if (typeof text !== "string") return { ok: false, error: "showFeedback.text must be a string" };
       return { ok: true, command: { kind: "showFeedback", result: result as FeedbackResult | null, text } };
     }
+    case "renderMath": {
+      if (typeof message.requestId !== "string" || message.requestId === "") return { ok: false, error: "renderMath.requestId must be a non-empty string" };
+      if (typeof message.latex !== "string" || message.latex.trim() === "") return { ok: false, error: "renderMath.latex must be a non-empty string" };
+      const isDisplay = message.isDisplay ?? false;
+      if (typeof isDisplay !== "boolean") return { ok: false, error: "renderMath.isDisplay must be true or false" };
+      const fontSize = message.fontSize ?? renderMathFontSizeRange.fallback;
+      if (typeof fontSize !== "number" || !Number.isFinite(fontSize) || fontSize < renderMathFontSizeRange.minimum || fontSize > renderMathFontSizeRange.maximum) {
+        return { ok: false, error: `renderMath.fontSize must be a number from ${renderMathFontSizeRange.minimum} to ${renderMathFontSizeRange.maximum}` };
+      }
+      return { ok: true, command: { kind: "renderMath", requestId: message.requestId, latex: message.latex.trim(), isDisplay, fontSize } };
+    }
     default:
       return { ok: false, error: `unknown command ${JSON.stringify(message.kind)}` };
   }
+}
+
+/** A command a page won't run: logged (the web inspector shows it) and answered with the reason. */
+export function refuseCommand(error: string, input: unknown): { ok: false; error: string } {
+  console.error(`[cognify-mathfield] refused a command: ${error}`, input);
+  return { ok: false, error };
 }
 
 /** Options read once from the page's URL query (they don't change while it's loaded). */
@@ -111,10 +159,16 @@ export type PageOptions = {
   isEmbedded: boolean;
   /** `demo=1`: starts with a sample question, to look at the page without the app. */
   showsDemoPrompt: boolean;
+  /**
+   * `promptOnly=1`: no answer field, Check, keyboard or I don't know: the
+   * page draws a question on its own (setPrompt) or one formula for the app
+   * to photograph (renderMath). mathPromptPage.ts.
+   */
+  isPromptOnly: boolean;
 };
 
 export function parsePageOptions(search: string): PageOptions {
   const query = new URLSearchParams(search);
   const isOn = (name: string) => ["1", "true", "yes", ""].includes(query.get(name)?.trim().toLowerCase() ?? "off");
-  return { logsMessages: isOn("debug"), isEmbedded: isOn("embedded"), showsDemoPrompt: isOn("demo") };
+  return { logsMessages: isOn("debug"), isEmbedded: isOn("embedded"), showsDemoPrompt: isOn("demo"), isPromptOnly: isOn("promptOnly") };
 }

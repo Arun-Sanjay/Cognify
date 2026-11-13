@@ -2,10 +2,11 @@
 //  LearnCases.swift
 //  cognify-ui-snapshots
 //
-//  Snapshot cases for Learn (the start page, a session with its header and
-//  practice card, the summary), the tutor's practice card in each state, the
-//  card in the expanded island, Today (new student, ready, all caught up, a
-//  busy day, waiting for the bridge) and Progress (swift-learn-today).
+//  Snapshot cases for Learn (the start page with its length, language and
+//  subject chips, a session with its header and practice card, the summary,
+//  the tutor's offer of more English), the tutor's practice card in each
+//  state, the card in the expanded island, Today (new student, ready, all
+//  caught up, a busy day, waiting for the bridge) and Progress.
 //
 //  Each case is `UISnapshotCase("learn-<what>", size: …) { view }`, drawn
 //  from LearningSampleData (plus this file's own variations: a busy day, a
@@ -28,6 +29,15 @@ func learnSnapshotCases() -> [UISnapshotCase] {
         UISnapshotCase("learn-start", size: CGSize(width: detailWidth, height: 1240)) {
             LearnSnapshotPage { LearnScreenContent(state: Samples.startReady, onStartChat: {}, fixedGlowTime: 2) }
         },
+        UISnapshotCase("learn-start-kannada", size: CGSize(width: detailWidth, height: 1500)) {
+            LearnSnapshotPage { LearnScreenContent(state: Samples.startKannadaWithSuggestion, onStartChat: {}, fixedGlowTime: 2) }
+        },
+        UISnapshotCase("learn-start-narrow", size: CGSize(width: 520, height: 1500)) {
+            LearnSnapshotPage { LearnScreenContent(state: Samples.startKannadaWithSuggestion, onStartChat: {}, fixedGlowTime: 2) }
+        },
+        UISnapshotCase("learn-stage-suggestions", size: CGSize(width: 760, height: 900)) {
+            LearnStageSuggestionsSheet()
+        },
         UISnapshotCase("learn-start-resume", size: CGSize(width: detailWidth, height: 860)) {
             LearnSnapshotPage { LearnScreenContent(state: Samples.startResume, onStartChat: {}, fixedGlowTime: 2) }
         },
@@ -48,6 +58,15 @@ func learnSnapshotCases() -> [UISnapshotCase] {
                 LearnSessionSummaryContent(summary: LearningSampleData.tutorSummary, skillName: { LearningSampleData.graph.skill(withID: $0)?.name })
             }
         },
+        UISnapshotCase("learn-summary-suggestion", size: CGSize(width: detailWidth, height: 1000)) {
+            LearnSnapshotPage {
+                LearnSessionSummaryContent(
+                    summary: LearningSampleData.tutorSummary,
+                    skillName: { LearningSampleData.graph.skill(withID: $0)?.name },
+                    englishStageSuggestion: LearnEnglishStageSuggestion(stage: 2, language: .kannadaEnglish)
+                )
+            }
+        },
         UISnapshotCase("learn-summary-mastered-early", size: CGSize(width: detailWidth, height: 900)) {
             LearnSnapshotPage {
                 LearnSessionSummaryContent(summary: Samples.summaryEndedEarly, skillName: { LearningSampleData.graph.skill(withID: $0)?.name })
@@ -64,7 +83,7 @@ func learnSnapshotCases() -> [UISnapshotCase] {
         UISnapshotCase("learn-today-new-student", size: CGSize(width: detailWidth, height: 1500)) {
             LearnSnapshotPage { TodayScreenContent(date: Samples.eveningDate, state: Samples.todayNewStudent, fixedGlowTime: 2) }
         },
-        UISnapshotCase("learn-today-hero-states", size: CGSize(width: 1420, height: 1500)) {
+        UISnapshotCase("learn-today-hero-states", size: CGSize(width: 1420, height: 1600)) {
             TodayHeroStatesSheet()
         },
         UISnapshotCase("learn-today-ready", size: CGSize(width: detailWidth, height: 1680)) {
@@ -228,6 +247,30 @@ private struct TodayHeroStatesSheet: View {
     }
 }
 
+// MARK: - Moving Toward English
+
+/// The tutor's offer of more English, at each stage it can suggest, and with sample data.
+private struct LearnStageSuggestionsSheet: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            SnapshotSectionTitle("After a session: the tutor suggests the next English stage; only the student's yes applies it")
+            suggestion("Kannada, stage 0 → 1: only new terms explained", LearnEnglishStageSuggestion(stage: 1, language: .kannada))
+            suggestion("Kanglish, stage 1 → 2: mostly English", LearnEnglishStageSuggestion(stage: 2, language: .kannadaEnglish))
+            suggestion("Hindi, stage 2 → 3: English, Hindi on request", LearnEnglishStageSuggestion(stage: 3, language: .hindi))
+            suggestion("Sample data carries its badge", LearnEnglishStageSuggestion(stage: 2, language: .hindiEnglish), isSample: true)
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func suggestion(_ caption: String, _ suggestion: LearnEnglishStageSuggestion, isSample: Bool = false) -> some View {
+        SnapshotLabeled(caption) {
+            LearnEnglishStageSuggestionCard(suggestion: suggestion, isSample: isSample) { _ in }
+                .frame(width: 700)
+        }
+    }
+}
+
 // MARK: - Card States
 
 private struct LearnCardStatesSheet: View {
@@ -367,6 +410,15 @@ enum LearnSnapshotSamples {
             sessionMinutes: 20,
             chosenSubjectID: "subject-maths-2"
         )
+    }
+
+    /// A Kannada-first student (a preview language) with the tutor's offer of more English waiting.
+    static var startKannadaWithSuggestion: LearnStartState {
+        var state = startReady
+        state.sessionMinutes = 30
+        state.explanationLanguage = .kannada
+        state.englishStageSuggestion = LearnEnglishStageSuggestion(stage: 1, language: .kannada)
+        return state
     }
 
     static var startResume: LearnStartState {
@@ -528,7 +580,7 @@ enum LearnSnapshotSamples {
     // MARK: Today
 
     static var todayReady: TodayScreenState {
-        TodayScreenState(today: LearningSampleData.today(), nextStep: .ready, hasStudent: true)
+        TodayScreenState(today: LearningSampleData.today(), nextStep: .ready, hasStudent: true, hasPlacementResult: true)
     }
 
     static var todayNewStudent: TodayScreenState {
@@ -604,7 +656,7 @@ enum LearnSnapshotSamples {
             message: nil
         ))
         summary.dueReviews = DueReviews(count: 0, skills: [])
-        return TodayScreenState(today: summary, nextStep: .allCaughtUp, hasStudent: true)
+        return TodayScreenState(today: summary, nextStep: .allCaughtUp, hasStudent: true, hasPlacementResult: true)
     }
 
     /// A heavy day, to see long names and full lists: many reviews, a long
@@ -667,6 +719,6 @@ enum LearnSnapshotSamples {
                 lastSeenAt: "2026-11-02T07:50:00.000Z"
             ),
         ]
-        return TodayScreenState(today: summary, nextStep: .ready, hasStudent: true)
+        return TodayScreenState(today: summary, nextStep: .ready, hasStudent: true, hasPlacementResult: true)
     }
 }

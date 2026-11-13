@@ -7,11 +7,12 @@
 // refuses to submit an empty answer or one with an empty box left in it,
 // because neither can be graded.
 
-import { MathfieldElement, convertLatexToMarkup, convertLatexToSpeakableText } from "mathlive";
+import { MathfieldElement } from "mathlive";
 import { buildAnswerKeyboard } from "./answerKeyboard.ts";
 import { bracedAnswerLatex } from "./answerLatex.ts";
-import { escapeHTML, renderPromptMarkup } from "./promptMarkup.ts";
-import { MATH_FIELD_PROTOCOL_VERSION, parseHostCommand, type FeedbackResult, type HostCommand, type PageMessage, type PageOptions } from "./protocol.ts";
+import { renderMathForReading } from "./mathReading.ts";
+import { renderPromptMarkup } from "./promptMarkup.ts";
+import { MATH_FIELD_PROTOCOL_VERSION, parseHostCommand, refuseCommand, type FeedbackResult, type HostCommand, type PageMessage, type PageOptions } from "./protocol.ts";
 
 const keyboardPreferenceKey = "cognify.mathField.keyboardOpen";
 
@@ -96,10 +97,9 @@ export class MathFieldPage {
   /** window.cognifyMathField.receive: one command from the app. */
   receive(input: unknown): { ok: true } | { ok: false; error: string } {
     const parsed = parseHostCommand(input);
-    if (!parsed.ok) {
-      console.error(`[cognify-mathfield] refused a command: ${parsed.error}`, input);
-      return parsed;
-    }
+    if (!parsed.ok) return refuseCommand(parsed.error, input);
+    // The prompt-only page's: this page has no stage to draw a lone formula on.
+    if (parsed.command.kind === "renderMath") return refuseCommand("renderMath needs the prompt-only page (?promptOnly=1)", input);
     this.perform(parsed.command);
     return { ok: true };
   }
@@ -277,20 +277,6 @@ export class MathFieldPage {
     this.lastPostedHeight = height;
     this.post({ kind: "heightChanged", height });
   }
-}
-
-// MARK: Rendering maths for reading
-
-/** A formula in the question or feedback: MathLive's static markup, read aloud as words. */
-function renderMathForReading(latex: string, isDisplay: boolean): string {
-  const markup = convertLatexToMarkup(latex, { defaultMode: isDisplay ? "math" : "inline-math" });
-  let spoken = latex;
-  try {
-    spoken = convertLatexToSpeakableText(latex) || latex;
-  } catch {
-    // Screen readers get the LaTeX itself.
-  }
-  return `<span role="img" aria-label="${escapeHTML(spoken)}">${markup}</span>`;
 }
 
 // MARK: Small helpers

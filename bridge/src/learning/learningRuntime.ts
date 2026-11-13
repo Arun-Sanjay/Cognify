@@ -15,10 +15,13 @@
 //   drop it). A file that fails to read keeps the graph already loaded.
 // - The model uses the placement simulator's tuned propagation
 //   (learnerModelParameters(tunedPlacementModelOverrides)).
-// - One local student per Mac: the first one enrolled. Their exam date (and
-//   the id, for certainty) live in learner-profile.json beside the database,
-//   because learner.sqlite's schema has no place for them and migration 1
-//   must not change (learner-core's tests pin schema version 1).
+// - One local student per Mac: the first one enrolled. Their exam date, their
+//   answers to set-up questions that pick no route (medium of instruction,
+//   academic year, catch-up goals) and the id, for certainty, live in
+//   learner-profile.json beside the database, because learner.sqlite's
+//   schema has no place for them and migration 1 must not change
+//   (learner-core's tests pin schema version 1). Their explanation language
+//   and key-term ledger are beside it too (languageProfileStore.ts).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -32,6 +35,7 @@ import { LearnerStore, type StudentRecord } from "../learner/learnerStore.js";
 import type { LearnerTrack } from "../learner/learnerTypes.js";
 import { createPlacementItemBank, placementItemsFromCompiledItems, tunedPlacementModelOverrides, type PlacementItemBank } from "../learner/placement.js";
 import { isGradedByCode } from "./itemPresentation.js";
+import { eraseLanguageData } from "./languageProfileStore.js";
 import {
   LearningCommandError,
   type ExamCountdown,
@@ -39,6 +43,7 @@ import {
   type LearningGraphStatus,
   type LearningTrack,
   type MisconceptionNote,
+  type ProfileAnswers,
 } from "./learningProtocol.js";
 
 export type LearningRuntimeOptions = {
@@ -224,10 +229,38 @@ type LearnerProfileFile = {
   formatVersion: 1;
   localStudentId: string | null;
   examsByStudentId: Record<string, { date: string; label: string | null }>;
+  /** Answers to set-up questions that pick no route, questionId → answer. Absent in files written before they existed. */
+  answersByStudentId: Record<string, ProfileAnswers>;
 };
 
 function emptyProfile(): LearnerProfileFile {
-  return { formatVersion: 1, localStudentId: null, examsByStudentId: {} };
+  return { formatVersion: 1, localStudentId: null, examsByStudentId: {}, answersByStudentId: {} };
+}
+
+/** Limits on set-up answers, so a stray request can't grow learner-profile.json without end. */
+export const profileAnswerLimits = Object.freeze({ answers: 32, questionIdCharacters: 64, answerCharacters: 200 });
+
+/**
+ * learner_enrol's and learner_change_route's `answers`, checked and trimmed:
+ * null when there are none to merge. Anything that isn't questionId → text is
+ * invalid-request.
+ */
+export function checkedProfileAnswers(answers: unknown): ProfileAnswers | null {
+  if (answers === undefined || answers === null) return null;
+  if (typeof answers !== "object" || Array.isArray(answers)) throw new LearningCommandError("invalid-request", "The set-up answers must be question → answer.");
+  const entries = Object.entries(answers as Record<string, unknown>);
+  if (entries.length > profileAnswerLimits.answers) throw new LearningCommandError("invalid-request", "There are too many set-up answers.");
+  const checked: ProfileAnswers = {};
+  for (const [questionId, answer] of entries) {
+    const trimmedQuestionId = questionId.trim();
+    if (typeof answer !== "string" || trimmedQuestionId.length === 0 || trimmedQuestionId.length > profileAnswerLimits.questionIdCharacters) {
+      throw new LearningCommandError("invalid-request", "The set-up answers must be question → answer.");
+    }
+    const trimmedAnswer = answer.trim();
+    if (trimmedAnswer.length > profileAnswerLimits.answerCharacters) throw new LearningCommandError("invalid-request", "One of the set-up answers is too long.");
+    checked[trimmedQuestionId] = trimmedAnswer;
+  }
+  return Object.keys(checked).length === 0 ? null : checked;
 }
 
 /** Whole days from `now`'s local date to a YYYY-MM-DD date. */
@@ -254,6 +287,8 @@ export class LearningRuntime {
   readonly parameters: LearnerModelParameters;
   readonly graphFilePath: string;
   readonly profileFilePath: string;
+  /** The folder learner.sqlite is in: the language files go beside it (languageProfileStore.ts). */
+  readonly dataDirectoryPath: string;
   readonly now: () => Date;
   /** Goes up by one each time the graph (and with it the learner model) is rebuilt. */
   generation = 0;
@@ -266,7 +301,8 @@ export class LearningRuntime {
   private constructor(options: LearningRuntimeOptions, store: LearnerStore) {
     this.store = store;
     this.graphFilePath = options.graphFilePath;
-    this.profileFilePath = options.profileFilePath ?? path.join(path.dirname(options.databasePath), learnerProfileFileName);
+    this.dataDirectoryPath = path.dirname(options.databasePath);
+    this.profileFilePath = options.profileFilePath ?? path.join(this.dataDirectoryPath, learnerProfileFileName);
     this.now = options.now ?? (() => new Date());
     this.parameters = options.modelParameters ?? learnerModelParameters(tunedPlacementModelOverrides);
     this.log = options.log ?? ((line) => console.error(line));
@@ -429,9 +465,11 @@ export class LearningRuntime {
     if (!student) return { erased: false, evidenceRowsRemoved: 0 };
     const { evidenceRowsRemoved } = this.store.eraseStudent(student.studentId);
     this.updateProfile((profile) => {
-      const { [student.studentId]: _erased, ...examsByStudentId } = profile.examsByStudentId;
-      return { ...profile, localStudentId: profile.localStudentId === student.studentId ? null : profile.localStudentId, examsByStudentId };
+      const { [student.studentId]: _erasedExam, ...examsByStudentId } = profile.examsByStudentId;
+      const { [student.studentId]: _erasedAnswers, ...answersByStudentId } = profile.answersByStudentId;
+      return { ...profile, localStudentId: profile.localStudentId === student.studentId ? null : profile.localStudentId, examsByStudentId, answersByStudentId };
     });
+    eraseLanguageData(this, student.studentId);
     // The model keeps each student's replay state in memory: a fresh one forgets the erased student.
     if (this.loadedGraph) {
       this.model = new LearnerModel({ store: this.store, graph: this.loadedGraph.learnerView, parameters: this.parameters, now: this.now });
@@ -462,6 +500,35 @@ export class LearningRuntime {
     return this.exam(studentId);
   }
 
+  // MARK: Set-up answers
+
+  /** The student's answers to set-up questions that pick no route; {} when none. */
+  profileAnswers(studentId: string): ProfileAnswers {
+    return { ...(this.readProfile().answersByStudentId[studentId] ?? {}) };
+  }
+
+  /**
+   * Merges answers into the student's: a question answered again takes the
+   * new answer, an empty answer removes it, the rest stay. Returns whether
+   * anything changed.
+   */
+  mergeProfileAnswers(studentId: string, answers: ProfileAnswers): boolean {
+    const before = this.profileAnswers(studentId);
+    const merged = { ...before };
+    for (const [questionId, answer] of Object.entries(answers)) {
+      if (answer.length === 0) delete merged[questionId];
+      else merged[questionId] = answer;
+    }
+    if (JSON.stringify(merged) === JSON.stringify(before)) return false;
+    this.updateProfile((profile) => {
+      const answersByStudentId = { ...profile.answersByStudentId };
+      if (Object.keys(merged).length === 0) delete answersByStudentId[studentId];
+      else answersByStudentId[studentId] = merged;
+      return { ...profile, answersByStudentId };
+    });
+    return true;
+  }
+
   /** The profile as stored, for the data export. */
   profileForExport(): LearnerProfileFile {
     return this.readProfile();
@@ -470,7 +537,12 @@ export class LearningRuntime {
   private readProfile(): LearnerProfileFile {
     try {
       const parsed = JSON.parse(fs.readFileSync(this.profileFilePath, "utf8")) as Partial<LearnerProfileFile>;
-      return { ...emptyProfile(), ...parsed, examsByStudentId: { ...(parsed.examsByStudentId ?? {}) } };
+      return {
+        ...emptyProfile(),
+        ...parsed,
+        examsByStudentId: { ...(parsed.examsByStudentId ?? {}) },
+        answersByStudentId: { ...(parsed.answersByStudentId ?? {}) },
+      };
     } catch {
       return emptyProfile();
     }

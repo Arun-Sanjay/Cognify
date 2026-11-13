@@ -16,7 +16,11 @@
 //   When the protected expression is equivalent to the question itself
 //   (a factorisation of the question's polynomial), only the same form
 //   counts: restating the question must stay possible;
-// - an MCQ's correct letter: "it's B", "option (B)".
+// - an MCQ's correct letter: "it's B", "option (B)";
+// - a point or an interval ("(-2, 5)", "(0, 0), (2, 4)", "(-\infty, 6)",
+//   "(-1, 2) \cup (2, \infty)"), written out with its brackets, spaces and
+//   dollars aside. Each point or interval is a reading of its own; one that
+//   the question or the student already wrote isn't a leak when restated.
 //
 // False alarms matter as much (a tutor whose sentences keep vanishing is
 // useless), so a number that also appears in the question, or in the
@@ -31,6 +35,17 @@
 // (SpokenSentenceSplitter's `[.!?…।॥]["'”’)\]]*\s+|\n+`), each
 // sentence is judged once it is complete, and markers keep their place.
 // With nothing to protect it passes everything straight through.
+//
+// Kannada and Hindi (plan rule 22, explanation-pipeline.md §6): a sentence
+// is judged as written and as the guard can read it: number words and
+// native digits as digits (languages/numberWords.ts: ಎರಡೂವರೆ, ढाई, ೨೫), and
+// once more with every Kannada or Hindi word as a neutral stand-in
+// (languages/guardText.ts). Either reading holding holds the sentence. The
+// tokeniser keeps Kannada and Devanagari words as words, and a value word
+// right before a number (ಉತ್ತರ, ಬೆಲೆ, मान, हल…) asserts it, since both
+// languages put the verb last. A word answer is matched in every form the
+// glossary gives it ("parallel", ಸಮಾಂತರವಾಗಿವೆ, समांतर हैं), when the policy
+// passes `answerForms`.
 
 import {
   compareEquations,
@@ -42,6 +57,10 @@ import {
 import { cleanLatex, expandPlusMinus, splitTopLevel, strongListSeparators, textWords, weakListSeparators } from "../grading/latexNotation.js";
 import { computeEngine, equationSides, freeVariables, numericValue, symbolNameOf, walkMathJson, type ComplexValue } from "../grading/mathEngine.js";
 import { complexValuesMatch, exactTolerance } from "../grading/numericSampling.js";
+import { answerFormMatcher } from "../languages/glossaryTerms.js";
+import { guardReadableText, isIndicValueCue } from "../languages/guardText.js";
+import { normalizeNumberWords } from "../languages/numberWords.js";
+import { sentenceBoundaryPattern } from "../languages/sentences.js";
 import { normaliseSpokenMaths, tokeniseSentence, type SentenceToken } from "./spokenMaths.js";
 import type { TutorPracticeItem } from "./tutorTypes.js";
 
@@ -63,6 +82,13 @@ export type AnswerGuardPolicy = {
   studentWork?: readonly string[];
   /** The ladder allows the answer now: everything passes. */
   revealAllowed?: boolean;
+  /**
+   * Every form a word answer ("parallel", "\text{no real roots}") may take,
+   * in English, Kannada and Hindi (languages/glossaryTerms.ts
+   * `forbiddenAnswerForms` with the glossary). Without it, only the English
+   * words as given (and their plural) are held.
+   */
+  answerForms?: (words: string) => readonly string[];
 };
 
 export type GuardVerdict =
@@ -85,20 +111,38 @@ export class AnswerGuard {
     this.readings = policy.revealAllowed
       ? []
       : policy.protectedValues
-          .flatMap((value) => prepareReadings(value, this.known))
+          .flatMap((value) => prepareReadings(value, this.known, policy.answerForms))
           // A value the student reached themselves is theirs to hear again.
           .filter((reading) => !isInStudentWork(reading, studentContext));
     this.isActive = this.readings.length > 0;
   }
 
-  /** Whether `sentence` may be spoken and shown now. */
+  /**
+   * Whether `sentence` may be spoken and shown now. It's judged as written,
+   * with number words as digits, and with Kannada and Hindi words as
+   * stand-ins (see the file header); English reads the same every way, so
+   * it's judged once.
+   */
   checkSentence(sentence: string): GuardVerdict {
     if (!this.isActive || sentence.trim().length === 0) return passVerdict;
+    const readings = [...new Set([sentence, normalizeNumberWords(sentence), guardReadableText(sentence)])];
+    for (const reading of readings) {
+      const verdict = this.checkReading(reading, sentence);
+      if (verdict.verdict === "hold") return verdict;
+    }
+    return passVerdict;
+  }
+
+  /** One reading of a sentence; `original` is what's searched for a word answer (its endings are the language's own). */
+  private checkReading(sentence: string, original: string): GuardVerdict {
     for (const reading of this.readings) {
       if (reading.kind === "choice-letter" && choiceLetterPattern(reading.letter).test(sentence)) {
         return hold(reading, `option ${reading.letter}`);
       }
-      if (reading.kind === "text" && reading.pattern.test(sentence)) return hold(reading, reading.shown);
+      if (reading.kind === "text") {
+        const found = reading.matches(original) ?? reading.matches(sentence);
+        if (found !== undefined) return hold(reading, found);
+      }
     }
     const mathReadings = this.readings.filter((reading) => reading.kind === "number" || reading.kind === "expression" || reading.kind === "equation");
     if (mathReadings.length === 0) return passVerdict;
@@ -133,14 +177,18 @@ function hold(reading: PreparedReading, foundAs: string): GuardVerdict {
 }
 
 /**
- * "it's B", "option (B)", "the answer is B", "go with B". Case-sensitive on
- * the letter, so "it's a good idea" never reads as option A, and a bare
- * "(B)" restating the options isn't a leak.
+ * "it's B", "option (B)", "the answer is B", "go with B", and in Kannada and
+ * Hindi "ಆಯ್ಕೆ B", "ಉತ್ತರ (B)", "विकल्प B", "उत्तर B है" (the cue word
+ * inflected or not). Case-sensitive on the letter, so "it's a good idea"
+ * never reads as option A, and a bare "(B)" restating the options isn't a
+ * leak.
  */
 function choiceLetterPattern(letter: string): RegExp {
   const escaped = letter.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const cue = "(?:[Oo]ption|[Cc]hoice|[Aa]nswer(?: is)?|[Ii]t'?s|[Ii]t’s|[Ii]t is|[Pp]ick|[Cc]hoose|[Gg]o with|[Cc]orrect one is|[Rr]ight one is)";
-  return new RegExp(`\\b${cue}\\s*\\(?${escaped}\\)?(?![A-Za-z0-9])`);
+  const indicLetters = "\\u0C80-\\u0CE5\\u0CF0-\\u0CFF\\u0900-\\u0963\\u0971-\\u097F\\u200C\\u200D";
+  const indicCue = `(?<![${indicLetters}])(?:ಆಯ್ಕೆ|ಉತ್ತರ|ಆಪ್ಷನ್|विकल्प|उत्तर|ऑप्शन)[${indicLetters}]*`;
+  return new RegExp(`(?:\\b${cue}|${indicCue})\\s*\\(?${escaped}\\)?(?![A-Za-z0-9])`);
 }
 
 // MARK: Protected readings
@@ -150,12 +198,20 @@ type PreparedReading =
   | (ReadingBase & { kind: "number"; value: ComplexValue; degreesValue: number | null; variable: string | null })
   | (ReadingBase & { kind: "expression"; expression: Expression; variables: string[]; structuralOnly: boolean })
   | (ReadingBase & { kind: "equation"; expression: Expression; structuralOnly: boolean })
-  | (ReadingBase & { kind: "text"; pattern: RegExp })
+  /** A word answer: the form found in a sentence, or undefined. */
+  | (ReadingBase & { kind: "text"; matches: (sentence: string) => string | undefined })
   | (ReadingBase & { kind: "choice-letter"; letter: string });
 
 /** Every form a protected value can be matched in: each solution of a list, each sign of a ±. */
-function prepareReadings(value: ProtectedValue, known: KnownContext): PreparedReading[] {
+function prepareReadings(value: ProtectedValue, known: KnownContext, answerForms: AnswerGuardPolicy["answerForms"]): PreparedReading[] {
   if (value.kind === "choice-letter") return [{ kind: "choice-letter", letter: value.latex.trim(), protectedValue: value, shown: value.latex }];
+  const tuples = tuplePieces(value.latex);
+  if (tuples) {
+    // Read as written: the CAS doesn't read a point or an interval, and its commas would split it into nonsense.
+    return tuples
+      .filter((tuple) => !known.compactTexts.some((text) => text.includes(tuple)))
+      .map((tuple) => ({ kind: "text", matches: (sentence: string) => (compactTupleText(sentence).includes(tuple) ? tuple : undefined), protectedValue: value, shown: tuple }));
+  }
   const pieces = expandPlusMinus(cleanLatex(value.latex))
     .flatMap((reading) => splitTopLevel(reading, strongListSeparators))
     .flatMap((piece) => splitTopLevel(piece, weakListSeparators))
@@ -166,7 +222,8 @@ function prepareReadings(value: ProtectedValue, known: KnownContext): PreparedRe
     // An answer in words (\text{no real roots}): Compute Engine would read it as a string, so it's matched as text.
     const words = textWords(piece);
     if (words) {
-      readings.push({ kind: "text", pattern: new RegExp(`\\b${words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}\\b`, "i"), protectedValue: value, shown: words });
+      const forms = answerForms ? answerForms(words) : [];
+      readings.push({ kind: "text", matches: answerFormMatcher(forms.length > 0 ? forms : [words]), protectedValue: value, shown: words });
       continue;
     }
     const reading = readLatex(piece);
@@ -248,11 +305,14 @@ type KnownContext = {
   equations: Expression[];
   /** Non-canonical MathJSON of everything written there, to recognise a restatement. */
   writtenForms: Set<string>;
+  /** The texts compacted as points and intervals are read (compactTupleText), to recognise one restated. */
+  compactTexts: string[];
 };
 
 function buildKnownContext(questionText: string, studentWork: readonly string[]): KnownContext {
-  const known: KnownContext = { literalValues: [], constantValues: [], expressions: [], equations: [], writtenForms: new Set() };
+  const known: KnownContext = { literalValues: [], constantValues: [], expressions: [], equations: [], writtenForms: new Set(), compactTexts: [] };
   const texts = [questionText, ...studentWork.map((work) => (work.includes("$") ? work : `$${work}$`))];
+  known.compactTexts = texts.map(compactTupleText);
   for (const text of texts) {
     for (const candidate of extractCandidates(text)) {
       const written = writtenForm(candidate.latex);
@@ -294,6 +354,36 @@ function writtenForm(latex: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+// MARK: Points and intervals
+
+/** One "(a, b)" or "[a, b)": a bracket, two entries with no brackets or commas inside ("\frac{1}{2}" is fine), a bracket. */
+const tuplePattern = /[\[(][^()\[\],]+,[^()\[\],]+[\])]/g;
+
+/**
+ * A point or interval answer's pieces, compacted ("(-2,5)", "(-∞,6)"), or
+ * undefined when the answer isn't only points or intervals joined by commas,
+ * "or", "and" or ∪. A factorised answer ("(x - 1)(x - 2)") has no comma
+ * inside its brackets, so it's not one.
+ */
+function tuplePieces(latex: string): string[] | undefined {
+  const compact = compactTupleText(latex);
+  const pieces = compact.match(tuplePattern);
+  if (!pieces) return undefined;
+  const rest = compact.replace(tuplePattern, "").replace(/\\cup|∪|,|\\text\{(?:or|and)\}|\bor\b|\band\b/g, "");
+  return rest.length === 0 ? [...new Set(pieces)] : undefined;
+}
+
+/** Text as points and intervals are compared: no dollars, spaces, \left/\right or thin spaces; ∞ and minus signs one way. */
+function compactTupleText(text: string): string {
+  return text
+    .replace(/\$/g, "")
+    .replace(/\\left|\\right|\\[,;:!]/g, "")
+    .replace(/\\infty|infinity/gi, "∞")
+    .replace(/[−–]/g, "-")
+    .replace(/\\[dt]frac/g, "\\frac")
+    .replace(/\s+/g, "");
 }
 
 // MARK: Candidates in a sentence
@@ -633,6 +723,9 @@ function bareNumberIsAsserted(candidate: Candidate, reading: Extract<PreparedRea
 
 function isAssertedAsAnswer(candidate: Candidate): boolean {
   if (candidate.variableOnLeft !== null) return true;
+  // Kannada and Hindi put the verb last: "ಉತ್ತರ 5 ಆಗುತ್ತದೆ", "x का मान 5 है".
+  const wordBefore = candidate.wordsBefore.at(-1);
+  if (wordBefore !== undefined && isIndicValueCue(wordBefore)) return true;
   const before = candidate.wordsBefore.join(" ");
   if (answerCuePatterns.some((pattern) => pattern.test(before))) return true;
   return candidate.endsSentence && resultCuePattern.test(before);
@@ -683,13 +776,6 @@ export type GuardedPiece<Marker> =
   | { kind: "held"; text: string; verdict: Extract<GuardVerdict, { verdict: "hold" }> }
   /** A marker whose visible text (a drawn label, a guide step) gave the answer away. */
   | { kind: "held-marker"; marker: Marker; verdict: Extract<GuardVerdict, { verdict: "hold" }> };
-
-/**
- * The speech players' sentence boundary (SpokenSentenceSplitter.sentenceBoundaryRegex
- * in SpokenReplyTextFilter.swift), Hindi's danda (। ॥) included, so a guarded
- * Hindi reply is released a sentence at a time like an English one.
- */
-const sentenceBoundaryPattern = /[.!?…।॥]["'”’)\]]*\s+|\n+/g;
 
 type PendingPiece<Marker> = { kind: "text"; text: string } | { kind: "marker"; marker: Marker; visibleText?: string };
 
@@ -748,6 +834,8 @@ export class AnswerGuardStream<Marker> {
       output.push(...this.judgeMarker(leading.marker, leading.visibleText));
     }
     const fullText = this.pending.map((piece) => (piece.kind === "text" ? piece.text : "")).join("");
+    // The speech players' boundary (languages/sentences.ts, the same as SpokenSentenceSplitter), । and ॥ included,
+    // so a Hindi reply is released and judged a sentence at a time, like the voice speaks it.
     const sentenceEnds = [...fullText.matchAll(sentenceBoundaryPattern)].map((match) => match.index + match[0].length);
     if (isEnd && fullText.length > (sentenceEnds.at(-1) ?? 0)) sentenceEnds.push(fullText.length);
     const releaseUpTo = sentenceEnds.at(-1) ?? 0;

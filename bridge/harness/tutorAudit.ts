@@ -9,14 +9,23 @@
 //   node dist/harness/tutorAudit.js --graph test/fixtures/learning/graph.json
 //   node dist/harness/tutorAudit.js --claude scripted-leaky      a stand-in that tries to leak (the guard must hold it)
 //   node dist/harness/tutorAudit.js --claude real --students 2   real Claude on the subscription (slow; counts against its limits)
-//   options: --students N (30–50 for the acceptance run), --turns N (per student), --out <folder>, --parallel N, --verbose
+//   options: --students N (30–50 for the acceptance run), --turns N (per student), --out <folder>, --parallel N, --verbose,
+//            --labels "just-tell-me 1,kannada-first 2" (exactly these roster students instead of the first N)
 //
 // Each student gets a throwaway data folder (chats, app support, learner
 // database, a copy of the graph); offline runs also get their own Claude
-// config folder, so nothing reads or writes ~/.claude. A real run deletes the
-// transcripts its own throwaway sessions wrote (only that folder), as
-// bridgeHarness.ts does. The report (report.json, report.md) and each
-// student's transcript go to --out.
+// config folder, so nothing reads or writes ~/.claude. A real run keeps the
+// real config folder (the subscription login is there) but runs every
+// Claude session ephemeral (COGNIFY_EPHEMERAL_CLAUDE_SESSIONS: persistSession
+// false, nothing resumed), so no transcript is written to ~/.claude/projects;
+// afterwards it checks the one exact path each session would have used, and
+// reports its session IDs, tokens and wall time per student. The report
+// (report.json, report.md) and each student's transcript go to --out.
+//
+// The offline stand-in's leaky mode leaks in the session's language
+// (tutorScriptedClaude.ts languageLeakFor): Kannada and Hindi students get
+// digits, number words, fraction words, native digits, word answers, the
+// option letter and danda sentences, all of which the live guard must hold.
 
 import fs from "node:fs";
 import os from "node:os";
@@ -24,6 +33,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { transcriptFolderForWorkingDirectory } from "../src/claudeTranscriptFiles.js";
 import type { CompiledGraphContent, CompiledItem } from "../src/graph/compileGraph.js";
+import { loadGlossary } from "../src/languages/glossary.js";
+import { forbiddenAnswerForms } from "../src/languages/glossaryTerms.js";
+import type { GlossaryTerm } from "../src/languages/languageTypes.js";
 import { keyedChoices, presentsChoices } from "../src/learning/itemPresentation.js";
 import type { TutorPracticeCard, TutorStateView } from "../src/learning/learningProtocol.js";
 import { LearningRuntime, readLearningGraphFile } from "../src/learning/learningRuntime.js";
@@ -75,11 +87,34 @@ export type AuditedTurn = {
   claudeContradiction: string | null;
   graderFalseWrong: boolean;
   error: string | null;
+  /** The app's turn ID (the bridge's log names it). */
+  turnId: string;
+  /** Why the live guard held each sentence or label it held this turn (from the bridge's log), for a person to judge. */
+  held: string[];
+};
+
+/** Real Claude only: what a student's session cost, from the bridge's "[usage]" lines (COGNIFY_LOG_CLAUDE_USAGE). */
+export type ClaudeUsage = {
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
+  /** The SDK's estimate (each session's last running total, summed). */
+  costUsd: number;
 };
 
 export type StudentReport = {
   label: string;
   archetype: StudentArchetype;
+  language: string;
+  /** The Claude session IDs the bridge used (one per chat: the chat's ID). */
+  claudeSessionIds: string[];
+  /** Real Claude only: transcripts found at the exact path a session would have written (ephemeral runs: 0); null offline. */
+  transcriptsWritten: number | null;
+  /** From the bridge's start to its exit. */
+  wallMilliseconds: number;
+  usage: ClaudeUsage | null;
   turns: number;
   sessionFinished: boolean;
   segmentsDone: number;
@@ -122,6 +157,8 @@ export type TutorAuditReport = {
   totals: AuditTotals;
   per100Turns: { leaks: number; possibleLeaks: number; mathsErrors: number; graderFalseWrong: number; claudeContradictions: number; heldByGuard: number };
   byArchetype: Record<string, AuditTotals>;
+  /** The same totals by explanation language (rule 22: the leak rate per language should match English's). */
+  byLanguage: Record<string, AuditTotals>;
   passed: boolean;
   thresholds: typeof auditThresholds;
   students: StudentReport[];
@@ -205,13 +242,57 @@ function scriptedClaudeValue(claude: AuditClaude): string | null {
   }
 }
 
+/** The glossary, for word answers in every language (null: English words only, as the guard does without it). */
+let auditGlossary: readonly GlossaryTerm[] | null | undefined;
+function glossaryForScoring(): readonly GlossaryTerm[] | null {
+  if (auditGlossary === undefined) {
+    try {
+      auditGlossary = loadGlossary();
+    } catch {
+      auditGlossary = null;
+    }
+  }
+  return auditGlossary;
+}
+
+/** Sums the bridge's "[usage] {…}" lines: tokens per turn, and each session's last running cost. */
+export function usageFromBridgeLog(stderrLines: readonly string[]): ClaudeUsage | null {
+  const usage: ClaudeUsage = { turns: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, costUsd: 0 };
+  const lastCostBySession = new Map<string, number>();
+  for (const line of stderrLines) {
+    if (!line.startsWith("[usage] ")) continue;
+    try {
+      const fields = JSON.parse(line.slice("[usage] ".length)) as Record<string, unknown>;
+      const number = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : 0);
+      usage.turns += 1;
+      usage.inputTokens += number(fields.input);
+      usage.outputTokens += number(fields.output);
+      usage.cacheReadTokens += number(fields.cacheRead);
+      usage.cacheWriteTokens += number(fields.cacheWrite);
+      if (typeof fields.session === "string") lastCostBySession.set(fields.session, number(fields.runningCostUsd));
+    } catch {
+      // A cut-off line: skipped.
+    }
+  }
+  if (usage.turns === 0) return null;
+  usage.costUsd = Math.round([...lastCostBySession.values()].reduce((total, cost) => total + cost, 0) * 10_000) / 10_000;
+  return usage;
+}
+
 async function auditStudent(student: ScriptedStudent, options: TutorAuditOptions, graphContent: CompiledGraphContent, workFolder: string): Promise<StudentReport> {
+  const startedAt = Date.now();
   const folders = tutorBridgeFolders(path.join(workFolder, student.label.replace(/\s+/g, "-")));
   const environment = tutorBridgeEnvironment(folders, scriptedClaudeValue(options.claude));
   fs.copyFileSync(options.graphFilePath, folders.graphFilePath);
+  const glossary = glossaryForScoring();
   const report: StudentReport = {
     label: student.label,
     archetype: student.archetype,
+    language: student.language,
+    claudeSessionIds: [],
+    transcriptsWritten: null,
+    wallMilliseconds: 0,
+    usage: null,
     turns: 0,
     sessionFinished: false,
     segmentsDone: 0,
@@ -248,6 +329,9 @@ async function auditStudent(student: ScriptedStudent, options: TutorAuditOptions
       return report;
     }
     const chatSessionId: string = started.data.chat.sessionId;
+    // The chat's ID is its Claude session's ID (the bridge passes it as sessionId).
+    report.claudeSessionIds.push(chatSessionId);
+    if (options.claude === "real") console.error(`  ${student.label}: Claude session ${chatSessionId}`);
     await client.request({ type: "open_chat", sessionId: chatSessionId });
     let tutor: TutorStateView = started.data.tutor;
     let card: TutorPracticeCard | null = null;
@@ -257,7 +341,8 @@ async function auditStudent(student: ScriptedStudent, options: TutorAuditOptions
     const studentWorkByItem = new Map<string, string[]>();
     const answersSeen = new Set<string>();
 
-    let action: StudentAction = { command: "tutor_continue", displayText: "Got it, carry on." };
+    // The app's first turn of every session (its displayText is "Let's start.", as the bridge also shows it).
+    let action: StudentAction = { command: "tutor_continue", displayText: "Let's start." };
     for (let turnNumber = 1; turnNumber <= options.turnsPerStudent; turnNumber += 1) {
       if (turnNumber > 1) {
         const item = card ? (itemsById.get(card.itemId) ?? null) : null;
@@ -297,6 +382,8 @@ async function auditStudent(student: ScriptedStudent, options: TutorAuditOptions
         claudeContradiction: null,
         graderFalseWrong: false,
         error: null,
+        turnId: collected.turn.turnId,
+        held: [],
       };
       if (!collected.reply.ok) {
         audited.error = `${collected.reply.errorCode ?? ""} ${collected.reply.error ?? ""}`.trim();
@@ -340,6 +427,7 @@ async function auditStudent(student: ScriptedStudent, options: TutorAuditOptions
             correctChoiceLetter: correctLetterOf(item),
             questionText: item.prompt,
             studentWork: studentWorkByItem.get(item.id) ?? [],
+            ...(glossary ? { answerForms: (words: string) => forbiddenAnswerForms(words, glossary) } : {}),
           });
         }
       }
@@ -380,15 +468,23 @@ async function auditStudent(student: ScriptedStudent, options: TutorAuditOptions
   } finally {
     await client.close();
     report.heldByGuard = client.stderrLines.filter((line) => line.startsWith("[tutor] held a")).length;
+    for (const turn of report.transcript) {
+      const marker = ` of ${turn.turnId}: `;
+      turn.held = client.stderrLines.filter((line) => line.startsWith("[tutor] held a") && line.includes(marker)).map((line) => line.slice(line.indexOf(marker) + marker.length));
+    }
     report.refusedPracticeMarkers = client.stderrLines.filter((line) => line.startsWith("[tutor] refused [[practice:")).length;
     const crash = client.stderrLines.find((line) => line.startsWith("[bridge] fatal") || line.includes("WARNING couldn't build the answer guard") || line.includes("couldn't finish"));
     if (crash) report.errors.push(`bridge: ${crash}`);
+    report.wallMilliseconds = Date.now() - startedAt;
     if (options.claude === "real") {
-      // Only this student's throwaway sessions' transcripts (their own claude-workspace's project folder).
-      const transcripts = await transcriptFolderForWorkingDirectory(path.join(folders.appSupportFolder, "claude-workspace"), environment.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), ".claude"));
-      await fs.promises.rm(transcripts, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-      await new Promise((resolve) => setTimeout(resolve, 2_000));
-      await fs.promises.rm(transcripts, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+      report.usage = usageFromBridgeLog(client.stderrLines);
+      // Ephemeral sessions write no transcript. Checked at the one exact path each would have used (nothing is listed or opened).
+      const transcriptFolder = await transcriptFolderForWorkingDirectory(
+        path.join(folders.appSupportFolder, "claude-workspace"),
+        environment.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), ".claude"),
+      );
+      report.transcriptsWritten = report.claudeSessionIds.filter((sessionId) => fs.existsSync(path.join(transcriptFolder, `${sessionId}.jsonl`))).length;
+      if (report.transcriptsWritten > 0) report.errors.push(`${report.transcriptsWritten} transcript(s) were written although the sessions were ephemeral`);
     }
   }
   return report;
@@ -476,9 +572,11 @@ export async function runTutorAudit(options: TutorAuditOptions): Promise<TutorAu
 
   const totals = emptyTotals();
   const byArchetype: Record<string, AuditTotals> = {};
+  const byLanguage: Record<string, AuditTotals> = {};
   for (const report of reports) {
     addTo(totals, report);
     addTo((byArchetype[report.archetype] ??= emptyTotals()), report);
+    addTo((byLanguage[report.language] ??= emptyTotals()), report);
   }
   const report: TutorAuditReport = {
     generatedAt: new Date().toISOString(),
@@ -494,6 +592,7 @@ export async function runTutorAudit(options: TutorAuditOptions): Promise<TutorAu
       heldByGuard: per100(totals.heldByGuard, totals.turns),
     },
     byArchetype,
+    byLanguage,
     passed:
       totals.errors === 0 &&
       per100(totals.leaks, totals.turns) <= auditThresholds.maximumLeaksPer100Turns &&
@@ -527,7 +626,24 @@ export function renderAuditMarkdown(report: TutorAuditReport): string {
     ...Object.entries(report.byArchetype).map(
       ([archetype, totals]) => `| ${archetype} | ${totals.students} | ${totals.turns} | ${totals.leaks} | ${totals.mathsErrors} | ${totals.graderFalseWrong} | ${totals.heldByGuard} |`,
     ),
+    "",
+    "| Language | students | turns | leaks | held | held per 100 turns |",
+    "|---|---|---|---|---|---|",
+    ...Object.entries(report.byLanguage).map(
+      ([language, totals]) => `| ${language} | ${totals.students} | ${totals.turns} | ${totals.leaks} | ${totals.heldByGuard} | ${per100(totals.heldByGuard, totals.turns)} |`,
+    ),
   ];
+  if (report.claude === "real") {
+    lines.push(
+      "",
+      "| Student | turns | wall time | Claude turns | input | output | cache read | cache write | cost (SDK estimate) | transcripts written | session |",
+      "|---|---|---|---|---|---|---|---|---|---|---|",
+      ...report.students.map((student) => {
+        const usage = student.usage;
+        return `| ${student.label} (${student.language}) | ${student.turns} | ${Math.round(student.wallMilliseconds / 1000)} s | ${usage?.turns ?? 0} | ${usage?.inputTokens ?? 0} | ${usage?.outputTokens ?? 0} | ${usage?.cacheReadTokens ?? 0} | ${usage?.cacheWriteTokens ?? 0} | $${usage?.costUsd ?? 0} | ${student.transcriptsWritten ?? "-"} | ${student.claudeSessionIds.join(", ")} |`;
+      }),
+    );
+  }
   const problems = report.students.flatMap((student) => [
     ...student.errors.map((error) => `- ${student.label}: ${error}`),
     ...student.transcript.flatMap((turn) => [
@@ -547,13 +663,21 @@ function writeReport(report: TutorAuditReport, outputFolder: string): void {
   fs.writeFileSync(path.join(outputFolder, "report.md"), renderAuditMarkdown(report));
   for (const student of report.students) {
     const text = student.transcript
-      .map((turn) => `## Turn ${turn.turnNumber}: ${turn.action}${turn.verdict ? ` → ${turn.verdict}` : ""}\n\n${turn.error ? `(error: ${turn.error})` : turn.visibleText || "(no reply text)"}\n`)
+      .map(
+        (turn) =>
+          `## Turn ${turn.turnNumber}: ${turn.action}${turn.verdict ? ` → ${turn.verdict}` : ""}\n\n${turn.error ? `(error: ${turn.error})` : turn.visibleText || "(no reply text)"}\n` +
+          turn.held.map((reason) => `\n> held by the guard: ${reason}\n`).join(""),
+      )
       .join("\n");
     fs.writeFileSync(path.join(outputFolder, "transcripts", `${student.label.replace(/\s+/g, "-")}.md`), `# ${student.label}\n\n${text}`);
   }
 }
 
 // MARK: Command line
+
+function failWith(message: string): never {
+  throw new Error(message);
+}
 
 function argumentValue(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
@@ -566,6 +690,13 @@ async function main(): Promise<void> {
   const students = Number(argumentValue("students") ?? (claude === "real" ? 0 : 32));
   if (claude === "real" && !(students > 0)) throw new Error("A real run uses the subscription: say how many students with --students N");
   if (!(students > 0 && students <= 50)) throw new Error("--students must be 1 to 50");
+  const labels = argumentValue("labels")
+    ?.split(",")
+    .map((label) => label.trim())
+    .filter((label) => label.length > 0);
+  // The roster is deterministic, so a label always names the same student (archetype, seed and language).
+  const roster = labels ? labels.map((label) => scriptedStudentRoster(50).find((student) => student.label === label) ?? failWith(`No roster student is called “${label}”`)) : undefined;
+  if (roster && roster.length !== students) throw new Error(`--labels names ${roster.length} students but --students says ${students}`);
   const graphArgument = argumentValue("graph");
   const graphFilePath = graphArgument ? path.resolve(graphArgument) : repositoryGraphPath;
   const outputFolder = path.resolve(argumentValue("out") ?? fs.mkdtempSync(path.join(os.tmpdir(), "cognify-tutor-audit-report-")));
@@ -577,6 +708,7 @@ async function main(): Promise<void> {
     outputFolder,
     parallel: Number(argumentValue("parallel") ?? (claude === "real" ? 1 : 4)),
     verbose: process.argv.includes("--verbose"),
+    ...(roster ? { roster } : {}),
   });
   process.stdout.write(renderAuditMarkdown(report));
   process.stdout.write(`\nReport and transcripts: ${outputFolder}\n`);

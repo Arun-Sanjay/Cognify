@@ -19,6 +19,11 @@
 //  bridge's routes list will have the real ones), to see how a longer
 //  question set lays out.
 //
+//  The question and choices are MathPromptView (maths drawn as maths in the
+//  app); here they draw its readable text, because the pictures come from a
+//  web view ImageRenderer can't wait for. PracticeCases' practice-card-real-maths
+//  draws the real thing on request.
+//
 
 import SwiftUI
 
@@ -92,6 +97,12 @@ func placementSnapshotCases() -> [UISnapshotCase] {
         },
         UISnapshotCase("placement-test-smallest-window", size: smallestWindow) {
             placementTest(PlacementSnapshotSamples.testState(selectedChoiceID: nil))
+        },
+        UISnapshotCase("placement-test-display-maths", size: window) {
+            placementTest(PlacementSnapshotSamples.testState(question: PlacementSnapshotSamples.displayMathsQuestion))
+        },
+        UISnapshotCase("placement-test-maths-choices", size: window) {
+            placementTest(PlacementSnapshotSamples.testState(question: PlacementSnapshotSamples.mathsChoicesQuestion, selectedChoiceID: "choice-log-c"))
         },
 
         // The result
@@ -216,6 +227,45 @@ private enum PlacementSnapshotSamples {
     }
 
     // MARK: The test
+
+    /// A question with a formula on its own line (drawn above the field, centred).
+    static let displayMathsQuestion = PlacementQuestionView(
+        questionNumber: 11,
+        item: PresentedItem(
+            itemId: "ALG.FRAC.SIMPLIFY.SAMPLE6",
+            skillId: "ALG.FRAC.SIMPLIFY",
+            kind: .expression,
+            difficulty: 2,
+            promptMarkdown: "Simplify, for $x \\ne 1$:\n\n$$\\frac{x^2 - 1}{x - 1}$$",
+            choices: nil,
+            answerFormat: AnswerFormat(kind: .expression, hint: "An expression in $x$.", exampleLatex: nil),
+            gradedByCode: true,
+            hintLevels: []
+        ),
+        strandName: "Algebra"
+    )
+
+    /// Choices that are maths, not words.
+    static let mathsChoicesQuestion = PlacementQuestionView(
+        questionNumber: 14,
+        item: PresentedItem(
+            itemId: "ALG.LOG.LAWS.SAMPLE7",
+            skillId: "ALG.LOG.LAWS",
+            kind: .mcq,
+            difficulty: 2,
+            promptMarkdown: "Which is equal to $\\log_2 8 + \\log_2 4$?",
+            choices: [
+                PresentedChoice(choiceId: "choice-log-a", latex: "\\log_2 12"),
+                PresentedChoice(choiceId: "choice-log-b", latex: "\\log_4 32"),
+                PresentedChoice(choiceId: "choice-log-c", latex: "5"),
+                PresentedChoice(choiceId: "choice-log-d", latex: "\\sqrt{32}"),
+            ],
+            answerFormat: AnswerFormat(kind: .choice, hint: "Pick one answer.", exampleLatex: nil),
+            gradedByCode: true,
+            hintLevels: []
+        ),
+        strandName: "Algebra"
+    )
 
     static let typedQuestion = PlacementQuestionView(
         questionNumber: 8,

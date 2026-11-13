@@ -20,7 +20,7 @@ export type SentenceToken =
   | { kind: "number"; text: string; fromWords: boolean; spaceBefore: boolean }
   /** + - × ÷ / ^ = ≈ ( ) √ ∛ π ° % and the like. */
   | { kind: "symbol"; text: string; spaceBefore: boolean }
-  /** A run of letters: a word, a variable, a function name. */
+  /** A run of letters: a word, a variable, a function name; a Kannada or Hindi word too. */
   | { kind: "word"; text: string; spaceBefore: boolean }
   /** A LaTeX span ($…$, \(…\), \[…\]) kept whole; `index` into the spans list. */
   | { kind: "latex"; latex: string; spaceBefore: boolean }
@@ -42,8 +42,18 @@ export function tokeniseSentence(sentence: string): SentenceToken[] {
   return tokens;
 }
 
-const plainTokenPattern =
-  /(\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d*\.\d+|\d+)|([A-Za-z]+(?:[-'’][A-Za-z]+)*)|([+\-−–×·*/÷^=≈()\[\]{}√∛π°%<>≤≥])|([.,;:!?"“”'‘’…])|(\s+)|([\s\S])/g;
+/**
+ * Kannada and Devanagari letter runs (vowel signs, viramas and joiners
+ * included; digits and the dandas not) are words like any other. Dropping
+ * them, as an English-only tokeniser would, breaks the guard's context
+ * rules: "ಉತ್ತರ 2.5 ಆಗುತ್ತದೆ." would read as a "2.5." list marker and "x का
+ * मान 5 है" as x times 5. The same letter classes as languages/indicScript.ts.
+ */
+const indicLetterRun = "[\\u0C80-\\u0CE5\\u0CF0-\\u0CFF\\u200C\\u200D]+|[\\u0900-\\u0963\\u0971-\\u097F\\u200C\\u200D]+";
+const plainTokenPattern = new RegExp(
+  `(\\d{1,3}(?:,\\d{3})+(?!\\d)(?:\\.\\d+)?|\\d*\\.\\d+|\\d+)|([A-Za-z]+(?:[-'’][A-Za-z]+)*|${indicLetterRun})|([+\\-−–×·*/÷^=≈()\\[\\]{}√∛π°%<>≤≥])|([.,;:!?"“”'‘’…।॥])|(\\s+)|([\\s\\S])`,
+  "g",
+);
 
 /** Leading whitespace marks the first token as spaced, like any other gap. */
 function tokenisePlainText(text: string): SentenceToken[] {

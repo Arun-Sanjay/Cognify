@@ -10,6 +10,7 @@
 
 import type {
   AnswerFeedback,
+  LanguageProfile,
   LearningAttempt,
   LearningBridgeEvent,
   LearningGraphStatus,
@@ -17,11 +18,13 @@ import type {
   PlacementResultView,
   PlacementState,
   PresentedItem,
+  SpeechChoice,
   TutorPracticeCard,
   TutorReplyByCommand,
   TutorSessionSummaryView,
   TutorStateView,
 } from "../../../src/learning/learningProtocol.js";
+import { speechChoiceFor } from "../../../src/languages/speechLanguages.js";
 
 const graph: LearningGraphStatus = {
   status: "ready",
@@ -64,8 +67,8 @@ const attempt: LearningAttempt = {
   item,
   skill: { skillId: "ALG.LIN.SOLVE", name: "Solve a linear equation", gradeLabel: "Class 8", clusterName: "Linear equations" },
   detail: "Class 8 · 2 of 5",
-  triesUsed: 1,
-  maximumTries: 2,
+  triesUsed: 0,
+  maximumTries: 1,
   hintsGiven: [{ level: 1, title: "The idea", markdown: "This uses **Solve a linear equation**.", isFullSolution: false }],
   nextHintLevel: 2,
   finished: false,
@@ -162,6 +165,16 @@ const summary: TutorSessionSummaryView = {
   resumeSkillId: "ALG.QUAD.FACTOR",
 };
 
+const languageProfile: LanguageProfile = {
+  explanationLanguage: "kannada-english",
+  englishStage: 2,
+  moveTowardEnglish: true,
+  changedAt: "2026-11-12T18:00:00.000Z",
+};
+
+// The real choice for Kannada, which sets every field (a mix or English leaves textToSpeech.languageCode null).
+const speech: SpeechChoice = speechChoiceFor("kannada");
+
 const learnerState: LearningReplyByCommand["learner_get"] = {
   graph,
   student: {
@@ -171,6 +184,7 @@ const learnerState: LearningReplyByCommand["learner_get"] = {
     routeName: "Test diploma to test BE",
     createdAt: "2026-11-02T10:00:00.000Z",
     exam: { date: "2026-12-08", label: "Maths 1 end-sem", daysLeft: 25 },
+    profileAnswers: { medium: "kannada", "academic-year": "2026-27" },
   },
   skills: [
     {
@@ -192,6 +206,8 @@ const learnerState: LearningReplyByCommand["learner_get"] = {
   readySkillIds: ["ALG.QUAD.STANDARD-FORM"],
   nextSkillIds: ["ALG.QUAD.STANDARD-FORM"],
   latestPlacement: { placementId: "placement-1", status: "finished", startedAt: "2026-11-13T08:40:00.000Z", finishedAt: "2026-11-13T09:10:00.000Z", answeredCount: 24, aboutTotal: 30 },
+  languageProfile,
+  speech,
 };
 
 export const learningProtocolSamples = {
@@ -298,6 +314,7 @@ export const learningProtocolSamples = {
     set_exam_date: { exam: { date: "2026-12-08", label: "Maths 1 end-sem", daysLeft: 25 } },
     learner_export: { folderPath: "/tmp/export", files: ["/tmp/export/cognify-learner-data.json", "/tmp/export/evidence.jsonl"], exportedAt: "2026-11-13T09:00:00.000Z" },
     learner_erase: { erased: true, evidenceRowsRemoved: 42 },
+    learner_set_language: { languageProfile, speech },
   } satisfies Partial<LearningReplyByCommand>,
   tutorReplies: {
     submit_answer: { turnId: "turn-1", tutor, feedback },
@@ -310,7 +327,7 @@ export const learningProtocolSamples = {
     { type: "event", event: "practice_item", sessionId: "chat-1", turnId: "turn-1", card },
     { type: "event", event: "answer_graded", sessionId: "chat-1", turnId: "turn-1", feedback },
     { type: "event", event: "tutor_state", sessionId: "chat-1", tutor },
-    { type: "event", event: "tutor_session_finished", sessionId: "chat-1", summary },
+    { type: "event", event: "tutor_session_finished", sessionId: "chat-1", summary, englishStageSuggestion: 3 },
   ] satisfies LearningBridgeEvent[],
 };
 

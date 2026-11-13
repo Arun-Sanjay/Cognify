@@ -90,8 +90,9 @@ How the Text to Dialogue socket differs from what `ElevenLabsStreamingSpeechPlay
 - The server buffers about 40 characters and 8 words unless it gets a `flush`. Cognify already flushes per sentence.
 - `close_socket` ends the stream.
 - The inactivity timeout is a fixed 20 s, reset by `keep_alive`. The TTS socket's limit is configurable to 180 s.
-- `sync_alignment=true` returns snake_case timing arrays. Whether they carry the per-character `alignment.chars` that pointer sync counts isn't documented *(to measure)*.
-- Output formats beyond `mp3_44100_128` aren't listed on the guide page. Check `pcm_24000` *(to measure)*.
+- `sync_alignment=true` returns `alignment.chars`, one Unicode scalar per element (ಸ, ್ and ಕ arrive separately), joining to exactly the text sent: trailing space, English words and digits included, with or without `language_code=kn`. A sentence's first and last audio messages carry no alignment. So the English voice's way of keeping the pointer in step works unchanged (measured 2026-11-13).
+- `pcm_24000` is accepted (measured), the same 24 kHz mono PCM16 as the English voice. The full format list (pcm_8000…pcm_48000, mp3, opus, ulaw, alaw; pcm_44100 needs Pro) is in the Text to Dialogue stream reference.
+- First audio came 195–504 ms after the text on a socket opened 1.5 s ahead, as at push-to-talk arming; connecting took 310–435 ms; messages were at most 67 KB. `is_final_audio_for_turn` follows each flushed sentence, and `is_final` comes about 120 ms after `close_socket` (measured 2026-11-13, 3 Kannada sentences from this Mac, the user's voice).
 
 **Voices.**
 - ElevenLabs advises choosing "a voice with an accent that matches your target language and region".
@@ -161,8 +162,23 @@ How the Text to Dialogue socket differs from what `ElevenLabsStreamingSpeechPlay
 - [ ] On-device first-caption latency and word error rate in en-IN, hi-IN and kn-IN, on the user's own voice and room (as Curzor measured Scribe: clean sentences mixed with real room noise at 0 and −6 dB SNR).
 - [ ] What `mul_IN` writes for Kanglish and Hinglish: scripts, and whether English terms stay in Latin.
 - [ ] Scribe `scribe_v3_live` versus `scribe_v2_realtime` on Kannada and Hindi; what `multilang_mode` and `secondary_languages` do.
-- [ ] `eleven_v4_turbo` over Text to Dialogue: first-audio latency from Bengaluru; whether `pcm_24000` and per-character alignment are available; how the user's clone sounds in Kannada and Hindi with English terms mixed in.
-- [ ] `language_code` forced versus unset for Kanglish and Hinglish TTS.
+- [x] `eleven_v4_turbo` over Text to Dialogue: `pcm_24000` is accepted (measured 2026-11-13).
+- [x] `eleven_v4_turbo` over Text to Dialogue: per-character alignment, one Unicode scalar per element, joining to exactly the text sent (measured 2026-11-13).
+- [x] `eleven_v4_turbo` over Text to Dialogue: first audio 195–504 ms after the text on a socket opened ahead, connect 310–435 ms (3 samples from this Mac, 2026-11-13; a voice turn in the app still needs timing, from the 🔊 "Text to Dialogue: first audio arrived N ms after the first sentence" log line and voice-latency-log.jsonl).
+- [ ] How the user's clone sounds in Kannada and Hindi with English terms mixed in. Three samples are saved for the user to judge (`docs/languages/voice-samples/kannada-fractions.wav`, a Kannada sentence with "fractions"; `docs/languages/voice-samples/kanglish-language-unset.wav` and `docs/languages/voice-samples/kanglish-language-kn.wav`, the same Kanglish sentence with digits, language left unset and then forced to `kn`). Until then the app's Kannada voice leaves `language_code` unset.
+- [ ] `language_code` forced versus unset for Kanglish and Hinglish TTS (Kanglish: compare `docs/languages/voice-samples/kanglish-language-unset.wav` with `docs/languages/voice-samples/kanglish-language-kn.wav`).
+
+## 9. What the app does now (2026-11-13, not yet run in the app)
+
+- **Settings → Language** offers English, Kannada, Kanglish, Hindi and Hinglish (the four Indian choices marked Preview until a native speaker has checked the glossary), and for Kannada and Hindi how much English the tutor uses (the English stage, `explanation-pipeline.md` §5) in plain words. It saves through `learner_set_language`; a stage the tutor suggests after a session waits there and on Learn for a yes or a not now.
+- **The voice pipeline follows the bridge's speech choice** (`learner_get`'s `speech`, from `speechChoiceFor`), read by `VoiceLanguageChoice` (`Cognify/ElevenLabsVoiceLanguage.swift`, checked by `tools/swift-checks/VoiceLanguageChoiceChecks.swift`). With no choice yet, or anything it doesn't recognise, it's English: the pipeline as it was.
+- **Speech-to-text:** Scribe, realtime (Fast) and batch (Accurate), is pinned to `en`, `kn` or `hi`, chosen at each press. The model stays `scribe_v2_realtime` whatever `speechToText.model` says, until v3 Live is measured (§8).
+- **Text-to-speech:** Kannada and Kanglish are spoken by `ElevenLabsDialogueSpeechPlayer` (eleven_v4_turbo over Text to Dialogue), made the first time a reply needs it; English, Hindi and Hinglish stay on the Flash player. The coordinator switches voices only between replies: as a reply's speech begins, and when the talk key arms while nothing is speaking. A reply paused by a hold that turns out to be fn+S resumes in its own voice. The Kannada voice's standby socket opens at arming, and also when a lesson unit queues behind a reply that's still playing (nobody pressed a key, so nothing else would open it).
+- **`language_code` stays unset** on both voices, even where the bridge sends one (`kn` for Kannada, `hi` for Hindi), until the user has compared the saved samples (lead decision C8). Flipping `VoiceLanguageChoice.textToDialogueForcesLanguageCode` gives Kannada `kn`; Kanglish stays unset, as the bridge sends it. Hindi on Flash is the same open question (§8, last item).
+- **Not wired yet:**
+  - the on-device transcriber (§7): `VoiceLanguageChoice.onDeviceSpeechLanguage` already names the locale, but no session starts from the talk key until it's known whether SpeechAnalyzer needs the Speech Recognition permission (the Info.plist has no `NSSpeechRecognitionUsageDescription`);
+  - Scribe keyterms: the bridge doesn't send the terms in play to the app;
+  - speakable notation (`verbalizeNotationForSpeech`): the bridge doesn't send a spoken form of each sentence yet.
 
 ## Sources (all read 2026-11-13)
 

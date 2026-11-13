@@ -9,7 +9,8 @@
 //  streaming; the model hears the whole sentence before deciding.
 //
 //  Request (from the API reference):
-//    model_id=scribe_v1, language_code=en, tag_audio_events=false,
+//    model_id=scribe_v1, language_code=en (the student's language: en, kn or
+//    hi; see VoiceLanguageChoice), tag_audio_events=false,
 //    file_format=pcm_s16le_16 (raw 16 kHz mono PCM16, the format Cognify
 //    already produces; the docs say it has lower latency than encoded audio)
 //
@@ -29,20 +30,21 @@ nonisolated final class ElevenLabsBatchTranscriber: @unchecked Sendable {
     static let modelID = "scribe_v1"
 
     private let elevenLabsAPIKey: String
-    private let languageCode: String
     private let urlSession: URLSession = {
         let configuration = URLSessionConfiguration.default
         configuration.timeoutIntervalForRequest = 30
         return URLSession(configuration: configuration)
     }()
 
-    init(elevenLabsAPIKey: String, languageCode: String = "en") {
+    init(elevenLabsAPIKey: String) {
         self.elevenLabsAPIKey = elevenLabsAPIKey
-        self.languageCode = languageCode
     }
 
     /// Transcribes 16 kHz mono little-endian PCM16 audio.
-    func transcribe(pcm16Audio: Data) async throws -> String {
+    /// - Parameter languageCode: ISO 639-1 ("en", "kn", "hi"), the student's
+    ///   explanation language (`VoiceLanguageChoice`), pinned for the same
+    ///   reason as realtime Scribe's.
+    func transcribe(pcm16Audio: Data, languageCode: String) async throws -> String {
         // The API rejects anything under 100 ms (3,200 bytes at 16 kHz PCM16).
         guard pcm16Audio.count >= 3_200 else { return "" }
 

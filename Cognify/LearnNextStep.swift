@@ -59,17 +59,27 @@ extension LearningController {
         return nil
     }
 
-    /// Does the next step. Starting a session asks the window for Learn (the controller does that).
-    func takeNextStep(_ step: TodayHeroState, projectID: String? = nil, sessionMinutes: Int? = nil) {
+    /// Does the next step. Starting a session asks the window for Learn (the
+    /// controller does that); it runs at the length the student uses on Learn
+    /// (`preferredSessionMinutes`, which Today's plan is planned at too), in
+    /// `language` or, without one, the language saved for the student.
+    func takeNextStep(_ step: TodayHeroState, projectID: String? = nil, language: ExplanationLanguage? = nil) {
         switch step {
         case .needsRoute:
             present(.trackSetup)
         case .needsPlacement:
-            Task { await startPlacement() }
+            Task {
+                await startPlacement()
+                // A test started since Today was fetched (from the Map, a Shortcut) carries on instead.
+                if presentedFlow != .placement, lastError?.code == .placementInProgress {
+                    dismissError()
+                    await resumePlacement()
+                }
+            }
         case .placementInProgress:
             Task { await resumePlacement() }
         case .ready, .allCaughtUp:
-            Task { await startTutorSession(projectID: projectID, sessionMinutes: sessionMinutes) }
+            startLearnSession(projectID: projectID, language: language)
         case .graphNotReady, .unrecognized:
             break
         }
@@ -231,11 +241,15 @@ private struct UnfinishedTutorSessionMemory: ViewModifier {
             .onChange(of: learning.tutorSummary?.tutorSessionId, initial: true) { _, finishedSessionID in
                 forget(tutorSessionID: finishedSessionID)
             }
+            // Erased (or never enrolled): there's no session to carry on.
+            .onChange(of: learning.isKnownToHaveNoStudent, initial: true) { _, hasNoStudent in
+                if hasNoStudent, !learning.isShowingSampleData, !storage.isEmpty { storage = "" }
+            }
     }
 
     private func remember(_ tutor: TutorStateView?) {
         // Sample data is never remembered: it would turn a real Start into "Carry on".
-        guard let tutor, !learning.isShowingSampleData else { return }
+        guard let tutor, !learning.isShowingSampleData, !learning.isKnownToHaveNoStudent else { return }
         switch tutor.status {
         case .running, .notStarted:
             let encoded = LearnUnfinishedSession(tutor).encoded

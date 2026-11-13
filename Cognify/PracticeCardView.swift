@@ -24,10 +24,17 @@
 //    answer here.
 //  - review: practice's card for an FSRS review, with a Review tag.
 //
-//  Questions with choices (mcq) are drawn natively: the prompt and each
-//  choice as readable text (MathAnswerReadableText), with an Answer or Check
-//  button. The field's page always draws an answer box under its prompt,
-//  which would read as "type it" beside the choices.
+//  The question, an mcq's choices, hints, worked steps and the feedback's
+//  words are MathPromptView: native text with each formula drawn as real
+//  maths (pictures of MathLive's drawing, from one shared hidden web view),
+//  and the readable text (x² − 5x + 6, a/b) until the pictures are ready.
+//  So the question sits above the maths field rather than inside its page,
+//  and an mcq's choices are rows with an Answer or Check button. Snapshots
+//  (`drawsAnswerFieldAsStandIn`) draw the readable text.
+//
+//  A worked example (the tutor's TutorItemPurpose.workedExample) has
+//  nothing to answer: `isWorkedExample` drops the field, the choices and the
+//  help buttons, and offers Next (Carry On) straight away.
 //
 
 import SwiftUI
@@ -128,6 +135,12 @@ struct PracticeCardState: Equatable {
     var animatesMasteryChange = true
     /// The card shows sample data (LearningController.sample): the Sample badge.
     var showsSampleBadge = false
+    /// A worked example to read (the tutor's TutorItemPurpose.workedExample):
+    /// the question and its worked steps with no field, choices or help, and
+    /// Next straight away.
+    var isWorkedExample = false
+    /// Said instead of Hint when help is off (`offersHelp` false): what kind of problem this is.
+    var noHelpNote = "On your own: no hints on this one"
 
     var hasChoices: Bool { !(choices ?? []).isEmpty }
 }
@@ -163,6 +176,10 @@ struct PracticeCardView: View {
     var standInIsFocused = false
     /// Snapshots: draw the checking dots at this moment instead of animating.
     var fixedTime: TimeInterval?
+    /// How the maths is drawn. Nil: as maths in the app, as readable text
+    /// with the field's stand-in (snapshots can't wait for the pictures). A
+    /// snapshot that drew the pictures beforehand passes `.pictures`.
+    var mathDrawing: MathPromptDrawing?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -172,17 +189,21 @@ struct PracticeCardView: View {
         CognifyCard {
             VStack(alignment: .leading, spacing: 14) {
                 header
-                if state.hasChoices {
-                    choicePrompt
+                if state.isWorkedExample {
+                    prompt
+                    workedExampleNote
+                } else if state.hasChoices {
+                    prompt
                     PracticeChoiceList(state: state, actions: actions)
                 } else {
-                    answerField
+                    VStack(alignment: .leading, spacing: 10) {
+                        prompt
+                        answerField
+                    }
                 }
-                if let answerFormatHint = state.answerFormatHint, !state.isFinished, state.feedback == nil {
-                    Text(MathAnswerReadableText.readable(fromMarkdownWithMath: answerFormatHint))
-                        .font(CognifyDesign.Typography.meta.weight(.regular))
+                if let answerFormatHint = state.answerFormatHint, !state.isFinished, state.feedback == nil, !state.isWorkedExample {
+                    MathPromptView(markdown: answerFormatHint, style: .meta)
                         .foregroundStyle(Palette.tertiaryText)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if !state.hintsGiven.isEmpty, state.mode != .placement {
                     PracticeHintList(hints: state.hintsGiven)
@@ -234,6 +255,8 @@ struct PracticeCardView: View {
             .animation(panelAnimation, value: state.isFinished)
             .animation(panelAnimation, value: state.note)
         }
+        // Snapshots can't wait for the maths's pictures: they read the text.
+        .environment(\.mathPromptDrawing, mathDrawing ?? (drawsAnswerFieldAsStandIn ? .readableText : .pictures))
     }
 
     /// Feedback slides in from above; under Reduce Motion it only fades.
@@ -273,7 +296,8 @@ struct PracticeCardView: View {
     private var fieldConfiguration: MathAnswerFieldConfiguration {
         MathAnswerFieldConfiguration(
             questionID: state.questionID,
-            promptMarkdown: state.promptMarkdown,
+            // The question is drawn above the field (MathPromptView), so it shows before the field's page has loaded.
+            promptMarkdown: nil,
             draftLatex: state.draftLatex,
             isDisabled: state.isChecking || state.isFinished,
             // The placement test shows no right or wrong, not even as the field's tint.
@@ -299,13 +323,18 @@ struct PracticeCardView: View {
         }
     }
 
-    /// An mcq's question, drawn here (the field's page would add an answer box under it).
-    private var choicePrompt: some View {
-        Text(PracticeCardText.inlineMarkdown(MathAnswerReadableText.readable(fromMarkdownWithMath: state.promptMarkdown)))
-            .tutorProseStyle()
+    /// The question, with its maths drawn as maths.
+    private var prompt: some View {
+        MathPromptView(markdown: state.promptMarkdown, style: .question)
             .foregroundStyle(Palette.primaryText)
+    }
+
+    /// Under a worked example: it's there to read, and one like it follows.
+    private var workedExampleNote: some View {
+        Label("A worked example: read it through, then you'll try one like it.", systemImage: "text.book.closed")
+            .font(CognifyDesign.Typography.meta.weight(.regular))
+            .foregroundStyle(Palette.tertiaryText)
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isStaticText)
     }
 
     private var checkingLine: some View {
@@ -321,11 +350,29 @@ struct PracticeCardView: View {
 
     @ViewBuilder
     private var buttons: some View {
-        if state.mode == .placement {
+        if state.isWorkedExample {
+            workedExampleButtons
+        } else if state.mode == .placement {
             placementButtons
         } else {
             practiceButtons
         }
+    }
+
+    /// Nothing to answer: only Next (Carry On), the default action.
+    private var workedExampleButtons: some View {
+        HStack(spacing: 8) {
+            Spacer(minLength: 0)
+            if let next = actions.next {
+                Button(action: next) {
+                    Label(state.nextButtonTitle, systemImage: "arrow.right")
+                }
+                .buttonStyle(CognifyProminentCapsuleButtonStyle(isSmall: true))
+                .keyboardShortcut(.defaultAction)
+                .help("Carry on to a problem like it")
+            }
+        }
+        .disabled(state.isChecking)
     }
 
     private var practiceButtons: some View {
@@ -350,7 +397,7 @@ struct PracticeCardView: View {
                 }
                 .help("See how it's done, then try one like it")
                 if !state.offersHelp {
-                    Text("On your own: no hints on this one")
+                    Text(state.noHelpNote)
                         .font(CognifyDesign.Typography.meta)
                         .foregroundStyle(Palette.tertiaryText)
                         .lineLimit(1)
@@ -415,7 +462,7 @@ struct PracticeCardView: View {
 
 // MARK: - Choices
 
-/// An mcq's choices as rows: a letter, the choice's maths as readable text,
+/// An mcq's choices as rows: a letter, the choice's maths drawn as maths,
 /// and after a check a mark (the wrong pick in soft red, the right answer in Mint).
 private struct PracticeChoiceList: View {
     let state: PracticeCardState
@@ -437,7 +484,7 @@ private struct PracticeChoiceList: View {
         let letter = PracticeCardText.choiceLetter(index)
         let isSelected = state.selectedChoiceID == choice.choiceId
         let mark = state.choiceMarks[choice.choiceId]
-        let readableChoice = MathAnswerReadableText.readable(fromLatex: choice.latex)
+        let spokenChoice = MathPromptView.spokenText(forLatex: choice.latex, style: .choice)
         let isLocked = state.isChecking || state.isFinished || mark == .chosenWrong
         let rowShape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         return Button {
@@ -449,11 +496,8 @@ private struct PracticeChoiceList: View {
                     .foregroundStyle(isSelected && mark == nil ? Palette.textOnAccent : Palette.secondaryText)
                     .frame(width: 22, height: 22)
                     .background(Circle().fill(isSelected && mark == nil ? Palette.accent : Color.white.opacity(0.07)))
-                Text(readableChoice)
-                    .font(.system(size: 16, design: .serif))
+                MathPromptView(latex: choice.latex, style: .choice)
                     .foregroundStyle(mark == .chosenWrong ? Palette.secondaryText : Palette.primaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 if let mark {
                     let meaning: CognifyMeaning = mark == .correct ? .correct : .wrong
                     Image(systemName: meaning.symbolName)
@@ -474,7 +518,7 @@ private struct PracticeChoiceList: View {
         .allowsHitTesting(!isLocked)
         .modifier(PointingHandCursorUnlessLocked(isLocked: isLocked))
         .keyboardShortcut(state.choiceKeysEnabled && index < 9 && !isLocked ? KeyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: []) : nil)
-        .accessibilityLabel("Choice \(letter): \(readableChoice)")
+        .accessibilityLabel("Choice \(letter): \(spokenChoice)")
         .accessibilityValue(accessibilityValue(mark: mark))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .help(state.choiceKeysEnabled && index < 9 ? "Choice \(letter) (press \(index + 1))" : "Choice \(letter)")
@@ -532,18 +576,15 @@ private struct PracticeHintList: View {
                     }
                     .font(CognifyDesign.Typography.meta.weight(.semibold))
                     .foregroundStyle(CognifyDesign.Palette.secondaryText)
-                    Text(PracticeCardText.inlineMarkdown(MathAnswerReadableText.readable(fromMarkdownWithMath: hint.markdown)))
-                        .font(CognifyDesign.Typography.body)
-                        .lineSpacing(2)
+                    MathPromptView(markdown: hint.markdown, style: .body)
                         .foregroundStyle(CognifyDesign.Palette.primaryText)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 9)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .meaningBackground(.almost, in: RoundedRectangle(cornerRadius: 10, style: .continuous), opacity: 0.08)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Hint \(hint.level), \(hint.title): \(MathAnswerReadableText.readable(fromMarkdownWithMath: hint.markdown))")
+                .accessibilityLabel("Hint \(hint.level), \(hint.title): \(MathPromptView.spokenText(forMarkdown: hint.markdown, style: .body))")
             }
         }
     }
@@ -552,27 +593,23 @@ private struct PracticeHintList: View {
 /// A meaning's symbol and words on its tint: the feedback panel's look, for any line.
 struct PracticeMeaningPanel: View {
     let meaning: CognifyMeaning
-    /// Markdown with $…$ maths.
+    /// Markdown with $…$ maths (drawn as maths).
     let text: String
 
     var body: some View {
-        let readableText = MathAnswerReadableText.readable(fromMarkdownWithMath: text)
+        let spokenText = MathPromptView.spokenText(forMarkdown: text, style: .body)
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: meaning.symbolName)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(meaning.color)
-            Text(PracticeCardText.inlineMarkdown(readableText))
-                .font(CognifyDesign.Typography.body)
-                .lineSpacing(2)
+            MathPromptView(markdown: text, style: .body)
                 .foregroundStyle(CognifyDesign.Palette.primaryText)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
         .meaningBackground(meaning, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(meaning == .info ? readableText : "\(meaning.accessibilityName): \(readableText)")
+        .accessibilityLabel(meaning == .info ? spokenText : "\(meaning.accessibilityName): \(spokenText)")
     }
 }
 
@@ -590,18 +627,13 @@ private struct PracticeMisconceptionPanel: View {
                 Text("A common mix-up")
                     .font(CognifyDesign.Typography.meta.weight(.semibold))
                     .foregroundStyle(CognifyDesign.Palette.secondaryText)
-                Text(MathAnswerReadableText.readable(fromMarkdownWithMath: misconception.text))
-                    .font(CognifyDesign.Typography.body)
+                MathPromptView(markdown: misconception.text, style: .body)
                     .foregroundStyle(CognifyDesign.Palette.primaryText)
-                    .fixedSize(horizontal: false, vertical: true)
                 if !misconception.remediation.isEmpty {
-                    Text("Try this: \(MathAnswerReadableText.readable(fromMarkdownWithMath: misconception.remediation))")
-                        .font(CognifyDesign.Typography.body)
+                    MathPromptView(markdown: "Try this: \(misconception.remediation)", style: .body)
                         .foregroundStyle(CognifyDesign.Palette.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer(minLength: 0)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
@@ -626,16 +658,12 @@ private struct PracticeSolutionPanel: View {
                         .font(CognifyDesign.Typography.metric(size: 12))
                         .foregroundStyle(Palette.tertiaryText)
                         .frame(minWidth: 14, alignment: .trailing)
-                    Text(PracticeCardText.inlineMarkdown(MathAnswerReadableText.readable(fromMarkdownWithMath: step)))
-                        .font(.system(size: 14, design: .serif))
-                        .lineSpacing(3)
+                    MathPromptView(markdown: step, style: .step)
                         .foregroundStyle(Palette.primaryText)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            if let answerText {
-                Text(answerText)
-                    .font(CognifyDesign.Typography.body.weight(.semibold))
+            if let answerMarkdown {
+                MathPromptView(markdown: answerMarkdown, style: .body)
                     .foregroundStyle(Palette.primaryText)
                     .padding(.top, 2)
             }
@@ -647,12 +675,13 @@ private struct PracticeSolutionPanel: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var answerText: String? {
-        if let answerLatex = solution.answerLatex, !answerLatex.isEmpty {
-            return "Answer: \(MathAnswerReadableText.readable(fromLatex: answerLatex))"
+    /// "**Answer:** $x = 6$", the answer drawn as maths.
+    private var answerMarkdown: String? {
+        if let answerLatex = solution.answerLatex?.trimmingCharacters(in: .whitespacesAndNewlines), !answerLatex.isEmpty {
+            return "**Answer:** $\(answerLatex)$"
         }
         if let correctChoiceID = solution.correctChoiceId, let index = choices?.firstIndex(where: { $0.choiceId == correctChoiceID }) {
-            return "Answer: \(PracticeCardText.choiceLetter(index))"
+            return "**Answer:** \(PracticeCardText.choiceLetter(index))"
         }
         return nil
     }
@@ -729,9 +758,8 @@ private struct PracticeMasteryChangeRow: View {
 // MARK: - Feedback
 
 /// What the check said: the meaning's symbol and the words on its tint
-/// (Mint right, Amber almost, soft red wrong; never a full-screen flash).
-/// The words' maths is plain text here (MathAnswerReadableText); the
-/// field's page draws maths properly.
+/// (Mint right, Amber almost, soft red wrong; never a full-screen flash),
+/// the words' maths drawn as maths (MathPromptView).
 struct PracticeFeedbackPanel: View {
     let feedback: MathAnswerFeedback
 

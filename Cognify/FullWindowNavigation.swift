@@ -23,7 +23,7 @@ import SwiftUI
 
 /// One thing the full window's detail pane can show.
 enum FullWindowDestination: Hashable {
-    /// The day's session, reviews, streak and progress (placeholders until Phase 4–6).
+    /// The day's session, reviews, streak and progress (Phase 6).
     case today
     /// The tutor session (Phase 5).
     case learn
@@ -115,6 +115,9 @@ final class FullWindowNavigation: ObservableObject {
     }
 
     private let userDefaults: UserDefaults
+    /// The last learning window request followed (LearningController.windowRequest
+    /// keeps its latest one around, so a window that appears again would otherwise follow it again).
+    private var followedLearningRequestID: UUID?
 
     /// A first launch opens on Today, the top of the sidebar; after that the
     /// window opens where it was left.
@@ -144,4 +147,11 @@ final class FullWindowNavigation: ObservableObject {
     func showConversation() { show(.conversation) }
 
     func showSubject(projectID: String) { show(.subject(projectID: projectID)) }
+
+    /// True the first time a learning window request is seen, false after.
+    func takeLearningRequest(_ requestID: UUID) -> Bool {
+        guard requestID != followedLearningRequestID else { return false }
+        followedLearningRequestID = requestID
+        return true
+    }
 }

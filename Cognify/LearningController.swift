@@ -24,6 +24,13 @@
 //    `unbuiltActivities`, and the screen keeps its honest placeholder;
 //  - `loading` holds what is in flight; `lastError` the last failure to show.
 //
+//  The explanation language (`languageProfile`, `speechChoice`) comes with
+//  learner_get and changes with `setExplanationLanguage`. An English stage a
+//  finished tutor session suggests waits in `pendingEnglishStageSuggestion`
+//  until the student accepts or dismisses it: it is never applied silently.
+//  `preferredSessionMinutes` (Learn's length chips) is saved here, so Today
+//  plans the session at the length Learn starts.
+//
 //  Stage-2 screens may add `extension LearningController` in their own files
 //  for view helpers; new bridge commands go through the contract.
 //
@@ -58,6 +65,8 @@ enum LearningActivity: Hashable {
     case dataExport
     case dataErasure
     case tutor
+    /// learner_set_language.
+    case language
 }
 
 struct LearningErrorNotice: Equatable, Identifiable {
@@ -87,8 +96,9 @@ protocol LearningBridgeCommanding: AnyObject {
     func getLearningGraph(knownContentHash: String?) async throws -> GraphGetReply
     func getLearnerState() async throws -> LearnerState
     func listLearningRoutes() async throws -> LearningRoutes
-    func enrolLearner(track: LearningTrack, routeID: String) async throws -> LearnerEnrolReply
-    func changeLearnerRoute(track: LearningTrack, routeID: String) async throws -> LearnerEnrolReply
+    func enrolLearner(track: LearningTrack, routeID: String, answers: [String: String]) async throws -> LearnerEnrolReply
+    func changeLearnerRoute(track: LearningTrack, routeID: String, answers: [String: String]) async throws -> LearnerEnrolReply
+    func setLearnerLanguage(_ explanationLanguage: ExplanationLanguage, englishStage: Int?) async throws -> LearnerSetLanguageReply
     func startPlacement(abandoningCurrent: Bool) async throws -> PlacementState
     func resumePlacement() async throws -> PlacementState
     func answerPlacement(placementID: String, itemID: String, answer: LearnerAnswer, timeTakenMilliseconds: Int?) async throws -> PlacementAnswerReply
@@ -101,11 +111,11 @@ protocol LearningBridgeCommanding: AnyObject {
     func nextReview() async throws -> ReviewNextReply
     func submitReview(attemptID: String, answer: LearnerAnswer, timeTakenMilliseconds: Int?) async throws -> ReviewSubmitReply
     func reviewHint(attemptID: String) async throws -> AttemptHintReply
-    func getToday() async throws -> TodaySummary
+    func getToday(sessionMinutes: Int?) async throws -> TodaySummary
     func setExamDate(_ date: String?, label: String?) async throws -> ExamCountdown?
     func exportLearnerData(folderPath: String) async throws -> LearnerExportReply
     func eraseLearnerData() async throws -> LearnerEraseReply
-    func startTutorSession(projectID: String?, sessionMinutes: Int?, language: ExplanationLanguage?) async throws -> StartTutorSessionReply
+    func startTutorSession(projectID: String?, sessionMinutes: Int?, language: ExplanationLanguage?, focusSkillID: String?) async throws -> StartTutorSessionReply
     func endTutorSession(sessionID: String) async throws -> EndTutorSessionReply
     func getTutorState(sessionID: String) async throws -> TutorStateView?
 }
@@ -122,6 +132,28 @@ final class LearningController {
     private(set) var learner: LearnerState?
     private(set) var routes: LearningRoutes?
     private(set) var today: TodaySummary?
+
+    /// The language explanations are in (English at the track's default until the student chooses); nil until learner_get answers.
+    private(set) var languageProfile: LearnerLanguageProfile?
+    /// That language's speech-to-text and text-to-speech settings.
+    private(set) var speechChoice: LearnerSpeechChoice?
+    /// The English stage (0–3) the last tutor session suggests moving to: offer it, never apply it silently.
+    private(set) var pendingEnglishStageSuggestion: Int?
+
+    /// How long the student's sessions are (Learn's length chips): Today plans its session at this
+    /// length, and a session started without a length uses it. Saved in UserDefaults; 5 to 120.
+    var preferredSessionMinutes: Int {
+        get { storedPreferredSessionMinutes }
+        set {
+            let minutes = Self.clampedSessionMinutes(newValue)
+            guard minutes != storedPreferredSessionMinutes else { return }
+            storedPreferredSessionMinutes = minutes
+            preferences?.set(minutes, forKey: Self.preferredSessionMinutesKey)
+            // Today's plan preview was planned at the old length.
+            if isBridgeReady { Task { await refreshToday() } }
+        }
+    }
+    private var storedPreferredSessionMinutes: Int
 
     /// The placement in progress (or just finished, until the result shows).
     private(set) var placement: PlacementState?
@@ -172,8 +204,24 @@ final class LearningController {
     /// Opens a tutor session's chat (set by CompanionCoordinator; it then sends the first turn).
     @ObservationIgnored var openTutorChat: ((CompanionChatSummary) async -> Void)?
     @ObservationIgnored private var activeChatSessionID: String?
+    /// Where `preferredSessionMinutes` is kept; nil for sample controllers, which save nothing.
+    @ObservationIgnored private let preferences: UserDefaults?
 
-    init() {}
+    /// The bridge's default session length (tutorSessions.ts defaultTutorSessionMinutes).
+    static let defaultSessionMinutes = 30
+    static let sessionMinutesRange = 5...120
+    /// The key Learn's length chips used before the controller kept the length, so a chosen length carries over.
+    static let preferredSessionMinutesKey = "learnSessionMinutes"
+
+    init(preferences: UserDefaults? = .standard) {
+        self.preferences = preferences
+        let savedMinutes = preferences?.object(forKey: Self.preferredSessionMinutesKey) as? Int
+        storedPreferredSessionMinutes = Self.clampedSessionMinutes(savedMinutes ?? Self.defaultSessionMinutes)
+    }
+
+    static func clampedSessionMinutes(_ minutes: Int) -> Int {
+        min(sessionMinutesRange.upperBound, max(sessionMinutesRange.lowerBound, minutes))
+    }
 
     func connect(bridge: LearningBridgeCommanding) {
         self.bridge = bridge
@@ -219,8 +267,16 @@ final class LearningController {
 
     func refreshLearner() async {
         guard let state = await perform(.learner, reportsErrors: false, { try await $0.getLearnerState() }) else { return }
-        learner = state
+        applyLearnerState(state)
         graphStatus = state.graph
+    }
+
+    /// The learner state and the language it carries.
+    private func applyLearnerState(_ state: LearnerState) {
+        learner = state
+        if let profile = state.languageProfile { languageProfile = profile }
+        if let speech = state.speech { speechChoice = speech }
+        dropEnglishStageSuggestionIfSettled()
     }
 
     func refreshRoutes() async {
@@ -229,7 +285,8 @@ final class LearningController {
     }
 
     func refreshToday() async {
-        guard let summary = await perform(.today, reportsErrors: false, { try await $0.getToday() }) else { return }
+        let sessionMinutes = preferredSessionMinutes
+        guard let summary = await perform(.today, reportsErrors: false, { try await $0.getToday(sessionMinutes: sessionMinutes) }) else { return }
         today = summary
     }
 
@@ -258,7 +315,9 @@ final class LearningController {
             guard sessionID == activeChatSessionID else { return }
             tutor = state
             if state.card == nil { tutorCard = nil }
-        case .tutorSessionFinished(let sessionID, let summary):
+        case .tutorSessionFinished(let sessionID, let summary, let englishStageSuggestion):
+            // The suggestion is about the student, whichever chat is on screen.
+            if let englishStageSuggestion { offerEnglishStage(englishStageSuggestion) }
             guard sessionID == activeChatSessionID else { return }
             tutorSummary = summary
             Task { await refreshToday() }
@@ -289,16 +348,18 @@ final class LearningController {
     // MARK: - Enrolment
 
     /// Enrols the local student (or changes their route). Returns whether it worked.
+    /// `answers`: set-up questions that pick no route (medium of instruction, academic year,
+    /// catch-up goals), questionId → answer; merged into the student's, read back as `student.profileAnswers`.
     @discardableResult
-    func enrol(track: LearningTrack, routeID: String) async -> Bool {
+    func enrol(track: LearningTrack, routeID: String, answers: [String: String] = [:]) async -> Bool {
         let changingRoute = hasStudent
         let reply = await perform(.enrolment) { bridge in
             changingRoute
-                ? try await bridge.changeLearnerRoute(track: track, routeID: routeID)
-                : try await bridge.enrolLearner(track: track, routeID: routeID)
+                ? try await bridge.changeLearnerRoute(track: track, routeID: routeID, answers: answers)
+                : try await bridge.enrolLearner(track: track, routeID: routeID, answers: answers)
         }
         guard let reply else { return false }
-        learner = reply.learner
+        applyLearnerState(reply.learner)
         if reply.abandonedPlacementId != nil { placement = nil }
         await refreshRoutes()
         await refreshToday()
@@ -456,6 +517,7 @@ final class LearningController {
     @discardableResult
     func eraseData() async -> Bool {
         guard let reply = await perform(.dataErasure, { try await $0.eraseLearnerData() }) else { return false }
+        pendingEnglishStageSuggestion = nil
         placement = nil
         placementResult = nil
         endPractice()
@@ -465,14 +527,57 @@ final class LearningController {
         return reply.erased
     }
 
+    // MARK: - The explanation language
+
+    /// Saves the language explanations are in. `englishStage` nil: a new language starts at the
+    /// track's starting stage and the same language keeps its stage. Works before enrolment too
+    /// (the bridge keeps it for the student who enrols next).
+    func setExplanationLanguage(_ language: ExplanationLanguage, englishStage: Int? = nil) async {
+        guard let reply = await perform(.language, { try await $0.setLearnerLanguage(language, englishStage: englishStage) }) else { return }
+        languageProfile = reply.languageProfile
+        speechChoice = reply.speech
+        if var state = learner {
+            state.languageProfile = reply.languageProfile
+            state.speech = reply.speech
+            learner = state
+        }
+        dropEnglishStageSuggestionIfSettled()
+    }
+
+    /// Moves to the English stage the last session suggested.
+    func acceptEnglishStageSuggestion() async {
+        guard let suggestion = pendingEnglishStageSuggestion, let language = languageProfile?.explanationLanguage else { return }
+        await setExplanationLanguage(language, englishStage: suggestion)
+    }
+
+    /// Not now: the stage stays as it is.
+    func dismissEnglishStageSuggestion() {
+        pendingEnglishStageSuggestion = nil
+    }
+
+    private func offerEnglishStage(_ stage: Int) {
+        guard LearnerLanguageProfile.englishStages.contains(stage) else { return }
+        pendingEnglishStageSuggestion = stage
+        dropEnglishStageSuggestionIfSettled()
+    }
+
+    /// A suggestion the profile has already reached (or English, which has no stages) is no longer an offer.
+    private func dropEnglishStageSuggestionIfSettled() {
+        guard let suggestion = pendingEnglishStageSuggestion, let profile = languageProfile else { return }
+        if profile.explanationLanguage == .english || profile.englishStage >= suggestion { pendingEnglishStageSuggestion = nil }
+    }
+
     // MARK: - Tutor sessions
 
     /// Plans today's session in a new chat, opens it and starts the first turn (the coordinator does those two).
-    func startTutorSession(projectID: String? = nil, sessionMinutes: Int? = nil, language: ExplanationLanguage? = nil) async {
+    /// `sessionMinutes` nil: `preferredSessionMinutes`, the length Today planned. `language` nil: the student's
+    /// saved language. `focusSkillID`: start on that skill (Learn this on the Map).
+    func startTutorSession(projectID: String? = nil, sessionMinutes: Int? = nil, language: ExplanationLanguage? = nil, focusSkillID: String? = nil) async {
         isStartingTutorSession = true
         defer { isStartingTutorSession = false }
+        let minutes = sessionMinutes ?? preferredSessionMinutes
         let reply = await perform(.tutor) { bridge in
-            try await bridge.startTutorSession(projectID: projectID, sessionMinutes: sessionMinutes, language: language)
+            try await bridge.startTutorSession(projectID: projectID, sessionMinutes: minutes, language: language, focusSkillID: focusSkillID)
         }
         guard let reply else { return }
         tutor = reply.tutor
@@ -617,13 +722,21 @@ extension LearningController {
     }
 
     /// A controller filled with LearningSampleData and no bridge. Screens show their Sample badge.
-    static func sample(_ scenario: SampleScenario = .placed) -> LearningController {
-        let controller = LearningController()
+    /// `languageProfile`: a chosen language (English when nil); `englishStageSuggestion`: a stage
+    /// the last session suggests, as `pendingEnglishStageSuggestion`.
+    static func sample(
+        _ scenario: SampleScenario = .placed,
+        languageProfile: LearnerLanguageProfile? = nil,
+        englishStageSuggestion: Int? = nil
+    ) -> LearningController {
+        let controller = LearningController(preferences: nil)
         controller.isShowingSampleData = true
         controller.isBridgeReady = true
         controller.graphStatus = LearningSampleData.graphStatus
         controller.graph = LearningSampleData.graph
         controller.routes = LearningSampleData.routes
+        controller.languageProfile = LearningSampleData.languageProfileEnglish
+        controller.speechChoice = LearningSampleData.speechChoiceEnglish
         switch scenario {
         case .newStudent:
             controller.learner = LearningSampleData.learnerBeforeEnrolment
@@ -651,6 +764,17 @@ extension LearningController {
             controller.learner = nil
             controller.today = LearningSampleData.today(hero: LearningSampleData.heroGraphNotReady, graph: LearningSampleData.graphStatusBuilding)
         }
+        if let languageProfile {
+            let speechChoice = LearningSampleData.speechChoice(for: languageProfile.explanationLanguage)
+            controller.languageProfile = languageProfile
+            controller.speechChoice = speechChoice
+            if var state = controller.learner {
+                state.languageProfile = languageProfile
+                state.speech = speechChoice
+                controller.learner = state
+            }
+        }
+        controller.pendingEnglishStageSuggestion = englishStageSuggestion
         return controller
     }
 }

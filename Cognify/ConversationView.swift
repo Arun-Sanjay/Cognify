@@ -81,9 +81,11 @@ struct ConversationMessageList: View {
         return tutor.chatSessionId == companionCoordinator.activeChatSessionID
     }
 
-    /// The tutor session's open problem, while there is one.
+    /// The tutor session's open problem, while there is one. None once the
+    /// student's data is erased: the bridge then answers no-student to the
+    /// card's buttons, so the chat stays readable but takes no answers.
     private var tutorCard: TutorPracticeCard? {
-        isTutorChat ? learning.tutorCard : nil
+        isTutorChat && !learning.isKnownToHaveNoStudent ? learning.tutorCard : nil
     }
     /// False once the user scrolls up to read; streaming text then stops
     /// pulling the list down until they scroll back to the bottom (or send).

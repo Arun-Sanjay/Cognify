@@ -78,11 +78,15 @@ function requireServices(context: TutorCommandContext): TutorServices {
 /**
  * Plans today's session and puts it in a new chat (or picks up today's
  * unfinished one). The app opens the chat, shows Learn, then sends
- * tutor_continue for the first turn.
+ * tutor_continue for the first turn. `focusSkillId` (the Map's "Learn
+ * this") starts the session on that skill; today's unfinished session is
+ * picked up only if it teaches that skill. `language` left out: the
+ * student's saved profile.
  */
 export async function handleStartTutorSession(command: StartTutorSessionCommand, context: TutorCommandContext): Promise<StartTutorSessionReply> {
   const { sessions, host } = requireServices(context);
-  const resumable = await sessions.findResumableSession();
+  const focusSkillId = typeof command.focusSkillId === "string" && command.focusSkillId.trim().length > 0 ? command.focusSkillId.trim() : null;
+  const resumable = await sessions.findResumableSession({ focusSkillId });
   if (resumable) {
     const chat = await host.chatSummary(resumable.chatSessionId).catch(() => null);
     const tutor = chat ? await sessions.get(chat.sessionId) : null;
@@ -91,7 +95,7 @@ export async function handleStartTutorSession(command: StartTutorSessionCommand,
       return { chat, tutor, resumed: true };
     }
   }
-  const prepared = sessions.prepareNewSession({ sessionMinutes: command.sessionMinutes, language: command.language });
+  const prepared = sessions.prepareNewSession({ sessionMinutes: command.sessionMinutes, language: command.language, focusSkillId });
   const projectId = command.projectId ?? null;
   const chat = await host.createTutorChat({ projectId, title: prepared.chatTitle });
   const tutor = await sessions.createSession(chat.sessionId, chat.projectId ?? projectId, prepared);

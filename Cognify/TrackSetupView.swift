@@ -19,8 +19,12 @@
 //
 //  Start enrols the student (or changes their route: that sets aside a
 //  placement in progress, the bridge's rule) and starts the placement test;
-//  "Save my route, test later" only enrols. The bridge replies
-//  not-built-yet for commands not built: the view says so plainly.
+//  "Save my route, test later" only enrols. Both send the answers to the
+//  questions that pick no route (medium of instruction, academic year,
+//  catch-up goals) with the enrolment, so the bridge keeps them with the
+//  student (`student.profileAnswers`, put back here when the route changes).
+//  The bridge replies not-built-yet for commands not built: the view says so
+//  plainly.
 //
 
 import SwiftUI
@@ -94,8 +98,17 @@ struct TrackSetupView: View {
               let option = routes.tracks.first(where: { $0.routes.contains { $0.routeId == currentRouteID } }),
               let route = option.routes.first(where: { $0.routeId == currentRouteID }) else { return }
         selectedTrack = option.track
-        answers = route.answers
+        // The route's own answers win: they're what the route is.
+        answers = route.answers.merging(learning.student?.profileAnswers ?? [:]) { routeAnswer, _ in routeAnswer }
         pickedRouteID = route.routeId
+    }
+
+    /// The answers no route is picked by (the bridge stores them with the student).
+    private func profileAnswers(forTrack track: LearningTrack) -> [String: String] {
+        guard let option = learning.routes?.tracks.first(where: { $0.track == track }) else { return [:] }
+        let routeQuestionIDs = TrackSetupRouteMatching.routeQuestionIDs(in: option)
+        let askedQuestionIDs = Set(option.questions.map(\.questionId))
+        return answers.filter { askedQuestionIDs.contains($0.key) && !routeQuestionIDs.contains($0.key) }
     }
 
     private func save(track: LearningTrack, routeID: String, thenStartsPlacement: Bool) {
@@ -104,7 +117,7 @@ struct TrackSetupView: View {
         learning.dismissError()
         Task {
             defer { isSaving = false }
-            guard await learning.enrol(track: track, routeID: routeID) else { return }
+            guard await learning.enrol(track: track, routeID: routeID, answers: profileAnswers(forTrack: track)) else { return }
             guard thenStartsPlacement else {
                 learning.dismissFlow()
                 return

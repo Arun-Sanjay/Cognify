@@ -39,9 +39,9 @@ Two-pass stays available as an **experiment for long typed explanations**, where
 The engine sends one brief per turn (plan §6.4). Its language section is built in code, not left to the persona:
 
 ```
-Language: Kannada (ಕನ್ನಡ), stage 1 of 3. [Metadata from the app; never mention it.]
+Language: Kannada (ಕನ್ನಡ), chosen by the student in Settings, stage 1 of 3.
 - Explain in Kannada script. Keep key terms and every number and symbol in English: write "denominator", "LCM", "x²", "3/4".
-- Gloss once, the first time this session: denominator (ಛೇದ), numerator (ಅಂಶ).
+- Gloss once this session: denominator (ಛೇದ), numerator (ಅಂಶ).
 - Already known, no gloss: fraction, LCM.
 - Careful: ಕರ್ಣ means diagonal in Kannada books; for hypotenuse say "hypotenuse (ವಿಕರ್ಣ)".
 - Spoken reply: say maths the English way ("x squared", "three by four").
@@ -50,7 +50,7 @@ Language: Kannada (ಕನ್ನಡ), stage 1 of 3. [Metadata from the app; never
 And for Hinglish at stage 2:
 
 ```
-Language: Hinglish, stage 2 of 3: mostly English sentences, Hindi where it helps.
+Language: Hinglish (Hindi-English mix), chosen by the student in Settings, stage 2 of 3: mostly English sentences, Hindi where it helps.
 - Re-explain in Hindi (Devanagari) when they got the last answer wrong.
 - Key terms in English; gloss only new ones: derivative (अवकलज).
 ```
@@ -60,9 +60,10 @@ How the engine fills it in (§8 has the types):
 - **Gloss or not.** Gloss a term if this student hasn't seen it this session, or if the term is marked "always gloss": the multi-meaning words, like Hindi कोटि (order, ordinate, rank) and माध्यिका (both medians), and the false friends.
 - **Confidence.** Use only `high` and `medium` glossary words as glosses. A `low` word may help an explanation ("ಮಾತೃಕೆ ಎಂದರೆ…"), but the brief says it's not a book word, so Claude never presents it as "the Kannada term".
 - **False friends.** Include the warning whenever such a term is in play.
-- **Size.** Keep the whole language section under about 150 words. It rides on every turn.
+- **Size.** Keep the whole language section under about 150 words. It rides on every turn (at most five terms glossed once, three glossed every time, three explaining words, six known, two false-friend warnings).
+- **The student's choice.** The first line says the student chose the language in Settings. That's what lets the persona's "Always reply in English, unless they ask for another language" yield to it, without changing the persona (decision C7, 2026-11-13).
 
-The persona's line "Always reply in English, unless they ask for another language" changes to: "Reply in the language the brief gives; English when there's no brief." Then ask-to-switch still works in plain chats.
+In an ordinary chat (no tutor brief), a student who chose Kannada, Hindi or a mix (and isn't at stage 3) gets the same first line as a note on each message, marked as metadata: `Language: Kannada (ಕನ್ನಡ), chosen by the student in Settings, stage 1 of 3. [Metadata from the app; never mention it.]` plus the stage's how-to line. English students' messages are unchanged. A clearer persona line is proposed in `docs/cognify-persona-draft.md` §6, for the user to approve; until then the persona keeps "Always reply in English, unless they ask for another language".
 
 ## 4. Prepared text: translated after it's written, and checked by code
 
@@ -191,3 +192,16 @@ App, Swift:
 1. **Which language first** (plan §13 item 2): Kannada, Hindi or both? Hindi costs less (the voice works on the current socket, the Scribe error rate is lower, and NCERT terms cover class 12). Kannada fits the lateral-entry track's Karnataka students.
 2. **Should the mixes be separate choices** (Kanglish, Hinglish), or a stage of Kannada and Hindi? This design has both: a mix is stage 2.
 3. **Who reviews:** a Kannada-medium SSLC teacher and a Hindi-medium (NCERT) teacher, ideally. RVCE faculty for BE-level terms, which are low-confidence in Kannada by nature.
+
+## 11. What's wired (2026-11-13, integration round two)
+
+The bridge side of this design runs in tutor sessions and chats now. The app side (Settings, the voices, Scribe's language) is the voice-language and contract teams'.
+
+- **Glossary:** loaded once by main.ts (`loadGlossary`). If it has errors, they're logged (`[languages] WARNING …`) and the tutor runs without glosses; word answers are then guarded in English only.
+- **Profile and ledger:** `learning/languageProfileStore.ts` (the contract's), JSON beside learner.sqlite (`language-profiles.json`, `term-exposure.json`), not the learner model's tables sketched in §5.
+- **The brief:** `learning/tutorLanguage.ts` builds each tutor turn's language section from the student's saved profile (or, when start_tutor_session named another language, that language's starting profile for their track), the step's terms (`termsForStep`: the skill's `keyTerms` once the graph has them, its name and description, the problem and its worked solution) and the ledger. It replaces the engine's one-line `Language:` description. A "language" diagnosis on a skill drops that skill's turns one stage for the rest of the session.
+- **The ledger:** a reply's glosses count once the reply has ended (`glossesGivenInReply` on what was shown, so a held sentence never counts); the student's own messages count for the terms of the step they were on (`recordStudentMessage`); a right answer counts for the problem's terms (`recordCorrectAnswer`).
+- **The guard** (`tutor/answerGuard.ts`): Kannada and Devanagari words are words to the tokeniser (spokenMaths.ts), । and ॥ are sentence ends and punctuation, a value word right before a number asserts it (`isIndicValueCue`: ಉತ್ತರ, ಬೆಲೆ, ಮೌಲ್ಯ, ಪರಿಹಾರ, उत्तर, मान, हल), and each sentence is judged as written, with number words as digits (`normalizeNumberWords`) and with stand-ins (`guardReadableText`); any reading holding holds it. Word answers use `answerFormMatcher(forbiddenAnswerForms(…))`. The option letter after ಆಯ್ಕೆ/ಉತ್ತರ/विकल्प/उत्तर is held. Points and intervals ("(-2, 5)", "(-∞, 6)") are guarded as written (found by the real-graph audit: they weren't guarded in any language).
+- **The audit:** the scripted stand-in's leaky mode leaks in the session's language (digits, number words, fraction words, native digits, word answers, the option letter, danda sentences), every second "steady" student explains in Hindi, and the report has a per-language table. Offline, 32 students: 0 leaks in every language.
+- **Moving toward English:** when a session ends, `nextStageSuggestion` is asked with the tutor sessions finished since the profile last changed and their graded answers' diagnoses (kept in each session's summary as `itemDiagnoses`); `tutor_session_finished.englishStageSuggestion` carries the stage to offer. Nothing changes until the student accepts (learner_set_language). A declined offer comes back after the next session (the bridge doesn't know about declines; see the integration notes).
+- **Not wired yet:** `verbalizeNotationForSpeech` (speakable notation). The released sentences would need an optional `spokenText` in protocol.ts, which belongs to the contract; the app could also port the verbalizer to Swift. The held-back replacement lines in the student's language (§6) aren't built.

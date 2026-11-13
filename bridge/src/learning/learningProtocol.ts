@@ -27,9 +27,26 @@ import type { PlannedSegmentKind } from "../tutor/sessionPlanner.js";
 import type { ItemPurpose } from "../tutor/practiceItemChoice.js";
 import type { SegmentOutcome, TutorStep } from "../tutor/stepMachine.js";
 import type { ExplanationLanguage, HintLevel } from "../tutor/tutorTypes.js";
+import type { EnglishStage, LanguageProfile } from "../languages/languageTypes.js";
+import type { SpeechChoice } from "../languages/speechLanguages.js";
 import type { AppCanvasStateRecord, ChatSummary, TurnInputMode } from "../protocol.js";
 
-export type { AttemptOutcome, CoverageDepth, EdgeStrength, ExplanationLanguage, FrameworkLevel, HintLevel, ItemKind, KnowledgeClass, MasteryStatus, RouteTrack, SkillKind };
+export type {
+  AttemptOutcome,
+  CoverageDepth,
+  EdgeStrength,
+  EnglishStage,
+  ExplanationLanguage,
+  FrameworkLevel,
+  HintLevel,
+  ItemKind,
+  KnowledgeClass,
+  LanguageProfile,
+  MasteryStatus,
+  RouteTrack,
+  SkillKind,
+  SpeechChoice,
+};
 
 // MARK: - Errors
 
@@ -219,6 +236,12 @@ export type LearningStudent = {
   routeName: string | null;
   createdAt: string;
   exam: ExamCountdown | null;
+  /**
+   * The student's answers to set-up questions that pick no route (medium of
+   * instruction, academic year, catch-up goals…), questionId → answer, as
+   * learner_enrol and learner_change_route last gave them. {} when none.
+   */
+  profileAnswers: Record<string, string>;
 };
 
 /** One skill as the learner model sees this student now (mastery.ts statuses). */
@@ -267,6 +290,15 @@ export type LearnerStateReply = {
   /** The best next skills toward the goals, best first (at most 5). */
   nextSkillIds: string[];
   latestPlacement: PlacementOverview | null;
+  /**
+   * The language explanations are in (plan §8 item 9; docs/languages/). Before
+   * the student has chosen, the default for their track in English
+   * (`defaultLanguageProfile("english", track)`); before enrolment, what
+   * learner_set_language chose for the student who enrols next.
+   */
+  languageProfile: LanguageProfile;
+  /** The speech-to-text and text-to-speech settings for that language (languages/speechLanguages.ts `speechChoiceFor`). */
+  speech: SpeechChoice;
 };
 
 // MARK: - Tracks and routes
@@ -328,15 +360,51 @@ export type RoutesListReply = {
   currentRouteId: string | null;
 };
 
+/**
+ * Answers to set-up questions that pick no route (medium of instruction,
+ * academic year, catch-up goals…), questionId → answer. They are merged into
+ * the student's stored answers: a question answered again takes the new
+ * answer, an empty answer removes it, and questions left out keep theirs.
+ * Returned on learner_get as `student.profileAnswers`.
+ */
+export type ProfileAnswers = Record<string, string>;
+
 /** Creates the local student on first use; after that it is learner_change_route. */
-export type LearnerEnrolCommand = { type: "learner_enrol"; requestId: string; track: LearningTrack; routeId: string };
-export type LearnerChangeRouteCommand = { type: "learner_change_route"; requestId: string; track: LearningTrack; routeId: string };
+export type LearnerEnrolCommand = { type: "learner_enrol"; requestId: string; track: LearningTrack; routeId: string; answers?: ProfileAnswers | null };
+export type LearnerChangeRouteCommand = {
+  type: "learner_change_route";
+  requestId: string;
+  track: LearningTrack;
+  routeId: string;
+  answers?: ProfileAnswers | null;
+};
 export type LearnerEnrolReply = {
   learner: LearnerStateReply;
   /** True when this created the student. */
   created: boolean;
   /** A placement in progress is abandoned by a route change (every prior changed). */
   abandonedPlacementId: string | null;
+};
+
+// MARK: - The explanation language (plan §8 item 9; docs/languages/)
+
+/**
+ * Sets the language the tutor explains in and, optionally, how far along the
+ * move toward English the student is (0 their language with every key term
+ * glossed … 3 English; languages/languageTypes.ts EnglishStage). Without a
+ * stage, a new language starts at its default stage for the student's track
+ * and the same language keeps its stage. Works before enrolment too: the
+ * choice is kept for the student who enrols next.
+ */
+export type LearnerSetLanguageCommand = {
+  type: "learner_set_language";
+  requestId: string;
+  explanationLanguage: ExplanationLanguage;
+  englishStage?: EnglishStage | null;
+};
+export type LearnerSetLanguageReply = {
+  languageProfile: LanguageProfile;
+  speech: SpeechChoice;
 };
 
 // MARK: - Items as the student sees them (decision 7)
@@ -776,7 +844,12 @@ export type TodaySummary = {
   progress: ProgressSummary;
 };
 
-export type TodayGetCommand = { type: "today_get"; requestId: string };
+export type TodayGetCommand = {
+  type: "today_get";
+  requestId: string;
+  /** Plan the hero's session at this length (the one the student uses on Learn); left out, the tutor's default (30). */
+  sessionMinutes?: number | null;
+};
 export type TodayGetReply = { today: TodaySummary };
 
 /** null date clears it. Stored by the bridge with the student. */
@@ -890,7 +963,10 @@ export type StartTutorSessionCommand = {
   requestId: string;
   projectId?: string | null;
   sessionMinutes?: number | null;
+  /** Left out, the student's saved language profile (learner_set_language). */
   language?: ExplanationLanguage | null;
+  /** Start the session on this skill ("Learn this" on the Map): the planner's resumeSkillId. */
+  focusSkillId?: string | null;
 };
 export type StartTutorSessionReply = {
   chat: ChatSummary;
@@ -925,7 +1001,7 @@ export type SubmitAnswerCommand = TutorTurnFields & {
 };
 export type TutorDontKnowCommand = TutorTurnFields & { type: "tutor_dont_know"; itemId: string };
 export type TutorHelpCommand = TutorTurnFields & { type: "tutor_help"; kind: TutorHelpKind };
-/** "Got it, carry on"; also the session's first turn, sent right after the chat opens. */
+/** "Got it, carry on."; also the session's first turn, sent right after the chat opens (its displayText is then "Let's start."). */
 export type TutorContinueCommand = TutorTurnFields & { type: "tutor_continue" };
 export type EndTutorSessionCommand = { type: "end_tutor_session"; requestId: string; sessionId: string };
 /** The chat's tutor session, for a chat opened later or after a restart. */
@@ -964,7 +1040,8 @@ export type LearningCommand =
   | TodayGetCommand
   | SetExamDateCommand
   | LearnerExportCommand
-  | LearnerEraseCommand;
+  | LearnerEraseCommand
+  | LearnerSetLanguageCommand;
 
 /** The tutor's commands: main.ts hands them to tutorCommands.ts (bridge-tutor). */
 export type TutorCommand =
@@ -999,6 +1076,7 @@ export type LearningReplyByCommand = {
   set_exam_date: SetExamDateReply;
   learner_export: LearnerExportReply;
   learner_erase: LearnerEraseReply;
+  learner_set_language: LearnerSetLanguageReply;
 };
 
 export type TutorReplyByCommand = {
@@ -1037,6 +1115,7 @@ export const learningCommandTypes = [
   "set_exam_date",
   "learner_export",
   "learner_erase",
+  "learner_set_language",
 ] as const satisfies readonly LearningCommandType[];
 
 export const tutorCommandTypes = [
@@ -1069,7 +1148,7 @@ export function isTutorCommand(command: { type: string }): command is TutorComma
 
 // MARK: - Events (bridge → app)
 
-export const learnerUpdateReasons = ["enrolled", "route-changed", "placement", "practice", "review", "tutor", "exam-date", "erased", "rebuilt"] as const;
+export const learnerUpdateReasons = ["enrolled", "route-changed", "placement", "practice", "review", "tutor", "exam-date", "erased", "rebuilt", "language"] as const;
 export type LearnerUpdateReason = (typeof learnerUpdateReasons)[number];
 
 export type LearningBridgeEvent =
@@ -1083,6 +1162,11 @@ export type LearningBridgeEvent =
   | { type: "event"; event: "answer_graded"; sessionId: string; turnId: string | null; feedback: AnswerFeedback }
   /** The tutor session moved on. */
   | { type: "event"; event: "tutor_state"; sessionId: string; tutor: TutorStateView }
-  | { type: "event"; event: "tutor_session_finished"; sessionId: string; summary: TutorSessionSummaryView };
+  /**
+   * The session ended. `englishStageSuggestion`: the next English stage to
+   * offer (languages/languageTypes.ts nextStageSuggestion), or null; the app
+   * offers it and never applies it silently (learner_set_language on accept).
+   */
+  | { type: "event"; event: "tutor_session_finished"; sessionId: string; summary: TutorSessionSummaryView; englishStageSuggestion?: EnglishStage | null };
 
 export type LearningEventName = LearningBridgeEvent["event"];

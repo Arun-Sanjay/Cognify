@@ -5,7 +5,13 @@
 //  Entry point. Cognify is a menu bar app (LSUIElement): no Dock icon until
 //  the Cognify window or Settings is open. Everything is created by the app
 //  delegate: the central CompanionCoordinator, the island, the cursor
-//  overlay, the two windows, the floating guide, and the menu bar icon.
+//  overlay, the windows (the Cognify window, Settings, the welcome tour),
+//  the floating guide, and the menu bar icon.
+//
+//  First launch opens the welcome tour (OnboardingWindowController; it
+//  resumes at its step if macOS reopened Cognify mid-tour). Once the tour
+//  is finished or skipped, a launch with a permission missing opens
+//  Settings instead, as before the tour existed.
 //
 
 import AppKit
@@ -43,6 +49,7 @@ final class CognifyAppDelegate: NSObject, NSApplicationDelegate {
     private var cursorOverlayController: CursorOverlayController?
     private var companionIslandController: CompanionIslandController?
     private var settingsWindowController: SettingsWindowController?
+    private var onboardingWindowController: OnboardingWindowController?
     private var fullAppWindowController: FullAppWindowController?
     private var floatingGuidePanelController: FloatingGuidePanelController?
     private var liveCanvasOverlayController: LiveCanvasOverlayController?
@@ -51,6 +58,11 @@ final class CognifyAppDelegate: NSObject, NSApplicationDelegate {
         cursorOverlayController = CursorOverlayController(companionCoordinator: companionCoordinator)
         cursorOverlayController?.start()
         settingsWindowController = SettingsWindowController(companionCoordinator: companionCoordinator)
+        onboardingWindowController = OnboardingWindowController(
+            companionCoordinator: companionCoordinator,
+            onShowFullWindow: { [weak self] in self?.showFullApp() },
+            onOpenSettings: { [weak self] in self?.showSettings() }
+        )
         fullAppWindowController = FullAppWindowController(
             companionCoordinator: companionCoordinator,
             onOpenSettings: { [weak self] in self?.showSettings() }
@@ -69,21 +81,29 @@ final class CognifyAppDelegate: NSObject, NSApplicationDelegate {
         self.liveCanvasOverlayController = liveCanvasOverlayController
         statusItemController = StatusItemController(
             onOpenFullApp: { [weak self] in self?.showFullApp() },
-            onOpenSettings: { [weak self] in self?.showSettings() }
+            onOpenSettings: { [weak self] in self?.showSettings() },
+            onShowWelcomeTour: { [weak self] in self?.showWelcomeTour(startingAt: .welcome) }
         )
         companionCoordinator.start()
         // Phase 6 habits: the daily reminder, the widget snapshot, Spotlight,
         // Shortcut phrases and cognify:// links.
         HabitsServices.shared.start(companionCoordinator: companionCoordinator, showFullWindow: { [weak self] in self?.showFullApp() })
 
-        // First launch (or a permission was revoked): open Settings, whose
+        // First launch: the welcome tour. After it (finished or skipped), a
+        // permission missing (revoked, or never granted) opens Settings, whose
         // Permissions section shows what still needs granting.
-        if !companionCoordinator.allPermissionsGranted {
+        switch OnboardingTourRecord().launchAction(allPermissionsGranted: companionCoordinator.allPermissionsGranted) {
+        case .showTour(let step):
+            showWelcomeTour(startingAt: step)
+        case .openSettingsForPermissions:
             showSettings()
+        case .nothing:
+            break
         }
     }
 
     func showSettings() { settingsWindowController?.show() }
+    func showWelcomeTour(startingAt step: OnboardingStep) { onboardingWindowController?.show(startingAt: step) }
     func showFullApp(growingFrom sourceFrame: CGRect? = nil) { fullAppWindowController?.show(growingFrom: sourceFrame) }
     func createNewChat() { Task { await companionCoordinator.createNewChat() } }
 

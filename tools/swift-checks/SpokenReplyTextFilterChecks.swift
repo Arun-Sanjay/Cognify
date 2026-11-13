@@ -30,6 +30,7 @@ struct SpokenReplyTextFilterChecks {
         checkTheFailingCurzorReply(&checkRecorder)
         checkWikiLinks(&checkRecorder)
         checkOtherMarkerShapes(&checkRecorder)
+        checkTutorMarkers(&checkRecorder)
         checkCodeFences(&checkRecorder)
         checkCitationLinks(&checkRecorder)
         checkSingleBrackets(&checkRecorder)
@@ -150,6 +151,49 @@ struct SpokenReplyTextFilterChecks {
             "a marker cut off by the end of the reply is dropped",
             replyText: "That's the whole tree. [[box 5,1,925,230",
             expectedSpokenText: "That's the whole tree. ",
+            &checkRecorder
+        )
+    }
+
+    /// The tutor's markers (Phase 5). The bridge strips both, so these only
+    /// reach the voice half-written or in a shape it didn't parse; either way
+    /// an item ID or a hint level must never be read out.
+    static func checkTutorMarkers(_ checkRecorder: inout CheckRecorder) {
+        checkSpokenText(
+            "a practice marker is dropped",
+            replyText: "Try this one on the card. [[practice:alg-linear-equations-item-07]]Take your time.",
+            expectedSpokenText: "Try this one on the card. Take your time.",
+            &checkRecorder
+        )
+        checkSpokenText(
+            "a hint marker is dropped",
+            replyText: "Look at the denominator first.[[hint:2]] What do both sides share?",
+            expectedSpokenText: "Look at the denominator first. What do both sides share?",
+            &checkRecorder
+        )
+        checkSpokenText(
+            "tutor markers with spaces and capitals are dropped",
+            replyText: "Here.[[ Practice : frac-add-03 ]] And [[HINT:1]]that's it.",
+            expectedSpokenText: "Here. And that's it.",
+            &checkRecorder
+        )
+        checkSpokenText(
+            "a practice marker cut off by the end of the reply is dropped",
+            replyText: "Your turn now. [[practice:trig-ratio",
+            expectedSpokenText: "Your turn now. ",
+            &checkRecorder
+        )
+        checkSpokenText(
+            "a hint marker cut off by the end of the reply is dropped",
+            replyText: "Almost there. [[hint:",
+            expectedSpokenText: "Almost there. ",
+            &checkRecorder
+        )
+        // Only the word and its colon make a marker: the words alone are a wiki link.
+        checkSpokenText(
+            "wiki links named Practice or Hint are still spoken",
+            replyText: "Open [[Practice set 3]] and [[Hints for chapter 2]] tonight.",
+            expectedSpokenText: "Open Practice set 3 and Hints for chapter 2 tonight.",
             &checkRecorder
         )
     }

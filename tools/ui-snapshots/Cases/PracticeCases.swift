@@ -19,6 +19,13 @@
 //  maths keyboard and the drawn maths are checked in headless Chrome by
 //  `cd canvas-web && npm run check:mathfield`, which saves pictures too.
 //
+//  The maths in questions, choices, hints and steps (MathPromptView) is
+//  drawn from pictures a hidden web view makes, which ImageRenderer can't
+//  wait for, so these cases draw its readable text (x² − 5x + 6, a/b). One
+//  case draws the real thing when asked: `practice-card-real-maths` with
+//  COGNIFY_SNAPSHOT_RENDERS_MATH=1 makes the pictures first (it needs
+//  canvas-web/dist; nothing is drawn on screen), and says which it drew.
+//
 
 import SwiftUI
 
@@ -29,6 +36,8 @@ func practiceSnapshotCases() -> [UISnapshotCase] {
         UISnapshotCase("practice-feedback-panels", size: CGSize(width: 900, height: 470)) { PracticeFeedbackPanelsSheet() },
         UISnapshotCase("practice-card-modes", size: CGSize(width: 1260, height: 1180)) { PracticeCardModesSheet() },
         UISnapshotCase("practice-card-ladder", size: CGSize(width: 1260, height: 980)) { PracticeCardLadderSheet() },
+        UISnapshotCase("practice-card-variants", size: CGSize(width: 1260, height: 1500)) { PracticeCardVariantsSheet() },
+        UISnapshotCase("practice-card-real-maths", size: CGSize(width: 1260, height: 1180)) { PracticeRealMathsSheet() },
     ] + practiceScreenSnapshotCases() + practiceReviewSnapshotCases()
 }
 
@@ -234,6 +243,222 @@ private struct PracticeCardLadderSheet: View {
             )
             .frame(width: cardWidth)
         }
+    }
+}
+
+// MARK: - Variants
+
+/// The card's variants from what the bridge sends: a worked example (the
+/// tutor's, nothing to answer), a prerequisite quick check (one try, no
+/// hints), a review (one try, hints allowed) and choices with maths in them.
+private struct PracticeCardVariantsSheet: View {
+    private let cardWidth: CGFloat = 384
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            SnapshotSectionTitle("Variants: worked example, quick check, one-try review, maths in choices (island width; maths as readable text, field as stand-in)")
+            HStack(alignment: .top, spacing: 20) {
+                card("Worked example: no field, no help, Carry On", PracticeCardVariantSamples.workedExample, offersNext: true)
+                card("Quick check: one try, no hints", PracticeCardVariantSamples.quickCheck(answered: false), isFocused: true)
+                card("Quick check answered wrong: over in one try", PracticeCardVariantSamples.quickCheck(answered: true), offersNext: true)
+            }
+            HStack(alignment: .top, spacing: 20) {
+                card("Review, one try: wrong, so the solution", PracticeCardVariantSamples.reviewMissed, offersNext: true)
+                card("Choices with maths in them", PracticeCardVariantSamples.fractionChoices(selected: "choice-fraction-c"))
+                card("Hints given, none left: Hint stays, off", PracticeCardSamples.typedWithHints(levels: [1, 2], nextLevel: nil))
+            }
+            SnapshotLabeled("Worked example at the window's width (Learn)") {
+                PracticeCardView(
+                    state: PracticeCardVariantSamples.workedExample,
+                    actions: PracticeCardActions(next: {}),
+                    drawsAnswerFieldAsStandIn: true,
+                    fixedTime: 0.4
+                )
+                .frame(width: 600)
+            }
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func card(_ caption: String, _ state: PracticeCardState, isFocused: Bool = false, offersNext: Bool = false) -> some View {
+        SnapshotLabeled(caption) {
+            PracticeCardView(
+                state: state,
+                actions: PracticeCardActions(next: offersNext ? {} : nil),
+                drawsAnswerFieldAsStandIn: true,
+                standInIsFocused: isFocused,
+                fixedTime: 0.4
+            )
+            .frame(width: cardWidth)
+        }
+    }
+}
+
+/// The variants' cards, built as the screens build them where there's a builder.
+@MainActor
+enum PracticeCardVariantSamples {
+    /// As Learn's tutor card shows a worked example (LearnPracticeCard builds it the same way, plus `isWorkedExample`).
+    static var workedExample: PracticeCardState {
+        var state = PracticeCardState(
+            skillName: "Simplify surds",
+            detail: "Worked example · 2 of 5",
+            questionID: "ALG.NUM.SURDS.SAMPLE4",
+            promptMarkdown: "Simplify $\\sqrt{72}$.\n\n**Worked through:**\n1. $72 = 36 \\times 2$, and $36$ is a square.\n2. $\\sqrt{72} = \\sqrt{36}\\,\\sqrt{2}$\n3. $\\sqrt{72} = 6\\sqrt{2}$",
+            isFinished: true,
+            offersHelp: false
+        )
+        state.isWorkedExample = true
+        state.nextButtonTitle = "Carry On"
+        return state
+    }
+
+    /// A prerequisite probe: the bridge sends one try and no hints, with "Quick check · Needed for: …".
+    static func quickCheck(answered: Bool) -> PracticeCardState {
+        var attempt = LearningSampleData.practiceAttemptExpression
+        attempt.detail = "Quick check · Needed for: Tangents"
+        attempt.maximumTries = 1
+        attempt.hintsGiven = []
+        attempt.nextHintLevel = nil
+        attempt.item.hintLevels = []
+        attempt.triesUsed = answered ? 1 : 0
+        attempt.finished = answered
+        let feedback = answered ? AnswerFeedback(
+            itemId: attempt.item.itemId,
+            verdict: .incorrect,
+            feedbackMarkdown: "Not this time: the $-5x$ term becomes $-5$.",
+            chosenChoiceId: nil,
+            misconception: nil,
+            solution: ItemSolution(answerLatex: "12x^2 - 5", correctChoiceId: nil, stepsMarkdown: ["$\\frac{d}{dx}(4x^3) = 12x^2$", "$\\frac{d}{dx}(-5x) = -5$, and $\\frac{d}{dx}(2) = 0$"]),
+            recorded: true
+        ) : nil
+        return .forAttempt(attempt, feedback: feedback, skillChange: nil, draftLatex: answered ? "12x^2-5x" : "", selectedChoiceID: nil, isChecking: false, checksSent: answered ? 1 : 0)
+    }
+
+    /// A review has one try; a wrong one is rated Again and the attempt is over with its solution.
+    static var reviewMissed: PracticeCardState {
+        var attempt = LearningSampleData.reviewAttempt
+        attempt.maximumTries = 1
+        attempt.triesUsed = 1
+        attempt.finished = true
+        attempt.nextHintLevel = nil
+        let feedback = AnswerFeedback(
+            itemId: attempt.item.itemId,
+            verdict: .incorrect,
+            feedbackMarkdown: "Not quite: expand both brackets before collecting terms.",
+            chosenChoiceId: nil,
+            misconception: nil,
+            solution: ItemSolution(answerLatex: "x^2 + 3x - 4 = 0", correctChoiceId: nil, stepsMarkdown: ["Expand: $(x + 4)(x - 1) = x^2 - x + 4x - 4$", "Collect the $x$ terms: $x^2 + 3x - 4 = 0$"]),
+            recorded: true
+        )
+        return .forAttempt(attempt, feedback: feedback, skillChange: nil, draftLatex: "x^2+4x-4=0", selectedChoiceID: nil, isChecking: false, checksSent: 1)
+    }
+
+    static func fractionChoices(selected: String?) -> PracticeCardState {
+        var attempt = LearningSampleData.practiceAttemptMultipleChoice
+        attempt.item.promptMarkdown = "Which is equal to $\\dfrac{3}{4} + \\dfrac{1}{6}$?"
+        attempt.item.choices = [
+            PresentedChoice(choiceId: "choice-fraction-a", latex: "\\frac{4}{10}"),
+            PresentedChoice(choiceId: "choice-fraction-b", latex: "\\frac{4}{24}"),
+            PresentedChoice(choiceId: "choice-fraction-c", latex: "\\frac{11}{12}"),
+            PresentedChoice(choiceId: "choice-fraction-d", latex: "1\\tfrac{1}{12}"),
+        ]
+        attempt.skill = AttemptSkill(skillId: "NUM.FRAC.ADD", name: "Add fractions", gradeLabel: "Class 6", clusterName: "Fractions")
+        attempt.detail = "Class 6 · 3 of 5"
+        return .forAttempt(attempt, feedback: nil, skillChange: nil, draftLatex: "", selectedChoiceID: selected, isChecking: false)
+    }
+}
+
+// MARK: - Real Maths (opt-in)
+
+/// Cards with their maths drawn as maths: MathLive's drawing, photographed
+/// by MathFormulaRenderer's hidden web view, set in the card's text. Only
+/// with COGNIFY_SNAPSHOT_RENDERS_MATH=1, because it needs canvas-web/dist
+/// and WebKit (offscreen; nothing opens); otherwise the readable text, and
+/// the title says so.
+private struct PracticeRealMathsSheet: View {
+    static let environmentKey = "COGNIFY_SNAPSHOT_RENDERS_MATH"
+
+    private let cards: [(caption: String, state: PracticeCardState, offersNext: Bool)]
+    private let drawnCount: Int
+    private let formulaCount: Int
+    private let wasAsked: Bool
+
+    init() {
+        var typed = PracticeCardSamples.typedWithHints(levels: [1, 2], nextLevel: 3)
+        typed.promptMarkdown = "Differentiate $y = 4x^3 - 5x + 2$ with respect to $x$, then find $\\dfrac{dy}{dx}$ at $x = \\tfrac{1}{2}$."
+        cards = [
+            ("A typed question, two hints given", typed, false),
+            ("Choices with fractions", PracticeCardVariantSamples.fractionChoices(selected: "choice-fraction-c"), false),
+            ("Right: the worked solution", PracticeCardSamples.practiceChoiceFinished, true),
+            ("Worked example (the tutor's)", PracticeCardVariantSamples.workedExample, true),
+            ("Quick check answered wrong", PracticeCardVariantSamples.quickCheck(answered: true), true),
+            ("Review, one try, missed", PracticeCardVariantSamples.reviewMissed, true),
+        ]
+        let keys = Array(Set(cards.flatMap { Self.formulaKeys(in: $0.state) }))
+        formulaCount = keys.count
+        wasAsked = ProcessInfo.processInfo.environment[Self.environmentKey] == "1"
+        if wasAsked {
+            let renderer = MathFormulaRenderer.shared
+            _ = renderer.drawSynchronouslyForTools(keys, timeout: 30)
+            drawnCount = keys.filter { renderer.pictures[$0] != nil }.count
+            // Only this case draws pictures: the others keep their readable text.
+            renderer.isEnabled = false
+        } else {
+            drawnCount = 0
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            SnapshotSectionTitle(title)
+            ForEach([0, 3], id: \.self) { rowStart in
+                HStack(alignment: .top, spacing: 20) {
+                    ForEach(rowStart..<min(rowStart + 3, cards.count), id: \.self) { index in
+                        SnapshotLabeled(cards[index].caption) {
+                            PracticeCardView(
+                                state: cards[index].state,
+                                actions: PracticeCardActions(next: cards[index].offersNext ? {} : nil),
+                                drawsAnswerFieldAsStandIn: true,
+                                fixedTime: 0.4,
+                                mathDrawing: drawnCount > 0 ? .pictures : .readableText
+                            )
+                            .frame(width: 384)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private var title: String {
+        if drawnCount > 0 {
+            return "REAL MATHS: \(drawnCount) of \(formulaCount) formulas drawn by MathLive through the hidden web view (the rest stay text). Field: flat stand-in"
+        }
+        return wasAsked
+            ? "Maths as READABLE TEXT: the pictures couldn't be made (is canvas-web built?)"
+            : "Maths as READABLE TEXT. Run with \(Self.environmentKey)=1 to draw it with MathLive (needs canvas-web/dist)"
+    }
+
+    /// Every formula the card would draw, with the size and style it draws it at.
+    private static func formulaKeys(in state: PracticeCardState) -> [MathFormulaKey] {
+        var texts: [(String, MathPromptStyle)] = [(state.promptMarkdown, .question)]
+        texts += state.hintsGiven.map { ($0.markdown, .body) }
+        if let feedback = state.feedback { texts.append((feedback.text, .body)) }
+        if let note = state.note { texts.append((note.text, .body)) }
+        if let misconception = state.misconception { texts += [(misconception.text, .body), ("Try this: \(misconception.remediation)", .body)] }
+        if let solution = state.solution {
+            texts += solution.stepsMarkdown.map { ($0, .step) }
+            if let answerLatex = solution.answerLatex { texts.append(("**Answer:** $\(answerLatex)$", .body)) }
+        }
+        if let answerFormatHint = state.answerFormatHint { texts.append((answerFormatHint, .meta)) }
+        var keys = texts.flatMap { text, style in
+            MathPromptDocument.parse(markdown: text).formulas.map { MathFormulaKey(latex: $0.latex, isDisplay: $0.isDisplay, fontSize: style.mathFontSize) }
+        }
+        keys += (state.choices ?? []).map { MathFormulaKey(latex: $0.latex, isDisplay: true, fontSize: MathPromptStyle.choice.mathFontSize) }
+        return keys
     }
 }
 

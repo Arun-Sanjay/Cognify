@@ -15,7 +15,9 @@
 		0BC42ECE8B4D2CAB6F2C6ACE /* SpokenReplyTextFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAB0F060116E609B13942309 /* SpokenReplyTextFilter.swift */; };
 		0F4BBC8ED1CBDE7292C2B188 /* MathAnswerField.swift in Sources */ = {isa = PBXBuildFile; fileRef = C45179103B07E32B3FB888C7 /* MathAnswerField.swift */; };
 		13191210BEEFB0A2DE8249EF /* AudioInputDeviceCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 941B49442A3E178E5D88B9A9 /* AudioInputDeviceCatalog.swift */; };
+		137AAF464DCAF9B31C0648F4 /* MathPromptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D62C813725F888745BAB3820 /* MathPromptView.swift */; };
 		1483B53A3CC94791E5667362 /* PushToTalkAudioRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2885EEB9B1A95B74E5ABC1E /* PushToTalkAudioRecorder.swift */; };
+		1DA73DD638007AC3A545BF68 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B833CAB46249F391703FE411 /* OnboardingView.swift */; };
 		1E2EED6C49BB985C60997D8A /* MathAnswerFieldProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 101CD8EF2104D2FC5A2B241F /* MathAnswerFieldProtocol.swift */; };
 		21EBFA6EA14AAA4C3DB16215 /* WidgetSnapshotViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9969B3B19EB2087E92F1E1 /* WidgetSnapshotViews.swift */; };
 		22D13CBA205BBF802595C59F /* VoiceTurnLatencyRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51A3BA38D8BF5A6885537E11 /* VoiceTurnLatencyRecorder.swift */; };
@@ -28,6 +30,7 @@
 		34DF1E46F7DBEF4477257061 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B271C3514DD6448CCB6BAD37 /* TodayView.swift */; };
 		39EB5E0F023B742774485B5B /* SpotlightIndexer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AE6EDEC38681209B9F16259 /* SpotlightIndexer.swift */; };
 		3AF3ECAC83B091DE2EED4A53 /* LearningSampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAA8EA5E0D09D4FF5A092A5F /* LearningSampleData.swift */; };
+		3F74651D07F977DB8E6FB583 /* MathPromptMarkup.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC59D4C52474B883A3B4CE4 /* MathPromptMarkup.swift */; };
 		4056200F7CCAEFE7CE6269B4 /* KnowledgeMapOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E2C9D3E137628D1D2EC3827 /* KnowledgeMapOverview.swift */; };
 		4131DC9E4DA0BC65D4E88FA8 /* CompanionPointerStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A84EAF47AE60A787F384DCC /* CompanionPointerStyle.swift */; };
 		42242EA7DDC34444EF8FA2A3 /* CognifyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8340D93A634DD332E36B54B /* CognifyApp.swift */; };
@@ -41,6 +44,7 @@
 		58FF52240275B9C9649BBC9B /* KnowledgeMapLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BD694C82D26177169551217 /* KnowledgeMapLayout.swift */; };
 		5968D356B809BDF91CAE2455 /* ElevenLabsDialogueSpeechPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6493BA9756C05DA441FF91 /* ElevenLabsDialogueSpeechPlayer.swift */; };
 		59DB8967861AAE0C645B29A2 /* ScreenCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12142122C825D3F0A2532FA3 /* ScreenCaptureService.swift */; };
+		5C38F76C4E806A91749AC330 /* LearnLanguageChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 781E8B3F5B73D5C4AD458C8F /* LearnLanguageChoice.swift */; };
 		5D9C64FD4A2997802B0AB774 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 592EF8CA53E7225F464E9AC8 /* SettingsView.swift */; };
 		5E4BF480E4B39C6602710CD8 /* LiveCanvasOverlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 828102C18D8ED4CB04B463E1 /* LiveCanvasOverlayController.swift */; };
 		5E8E6A15675128AD6BE32926 /* CognifyDebugLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4A91E0D8B05E7CBCC2945D1 /* CognifyDebugLog.swift */; };
@@ -76,22 +80,27 @@
 		9F520E7FDC3BCA6CE71CA972 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF7DFA42999211D51A4DC5D0 /* DesignSystem.swift */; };
 		AA87ECDED24945F2B66B35CC /* FullWindowNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8700481864C054B1A799366A /* FullWindowNavigation.swift */; };
 		AC272FC1D8494D5CB989B234 /* KnowledgeMapParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6883D7973D175D1230F7469 /* KnowledgeMapParts.swift */; };
+		AF53D895C61CAFA13F568810 /* OnboardingWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 019B85AF2361E352DEBAF2A0 /* OnboardingWindowController.swift */; };
 		B1E8D93B8FE529D9F6C920EE /* LearningProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAD2723CB026B61F76CEBDD3 /* LearningProtocol.swift */; };
 		B3546CDCF59186CE7E4A9708 /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1FDA3E75304BDBA164E9296 /* PracticeView.swift */; };
 		B77FFF800A19DAF7BCB7B9A7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D9C0B5E4545EF0D50514955B /* Assets.xcassets */; };
 		BD61C46EA4DA57DA122662BC /* KnowledgeMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5D15A0F9A147F6F13663188 /* KnowledgeMapView.swift */; };
 		C0DA891B0194A8CD138090E8 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF7DFA42999211D51A4DC5D0 /* DesignSystem.swift */; };
 		C2357EEEAE159980AC3944B5 /* ElevenLabsScribeTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17225ADEC65BD7BE436AEE51 /* ElevenLabsScribeTranscriber.swift */; };
+		C6F6BFCC7043E11F4BB555B2 /* ElevenLabsVoiceLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 402AE1D0D734C1D4DA30EF4F /* ElevenLabsVoiceLanguage.swift */; };
 		C88883B7B80A98D4B2D9D1A7 /* CognifyAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A72C782A0462C827074CDDB7 /* CognifyAppIntents.swift */; };
 		CC072447828C003ED186D124 /* ProgressSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F09F186070C3B44FF5AE4981 /* ProgressSection.swift */; };
 		CCE94DB7A286C4D6E0C98728 /* ElevenLabsBatchTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = B262F22BF14F2FF877CC070E /* ElevenLabsBatchTranscriber.swift */; };
 		CE3D7F316344EEAECEFA1CA7 /* CompanionIslandView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 679E3EC799F9890BA9F20FD7 /* CompanionIslandView.swift */; };
 		CF3383DF0213410B0D075E30 /* DesignGlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C6B916023E669A2BF9819E0 /* DesignGlow.swift */; };
 		CF871A80DC23332F65E8B400 /* PushToTalkShortcutMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71E694E36E0B7F3B09F00BA4 /* PushToTalkShortcutMonitor.swift */; };
+		CF9BF9A063F0346747DEA32A /* OnboardingFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 140E5A6A7293CF79B5EA31A6 /* OnboardingFlow.swift */; };
 		D35B37CAA27B7C0121829A77 /* KnowledgeMapSkillDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2380BBD0C0EB6E40C26C5CBD /* KnowledgeMapSkillDetail.swift */; };
+		D74C2511B61C30A068EDDB13 /* OnboardingMicrophoneTester.swift in Sources */ = {isa = PBXBuildFile; fileRef = D26DD07436279C716721D3A0 /* OnboardingMicrophoneTester.swift */; };
 		DC67E97B8670F536ACF0C113 /* ProjectsSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3E60568AD6CF1BA843FEC12 /* ProjectsSession.swift */; };
 		DC91E85D0B791832E0B294E6 /* CursorCompanionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6433110F476811865F8791C6 /* CursorCompanionView.swift */; };
 		DE3D4D36D55F83B4A9156B24 /* LearningFlowHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6FA067935386781EF4FFEAA /* LearningFlowHost.swift */; };
+		DF30B9A6F2C98C25225E5419 /* OnboardingStepViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A58D8969A9EE1023B646D072 /* OnboardingStepViews.swift */; };
 		DFD8523FA341C4FE2ED4E0AF /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9630BD674DD22323AC720D02 /* WidgetSnapshot.swift */; };
 		E0B5241F3350C10F1F4A1CAB /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5C36D33B7FC8FAB2FB1E7A4 /* StatusItemController.swift */; };
 		E5C6BDDDB6485479A0A5B921 /* LearningController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 191C380057C715EC65397333 /* LearningController.swift */; };
@@ -99,8 +108,10 @@
 		E9D2A342C633554B0F0B35FD /* CompanionIslandController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2046D65CAC459D231BC5BB33 /* CompanionIslandController.swift */; };
 		EBC0779DBB129FD71499889D /* DesignGlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C6B916023E669A2BF9819E0 /* DesignGlow.swift */; };
 		EC4FE16CB43D0A3FAAD31EF6 /* MaterialViewerWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E56520F1AFDD97B0A2ED4BE /* MaterialViewerWindow.swift */; };
+		EC56C8C3567E68D64E92204D /* OnboardingTour.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FABE1A7EB6CA7886C56A0A1 /* OnboardingTour.swift */; };
 		EEF0341286C1DC48FDD2051D /* PracticeAttemptPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3860C0B8BC069228A4C1E5D /* PracticeAttemptPresentation.swift */; };
 		F0FB821F39C948A5EB97EB21 /* CognifyAppIntentsEntities.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6B8BE03E6200FA8AC53FFA7 /* CognifyAppIntentsEntities.swift */; };
+		F2BA689108708577AE688B5F /* Adding fractions with unlike denominators.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 44E64A2CB281880DD255F7AC /* Adding fractions with unlike denominators.pdf */; };
 		F326613D2BBE78AE38796585 /* ElevenLabsDialogueMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = C670BDAE6923D53FE91D0042 /* ElevenLabsDialogueMessages.swift */; };
 		F802F4D7D13786ECF9968D2C /* QuickStepGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34835F13B4A48BD1D7B24FBE /* QuickStepGuideView.swift */; };
 		FA05A76F79DE65263A952D10 /* LearnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0222E607356A99E1EA901AE /* LearnView.swift */; };
@@ -110,6 +121,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		019B85AF2361E352DEBAF2A0 /* OnboardingWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingWindowController.swift; sourceTree = "<group>"; };
 		05E199C47DD0FB1CFE68D03A /* CognifyAppIntentsServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CognifyAppIntentsServices.swift; sourceTree = "<group>"; };
 		0920DB4C1561E624BA4B46A1 /* PrepSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrepSheetView.swift; sourceTree = "<group>"; };
 		0B1DDD633A6F90F739886607 /* FullAppView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullAppView.swift; sourceTree = "<group>"; };
@@ -117,6 +129,7 @@
 		0E2C9D3E137628D1D2EC3827 /* KnowledgeMapOverview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeMapOverview.swift; sourceTree = "<group>"; };
 		101CD8EF2104D2FC5A2B241F /* MathAnswerFieldProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathAnswerFieldProtocol.swift; sourceTree = "<group>"; };
 		12142122C825D3F0A2532FA3 /* ScreenCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureService.swift; sourceTree = "<group>"; };
+		140E5A6A7293CF79B5EA31A6 /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
 		14B050F130A80FA65DB87669 /* PlacementResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacementResultView.swift; sourceTree = "<group>"; };
 		17225ADEC65BD7BE436AEE51 /* ElevenLabsScribeTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevenLabsScribeTranscriber.swift; sourceTree = "<group>"; };
 		18CC48F036CD9D50CA3D68AA /* CognifyTodayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CognifyTodayWidget.swift; sourceTree = "<group>"; };
@@ -137,6 +150,8 @@
 		37DB4A5DEB13770C22D617CC /* DesignCharts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignCharts.swift; sourceTree = "<group>"; };
 		3C5CB9D1E70EBBE3431E8F7E /* OnDeviceSpeechTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceSpeechTranscriber.swift; sourceTree = "<group>"; };
 		3DAE31088A667CD146538B60 /* Cognify.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Cognify.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		402AE1D0D734C1D4DA30EF4F /* ElevenLabsVoiceLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevenLabsVoiceLanguage.swift; sourceTree = "<group>"; };
+		44E64A2CB281880DD255F7AC /* Adding fractions with unlike denominators.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "Adding fractions with unlike denominators.pdf"; sourceTree = "<group>"; };
 		4BD694C82D26177169551217 /* KnowledgeMapLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeMapLayout.swift; sourceTree = "<group>"; };
 		4CB6B32A046A7C686A803812 /* CognifyLocalConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CognifyLocalConfiguration.swift; sourceTree = "<group>"; };
 		4DCBE6DF825389B68270C09F /* KnowledgeMapClusterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeMapClusterView.swift; sourceTree = "<group>"; };
@@ -155,7 +170,9 @@
 		6433110F476811865F8791C6 /* CursorCompanionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorCompanionView.swift; sourceTree = "<group>"; };
 		679E3EC799F9890BA9F20FD7 /* CompanionIslandView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionIslandView.swift; sourceTree = "<group>"; };
 		6BD9C0774A43B064C1613D8C /* KnowledgeMapList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeMapList.swift; sourceTree = "<group>"; };
+		6FABE1A7EB6CA7886C56A0A1 /* OnboardingTour.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTour.swift; sourceTree = "<group>"; };
 		71E694E36E0B7F3B09F00BA4 /* PushToTalkShortcutMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushToTalkShortcutMonitor.swift; sourceTree = "<group>"; };
+		781E8B3F5B73D5C4AD458C8F /* LearnLanguageChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnLanguageChoice.swift; sourceTree = "<group>"; };
 		789B359020B0DC74B803E161 /* LearnSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnSessionView.swift; sourceTree = "<group>"; };
 		7A9969B3B19EB2087E92F1E1 /* WidgetSnapshotViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshotViews.swift; sourceTree = "<group>"; };
 		7CEB5614A0B22EEFDB0A1DAB /* GuideStepTargetFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideStepTargetFinder.swift; sourceTree = "<group>"; };
@@ -170,14 +187,17 @@
 		9E6493BA9756C05DA441FF91 /* ElevenLabsDialogueSpeechPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevenLabsDialogueSpeechPlayer.swift; sourceTree = "<group>"; };
 		A1BBF2C9EC7069C9147C5127 /* ClaudeBridgeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeBridgeClient.swift; sourceTree = "<group>"; };
 		A3D9FB92D785C434D686247B /* OnDeviceSpeechSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceSpeechSupport.swift; sourceTree = "<group>"; };
+		A58D8969A9EE1023B646D072 /* OnboardingStepViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingStepViews.swift; sourceTree = "<group>"; };
 		A5D15A0F9A147F6F13663188 /* KnowledgeMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeMapView.swift; sourceTree = "<group>"; };
 		A6FA067935386781EF4FFEAA /* LearningFlowHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningFlowHost.swift; sourceTree = "<group>"; };
 		A72C782A0462C827074CDDB7 /* CognifyAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CognifyAppIntents.swift; sourceTree = "<group>"; };
 		AA43722892D86C4133DD5AC4 /* AppWindowControllers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppWindowControllers.swift; sourceTree = "<group>"; };
 		AAE115A694448C91D5380F61 /* DesignCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignCards.swift; sourceTree = "<group>"; };
+		AEC59D4C52474B883A3B4CE4 /* MathPromptMarkup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathPromptMarkup.swift; sourceTree = "<group>"; };
 		B1FDA3E75304BDBA164E9296 /* PracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeView.swift; sourceTree = "<group>"; };
 		B262F22BF14F2FF877CC070E /* ElevenLabsBatchTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevenLabsBatchTranscriber.swift; sourceTree = "<group>"; };
 		B271C3514DD6448CCB6BAD37 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		B833CAB46249F391703FE411 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		B943B914CDAD23AA16638CA4 /* WidgetSnapshotPublisher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshotPublisher.swift; sourceTree = "<group>"; };
 		BB17721714875EF3159E1043 /* ReminderDigest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderDigest.swift; sourceTree = "<group>"; };
 		BDFE1BEE5536A7940F6990AA /* FullWindowScreenParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullWindowScreenParts.swift; sourceTree = "<group>"; };
@@ -192,9 +212,11 @@
 		C75CFF0546602A7B8DD834AE /* LearnPracticeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnPracticeCard.swift; sourceTree = "<group>"; };
 		CB02AF7FB8244D434147FCB1 /* CognifyWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CognifyWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		CCE9C9B3154B1AC564E55126 /* CanvasWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasWebView.swift; sourceTree = "<group>"; };
+		D26DD07436279C716721D3A0 /* OnboardingMicrophoneTester.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingMicrophoneTester.swift; sourceTree = "<group>"; };
 		D2885EEB9B1A95B74E5ABC1E /* PushToTalkAudioRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushToTalkAudioRecorder.swift; sourceTree = "<group>"; };
 		D4A91E0D8B05E7CBCC2945D1 /* CognifyDebugLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CognifyDebugLog.swift; sourceTree = "<group>"; };
 		D5C02B46E2E75F9742B273B9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		D62C813725F888745BAB3820 /* MathPromptView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathPromptView.swift; sourceTree = "<group>"; };
 		D9C0B5E4545EF0D50514955B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DAA8EA5E0D09D4FF5A092A5F /* LearningSampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningSampleData.swift; sourceTree = "<group>"; };
 		DC2127E14AC647CD15FD7A13 /* FullWindowSidebarRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullWindowSidebarRows.swift; sourceTree = "<group>"; };
@@ -253,6 +275,14 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		99E979F4B453C10646A21C3D /* SampleLesson */ = {
+			isa = PBXGroup;
+			children = (
+				44E64A2CB281880DD255F7AC /* Adding fractions with unlike denominators.pdf */,
+			);
+			path = SampleLesson;
+			sourceTree = "<group>";
+		};
 		ECEBBADA427A3587E42EE18E /* Cognify */ = {
 			isa = PBXGroup;
 			children = (
@@ -290,6 +320,7 @@
 				9E6493BA9756C05DA441FF91 /* ElevenLabsDialogueSpeechPlayer.swift */,
 				17225ADEC65BD7BE436AEE51 /* ElevenLabsScribeTranscriber.swift */,
 				DD27FE4EA2FEB1383FC4E3CE /* ElevenLabsStreamingSpeechPlayer.swift */,
+				402AE1D0D734C1D4DA30EF4F /* ElevenLabsVoiceLanguage.swift */,
 				4FD0EA013AE98DEC11B6BDB2 /* FloatingGuidePanel.swift */,
 				0B1DDD633A6F90F739886607 /* FullAppView.swift */,
 				8700481864C054B1A799366A /* FullWindowNavigation.swift */,
@@ -309,6 +340,7 @@
 				A6FA067935386781EF4FFEAA /* LearningFlowHost.swift */,
 				FAD2723CB026B61F76CEBDD3 /* LearningProtocol.swift */,
 				DAA8EA5E0D09D4FF5A092A5F /* LearningSampleData.swift */,
+				781E8B3F5B73D5C4AD458C8F /* LearnLanguageChoice.swift */,
 				F76686B711DE1AEF5BEDCE71 /* LearnNextStep.swift */,
 				C75CFF0546602A7B8DD834AE /* LearnPracticeCard.swift */,
 				789B359020B0DC74B803E161 /* LearnSessionView.swift */,
@@ -320,6 +352,14 @@
 				2E56520F1AFDD97B0A2ED4BE /* MaterialViewerWindow.swift */,
 				C45179103B07E32B3FB888C7 /* MathAnswerField.swift */,
 				101CD8EF2104D2FC5A2B241F /* MathAnswerFieldProtocol.swift */,
+				AEC59D4C52474B883A3B4CE4 /* MathPromptMarkup.swift */,
+				D62C813725F888745BAB3820 /* MathPromptView.swift */,
+				140E5A6A7293CF79B5EA31A6 /* OnboardingFlow.swift */,
+				D26DD07436279C716721D3A0 /* OnboardingMicrophoneTester.swift */,
+				A58D8969A9EE1023B646D072 /* OnboardingStepViews.swift */,
+				6FABE1A7EB6CA7886C56A0A1 /* OnboardingTour.swift */,
+				B833CAB46249F391703FE411 /* OnboardingView.swift */,
+				019B85AF2361E352DEBAF2A0 /* OnboardingWindowController.swift */,
 				A3D9FB92D785C434D686247B /* OnDeviceSpeechSupport.swift */,
 				3C5CB9D1E70EBBE3431E8F7E /* OnDeviceSpeechTranscriber.swift */,
 				14B050F130A80FA65DB87669 /* PlacementResultView.swift */,
@@ -350,6 +390,7 @@
 				9630BD674DD22323AC720D02 /* WidgetSnapshot.swift */,
 				B943B914CDAD23AA16638CA4 /* WidgetSnapshotPublisher.swift */,
 				7A9969B3B19EB2087E92F1E1 /* WidgetSnapshotViews.swift */,
+				99E979F4B453C10646A21C3D /* SampleLesson */,
 			);
 			path = Cognify;
 			sourceTree = "<group>";
@@ -441,6 +482,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F2BA689108708577AE688B5F /* Adding fractions with unlike denominators.pdf in Resources */,
 				B77FFF800A19DAF7BCB7B9A7 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -498,6 +540,7 @@
 				5968D356B809BDF91CAE2455 /* ElevenLabsDialogueSpeechPlayer.swift in Sources */,
 				C2357EEEAE159980AC3944B5 /* ElevenLabsScribeTranscriber.swift in Sources */,
 				876DCCEC9E42C76A856CDB80 /* ElevenLabsStreamingSpeechPlayer.swift in Sources */,
+				C6F6BFCC7043E11F4BB555B2 /* ElevenLabsVoiceLanguage.swift in Sources */,
 				6D337D0CBCE7BE1AE3AF3F08 /* FloatingGuidePanel.swift in Sources */,
 				446245BEDD407E0E367D788E /* FullAppView.swift in Sources */,
 				AA87ECDED24945F2B66B35CC /* FullWindowNavigation.swift in Sources */,
@@ -512,6 +555,7 @@
 				AC272FC1D8494D5CB989B234 /* KnowledgeMapParts.swift in Sources */,
 				D35B37CAA27B7C0121829A77 /* KnowledgeMapSkillDetail.swift in Sources */,
 				BD61C46EA4DA57DA122662BC /* KnowledgeMapView.swift in Sources */,
+				5C38F76C4E806A91749AC330 /* LearnLanguageChoice.swift in Sources */,
 				22FCD7C6CA01AF4D2EFA8DCF /* LearnNextStep.swift in Sources */,
 				63192A25A4C65CBA71D00723 /* LearnPracticeCard.swift in Sources */,
 				22E9C3A2C914133608EF955D /* LearnSessionView.swift in Sources */,
@@ -527,8 +571,16 @@
 				EC4FE16CB43D0A3FAAD31EF6 /* MaterialViewerWindow.swift in Sources */,
 				0F4BBC8ED1CBDE7292C2B188 /* MathAnswerField.swift in Sources */,
 				1E2EED6C49BB985C60997D8A /* MathAnswerFieldProtocol.swift in Sources */,
+				3F74651D07F977DB8E6FB583 /* MathPromptMarkup.swift in Sources */,
+				137AAF464DCAF9B31C0648F4 /* MathPromptView.swift in Sources */,
 				7B432F613254C6B61A98AFB4 /* OnDeviceSpeechSupport.swift in Sources */,
 				63E4484A12C78F99AA2B38BD /* OnDeviceSpeechTranscriber.swift in Sources */,
+				CF9BF9A063F0346747DEA32A /* OnboardingFlow.swift in Sources */,
+				D74C2511B61C30A068EDDB13 /* OnboardingMicrophoneTester.swift in Sources */,
+				DF30B9A6F2C98C25225E5419 /* OnboardingStepViews.swift in Sources */,
+				EC56C8C3567E68D64E92204D /* OnboardingTour.swift in Sources */,
+				1DA73DD638007AC3A545BF68 /* OnboardingView.swift in Sources */,
+				AF53D895C61CAFA13F568810 /* OnboardingWindowController.swift in Sources */,
 				764223AF33AD817CE2C43E3F /* PlacementResultView.swift in Sources */,
 				3372AF55AC0218C7D2412C61 /* PlacementTestView.swift in Sources */,
 				EEF0341286C1DC48FDD2051D /* PracticeAttemptPresentation.swift in Sources */,

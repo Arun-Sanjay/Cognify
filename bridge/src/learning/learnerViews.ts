@@ -7,8 +7,10 @@ import type { LearnerModel } from "../learner/learnerModel.js";
 import type { PlacementRecord, StudentRecord } from "../learner/learnerStore.js";
 import { masteryStatuses, type MasteryStatus } from "../learner/learnerTypes.js";
 import { defaultPlacementParameters, placementProgressFormat, placementResultFormat, type PlacementProgress, type PlacementResult } from "../learner/placement.js";
+import { speechChoiceFor } from "../languages/speechLanguages.js";
 import { readReviewCards, syncReviewCards, type ReviewSyncResult } from "../reviews/reviewCards.js";
-import type { LearnerSkillState, LearnerStateReply, LearningStudent, PlacementOverview } from "./learningProtocol.js";
+import { languageProfileBeforeEnrolment, readLanguageProfile } from "./languageProfileStore.js";
+import type { LanguageProfile, LearnerSkillState, LearnerStateReply, LearningStudent, PlacementOverview, SpeechChoice } from "./learningProtocol.js";
 import { protocolTrackFor, type LearningRuntime } from "./learningRuntime.js";
 
 /** At most this many next skills (the contract's "at most 5"). */
@@ -26,7 +28,18 @@ export function studentView(runtime: LearningRuntime, student: StudentRecord): L
     routeName: student.routeId ? (runtime.graph?.route(student.routeId)?.name ?? null) : null,
     createdAt: student.createdAt,
     exam: runtime.exam(student.studentId),
+    profileAnswers: runtime.profileAnswers(student.studentId),
   };
+}
+
+/**
+ * The language explanations are in, and its speech settings: the student's
+ * saved profile (English at their track's default until they choose), or,
+ * before anyone has enrolled, the choice kept for whoever enrols next.
+ */
+export function languageView(runtime: LearningRuntime, student: StudentRecord | null): { languageProfile: LanguageProfile; speech: SpeechChoice } {
+  const languageProfile = student ? readLanguageProfile(runtime, student.studentId) : languageProfileBeforeEnrolment(runtime);
+  return { languageProfile, speech: speechChoiceFor(languageProfile.explanationLanguage) };
 }
 
 /**
@@ -88,6 +101,7 @@ export function learnerStateReply(runtime: LearningRuntime): LearnerStateReply {
     readySkillIds: [],
     nextSkillIds: [],
     latestPlacement: null,
+    ...languageView(runtime, student),
   };
   if (!student) return empty;
   const latestPlacement = runtime.store.listPlacements(student.studentId).at(-1);

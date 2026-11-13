@@ -75,6 +75,7 @@ struct LearningProtocolChecks {
             ("set_exam_date", replies["set_exam_date"], roundTrip(SetExamDateReply.self)),
             ("learner_export", replies["learner_export"], roundTrip(LearnerExportReply.self)),
             ("learner_erase", replies["learner_erase"], roundTrip(LearnerEraseReply.self)),
+            ("learner_set_language", replies["learner_set_language"], roundTrip(LearnerSetLanguageReply.self)),
             ("submit_answer", tutorReplies["submit_answer"], roundTrip(TutorActionReply.self)),
             ("end_tutor_session", tutorReplies["end_tutor_session"], roundTrip(EndTutorSessionReply.self)),
             ("tutor_get", tutorReplies["tutor_get"], roundTrip(TutorGetReply.self)),
@@ -155,8 +156,9 @@ struct LearningProtocolChecks {
                     failures += roundTripFailures(event["feedback"], { _ in try JSONEncoder().encode(feedback) })
                 case .tutorState(_, let tutor):
                     failures += roundTripFailures(event["tutor"], { _ in try JSONEncoder().encode(tutor) })
-                case .tutorSessionFinished(_, let summary):
+                case .tutorSessionFinished(_, let summary, let englishStageSuggestion):
                     failures += roundTripFailures(event["summary"], { _ in try JSONEncoder().encode(summary) })
+                    if englishStageSuggestion != event["englishStageSuggestion"] as? Int { failures.append("englishStageSuggestion became \(String(describing: englishStageSuggestion))") }
                 }
             } catch {
                 failures.append("\(error)")
@@ -193,6 +195,40 @@ struct LearningProtocolChecks {
             failures.append("an unknown error code didn't decode as unrecognized")
         }
         recorder.record("unknown enum values and fields are tolerated", failures: failures)
+
+        // A bridge built before set-up answers and languages: the reply still reads.
+        var olderBridgeFailures: [String] = []
+        let olderStudent = #"{"studentId":"stu-1","track":"lateral","routeId":null,"routeName":null,"createdAt":"2026-11-02T10:00:00.000Z","exam":null}"#
+        do {
+            let student = try JSONDecoder().decode(LearningStudent.self, from: Data(olderStudent.utf8))
+            if student.profileAnswers != [:] { olderBridgeFailures.append("missing profileAnswers became \(student.profileAnswers)") }
+        } catch {
+            olderBridgeFailures.append("a student without profileAnswers failed to decode: \(error)")
+        }
+        let olderLearner = #"{"graph":{"status":"ready"},"student":null,"skills":[],"statusCounts":{},"goalSkillIds":[],"readySkillIds":[],"nextSkillIds":[],"latestPlacement":null}"#
+        do {
+            let learner = try JSONDecoder().decode(LearnerState.self, from: Data(olderLearner.utf8))
+            if learner.languageProfile != nil || learner.speech != nil { olderBridgeFailures.append("missing language fields weren't nil") }
+        } catch {
+            olderBridgeFailures.append("a learner state without languages failed to decode: \(error)")
+        }
+        let summaryJSON = #"{"chatSessionId":"c","tutorSessionId":"s","endedEarly":false,"minutes":10,"segments":[],"masteredSkillIds":[],"deferredSkillIds":[],"resumeSkillId":null}"#
+        for (suggestionField, expected) in [("", nil), (#","englishStageSuggestion":null"#, nil), (#","englishStageSuggestion":7"#, nil), (#","englishStageSuggestion":2"#, 2)] as [(String, Int?)] {
+            let line = #"{"type":"event","event":"tutor_session_finished","sessionId":"c","summary":"# + summaryJSON + suggestionField + "}"
+            do {
+                guard case .tutorSessionFinished(_, _, let suggestion)? = try LearningBridgeEvent.decode(eventName: "tutor_session_finished", from: Data(line.utf8)) else {
+                    olderBridgeFailures.append("\(suggestionField): not a finished session")
+                    continue
+                }
+                if suggestion != expected { olderBridgeFailures.append("\(suggestionField.isEmpty ? "no suggestion" : suggestionField) gave \(String(describing: suggestion))") }
+            } catch {
+                olderBridgeFailures.append("\(suggestionField): \(error)")
+            }
+        }
+        if (try? JSONDecoder().decode(LearnerUpdateReason.self, from: Data(#""language""#.utf8))) != .language {
+            olderBridgeFailures.append("learner_updated's language reason didn't decode")
+        }
+        recorder.record("older replies and the new language fields decode", failures: olderBridgeFailures)
     }
 
     // MARK: Answers and tutor lines
@@ -220,6 +256,7 @@ struct LearningProtocolChecks {
             (.help(.hint), "tutor_help", "Can I have a hint?"),
             (.help(.example), "tutor_help", "Can you show me an example?"),
             (.continueSession, "tutor_continue", "Got it, carry on."),
+            (.startSession, "tutor_continue", "Let's start."),
         ]
         for (action, commandType, displayText) in lines {
             if action.commandType != commandType { lineFailures.append("\(action) sends \(action.commandType)") }

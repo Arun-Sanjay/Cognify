@@ -54,6 +54,7 @@ struct ReviewSessionView: View {
             results: memory.reviewSessionResults,
             draftLatex: learning.reviewAttempt.map { memory.draftLatex(forQuestion: $0.attemptId) } ?? "",
             selectedChoiceID: selectedChoiceID,
+            checksSent: learning.reviewAttempt.map { memory.checksSent(forQuestion: $0.attemptId) },
             pendingAction: pendingAction,
             hasLoaded: hasAskedForFirstReview && !learning.isLoading(.review),
             isNotBuilt: !learning.isBuilt(.review),
@@ -100,6 +101,7 @@ struct ReviewSessionView: View {
     private func submit(_ answer: LearnerAnswer) {
         guard let attempt = learning.reviewAttempt, pendingAction == nil else { return }
         let timeTakenMilliseconds = Int(Date().timeIntervalSince(questionShownAt) * 1000)
+        memory.noteCheckSent(forQuestion: attempt.attemptId)
         run(.submit) {
             await learning.submitReview(answer, timeTakenMilliseconds: timeTakenMilliseconds)
             guard let updatedAttempt = learning.reviewAttempt, updatedAttempt.attemptId == attempt.attemptId, updatedAttempt.finished else { return }
@@ -145,6 +147,8 @@ struct ReviewSessionState {
     var results: [ReviewSessionResult] = []
     var draftLatex = ""
     var selectedChoiceID: String?
+    /// Answers sent for the review on screen (PracticeSessionMemory): tells two checks with the same result apart.
+    var checksSent: Int?
     var pendingAction: PracticePendingAction?
     /// The first review_next has come back (before that, "Finding your reviews").
     var hasLoaded = true
@@ -248,7 +252,8 @@ struct ReviewSessionContent: View {
             draftLatex: state.draftLatex,
             selectedChoiceID: state.selectedChoiceID,
             isChecking: state.pendingAction == .submit,
-            choiceKeysEnabled: true
+            choiceKeysEnabled: true,
+            checksSent: state.checksSent
         )
         cardState.animatesMasteryChange = state.animatesMasteryChange
         cardState.showsSampleBadge = state.isSampleData

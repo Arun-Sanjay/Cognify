@@ -2,7 +2,11 @@
 // audit (tutorAudit.ts) and the tutor integration tests. Each client gets
 // its own throwaway data folder: chats, app support, the learner database,
 // a copy of the graph and (offline) its own Claude config folder, so it never
-// touches the user's chats, learner data or ~/.claude.
+// touches the user's chats, learner data or ~/.claude. With real Claude the
+// login lives in the real Claude config folder, so the sessions run
+// ephemeral instead (COGNIFY_EPHEMERAL_CLAUDE_SESSIONS: no transcript is
+// written to ~/.claude/projects, and nothing looks there), and each turn's
+// token use is logged (COGNIFY_LOG_CLAUDE_USAGE) for the audit's report.
 
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -44,7 +48,8 @@ export function tutorBridgeFolders(rootFolder: string): TutorBridgeFolders {
 /**
  * The bridge's environment. `scriptedClaude` is COGNIFY_SCRIPTED_CLAUDE ("brief",
  * "brief,leaky", "replies:<file>"); null runs real Claude on the subscription,
- * which keeps the real Claude config folder (the login lives there).
+ * which keeps the real Claude config folder (the login lives there), with
+ * ephemeral sessions (no transcripts) and usage logging.
  */
 export function tutorBridgeEnvironment(folders: TutorBridgeFolders, scriptedClaude: string | null, options: { secondsPerTurn?: number } = {}): NodeJS.ProcessEnv {
   const environment: NodeJS.ProcessEnv = {
@@ -62,6 +67,13 @@ export function tutorBridgeEnvironment(folders: TutorBridgeFolders, scriptedClau
   delete environment.COGNIFY_SCRIPTED_CLAUDE;
   delete environment.COGNIFY_SCRIPTED_CLAUDE_LOG;
   delete environment.COGNIFY_SCRIPTED_SECONDS_PER_TURN;
+  delete environment.COGNIFY_EPHEMERAL_CLAUDE_SESSIONS;
+  delete environment.COGNIFY_LOG_CLAUDE_USAGE;
+  if (!scriptedClaude) {
+    // Real Claude: nothing written to (or read from) ~/.claude/projects, and each turn's tokens logged.
+    environment.COGNIFY_EPHEMERAL_CLAUDE_SESSIONS = "1";
+    environment.COGNIFY_LOG_CLAUDE_USAGE = "1";
+  }
   if (scriptedClaude) {
     environment.COGNIFY_SCRIPTED_CLAUDE = scriptedClaude;
     environment.COGNIFY_SCRIPTED_CLAUDE_LOG = folders.scriptedLogPath;

@@ -23,27 +23,6 @@
 
 import SwiftUI
 
-// MARK: - Finding the coordinator
-
-/// Where Learn finds the app's coordinator, for the session's conversation
-/// (its messages, composer and board are the coordinator's). The window
-/// hands Learn only the learning state, so the coordinator registers itself
-/// here when the island is made (CompanionIslandController). A sample
-/// controller (previews, snapshots) finds none and Learn draws without a chat.
-enum LearnCoordinatorDirectory {
-    private static weak var registeredCoordinator: CompanionCoordinator?
-
-    static func register(_ companionCoordinator: CompanionCoordinator) {
-        registeredCoordinator = companionCoordinator
-    }
-
-    /// The coordinator that owns this learning state, or nil.
-    static func coordinator(for learning: LearningController) -> CompanionCoordinator? {
-        guard let registeredCoordinator, registeredCoordinator.learning === learning else { return nil }
-        return registeredCoordinator
-    }
-}
-
 // MARK: - The session (connected)
 
 /// The running session in the window: header, the tutor chat's conversation
@@ -502,16 +481,20 @@ enum LearnSessionWords {
 // MARK: - Summary
 
 /// What the session did: the parts practised with their results, what was
-/// mastered, and what comes next time.
+/// mastered, and what comes next time. When the tutor suggests using more
+/// English next time, that comes first, as a question for the student.
 struct LearnSessionSummaryContent: View {
     let summary: TutorSessionSummaryView
     /// A skill's name from its id (the graph's), or nil when the graph doesn't know it.
     var skillName: (String) -> String? = { _ in nil }
     var isSample = false
+    /// The tutor's offer to move a step toward English (never applied without a yes).
+    var englishStageSuggestion: LearnEnglishStageSuggestion?
     var onBackToToday: () -> Void = {}
     var onOpenChat: () -> Void = {}
     var onStartAnother: () -> Void = {}
     var onDone: () -> Void = {}
+    var onEnglishStageSuggestion: (_ accepts: Bool) -> Void = { _ in }
 
     private typealias Palette = CognifyDesign.Palette
 
@@ -537,6 +520,9 @@ struct LearnSessionSummaryContent: View {
                 title: summary.endedEarly ? "Session ended early" : "Session done",
                 subtitle: subtitle
             )
+            if let englishStageSuggestion {
+                LearnEnglishStageSuggestionCard(suggestion: englishStageSuggestion, isSample: isSample, onAnswer: onEnglishStageSuggestion)
+            }
             practisedCard
             FullWindowCardRow(minimumCardWidth: 260) {
                 masteredCard

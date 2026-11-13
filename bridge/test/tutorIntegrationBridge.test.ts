@@ -112,7 +112,8 @@ test("a tutor session through the real bridge: brief, cards, guard, saved messag
     // What Claude got: the brief after the message, the tutor's section in its prompt.
     const tutorTurns = scriptedLog().filter((entry) => entry.sessionId === chatSessionId);
     assert.equal(tutorTurns.length, 3);
-    assert.match(tutorTurns[0].messageText, /^\[typed\] Got it, carry on\.\n\n\(Tutor brief\./);
+    // The session's first turn reads as the student saying "Let's start." whatever the app sent (decision C5).
+    assert.match(tutorTurns[0].messageText, /^\[typed\] Let's start\.\n\n\(Tutor brief\./);
     assert.match(tutorTurns[1].messageText, /Their answer: “option [ABC]: \$15\$”, wrong/);
     assert.match(tutorTurns[1].messageText, /Don't reveal/);
     assert.equal(tutorTurns[0].systemPrompt, buildCompanionSystemPrompt(null, { tutorSession: true }));
@@ -120,7 +121,7 @@ test("a tutor session through the real bridge: brief, cards, guard, saved messag
     // What was saved: the student's messages as the app showed them, the reply without the held sentence.
     const opened = await client.request({ type: "open_chat", sessionId: chatSessionId });
     const texts = opened.messages.map((message: { role: string; text: string }) => `${message.role}: ${message.text}`);
-    assert.equal(texts[0], "user: Got it, carry on.");
+    assert.equal(texts[0], "user: Let's start.");
     assert.equal(texts[2], "user: That's my choice.");
     assert.ok(texts[3].startsWith("assistant: Not this time."));
     assert.equal(texts.some((text: string) => text.includes("Honestly")), false);

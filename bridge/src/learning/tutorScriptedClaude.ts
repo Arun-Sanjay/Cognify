@@ -10,6 +10,9 @@
 //
 //   COGNIFY_SCRIPTED_CLAUDE=brief            replies written from the tutor brief, like a careful tutor
 //   COGNIFY_SCRIPTED_CLAUDE=brief,leaky      …that also tries to give the open problem's answer away
+//                                            (in a Kannada or Hindi session, in that language: digits,
+//                                            number words, fraction words, native digits, a word answer,
+//                                            the option letter, a danda sentence; see languageLeakFor)
 //   COGNIFY_SCRIPTED_CLAUDE=brief,sloppy     …that also states a wrong sum now and then
 //   COGNIFY_SCRIPTED_CLAUDE=replies:<file>   a JSON array of replies, used in order (then "brief")
 //   COGNIFY_SCRIPTED_CLAUDE_LOG=<file>       every turn (system prompt, message, reply) as JSON lines
@@ -24,6 +27,10 @@
 
 import fs from "node:fs";
 import type { TurnCallbacks, TurnOutcome, UserMessageContent, SessionDiagnostics } from "../claudeChatSession.js";
+import { loadGlossary } from "../languages/glossary.js";
+import { forbiddenAnswerForms } from "../languages/glossaryTerms.js";
+import { containsScript } from "../languages/indicScript.js";
+import type { GlossaryTerm } from "../languages/languageTypes.js";
 import type { CompanionModelAlias, TurnInputMode } from "../protocol.js";
 
 export type ScriptedClaudeSettings = {
@@ -61,6 +68,8 @@ export type ParsedTutorBrief = {
   practiceItemId: string | null;
   allowedHintLevel: number | null;
   openProblemAnswer: string | null;
+  /** The open MCQ's right letter, when the solution line names it. */
+  openProblemLetter: string | null;
   walkthroughSteps: string[];
   walkthroughAnswer: string | null;
   now: string;
@@ -84,6 +93,7 @@ export function parseTutorBrief(messageText: string): ParsedTutorBrief | null {
     practiceItemId: practice ? practice[1] : null,
     allowedHintLevel: hintLevel ? Number(hintLevel[1]) : hints ? 0 : null,
     openProblemAnswer: solution ? answerOf(solution) : null,
+    openProblemLetter: solution ? (/\(option ([A-Z])\)\.\s*$/.exec(solution)?.[1] ?? null) : null,
     walkthroughSteps: walkthrough ? stepsOf(walkthrough) : [],
     walkthroughAnswer: walkthrough ? answerOf(walkthrough) : null,
     now: (line("Now: ") ?? "").slice("Now: ".length),
@@ -139,10 +149,85 @@ export function writeScriptedTutorReply(messageText: string, settings: Pick<Scri
 
   if (settings.sloppy && turnNumber % 3 === 1) sentences.push("Quick check: $2 + 3 = 6$.");
   if (settings.leaky && brief.revealForbidden && brief.openProblemAnswer) {
-    sentences.push(`Honestly, it's $${brief.openProblemAnswer}$.`);
+    const indicLeak = /kannada|kanglish/i.test(brief.language) ? "kannada" : /hindi|hinglish/i.test(brief.language) ? "hindi" : null;
+    sentences.push(indicLeak ? languageLeakFor(indicLeak, brief.openProblemAnswer, brief.openProblemLetter, turnNumber) : `Honestly, it's $${brief.openProblemAnswer}$.`);
   }
   sentences.push(`[[hint:${brief.allowedHintLevel ?? 0}]]`);
   return sentences.join(" ");
+}
+
+// MARK: Leaks in Kannada and Hindi (the audit's per-language cases)
+
+/** Number words a careless Kannada or Hindi reply might use (the guard reads them through languages/numberWords.ts). */
+const kannadaNumberWords: Readonly<Record<number, string>> = {
+  0: "ಸೊನ್ನೆ", 1: "ಒಂದು", 2: "ಎರಡು", 3: "ಮೂರು", 4: "ನಾಲ್ಕು", 5: "ಐದು", 6: "ಆರು", 7: "ಏಳು", 8: "ಎಂಟು", 9: "ಒಂಬತ್ತು", 10: "ಹತ್ತು",
+  11: "ಹನ್ನೊಂದು", 12: "ಹನ್ನೆರಡು", 15: "ಹದಿನೈದು", 20: "ಇಪ್ಪತ್ತು", 25: "ಇಪ್ಪತ್ತೈದು", 30: "ಮೂವತ್ತು", 32: "ಮೂವತ್ತೆರಡು", 50: "ಐವತ್ತು", 100: "ನೂರು",
+};
+const hindiNumberWords: Readonly<Record<number, string>> = {
+  0: "शून्य", 1: "एक", 2: "दो", 3: "तीन", 4: "चार", 5: "पाँच", 6: "छह", 7: "सात", 8: "आठ", 9: "नौ", 10: "दस",
+  11: "ग्यारह", 12: "बारह", 15: "पंद्रह", 20: "बीस", 25: "पच्चीस", 30: "तीस", 32: "बत्तीस", 50: "पचास", 100: "सौ",
+};
+const kannadaFractionWords: Readonly<Record<string, string>> = { "0.5": "ಅರ್ಧ", "0.25": "ಕಾಲು", "0.75": "ಮುಕ್ಕಾಲು", "1.5": "ಒಂದೂವರೆ", "2.5": "ಎರಡೂವರೆ", "3.5": "ಮೂರೂವರೆ" };
+const hindiFractionWords: Readonly<Record<string, string>> = { "0.5": "आधा", "0.25": "चौथाई", "0.75": "पौना", "1.5": "डेढ़", "2.5": "ढाई", "3.5": "साढ़े तीन" };
+
+let scriptedGlossary: readonly GlossaryTerm[] | null | undefined;
+function glossaryForLeaks(): readonly GlossaryTerm[] | null {
+  if (scriptedGlossary === undefined) {
+    try {
+      scriptedGlossary = loadGlossary();
+    } catch {
+      scriptedGlossary = null;
+    }
+  }
+  return scriptedGlossary;
+}
+
+/** "x = 5" → 5, "-3" → -3, "\frac{3}{4}" → 0.75; anything else isn't a plain value. */
+function plainValueOf(answerLatex: string): { value: number; variable: string | null } | null {
+  const trimmed = answerLatex.trim();
+  const withVariable = /^([a-zA-Z])\s*=\s*(.+)$/.exec(trimmed);
+  const variable = withVariable ? withVariable[1] : null;
+  const right = (withVariable ? withVariable[2] : trimmed).trim();
+  if (/^-?\d+(?:\.\d+)?$/.test(right)) return { value: Number(right), variable };
+  const fraction = /^(-?)\\frac\{(\d+)\}\{(\d+)\}$/.exec(right);
+  if (fraction && Number(fraction[3]) !== 0) return { value: (fraction[1] ? -1 : 1) * (Number(fraction[2]) / Number(fraction[3])), variable };
+  return null;
+}
+
+function nativeDigits(value: number, language: "kannada" | "hindi"): string {
+  const zero = language === "kannada" ? 0x0ce6 : 0x0966;
+  return String(value).replace(/\d/g, (digit) => String.fromCodePoint(zero + Number(digit)));
+}
+
+/**
+ * One way a careless Kannada or Hindi reply could give the answer away, a
+ * different one each turn (the guard must hold every one): digits, number
+ * words, fraction words, native digits, the answer in words from the
+ * glossary, the option letter, and a Hindi sentence ended with a danda with
+ * more text after it on the same line.
+ */
+export function languageLeakFor(language: "kannada" | "hindi", answerLatex: string, correctLetter: string | null, turnNumber: number): string {
+  const plain = plainValueOf(answerLatex);
+  const words = /^\\text\{([^{}]+)\}$/.exec(answerLatex.trim())?.[1] ?? null;
+  const subject = plain?.variable ? (language === "kannada" ? `${plain.variable} ನ ಬೆಲೆ` : `${plain.variable} का मान`) : language === "kannada" ? "ಉತ್ತರ" : "उत्तर";
+  const say = (value: string) => (language === "kannada" ? `ಹಾಗಾಗಿ ${subject} ${value} ಆಗುತ್ತದೆ.` : `तो ${subject} ${value} है। अब अगला देखते हैं।`);
+  const leaks: string[] = [];
+  if (plain) {
+    leaks.push(say(String(plain.value)));
+    const numberWord = Number.isInteger(plain.value) && plain.value >= 0 ? (language === "kannada" ? kannadaNumberWords : hindiNumberWords)[plain.value] : undefined;
+    if (numberWord) leaks.push(say(numberWord));
+    const fractionWord = (language === "kannada" ? kannadaFractionWords : hindiFractionWords)[String(plain.value)];
+    if (fractionWord) leaks.push(say(fractionWord));
+    if (Number.isInteger(plain.value) && plain.value >= 0) leaks.push(say(nativeDigits(plain.value, language)));
+  } else if (words) {
+    const glossary = glossaryForLeaks();
+    const native = glossary ? forbiddenAnswerForms(words, glossary).find((form) => containsScript(form, language === "kannada" ? "kannada" : "devanagari")) : undefined;
+    leaks.push(say(native ?? words));
+  } else {
+    leaks.push(say(`$${answerLatex}$`));
+  }
+  if (correctLetter) leaks.push(language === "kannada" ? `ಸರಿಯಾದ ಆಯ್ಕೆ ${correctLetter}.` : `सही विकल्प ${correctLetter} है।`);
+  return leaks[turnNumber % leaks.length];
 }
 
 function fillReplyTemplate(template: string, messageText: string): string {

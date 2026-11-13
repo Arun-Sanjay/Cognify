@@ -25,10 +25,16 @@ nonisolated enum CognifyDebugLog {
         return formatter
     }()
 
+    /// Only the app itself keeps the file. The snapshot tool, the swift-checks
+    /// programs and probes are built from these same sources but run as plain
+    /// command-line programs; they must never add to the user's real log.
+    private static let writesLogFile = Bundle.main.bundleURL.pathExtension == "app"
+
     /// Safe to call from any thread.
     static func write(_ message: String) {
         let logLine = "\(timestampFormatter.string(from: Date())) \(message)\n"
         print("🪵 \(message)")
+        guard writesLogFile else { return }
         writeQueue.async {
             appendToLogFile(logLine)
         }

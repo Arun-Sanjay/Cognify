@@ -308,6 +308,9 @@ final class MathAnswerFieldController: NSObject, WKNavigationDelegate {
                 if !webView.holdsFirstResponder(in: window) { window.makeFirstResponder(webView) }
             }
             events.focusChanged(isFocused)
+        case .mathRendered, .mathFailed:
+            // The prompt-only page's answers (MathPromptView's renderer); the field's page never sends them.
+            break
         }
     }
 

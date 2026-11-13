@@ -106,6 +106,14 @@ export type SessionPlannerInput = {
   hasPracticeItems?: (skillId: string) => boolean;
   /** The skill the last session stopped part-way through: continued first while it's still ready to learn. */
   resumeSkillId?: string;
+  /**
+   * The skill the student asked to learn (the Map's "Learn this"): today's
+   * first new skill, even outside the outer fringe, deferred, or known (they
+   * asked; the step machine probes the foundations under it if they
+   * struggle). Ignored when it has no practice items. It wins over
+   * `resumeSkillId`.
+   */
+  focusSkillId?: string;
   timing?: Partial<SessionTiming>;
 };
 
@@ -185,8 +193,10 @@ function chooseNewSkills(
   notes: string[],
 ): Extract<PlannedSegment, { kind: "new-skill" }>[] {
   const ranked = rankNextSkills({ graph: input.graph, snapshot: input.snapshot, goalSkillIds: input.goalSkillIds });
-  const eligible = ranked.filter((candidate) => hasItems(candidate.skillId) && !deferred.has(candidate.skillId));
-  if (ranked.length === 0) {
+  const focus = focusCandidate(input, ranked, hasItems, notes);
+  const eligible = ranked.filter((candidate) => hasItems(candidate.skillId) && !deferred.has(candidate.skillId) && candidate.skillId !== focus?.skillId);
+  if (focus) eligible.unshift(focus);
+  if (eligible.length === 0 && ranked.length === 0) {
     notes.push(input.goalSkillIds.length === 0 ? "No new skill: the student has no route yet." : "No new skill: every goal skill is known.");
     return [];
   }
@@ -197,8 +207,8 @@ function chooseNewSkills(
     return [];
   }
 
-  // The skill left part-way last time goes first, while it's still ready to learn.
-  const resumed = input.resumeSkillId ? eligible.find((candidate) => candidate.skillId === input.resumeSkillId) : undefined;
+  // The skill they asked for goes first; otherwise the skill left part-way last time, while it's still ready to learn.
+  const resumed = focus ?? (input.resumeSkillId ? eligible.find((candidate) => candidate.skillId === input.resumeSkillId) : undefined);
   const ordered = resumed ? [resumed, ...eligible.filter((candidate) => candidate !== resumed)] : eligible;
 
   const fixedMinutes =
@@ -219,6 +229,23 @@ function chooseNewSkills(
     minutesLeft -= segment.estimatedMinutes;
   }
   return chosen;
+}
+
+/** The skill the student asked for as a candidate (its ranked entry when it's in the outer fringe), or undefined. */
+function focusCandidate(
+  input: SessionPlannerInput,
+  ranked: readonly NextSkillCandidate[],
+  hasItems: (skillId: string) => boolean,
+  notes: string[],
+): NextSkillCandidate | undefined {
+  const skillId = input.focusSkillId;
+  if (!skillId) return undefined;
+  const skill = input.graph.skill(skillId);
+  if (!skill || !hasItems(skillId)) {
+    notes.push(`The skill asked for (${skillId}) ${skill ? "has no practice items yet" : "isn't in the graph"}: planned as usual.`);
+    return undefined;
+  }
+  return ranked.find((candidate) => candidate.skillId === skillId) ?? { skillId, unlockedGoalSkillCount: 0, grade: skill.grade, hasActiveMisconception: false };
 }
 
 function newSkillSegment(candidate: NextSkillCandidate, input: SessionPlannerInput, timing: SessionTiming): Extract<PlannedSegment, { kind: "new-skill" }> {

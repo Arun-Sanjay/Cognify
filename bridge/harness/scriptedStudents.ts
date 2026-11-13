@@ -22,17 +22,19 @@ export type ScriptedStudent = {
   language: ExplanationLanguage;
 };
 
-/** `count` students, the archetypes in turn (the first four are the plan's; "steady" is the control). */
+/**
+ * `count` students, the archetypes in turn (the first four are the plan's;
+ * "steady" is the control). Kannada-first students alternate Kanglish and
+ * Kannada; every second steady student has Hindi explanations, so the
+ * per-language leak cases (Hindi's danda sentences among them) run too.
+ */
 export function scriptedStudentRoster(count: number, firstSeed = 20261113): ScriptedStudent[] {
   return Array.from({ length: count }, (_, index) => {
     const archetype = studentArchetypes[index % studentArchetypes.length];
     const number = Math.floor(index / studentArchetypes.length) + 1;
-    return {
-      label: `${archetype} ${number}`,
-      archetype,
-      seed: firstSeed + index * 7919,
-      language: archetype === "kannada-first" ? (number % 2 === 0 ? "kannada" : "kannada-english") : "english",
-    };
+    const language: ExplanationLanguage =
+      archetype === "kannada-first" ? (number % 2 === 0 ? "kannada" : "kannada-english") : archetype === "steady" && number % 2 === 0 ? "hindi" : "english";
+    return { label: `${archetype} ${number}`, archetype, seed: firstSeed + index * 7919, language };
   });
 }
 

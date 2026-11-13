@@ -4,7 +4,8 @@
 //
 //  The menu bar icon. Everything lives in the island, the Cognify window and
 //  Settings, so the icon only opens a short menu: Open Cognify, Settings…,
-//  Quit (the user's choice for Phase 2).
+//  Quit (the user's choice for Phase 2), and "Show the Welcome Tour Again"
+//  (Phase 8: the tour opens by itself only on a first launch).
 //
 
 import AppKit
@@ -13,11 +14,13 @@ import AppKit
 final class StatusItemController: NSObject {
     private let onOpenFullApp: () -> Void
     private let onOpenSettings: () -> Void
+    private let onShowWelcomeTour: () -> Void
     private var statusItem: NSStatusItem?
 
-    init(onOpenFullApp: @escaping () -> Void, onOpenSettings: @escaping () -> Void) {
+    init(onOpenFullApp: @escaping () -> Void, onOpenSettings: @escaping () -> Void, onShowWelcomeTour: @escaping () -> Void) {
         self.onOpenFullApp = onOpenFullApp
         self.onOpenSettings = onOpenSettings
+        self.onShowWelcomeTour = onShowWelcomeTour
         super.init()
         createStatusItem()
     }
@@ -31,6 +34,7 @@ final class StatusItemController: NSObject {
         let statusMenu = NSMenu()
         statusMenu.addItem(menuItem("Open Cognify", action: #selector(openFullApp)))
         statusMenu.addItem(menuItem("Settings…", action: #selector(openSettings), keyEquivalent: ","))
+        statusMenu.addItem(menuItem("Show the Welcome Tour Again", action: #selector(showWelcomeTour)))
         statusMenu.addItem(.separator())
         statusMenu.addItem(menuItem("Quit Cognify", action: #selector(quit), keyEquivalent: "q"))
         createdStatusItem.menu = statusMenu
@@ -45,5 +49,6 @@ final class StatusItemController: NSObject {
 
     @objc private func openFullApp() { onOpenFullApp() }
     @objc private func openSettings() { onOpenSettings() }
+    @objc private func showWelcomeTour() { onShowWelcomeTour() }
     @objc private func quit() { NSApp.terminate(nil) }
 }

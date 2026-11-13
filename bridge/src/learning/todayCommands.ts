@@ -11,6 +11,9 @@
 // exam countdown, and progress by strand, by week and against placement.
 //
 // Works with no graph and no student: the hero says which.
+//
+// today_get may name the session length the student uses on Learn
+// (`sessionMinutes`), so the plan Today shows is the one Learn starts.
 
 import type { PlacementResult } from "../learner/placement.js";
 import { placementResultFormat } from "../learner/placement.js";
@@ -39,8 +42,17 @@ import { isMasteredStatus, placementFacts, syncStudentReviewCards } from "./lear
 import { graphStatusMessages, type LearningGraph, type LearningRuntime } from "./learningRuntime.js";
 import { planPreviewItem } from "./planPreview.js";
 
-/** Today's session length, as the tutor plans it by default. */
+/** Today's session length, as the tutor plans it by default (tutorSessions.ts defaultTutorSessionMinutes). */
 export const todaySessionMinutes = 30;
+
+/** The lengths a session may be planned at, as the tutor clamps them (tutorSessions.ts). */
+export const todaySessionMinutesRange = Object.freeze({ minimum: 5, maximum: 120 });
+
+/** today_get's sessionMinutes, rounded and kept in range; the default when missing or not a number. */
+export function todaySessionMinutesFor(requested: unknown): number {
+  if (typeof requested !== "number" || !Number.isFinite(requested)) return todaySessionMinutes;
+  return Math.min(todaySessionMinutesRange.maximum, Math.max(todaySessionMinutesRange.minimum, Math.round(requested)));
+}
 
 function hero(state: TodayHero["state"], fields: Partial<TodayHero> = {}): TodayHero {
   return {
@@ -66,7 +78,15 @@ function lastTutorSummary(runtime: LearningRuntime, studentId: string): { deferr
   return { deferredSkillIds: new Set(deferred), resumeSkillId: typeof summary.resumeSkillId === "string" ? summary.resumeSkillId : undefined };
 }
 
-function sessionHero(runtime: LearningRuntime, graph: LearningGraph, model: LearnerModel, studentId: string, snapshot: LearnerSnapshot, queue: ReviewQueue): TodayHero {
+function sessionHero(
+  runtime: LearningRuntime,
+  graph: LearningGraph,
+  model: LearnerModel,
+  studentId: string,
+  snapshot: LearnerSnapshot,
+  queue: ReviewQueue,
+  sessionMinutes: number,
+): TodayHero {
   const { deferredSkillIds, resumeSkillId } = lastTutorSummary(runtime, studentId);
   const plan = planTutorSession({
     graph: model.graph,
@@ -74,7 +94,7 @@ function sessionHero(runtime: LearningRuntime, graph: LearningGraph, model: Lear
     goalSkillIds: model.goalSkillIds(studentId),
     dueReviews: queue.due.map((review) => ({ skillId: review.skillId, dueAt: review.dueAt })),
     now: runtime.now(),
-    sessionMinutes: todaySessionMinutes,
+    sessionMinutes,
     deferredSkillIds,
     resumeSkillId,
     hasPracticeItems: (skillId) => graph.gradableItemsForSkill(skillId).length > 0,
@@ -169,7 +189,7 @@ function placementComparison(runtime: LearningRuntime, studentId: string, snapsh
   return { knownShareAtPlacement: result.knownSkillIds.length / scope.length, knownShareNow: knownNow / scope.length };
 }
 
-export function todaySummary(runtime: LearningRuntime): TodaySummary {
+export function todaySummary(runtime: LearningRuntime, options: { sessionMinutes?: number | null } = {}): TodaySummary {
   const now = runtime.now();
   const graph = runtime.graph;
   const student = runtime.localStudent();
@@ -213,7 +233,7 @@ export function todaySummary(runtime: LearningRuntime): TodaySummary {
   } else if (!placements.some((placement) => placement.status === "finished")) {
     todayHero = hero("needs-placement");
   } else {
-    todayHero = sessionHero(runtime, graph, model, student.studentId, snapshot, queue);
+    todayHero = sessionHero(runtime, graph, model, student.studentId, snapshot, queue, todaySessionMinutesFor(options.sessionMinutes));
   }
   return {
     ...summary,
@@ -233,8 +253,7 @@ export function todaySummary(runtime: LearningRuntime): TodaySummary {
 }
 
 export function handleTodayGet(command: TodayGetCommand, context: LearningCommandContext): TodayGetReply {
-  void command;
-  return { today: todaySummary(context.runtime) };
+  return { today: todaySummary(context.runtime, { sessionMinutes: command.sessionMinutes }) };
 }
 
 export function handleSetExamDate(command: SetExamDateCommand, context: LearningCommandContext): SetExamDateReply {

@@ -251,3 +251,31 @@ struct CognifySecondaryCapsuleButtonStyle: ButtonStyle {
         }
     }
 }
+
+/// A row that opens something (a skill on the Map): a faint wash on hover
+/// and the pointing hand, so it reads as a link without looking like a
+/// button sitting on a card. The wash reaches 6 pt past the row's sides.
+struct CognifyRowLinkButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        CognifyRowLink(configuration: configuration)
+    }
+
+    private struct CognifyRowLink: View {
+        let configuration: ButtonStyleConfiguration
+        @State private var isHovered = false
+
+        var body: some View {
+            configuration.label
+                .padding(.horizontal, 6)
+                .padding(.vertical, 3)
+                .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.white.opacity(isHovered ? 0.06 : 0)))
+                .padding(.horizontal, -6)
+                .padding(.vertical, -3)
+                .contentShape(Rectangle())
+                .opacity(configuration.isPressed ? 0.75 : 1)
+                .onHover { isHovered = $0 }
+                .animation(.easeOut(duration: 0.12), value: isHovered)
+                .pointingHandCursorOnHover()
+        }
+    }
+}

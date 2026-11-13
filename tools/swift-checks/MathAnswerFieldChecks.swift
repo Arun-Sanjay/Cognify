@@ -4,9 +4,10 @@
 //
 //  Offline checks for the app's half of the maths answer field's protocol
 //  (Cognify/MathAnswerFieldProtocol.swift): the commands it sends the page
-//  (protocol.ts reads them), the messages it reads back, what it sends when
-//  the card's values change (a new question, a reload, the same feedback for
-//  a later check), and the plain-text maths of the practice card's feedback.
+//  (protocol.ts reads them), the messages it reads back (the prompt-only
+//  page's renderMath answers too), what it sends when the card's values
+//  change (a new question, a reload, the same feedback for a later check),
+//  and the plain-text maths of the practice card's feedback.
 //  Compiled together with that one file into a small program:
 //
 //      compile_and_run MathAnswerFieldChecks \
@@ -25,6 +26,7 @@ struct MathAnswerFieldChecks {
         checkPageMessages(&recorder)
         checkSync(&recorder)
         checkReadableText(&recorder)
+        checkPageStyles(&recorder)
         print("")
         print("\(recorder.passedCount) passed, \(recorder.failedCount) failed")
         exit(recorder.failedCount == 0 ? 0 : 1)
@@ -43,6 +45,8 @@ struct MathAnswerFieldChecks {
             (.setDisabled(true), #"{"disabled":true,"kind":"setDisabled","v":1}"#),
             (.showFeedback(feedback), #"{"kind":"showFeedback","result":"almost","text":"Nearly: check the sign.","v":1}"#),
             (.showFeedback(nil), #"{"kind":"showFeedback","result":null,"text":"","v":1}"#),
+            (.renderMath(MathFormulaRenderRequest(requestID: "formula-3", key: MathFormulaKey(latex: " \\frac{1}{2} ", isDisplay: true, fontSize: 17.5))),
+             #"{"fontSize":17.5,"isDisplay":true,"kind":"renderMath","latex":"\\frac{1}{2}","requestId":"formula-3","v":1}"#),
         ]
         var failures: [String] = []
         for (command, expectedJSON) in expectations {
@@ -66,12 +70,25 @@ struct MathAnswerFieldChecks {
             (["v": NSNumber(value: 1), "kind": "heightChanged", "height": NSNumber(value: 170.5)], .heightChanged(170.5)),
             (["v": NSNumber(value: 1), "kind": "focusChanged", "isFocused": NSNumber(value: true)], .focusChanged(isFocused: true)),
             (["kind": "dontKnow"], .dontKnow),
+            ([
+                "v": NSNumber(value: 1), "kind": "mathRendered", "requestId": "formula-1",
+                "x": NSNumber(value: 6), "y": NSNumber(value: 2), "width": NSNumber(value: 113), "height": NSNumber(value: 99),
+                "baseline": NSNumber(value: 57.89), "spokenText": "half",
+            ], .mathRendered(MathFormulaRenderResult(requestID: "formula-1", x: 6, y: 2, width: 113, height: 99, baseline: 57.89, spokenText: "half"))),
+            (["v": NSNumber(value: 1), "kind": "mathRendered", "requestId": "formula-2", "x": NSNumber(value: 0), "y": NSNumber(value: 0), "width": NSNumber(value: 10), "height": NSNumber(value: 20), "baseline": NSNumber(value: 15)],
+             .mathRendered(MathFormulaRenderResult(requestID: "formula-2", x: 0, y: 0, width: 10, height: 20, baseline: 15, spokenText: ""))),
+            (["v": NSNumber(value: 1), "kind": "mathFailed", "requestId": "formula-4", "error": "MathLive can't read it: unknown-command (\\foo)"],
+             .mathFailed(requestID: "formula-4", error: "MathLive can't read it: unknown-command (\\foo)")),
             // Refused: another version, an unknown kind, a missing field.
             (["v": NSNumber(value: 2), "kind": "dontKnow"], nil),
             (["v": NSNumber(value: 1), "kind": "explode"], nil),
             (["v": NSNumber(value: 1), "kind": "submit"], nil),
             (["v": NSNumber(value: 1), "kind": "heightChanged"], nil),
             (["v": NSNumber(value: 1), "kind": "focusChanged"], nil),
+            (["v": NSNumber(value: 1), "kind": "mathRendered", "requestId": "f", "x": NSNumber(value: 0), "y": NSNumber(value: 0), "width": NSNumber(value: 10), "height": NSNumber(value: 20)], nil),
+            (["v": NSNumber(value: 1), "kind": "mathRendered", "requestId": "f", "x": NSNumber(value: 0), "y": NSNumber(value: 0), "width": NSNumber(value: 0), "height": NSNumber(value: 20), "baseline": NSNumber(value: 1)], nil),
+            (["v": NSNumber(value: 1), "kind": "mathRendered", "x": NSNumber(value: 0), "y": NSNumber(value: 0), "width": NSNumber(value: 10), "height": NSNumber(value: 20), "baseline": NSNumber(value: 1)], nil),
+            (["v": NSNumber(value: 1), "kind": "mathFailed"], nil),
         ]
         var failures: [String] = []
         for (body, expected) in expectations {
@@ -174,6 +191,13 @@ struct MathAnswerFieldChecks {
             ("$$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$", "x = (−b ± √(b² − 4ac))/2a"),
             ("Display \\[a^2+b^2=c^2\\] and inline \\(x\\)", "Display a²+b²=c² and inline x"),
             ("no maths at all", "no maths at all"),
+            ("$\\int_0^1 2x\\,dx$ and $\\sum_{k=1}^{n} k$", "∫₀¹ 2x dx and ∑_(k=1)ⁿ k"),
+            ("$x \\in A \\cup B$, $x \\notin \\emptyset$", "x ∈ A ∪ B, x ∉ ∅"),
+            ("$\\Rightarrow \\Delta = b^2 - 4ac$, $\\angle ABC = 90^\\circ$", "⇒ Δ = b² − 4ac, ∠ ABC = 90°"),
+            ("$\\lim_{x \\to 0} \\frac{\\sin x}{x}$", "lim_(x → 0) (sin x)/x"),
+            ("$\\csc\\theta \\cdot \\sec\\theta$", "cosecθ · secθ"),
+            // A mixed number keeps its whole part apart: never 11/12.
+            ("$1\\tfrac{1}{12}$, $2\\frac{3}{4}$ and $x\\frac{1}{2}$", "1 1/12, 2 3/4 and x1/2"),
         ]
         var failures: [String] = []
         for (input, expected) in expectations {
@@ -181,6 +205,20 @@ struct MathAnswerFieldChecks {
             if readable != expected { failures.append("\(input) → \(readable), expected \(expected)") }
         }
         recorder.record("feedback maths reads as plain text", failures: failures)
+    }
+
+    // MARK: Page styles
+
+    static func checkPageStyles(_ recorder: inout MathAnswerCheckRecorder) {
+        var failures: [String] = []
+        let expectations: [(MathAnswerFieldPageStyle, String)] = [(.embeddedInCard, "?embedded=1"), (.standalone, ""), (.promptOnly, "?promptOnly=1")]
+        for (style, expectedQuery) in expectations where style.pageQuery != expectedQuery {
+            failures.append("\(style) → \(style.pageQuery), expected \(expectedQuery)")
+        }
+        if MathFormulaKey(latex: "  x^2 \n", isDisplay: false, fontSize: 16) != MathFormulaKey(latex: "x^2", isDisplay: false, fontSize: 16) {
+            failures.append("a formula's key ignores the space round its LaTeX")
+        }
+        recorder.record("each page style asks for its page (the prompt-only one too)", failures: failures)
     }
 
     // MARK: Helpers

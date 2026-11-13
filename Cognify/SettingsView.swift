@@ -3,7 +3,8 @@
 //  Cognify
 //
 //  Settings, as a standard macOS grouped form: the model, the daily
-//  reminder (on/off and its time), the exam date, voice (microphone,
+//  reminder (on/off and its time), the exam date, the explanation language
+//  (and how much English), voice (microphone,
 //  transcription, ElevenLabs voice and key), screenshots, the shortcuts (the
 //  talk key: fn or Right Option, applied live), permissions, and the
 //  student's learning data (download it, or erase it). Keys live in the gitignored cognify.local.json and are only
@@ -12,8 +13,19 @@
 //
 //  The reminder is HabitsServices' (ReminderScheduler.swift): turning it on
 //  is the one place Cognify asks macOS for notifications. The exam date,
-//  the download and erasing go through LearningController to the bridge,
-//  which owns the learner data.
+//  the language, the download and erasing go through LearningController to
+//  the bridge, which owns the learner data.
+//
+//  Language (Phase 7, plan §8 item 9): English, Kannada, Kanglish, Hindi or
+//  Hinglish, with the maths terms always in English. The Indian languages
+//  are marked Preview until a native speaker has checked their maths words.
+//  For Kannada and Hindi, how much English the tutor uses (the English stage,
+//  explanation-pipeline.md §5) is shown in plain words and can be changed;
+//  a stage the tutor suggests after a session waits here (and on Learn) for
+//  a yes or a not now, never applied silently. The voice follows the choice
+//  (CompanionCoordinator, "The student's language"). The words are Learn's
+//  (`LearnLanguageWords`, `LearnEnglishStageSuggestion`), so both screens
+//  say the same.
 //
 //  Look ("ink and living light", Cognify Phase 1): still the system's
 //  grouped form (its controls are the Mac's own), on the window's ink, with
@@ -39,6 +51,7 @@ struct SettingsView: View {
     @State private var examResultMessage: String?
     @State private var dataResult: SettingsDataResult?
     @State private var isConfirmingErase = false
+    @State private var languageResultMessage: String?
 
     private let launchConfiguration = CognifyLocalConfiguration.shared
     private var learning: LearningController { companionCoordinator.learning }
@@ -49,6 +62,7 @@ struct SettingsView: View {
             claudeSection
             remindersSection
             examSection
+            languageSection
             voiceSection
             elevenLabsSection
             companionSection
@@ -194,6 +208,102 @@ struct SettingsView: View {
     private static func examDateText(_ dayString: String) -> String {
         guard let date = WidgetSnapshot.date(fromDayString: dayString, calendar: .current) else { return dayString }
         return date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year())
+    }
+
+    // MARK: - Language
+
+    /// The language can be chosen once the bridge has said what it is (before enrolment too: the bridge keeps it for the student who enrols next).
+    private var canChooseLanguage: Bool {
+        learning.isBridgeReady && learning.languageProfile != nil && learning.isBuilt(.language) && !learning.isLoading(.language)
+    }
+
+    private var languageSection: some View {
+        let profile = learning.languageProfile
+        return Section {
+            if let suggestion = LearnEnglishStageSuggestion(learning: learning) {
+                SettingsEnglishStageSuggestionBanner(
+                    suggestion: suggestion,
+                    isSaving: learning.isLoading(.language),
+                    answer: answerEnglishStageSuggestion
+                )
+                .padding(.vertical, 2)
+            }
+            SettingsExplanationLanguageList(
+                selectedLanguage: profile?.explanationLanguage,
+                isEnabled: canChooseLanguage,
+                select: { language in chooseLanguage(language) }
+            )
+            SettingsLanguagePreviewNote()
+            if let profile, SettingsLanguageWords.hasStages(profile.explanationLanguage) {
+                Picker("How much English", selection: Binding(
+                    get: { SettingsLanguageWords.shownStage(of: profile) },
+                    set: { stage in chooseLanguage(profile.explanationLanguage, englishStage: stage) }
+                )) {
+                    ForEach(SettingsLanguageWords.offeredStages(for: profile.explanationLanguage), id: \.self) { stage in
+                        Text(SettingsLanguageWords.title(of: stage, in: profile.explanationLanguage)).tag(stage)
+                    }
+                }
+                .disabled(!canChooseLanguage)
+                SettingsEnglishStageSummary(
+                    stage: SettingsLanguageWords.shownStage(of: profile),
+                    language: profile.explanationLanguage,
+                    movesTowardEnglish: profile.moveTowardEnglish
+                )
+            }
+            if let languageStatusText {
+                Text(languageStatusText)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            SettingsSectionHeader("Language")
+        } footer: {
+            Text(SettingsLanguageWords.footer)
+        }
+    }
+
+    private var languageStatusText: String? {
+        SettingsLanguageWords.statusText(
+            isBridgeReady: learning.isBridgeReady,
+            isBuilt: learning.isBuilt(.language),
+            hasProfile: learning.languageProfile != nil,
+            isSaving: learning.isLoading(.language),
+            lastResult: languageResultMessage
+        )
+    }
+
+    /// Saves a language (and, from the stage menu, a stage). The voice and
+    /// the transcription follow it from the next time you talk.
+    private func chooseLanguage(_ language: ExplanationLanguage, englishStage: Int? = nil) {
+        guard canChooseLanguage else { return }
+        if let profileBefore = learning.languageProfile, profileBefore.explanationLanguage == language {
+            // The same language again: only a different stage is a change.
+            guard let englishStage, englishStage != SettingsLanguageWords.shownStage(of: profileBefore) else { return }
+        }
+        saveLanguage { await learning.setExplanationLanguage(language, englishStage: englishStage) }
+    }
+
+    private func answerEnglishStageSuggestion(accepts: Bool) {
+        guard accepts else {
+            learning.dismissEnglishStageSuggestion()
+            return
+        }
+        saveLanguage { await learning.acceptEnglishStageSuggestion() }
+    }
+
+    private func saveLanguage(_ save: @escaping () async -> Void) {
+        let errorBefore = learning.lastError?.id
+        languageResultMessage = nil
+        Task {
+            await save()
+            if !learning.isBuilt(.language) {
+                languageResultMessage = nil
+            } else if let error = learning.lastError, error.id != errorBefore, error.activity == .language {
+                languageResultMessage = error.message
+            } else {
+                languageResultMessage = SettingsLanguageWords.savedText
+            }
+        }
     }
 
     // MARK: - Your data
@@ -793,5 +903,296 @@ struct SettingsNoticeBanner: View {
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .meaningBackground(meaning, in: RoundedRectangle(cornerRadius: 10, style: .continuous), opacity: 0.1)
+    }
+}
+
+// MARK: - Language pieces
+
+/// Settings → Language's words: the footer, the status line, and the
+/// English stage (explanation-pipeline.md §5) in the student's words, how
+/// much English the tutor uses for Kannada and Hindi and their mixes.
+enum SettingsLanguageWords {
+    static let footer = "Whichever you pick, maths terms and the maths itself stay in English; in Kannada or Hindi, each term is explained the first time it comes up. Cognify listens to you and talks back in the language you pick."
+
+    static let savedText = "Saved."
+
+    /// Why the list can't be used yet, or what the last change did (nil: nothing to say).
+    static func statusText(isBridgeReady: Bool, isBuilt: Bool, hasProfile: Bool, isSaving: Bool, lastResult: String?) -> String? {
+        if !isBridgeReady { return "Cognify is still starting. Your language shows here in a moment." }
+        if !isBuilt { return "Choosing a language isn't built yet." }
+        if !hasProfile { return "Your language shows here once Cognify has loaded your learning data." }
+        if isSaving { return "Saving…" }
+        return lastResult
+    }
+
+    /// English has no stages: it's English already.
+    static func hasStages(_ language: ExplanationLanguage) -> Bool {
+        LearnLanguageWords.indianLanguageName(language) != nil
+    }
+
+    /// A mix is mostly English by definition, so it starts at stage 2
+    /// (`effectiveEnglishStage` in languageTypes.ts); Kannada and Hindi have all four.
+    static func offeredStages(for language: ExplanationLanguage) -> [Int] {
+        switch language {
+        case .kannadaEnglish, .hindiEnglish: [2, 3]
+        default: Array(LearnerLanguageProfile.englishStages)
+        }
+    }
+
+    /// The stage the tutor actually explains at: a mix saved at 0 or 1 is explained at 2.
+    static func shownStage(of profile: LearnerLanguageProfile) -> Int {
+        let offeredStages = offeredStages(for: profile.explanationLanguage)
+        return min(max(profile.englishStage, offeredStages.first ?? 0), offeredStages.last ?? 3)
+    }
+
+    /// The stage's name in the menu.
+    static func title(of stage: Int, in language: ExplanationLanguage) -> String {
+        let languageName = LearnLanguageWords.indianLanguageName(language) ?? "Your language"
+        switch stage {
+        case 0: return "\(languageName), every term explained"
+        case 1: return "\(languageName), new terms explained"
+        case 2: return "Mostly English"
+        default: return "English, \(languageName) when you ask"
+        }
+    }
+
+    /// What the tutor does at this stage (the same words as Learn's suggestion card).
+    static func detail(of stage: Int, in language: ExplanationLanguage) -> String {
+        let languageName = LearnLanguageWords.indianLanguageName(language) ?? "your language"
+        switch stage {
+        case 0: return "The tutor explains in \(languageName). Maths terms stay in English, and each one is explained in \(languageName) the first time it comes up in a session."
+        case 1: return "The tutor explains in \(languageName), and explains only the maths terms that are new to you."
+        case 2: return "The tutor explains mostly in English, and goes back to \(languageName) when something's hard or you ask."
+        default: return "The tutor explains in English, and uses \(languageName) only when you ask."
+        }
+    }
+
+    static let movesTowardEnglishNote = "When you're ready, the tutor suggests a little more English. Nothing changes until you say yes."
+}
+
+/// The five explanation languages as a list of choices, one selected
+/// (Learn's order: English, then each Indian language before its mix).
+struct SettingsExplanationLanguageList: View {
+    /// Nil until the bridge has said, or for a language this app doesn't know.
+    let selectedLanguage: ExplanationLanguage?
+    let isEnabled: Bool
+    let select: (ExplanationLanguage) -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
+
+    var body: some View {
+        VStack(spacing: 6) {
+            ForEach(LearnLanguageWords.choices, id: \.self) { language in
+                SettingsExplanationLanguageRow(
+                    language: language,
+                    isSelected: language == selectedLanguage,
+                    select: { select(language) }
+                )
+            }
+        }
+        // The system dims disabled buttons itself.
+        .disabled(!isEnabled)
+        .animation(reducesMotion ? nil : .easeOut(duration: 0.15), value: selectedLanguage)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Explanation language")
+    }
+}
+
+/// One language: a radio mark, its name (in its own script too), what it
+/// means, and Preview for the Indian languages.
+struct SettingsExplanationLanguageRow: View {
+    let language: ExplanationLanguage
+    let isSelected: Bool
+    let select: () -> Void
+
+    private typealias Palette = CognifyDesign.Palette
+
+    /// The name in its own script, beside the English name.
+    static func ownScriptName(_ language: ExplanationLanguage) -> String? {
+        switch language {
+        case .kannada: "ಕನ್ನಡ"
+        case .hindi: "हिन्दी"
+        default: nil
+        }
+    }
+
+    var body: some View {
+        let rowShape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        Button(action: select) {
+            HStack(spacing: 12) {
+                radioMark
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(LearnLanguageWords.title(language))
+                            .font(CognifyDesign.Typography.body.weight(.semibold))
+                            .foregroundStyle(Palette.primaryText)
+                        if let ownScriptName = Self.ownScriptName(language) {
+                            Text(ownScriptName)
+                                .font(CognifyDesign.Typography.body)
+                                .foregroundStyle(Palette.secondaryText)
+                        }
+                    }
+                    Text(LearnLanguageWords.help(language))
+                        .font(.caption)
+                        .foregroundStyle(Palette.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                if LearnLanguageWords.isPreview(language) {
+                    SettingsPreviewBadge()
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(rowShape.fill(isSelected ? Palette.selectedFill : Color.clear))
+            .overlay(rowShape.strokeBorder(isSelected ? Palette.selectedRim : Palette.hairline, lineWidth: 1))
+            .contentShape(rowShape)
+        }
+        .buttonStyle(.plain)
+        .pointingHandCursorOnHover()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(LearnLanguageWords.spokenTitle(language))
+        .accessibilityHint(LearnLanguageWords.help(language))
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// A radio button's mark: a Violet ring with a dot when chosen.
+    private var radioMark: some View {
+        ZStack {
+            Circle()
+                .strokeBorder(isSelected ? Palette.accent : Palette.strongHairline, lineWidth: isSelected ? 1.5 : 1)
+            if isSelected {
+                Circle()
+                    .fill(Palette.accent)
+                    .frame(width: 8, height: 8)
+            }
+        }
+        .frame(width: 16, height: 16)
+        .accessibilityHidden(true)
+    }
+}
+
+/// "Preview": works, but its maths words haven't been checked by a native
+/// speaker yet. A solid Indigo (info) rim, unlike Sample's dashed one: this
+/// is real, only unchecked.
+struct SettingsPreviewBadge: View {
+    var body: some View {
+        Text("Preview")
+            .font(.system(size: 10, weight: .semibold))
+            .textCase(.uppercase)
+            .tracking(0.6)
+            .foregroundStyle(CognifyDesign.Palette.secondaryText)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(CognifyMeaning.info.tint(opacity: 0.12)))
+            .overlay(Capsule().strokeBorder(CognifyMeaning.info.rim, lineWidth: 1))
+            .fixedSize()
+            .accessibilityLabel("Preview")
+            .help("A native speaker hasn't checked these maths words yet.")
+    }
+}
+
+/// The one line on what Preview means, under the list.
+struct SettingsLanguagePreviewNote: View {
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            SettingsPreviewBadge()
+                .accessibilityHidden(true)
+            Text("A native speaker hasn't checked Cognify's Kannada and Hindi maths words yet, so now and then a word may sound a little off.")
+                .font(.caption)
+                .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Preview: a native speaker hasn't checked Cognify's Kannada and Hindi maths words yet, so now and then a word may sound a little off.")
+    }
+}
+
+/// How much English the tutor uses now, in plain words, under the stage menu.
+struct SettingsEnglishStageSummary: View {
+    let stage: Int
+    let language: ExplanationLanguage
+    let movesTowardEnglish: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            SettingsEnglishStageSteps(stage: stage, offeredStages: SettingsLanguageWords.offeredStages(for: language))
+            Text(SettingsLanguageWords.detail(of: stage, in: language))
+                .font(.callout)
+                .foregroundStyle(CognifyDesign.Palette.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            if movesTowardEnglish {
+                Text(SettingsLanguageWords.movesTowardEnglishNote)
+                    .font(.caption)
+                    .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Where the stage sits on the way to English: one segment per stage on
+/// offer, lit up to this one, labelled at both ends.
+struct SettingsEnglishStageSteps: View {
+    let stage: Int
+    let offeredStages: [Int]
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text("Your language")
+                .font(CognifyDesign.Typography.meta)
+                .foregroundStyle(CognifyDesign.Palette.tertiaryText)
+            HStack(spacing: 3) {
+                ForEach(offeredStages, id: \.self) { offeredStage in
+                    Capsule()
+                        .fill(offeredStage <= stage ? CognifyDesign.Palette.accent : CognifyDesign.Palette.strongHairline)
+                        .frame(width: 22, height: 4)
+                }
+            }
+            Text("English")
+                .font(CognifyDesign.Typography.meta)
+                .foregroundStyle(CognifyDesign.Palette.tertiaryText)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Step \((offeredStages.firstIndex(of: stage) ?? 0) + 1) of \(offeredStages.count) toward English")
+    }
+}
+
+/// The tutor's offer of more English, waiting for a yes or a not now (the
+/// same words and buttons as Learn's card). Indigo: information, not a warning.
+struct SettingsEnglishStageSuggestionBanner: View {
+    let suggestion: LearnEnglishStageSuggestion
+    let isSaving: Bool
+    let answer: (_ accepts: Bool) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label {
+                Text(LearnEnglishStageSuggestion.title)
+                    .foregroundStyle(CognifyDesign.Palette.primaryText)
+            } icon: {
+                Image(systemName: "character.bubble")
+                    .foregroundStyle(CognifyMeaning.info.color)
+            }
+            .font(CognifyDesign.Typography.body.weight(.semibold))
+            .accessibilityAddTraits(.isHeader)
+            Text(suggestion.detail)
+                .font(.callout)
+                .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                Button("Yes, Next Time") { answer(true) }
+                    .accessibilityHint("The next session uses more English")
+                Button("Not Now") { answer(false) }
+                    .accessibilityHint("Keeps explanations as they are")
+            }
+            .disabled(isSaving)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .meaningBackground(.info, in: RoundedRectangle(cornerRadius: 10, style: .continuous), opacity: 0.1)
+        .accessibilityElement(children: .contain)
     }
 }

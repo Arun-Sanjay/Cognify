@@ -36,6 +36,15 @@
 // the engine's card up at its place in the reply; [[hint:n]] goes back to the
 // engine. The guard is only on Claude's replies, never on a lesson's own text.
 // Every other chat works exactly as before.
+//
+// Explanation languages (plan rule 22, Phase 7): the maths glossary
+// (graph/glossary/maths-terms.yaml) is loaded once; if it has errors the
+// bridge logs them and runs without glosses. A tutor turn's brief carries
+// the language section (learning/tutorLanguage.ts). Any other turn of a
+// student who chose Kannada, Hindi or a mix carries a short note saying so
+// (languages/languageBrief.ts, standalone), phrased as the student's own
+// choice, which the persona's "unless they ask for another language" honours.
+// English students' messages are unchanged.
 
 import { parseCanvasMarker, parseDrawMarker } from "./canvasMarkers.js";
 import { CanvasStore, type AppCanvasState, type CanvasMarkerOutcome, type CanvasReconcileResult, type CanvasTurnContext } from "./canvasStore.js";
@@ -59,19 +68,26 @@ import {
   projectsRootDirectory,
 } from "./bridgePaths.js";
 import { ChatStore } from "./chatStore.js";
-import { ClaudeChatSession, type UserMessageContent } from "./claudeChatSession.js";
+import { ClaudeChatSession, claudeSessionsAreEphemeral, type UserMessageContent } from "./claudeChatSession.js";
 import { backUpTranscript, ensureTranscriptAvailableForResume } from "./claudeTranscriptFiles.js";
 import { buildCompanionSystemPrompt, formatUserMessageWithInputMode, type CompanionProjectContext } from "./companionPersona.js";
 import { createCompanionToolServer, makeScreenshotContent, type ClaudePrepRequest, type CompanionToolContext } from "./companionToolServer.js";
 import { lessonTextDeltas } from "./lessons/lessonNarration.js";
 import { LessonPlayer, parseLessonMarker, type LessonMarker, type LessonTurnRequest } from "./lessons/lessonPlayer.js";
 import { createLearningCommandHandler } from "./learning/learningCommands.js";
+import { closeActivitySessions } from "./learning/learningCommandState.js";
 import { isLearningCommand, isTutorCommand, LearningCommandError, type TutorTurnFields } from "./learning/learningProtocol.js";
 import { LearningRuntime } from "./learning/learningRuntime.js";
 import { createTutorCommandHandler, tutorCommandHandlers, type TutorChatHost, type TutorTurnRunResult } from "./learning/tutorCommands.js";
 import { ScriptedClaudeChatSession, scriptedClaudeSettingsFromEnvironment } from "./learning/tutorScriptedClaude.js";
+import { languageProfileBeforeEnrolment, readLanguageProfile, readTermExposure } from "./learning/languageProfileStore.js";
+import { GlossaryError, loadGlossary } from "./languages/glossary.js";
+import { buildLanguageBrief } from "./languages/languageBrief.js";
+import { effectiveEnglishStage, type GlossaryTerm } from "./languages/languageTypes.js";
+import { emptyExposureLedger } from "./languages/termExposure.js";
 import {
   TutorSessions,
+  tutorFirstTurnDisplayText,
   tutorSessionIndexFileName,
   type PreparedTeachUnit,
   type TutorTurnAction,
@@ -251,6 +267,8 @@ type PendingScreenCapture = {
 
 /** Tests and the offline audit harness only (COGNIFY_SCRIPTED_CLAUDE): scripted replies instead of Claude Code. */
 const scriptedClaudeSettings = scriptedClaudeSettingsFromEnvironment();
+/** The real-Claude audit only (COGNIFY_EPHEMERAL_CLAUDE_SESSIONS=1): no transcripts written, looked for or restored. */
+const ephemeralClaudeSessions = claudeSessionsAreEphemeral();
 
 function writeOutgoingLine(outgoingLine: BridgeOutgoingLine): void {
   process.stdout.write(JSON.stringify(outgoingLine) + "\n");
@@ -338,6 +356,7 @@ class BridgeController {
     emitEvent: writeOutgoingLine,
     indexFilePath: path.join(appSupportDirectory, tutorSessionIndexFileName),
     findPreparedTeachUnit: (request) => this.findPreparedTeachUnit(request),
+    glossary: () => this.glossary(),
     ...(scriptedClaudeSettings?.secondsPerTutorTurn ? { simulatedMillisecondsPerTurn: scriptedClaudeSettings.secondsPerTutorTurn * 1000 } : {}),
   });
   private readonly tutorCommandHandler = createTutorCommandHandler(() => this.learningRuntime(), writeOutgoingLine, tutorCommandHandlers, {
@@ -365,15 +384,41 @@ class BridgeController {
     }
   }
 
+  /** The maths glossary, read once (undefined until then); null when it can't be used. */
+  private loadedGlossary: readonly GlossaryTerm[] | null | undefined = undefined;
+
+  /**
+   * The checked glossary terms. A file with errors (GlossaryError) or no file
+   * is logged once, and the tutor runs without glosses (word answers then
+   * guarded in English only); nothing else changes.
+   */
+  private glossary(): readonly GlossaryTerm[] | null {
+    if (this.loadedGlossary !== undefined) return this.loadedGlossary;
+    try {
+      this.loadedGlossary = loadGlossary();
+      console.error(`[languages] glossary: ${this.loadedGlossary.length} terms`);
+    } catch (error) {
+      this.loadedGlossary = null;
+      console.error(
+        error instanceof GlossaryError
+          ? `[languages] WARNING the glossary has errors, so explanations run without glosses:\n${error.message}`
+          : `[languages] WARNING couldn't read the glossary, so explanations run without glosses: ${String(error)}`,
+      );
+    }
+    return this.loadedGlossary;
+  }
+
   /** After "ready": open the learner data and the graph in the background, so the first learning command is quick. */
   startLearningInBackground(): void {
     if (scriptedClaudeSettings) console.error("[bridge] WARNING scripted Claude replies (COGNIFY_SCRIPTED_CLAUDE): tests and the offline audit only");
+    if (ephemeralClaudeSessions) console.error("[bridge] WARNING ephemeral Claude sessions (COGNIFY_EPHEMERAL_CLAUDE_SESSIONS): no transcripts, nothing resumes; audits only");
     setImmediate(() => {
       try {
         this.learningRuntime();
       } catch {
         // Already logged; each learning command reports it.
       }
+      this.glossary();
     });
   }
 
@@ -385,7 +430,7 @@ class BridgeController {
       createTutorChat: async ({ projectId, title }) => {
         const chatsDirectory = projectId ? await this.projectStore.projectChatsDirectory(projectId) : undefined;
         const createdChat = await this.chatStore.createChat(chatsDirectory ? { chatsDirectory } : {});
-        // Named for the session: its first message is "Got it, carry on.", which makes a poor title.
+        // Named for the session: its first message ("Let's start.") makes a poor title.
         const chat = await this.chatStore.renameChat(createdChat.sessionId, title).catch((error) => {
           console.error(`[tutor] couldn't name the session's chat: ${String(error)}`);
           return createdChat;
@@ -437,12 +482,33 @@ class BridgeController {
    * without a brief if the engine can't be reached.
    */
   private async planTutorTurn(request: UserTurnRequest, turnId: string): Promise<TutorTurnPlan | null> {
-    if (request.tutorAction) return this.tutorSessions.beginTurn(request.sessionId, request.tutorAction, turnId);
+    const turnContext = { inputMode: request.inputMode };
+    if (request.tutorAction) return this.tutorSessions.beginTurn(request.sessionId, request.tutorAction, turnId, turnContext);
     if (!(await this.tutorSessions.hasSession(request.sessionId).catch(() => false))) return null;
     try {
-      return await this.tutorSessions.beginTurn(request.sessionId, { kind: "message", text: request.messageText }, turnId);
+      return await this.tutorSessions.beginTurn(request.sessionId, { kind: "message", text: request.messageText }, turnId, turnContext);
     } catch (error) {
       console.error(`[tutor] ${request.sessionId.slice(0, 8)}: the message goes without a brief: ${String(error)}`);
+      return null;
+    }
+  }
+
+  /**
+   * A note for a turn with no tutor brief, when the student chose Kannada,
+   * Hindi or a mix (and hasn't moved all the way to English): their choice,
+   * so the persona's "unless they ask for another language" applies. Null
+   * for English, before anyone chose, or when the learning data can't be
+   * read (the message then goes as it always did).
+   */
+  private standaloneLanguageNote(sessionId: string, inputMode: TurnInputMode): string | null {
+    try {
+      const runtime = this.learningRuntime();
+      const student = runtime.localStudent();
+      const profile = student ? readLanguageProfile(runtime, student.studentId) : languageProfileBeforeEnrolment(runtime);
+      if (profile.explanationLanguage === "english" || effectiveEnglishStage(profile) >= 3) return null;
+      const ledger = student ? readTermExposure(runtime, student.studentId) : emptyExposureLedger();
+      return buildLanguageBrief(profile, [], ledger, { sessionId, standalone: true, inputMode });
+    } catch {
       return null;
     }
   }
@@ -901,8 +967,10 @@ class BridgeController {
       await this.backUpTranscriptQuietly(previousChatSession.sessionId);
     }
 
-    const transcriptBackupPath = await this.chatStore.transcriptBackupPath(sessionId);
-    const transcriptAvailability = await ensureTranscriptAvailableForResume(sessionId, transcriptBackupPath);
+    // An ephemeral run (claudeSessionsAreEphemeral: audits only) never looks in, or copies into, Claude Code's transcripts.
+    const transcriptAvailability = ephemeralClaudeSessions
+      ? "no_transcript_exists"
+      : await ensureTranscriptAvailableForResume(sessionId, await this.chatStore.transcriptBackupPath(sessionId));
 
     // The same chat starting again keeps its model; otherwise the project's default, or the app's choice.
     const modelAlias = currentSessionOfThisChat?.currentModelAlias ?? sessionContext.projectDefaultModel ?? this.selectedModelAlias;
@@ -1026,6 +1094,10 @@ class BridgeController {
     // reply's hints and held sentences reached the engine (its bookkeeping,
     // awaited above), and before anything of this turn is saved.
     const tutorTurnPlan = await this.planTutorTurn(request, turnId);
+    // A session's first turn (the app's tutor_continue) reads as the student saying "Let's start." (decision C5).
+    const shownMessageText = tutorTurnPlan?.isFirstTurn && request.tutorAction?.kind === "continue" ? tutorFirstTurnDisplayText : messageText;
+    // No brief (an ordinary chat, a finished session): the student's chosen language still travels, as a note.
+    const languageNote = tutorTurnPlan?.brief ? null : this.standaloneLanguageNote(sessionId, inputMode);
     const currentTurn = makeCurrentTurnState(sessionId, turnId, "user");
     currentTurn.tutorReply = tutorTurnPlan ? this.makeTutorReplyState(tutorTurnPlan) : null;
     this.currentTurn = currentTurn;
@@ -1041,7 +1113,7 @@ class BridgeController {
     });
     const userMessageContent = await this.makeUserMessageContent({
       sessionId,
-      messageText,
+      messageText: shownMessageText,
       inputMode,
       attachedScreenshots,
       aboutStepId,
@@ -1049,14 +1121,14 @@ class BridgeController {
       canvasState,
       liveCanvasScreenshot,
       lessonNote,
-      tutorBrief: tutorTurnPlan?.brief ?? null,
+      tutorBrief: tutorTurnPlan?.brief ?? languageNote,
     });
     // Claude draws on the canvas the app has open now (reconciled just above), until its own markers say otherwise.
     currentTurn.drawingCanvas.number = await this.canvasStore.getActiveCanvasNumber(sessionId).catch(() => null);
 
     const chatAfterUserMessage = await this.chatStore.appendMessage(sessionId, {
       role: "user",
-      text: messageText,
+      text: shownMessageText,
       inputMode,
       ...(attachedScreenshots.length > 0 ? { screenshotNumbers: attachedScreenshots.map((screenshot) => screenshot.number) } : {}),
       timestamp: new Date().toISOString(),
@@ -1164,6 +1236,7 @@ class BridgeController {
         reportedHintLevel: tutorReply.hintMarkers.highestReportedHint,
         heldSentenceCount: tutorReply.heldCount,
         shownCardItemIds: tutorReply.shownCardItemIds,
+        replyText: currentTurn.streamedText,
       });
       if (unshownCard) {
         console.error(`[tutor] the reply never put up ${unshownCard.itemId}'s card; showing it at the end`);
@@ -1787,7 +1860,7 @@ class BridgeController {
     liveCanvasScreenshot: StoredScreenshot | null;
     /** describeLessonForClaude's note (null: no lesson playing in this chat). */
     lessonNote: string | null;
-    /** The tutor engine's brief for this turn (null: not a tutor chat, or nothing to say). */
+    /** The tutor engine's brief for this turn, or the student's chosen language as a note (null: nothing to say). */
     tutorBrief?: string | null;
   }): Promise<UserMessageContent> {
     const { sessionId, messageText, inputMode, attachedScreenshots, aboutStepId, interruptedReplyHeardText, canvasState, liveCanvasScreenshot, lessonNote, tutorBrief } = params;
@@ -1921,6 +1994,8 @@ class BridgeController {
   }
 
   private async backUpTranscriptQuietly(sessionId: string): Promise<void> {
+    // Ephemeral sessions write no transcript, so there's none to back up (or to look for).
+    if (ephemeralClaudeSessions) return;
     try {
       await backUpTranscript(sessionId, await this.chatStore.transcriptBackupPath(sessionId));
     } catch (error) {
@@ -1941,7 +2016,13 @@ class BridgeController {
       await Promise.race([this.previousTurnBookkeeping, new Promise((resolve) => setTimeout(resolve, 3_000))]);
       await this.backUpTranscriptQuietly(activeChatSession.sessionId);
     }
-    // Learning: checkpoints learner.sqlite's WAL so the file on its own is complete.
+    // Learning: open practice and review sessions end at their last answer (not left open across the quit),
+    // then learner.sqlite's WAL is checkpointed so the file on its own is complete.
+    try {
+      if (this.learningRuntimeInstance) closeActivitySessions(this.learningRuntimeInstance);
+    } catch (error) {
+      console.error(`[learning] couldn't close the open practice and review sessions: ${String(error)}`);
+    }
     try {
       this.learningRuntimeInstance?.close();
     } catch (error) {

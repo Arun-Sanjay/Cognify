@@ -21,6 +21,10 @@
 //  take or finish the placement test, start (or carry on with) today's
 //  session, or all caught up. It glows, turning, while it has something to
 //  press; held still while it waits (the maths map is still being built).
+//  Once placed, it also leads back to the placement result ("where your
+//  foundations break"). Today's plan is planned at the length the student
+//  uses on Learn, and Start runs that plan. A gap fixed this week opens the
+//  Map on its skill.
 //
 //  The honesty rule: numbers here are the student's own. Before there are
 //  any, each card says what will show and when; the Sample badge is only for
@@ -54,14 +58,17 @@ struct TodayView: View {
         switch action {
         case .takeNextStep(let step):
             learning.dismissError()
-            // Today's session as planned and shown here: no subject, the planner's own length.
+            // Today's session as planned and shown here: no subject, at the
+            // length Today's plan was planned at (Learn's), in the saved language.
             learning.takeNextStep(step)
         case .reviewNow:
             learning.present(.reviewSession)
+        case .seePlacementResult:
+            learning.present(.placementResult(placementID: nil))
         case .practise(let skillID):
             learning.requestWindowScreen(.practice(skillID: skillID))
-        case .openMap:
-            learning.requestWindowScreen(.map(skillID: nil))
+        case .openMap(let skillID):
+            learning.requestWindowScreen(.map(skillID: skillID))
         case .setExam(let date, let label):
             Task { await learning.setExamDate(date, label: label) }
         case .dismissError:
@@ -75,8 +82,11 @@ enum TodayAction: Equatable {
     case takeNextStep(TodayHeroState)
     /// The due reviews, one after another (LearningFlowHost's review session).
     case reviewNow
+    /// "Where your foundations break", the latest placement's result.
+    case seePlacementResult
     case practise(skillID: String?)
-    case openMap
+    /// The Map, on this skill when there is one.
+    case openMap(skillID: String?)
     /// nil clears the date.
     case setExam(date: Date?, label: String?)
     case dismissError
@@ -88,6 +98,8 @@ struct TodayScreenState {
     var nextStep: TodayHeroState?
     var availability: LearningDataAvailability = .available
     var hasStudent = false
+    /// A placement test has finished, so there's a result to look at again.
+    var hasPlacementResult = false
     var unfinishedSession: LearnUnfinishedSession?
     /// False once the bridge said tutor sessions aren't built yet.
     var tutorSessionsAvailable = true
@@ -107,6 +119,7 @@ struct TodayScreenState {
             today: LearningSampleData.today(),
             nextStep: .ready,
             hasStudent: true,
+            hasPlacementResult: true,
             isSample: true
         )
     }
@@ -122,6 +135,7 @@ extension TodayScreenState {
             availability: learning.today != nil ? .available
                 : (learning.learner == nil ? learning.availability(of: .learner) : learning.availability(of: .today)),
             hasStudent: learning.hasStudent,
+            hasPlacementResult: learning.hasStudent && learning.learner?.latestPlacement?.status == .finished,
             unfinishedSession: unfinishedSession,
             tutorSessionsAvailable: learning.isBuilt(.tutor),
             isStartingSession: learning.isStartingTutorSession,
@@ -161,7 +175,12 @@ struct TodayScreenContent: View {
                     now: date,
                     onReviewNow: { onAction(.reviewNow) }
                 )
-                TodayGapsFixedCard(gapsFixed: state.today?.gapsFixedThisWeek, hasStudent: state.hasStudent, isSample: state.isSample)
+                TodayGapsFixedCard(
+                    gapsFixed: state.today?.gapsFixedThisWeek,
+                    hasStudent: state.hasStudent,
+                    isSample: state.isSample,
+                    onOpenSkill: { skillID in onAction(.openMap(skillID: skillID)) }
+                )
                 TodayExamCard(
                     exam: state.today?.exam,
                     canSetExam: state.hasStudent,
@@ -182,7 +201,7 @@ struct TodayScreenContent: View {
                 onAction: { progressAction in
                     switch progressAction {
                     case .practise(let skillID): onAction(.practise(skillID: skillID))
-                    case .openMap: onAction(.openMap)
+                    case .openMap: onAction(.openMap(skillID: nil))
                     }
                 }
             )
@@ -277,6 +296,25 @@ struct TodayHeroCard: View {
             detailText(step)
         }
         actionRow(step)
+        if (step == .ready || step == .allCaughtUp) && state.hasPlacementResult {
+            placementResultLink
+        }
+    }
+
+    /// The placement test's result, to look at again: quieter than the step itself.
+    private var placementResultLink: some View {
+        Button(action: { onAction(.seePlacementResult) }) {
+            HStack(spacing: 4) {
+                Text("See where your foundations break")
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 9, weight: .bold))
+                    .accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(TodayQuietLinkButtonStyle())
+        .help("Your placement test's result, with the gaps it found")
+        .accessibilityLabel("Your placement result")
+        .accessibilityHint("Shows where your foundations break, from your placement test")
     }
 
     @ViewBuilder
@@ -385,6 +423,29 @@ struct TodayHeroCard: View {
     }
 }
 
+/// A quiet text button (secondary grey, brighter on hover) for a way back to
+/// something already seen, so it never competes with the card's real step.
+struct TodayQuietLinkButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        TodayQuietLink(configuration: configuration)
+    }
+
+    private struct TodayQuietLink: View {
+        let configuration: ButtonStyleConfiguration
+        @State private var isHovered = false
+
+        var body: some View {
+            configuration.label
+                .font(CognifyDesign.Typography.meta.weight(.semibold))
+                .foregroundStyle(isHovered ? CognifyDesign.Palette.primaryText : CognifyDesign.Palette.secondaryText)
+                .opacity(configuration.isPressed ? 0.75 : 1)
+                .contentShape(Rectangle())
+                .onHover { isHovered = $0 }
+                .pointingHandCursorOnHover()
+        }
+    }
+}
+
 /// The hero's main button: Violet, or graphite when it's the second choice.
 private struct TodayHeroButtonStyle: ViewModifier {
     let isSecondary: Bool
@@ -475,6 +536,8 @@ struct TodayGapsFixedCard: View {
     let gapsFixed: GapsFixed?
     var hasStudent = true
     var isSample = false
+    /// A gap's row opens the Map on its skill (nil: rows are plain text).
+    var onOpenSkill: ((String) -> Void)?
 
     private typealias Palette = CognifyDesign.Palette
 
@@ -488,7 +551,9 @@ struct TodayGapsFixedCard: View {
                     TodaySkillList(
                         lines: gapsFixed.skills.prefix(4).map { TodaySkillList.Line(id: $0.skillId, skill: $0.name, detail: TodayDates.fromGradeText($0.fromGradeLabel)) },
                         markerSystemImageName: CognifyMeaning.correct.symbolName,
-                        markerColor: Palette.correct
+                        markerColor: Palette.correct,
+                        onOpenSkill: onOpenSkill,
+                        openSkillHint: "Shows it on your map"
                     )
                     if gapsFixed.skills.count > 4 {
                         Text("and \(gapsFixed.skills.count - 4) more")
@@ -739,6 +804,10 @@ struct TodaySkillList: View {
     let lines: [Line]
     var markerSystemImageName: String?
     let markerColor: Color
+    /// Each row opens its skill (the Map), when set; plain rows otherwise.
+    var onOpenSkill: ((String) -> Void)?
+    /// What opening a row does, for VoiceOver ("Shows it on your map").
+    var openSkillHint: String?
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -750,22 +819,36 @@ struct TodaySkillList: View {
     private func list(detailsUnderNames: Bool) -> some View {
         VStack(alignment: .leading, spacing: detailsUnderNames ? 9 : 7) {
             ForEach(lines, id: \.id) { line in
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    marker
-                    if detailsUnderNames {
-                        VStack(alignment: .leading, spacing: 1) {
-                            skillName(line.skill, fitsWhole: false)
-                            detailText(line.detail)
-                        }
-                    } else {
-                        skillName(line.skill, fitsWhole: true)
-                        Spacer(minLength: 6)
-                        detailText(line.detail)
+                if let onOpenSkill {
+                    Button(action: { onOpenSkill(line.id) }) {
+                        row(line, detailsUnderNames: detailsUnderNames)
                     }
+                    .buttonStyle(CognifyRowLinkButtonStyle())
+                    .help(openSkillHint ?? "")
+                    .accessibilityHint(openSkillHint ?? "")
+                } else {
+                    row(line, detailsUnderNames: detailsUnderNames)
+                        .accessibilityElement(children: .combine)
                 }
-                .accessibilityElement(children: .combine)
             }
         }
+    }
+
+    private func row(_ line: Line, detailsUnderNames: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            marker
+            if detailsUnderNames {
+                VStack(alignment: .leading, spacing: 1) {
+                    skillName(line.skill, fitsWhole: false)
+                    detailText(line.detail)
+                }
+            } else {
+                skillName(line.skill, fitsWhole: true)
+                Spacer(minLength: 6)
+                detailText(line.detail)
+            }
+        }
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder

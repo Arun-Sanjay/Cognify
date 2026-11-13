@@ -76,8 +76,17 @@ final class ElevenLabsDialogueSpeechPlayer: SpokenReplySpeechPlayer {
 
     private let elevenLabsAPIKey: String
     private let elevenLabsVoiceID: String
-    /// ISO 639-1 ("kn"), or nil to let the model tell from the text.
-    private let languageCode: String?
+    /// ISO 639-1 ("kn"), or nil to let the model tell from the text. It's
+    /// part of the socket's URL, so a change applies from the next socket: a
+    /// standby opened with the old one is closed, and a reply still speaking
+    /// keeps its own.
+    var languageCode: String? {
+        didSet {
+            guard languageCode != oldValue else { return }
+            standbySocket?.close()
+            standbySocket = nil
+        }
+    }
 
     /// The largest message the socket accepts. The live messages were small
     /// (≤ 67 KB, a few characters of audio each), but the English socket once

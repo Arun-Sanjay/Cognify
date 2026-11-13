@@ -70,7 +70,8 @@ export interface LearnerEvidence {
 /** Field names the reader accepts, after `normalizeHeaderName` (so camelCase and snake_case both work). */
 const FIELD_ALIASES: Record<string, readonly string[]> = {
   studentId: ["student_id", "student", "participant_id", "learner_id"],
-  time: ["time", "timestamp", "answered_at", "created_at"],
+  // recorded_at: the learner store's own name (EvidenceRecord.recordedAt), so its rows read as they are.
+  time: ["time", "timestamp", "answered_at", "created_at", "recorded_at"],
   skillId: ["skill_id", "node_id", "node", "skill"],
   itemId: ["item_id", "item"],
   phase: ["phase"],

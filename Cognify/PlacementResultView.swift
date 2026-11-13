@@ -15,6 +15,8 @@
 //    them as the student learns.
 //  - The first skills to learn, and "Start your first session", which opens
 //    Learn.
+//  - A foundation break opens the Map on its skill, where the student sees
+//    what it builds on and what it unlocks.
 //
 //  The screen is PlacementResultScreen, because PlacementResultView is the
 //  protocol's name for the result itself (LearningProtocol.swift).
@@ -66,6 +68,10 @@ struct PlacementResultScreen: View {
                 learning.dismissFlow()
                 learning.requestWindowScreen(.map(skillID: nil))
             },
+            showSkillOnMap: { skillID in
+                learning.dismissFlow()
+                learning.requestWindowScreen(.map(skillID: skillID))
+            },
             close: { learning.dismissFlow() },
             retry: { Task { await learning.loadPlacementResult(placementID: placementID) } },
             dismissError: { learning.dismissError() }
@@ -114,6 +120,8 @@ struct PlacementResultState {
 struct PlacementResultActions {
     var startFirstSession: () -> Void = {}
     var showMap: () -> Void = {}
+    /// A foundation break's skill, on the Map.
+    var showSkillOnMap: (String) -> Void = { _ in }
     var close: () -> Void = {}
     var retry: () -> Void = {}
     var dismissError: () -> Void = {}
@@ -279,28 +287,41 @@ struct PlacementResultContent: View {
         }
     }
 
+    /// A break opens its skill on the Map (closing the result): the whole row is the button.
     private func breakRow(_ foundationBreak: FoundationBreakView) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(foundationBreak.name)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(Palette.primaryText)
-                .fixedSize(horizontal: false, vertical: true)
-            TrackSetupWrappingLayout(spacing: 6) {
-                if let clusterName = state.clusterName(foundationBreak.clusterId) {
-                    Text(clusterName)
-                        .font(CognifyDesign.Typography.meta.weight(.regular))
+        Button(action: { actions.showSkillOnMap(foundationBreak.skillId) }) {
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(foundationBreak.name)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Palette.primaryText)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .bold))
                         .foregroundStyle(Palette.tertiaryText)
-                        .padding(.vertical, 2)
+                        .accessibilityHidden(true)
                 }
-                if foundationBreak.neverTaughtBefore {
-                    PlacementResultTag(text: "Never taught on your old syllabus", meaning: .info)
-                }
-                if foundationBreak.unlockedGoalSkillCount > 0 {
-                    PlacementResultTag(text: foundationBreak.unlockedGoalSkillCount == 1 ? "Unlocks 1 of your goals" : "Unlocks \(foundationBreak.unlockedGoalSkillCount) of your goals", meaning: nil)
+                TrackSetupWrappingLayout(spacing: 6) {
+                    if let clusterName = state.clusterName(foundationBreak.clusterId) {
+                        Text(clusterName)
+                            .font(CognifyDesign.Typography.meta.weight(.regular))
+                            .foregroundStyle(Palette.tertiaryText)
+                            .padding(.vertical, 2)
+                    }
+                    if foundationBreak.neverTaughtBefore {
+                        PlacementResultTag(text: "Never taught on your old syllabus", meaning: .info)
+                    }
+                    if foundationBreak.unlockedGoalSkillCount > 0 {
+                        PlacementResultTag(text: foundationBreak.unlockedGoalSkillCount == 1 ? "Unlocks 1 of your goals" : "Unlocks \(foundationBreak.unlockedGoalSkillCount) of your goals", meaning: nil)
+                    }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .accessibilityElement(children: .combine)
+        .buttonStyle(CognifyRowLinkButtonStyle())
+        .help("See it on your map: what it builds on and what it unlocks")
+        .accessibilityHint("Shows it on your map")
     }
 
     // MARK: Next skills

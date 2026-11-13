@@ -378,9 +378,6 @@ final class CompanionIslandController {
         islandModel = CompanionIslandModel(companionCoordinator: companionCoordinator, geometry: IslandScreenGeometry(screen: initialScreen))
         islandModel.controller = self
         currentScreen = initialScreen
-        // Learn draws the tutor chat's conversation, which is the coordinator's;
-        // the window gives Learn only the learning state (LearnSessionView.swift).
-        LearnCoordinatorDirectory.register(companionCoordinator)
     }
 
     func start() {

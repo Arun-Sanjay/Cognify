@@ -206,6 +206,8 @@ enum TutorPracticeCardPresentation {
         state.misconception = feedback?.verdict == .incorrect ? feedback?.misconception : nil
         state.solution = isFinished ? feedback?.solution : nil
         state.nextButtonTitle = "Carry On"
+        // Nothing to answer: no field, choices or help, and Carry On straight away.
+        state.isWorkedExample = card.purpose == .workedExample
         return state
     }
 
@@ -230,14 +232,15 @@ enum TutorPracticeCardPresentation {
     }
 
     /// The question, then the steps already worked (guided practice fades
-    /// them, and the student does the rest).
+    /// them, and the student does the rest; a worked example shows them all).
     static func promptMarkdown(for card: TutorPracticeCard) -> String {
         guard !card.shownStepsMarkdown.isEmpty else { return card.item.promptMarkdown }
         let numberedSteps = card.shownStepsMarkdown.enumerated().map { stepIndex, stepMarkdown in
             "\(stepIndex + 1). \(stepMarkdown)"
         }
+        let heading = card.purpose == .workedExample ? "Worked through:" : "So far:"
         // A numbered line straight after a paragraph's line starts the list (promptMarkup.ts).
-        return card.item.promptMarkdown + "\n\n**So far:**\n" + numberedSteps.joined(separator: "\n")
+        return card.item.promptMarkdown + "\n\n**\(heading)**\n" + numberedSteps.joined(separator: "\n")
     }
 
     /// The problem is over: answered right, worked through (the solution is

@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MATH_FIELD_PROTOCOL_VERSION, parseHostCommand, parsePageOptions } from "../../src/mathfield/protocol.ts";
+import { MATH_FIELD_PROTOCOL_VERSION, parseHostCommand, parsePageOptions, promptOnlyCommandKinds, refuseCommand } from "../../src/mathfield/protocol.ts";
 
 const accepted = (input) => {
   const parsed = parseHostCommand(input);
@@ -56,9 +56,55 @@ test("unknown commands and wrong field types are refused with a reason", () => {
 });
 
 test("page options come from the URL query", () => {
-  assert.deepEqual(parsePageOptions(""), { logsMessages: false, isEmbedded: false, showsDemoPrompt: false });
-  assert.deepEqual(parsePageOptions("?embedded=1"), { logsMessages: false, isEmbedded: true, showsDemoPrompt: false });
-  assert.deepEqual(parsePageOptions("?debug=1&demo=true"), { logsMessages: true, isEmbedded: false, showsDemoPrompt: true });
-  assert.deepEqual(parsePageOptions("?debug"), { logsMessages: true, isEmbedded: false, showsDemoPrompt: false });
-  assert.deepEqual(parsePageOptions("?debug=0&embedded=no"), { logsMessages: false, isEmbedded: false, showsDemoPrompt: false });
+  const none = { logsMessages: false, isEmbedded: false, showsDemoPrompt: false, isPromptOnly: false };
+  assert.deepEqual(parsePageOptions(""), none);
+  assert.deepEqual(parsePageOptions("?embedded=1"), { ...none, isEmbedded: true });
+  assert.deepEqual(parsePageOptions("?debug=1&demo=true"), { ...none, logsMessages: true, showsDemoPrompt: true });
+  assert.deepEqual(parsePageOptions("?debug"), { ...none, logsMessages: true });
+  assert.deepEqual(parsePageOptions("?debug=0&embedded=no"), none);
+  assert.deepEqual(parsePageOptions("?promptOnly=1"), { ...none, isPromptOnly: true });
+  assert.deepEqual(parsePageOptions("?promptOnly=0&demo=1"), { ...none, showsDemoPrompt: true });
+});
+
+test("renderMath: a formula for the prompt-only page, with its defaults", () => {
+  assert.deepEqual(accepted({ v: 1, kind: "renderMath", requestId: "f1", latex: " x^2 ", isDisplay: true, fontSize: 16 }), {
+    kind: "renderMath",
+    requestId: "f1",
+    latex: "x^2",
+    isDisplay: true,
+    fontSize: 16,
+  });
+  assert.deepEqual(accepted({ kind: "renderMath", requestId: "f2", latex: "\\frac{1}{2}" }), {
+    kind: "renderMath",
+    requestId: "f2",
+    latex: "\\frac{1}{2}",
+    isDisplay: false,
+    fontSize: 15,
+  });
+});
+
+test("renderMath refuses a missing id, empty LaTeX and sizes out of range", () => {
+  assert.match(refusal({ kind: "renderMath", latex: "x" }), /requestId must be a non-empty string/);
+  assert.match(refusal({ kind: "renderMath", requestId: "", latex: "x" }), /requestId must be a non-empty string/);
+  assert.match(refusal({ kind: "renderMath", requestId: "f", latex: "  " }), /latex must be a non-empty string/);
+  assert.match(refusal({ kind: "renderMath", requestId: "f", latex: "x", isDisplay: "yes" }), /isDisplay must be true or false/);
+  assert.match(refusal({ kind: "renderMath", requestId: "f", latex: "x", fontSize: 2 }), /fontSize must be a number from 6 to 200/);
+  assert.match(refusal({ kind: "renderMath", requestId: "f", latex: "x", fontSize: Number.NaN }), /fontSize must be a number/);
+  assert.match(refusal({ kind: "renderMath", requestId: "f", latex: "x", fontSize: "15" }), /fontSize must be a number/);
+});
+
+test("the prompt-only page takes setPrompt and renderMath, the field page everything else", () => {
+  assert.deepEqual([...promptOnlyCommandKinds].sort(), ["renderMath", "setPrompt"]);
+});
+
+test("a refused command answers with its reason", () => {
+  const originalError = console.error;
+  const logged = [];
+  console.error = (...parts) => logged.push(parts.join(" "));
+  try {
+    assert.deepEqual(refuseCommand("no stage here", { kind: "renderMath" }), { ok: false, error: "no stage here" });
+  } finally {
+    console.error = originalError;
+  }
+  assert.match(logged[0], /refused a command: no stage here/);
 });

@@ -8,6 +8,7 @@
 //  Protocol (verified live against the API):
 //    wss://api.elevenlabs.io/v1/speech-to-text/realtime
 //        ?model_id=scribe_v2_realtime&audio_format=pcm_16000&commit_strategy=manual
+//        &language_code=en   (the student's language: en, kn or hi; see VoiceLanguageChoice)
 //    auth:    `xi-api-key` header
 //    send:    {"message_type":"input_audio_chunk","audio_base_64":…,"commit":false,"sample_rate":16000}
 //    commit:  the same message with empty audio and "commit": true (sent on key release)
@@ -32,23 +33,25 @@ nonisolated final class ElevenLabsScribeTranscriber: @unchecked Sendable {
     /// Scribe's `filter_background_audio` option: suppresses background
     /// noise and music before transcription.
     private let filterBackgroundAudio: Bool
-    /// ISO-639-1 code. Pinning it stops Scribe drifting into other languages
-    /// (with noisy audio, auto-detection switched languages mid-utterance).
-    private let languageCode: String?
 
     /// One long-lived URLSession for every Scribe socket. Creating and
     /// invalidating a URLSession per socket corrupts the OS connection pool
     /// after a few rapid reconnects ("Socket is not connected").
     private let sharedWebSocketURLSession = URLSession(configuration: .default)
 
-    init(elevenLabsAPIKey: String, languageCode: String? = "en", filterBackgroundAudio: Bool = false) {
+    init(elevenLabsAPIKey: String, filterBackgroundAudio: Bool = false) {
         self.elevenLabsAPIKey = elevenLabsAPIKey
-        self.languageCode = languageCode
         self.filterBackgroundAudio = filterBackgroundAudio
     }
 
     /// Opens a session and returns immediately; audio can be appended right away.
+    /// - Parameter languageCode: ISO 639-1 ("en", "kn", "hi"), the student's
+    ///   explanation language (`VoiceLanguageChoice`). Pinning it stops Scribe
+    ///   drifting into other languages (with noisy audio, auto-detection
+    ///   switched languages mid-utterance); nil lets Scribe detect it. Chosen
+    ///   per utterance, so a language picked in Settings applies from the next press.
     func startSession(
+        languageCode: String?,
         onTranscriptUpdate: @escaping @Sendable (String) -> Void,
         onFinalTranscript: @escaping @Sendable (String) -> Void,
         onError: @escaping @Sendable (Error) -> Void
@@ -241,7 +244,7 @@ nonisolated final class ElevenLabsScribeSession: @unchecked Sendable {
         switch messageType {
         case "session_started":
             isScribeSessionStarted = true
-            CognifyDebugLog.write("📝 Scribe connected in \(Int(Date().timeIntervalSince(connectStartedAt) * 1000)) ms")
+            CognifyDebugLog.write("📝 Scribe connected in \(Int(Date().timeIntervalSince(connectStartedAt) * 1000)) ms (language \(languageCode ?? "detected"))")
             let queuedMessages = pendingOutgoingMessages
             pendingOutgoingMessages.removeAll()
             queuedMessages.forEach(sendTextMessage)

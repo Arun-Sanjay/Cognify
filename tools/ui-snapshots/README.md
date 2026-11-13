@@ -54,11 +54,25 @@ without touching each other's files.
 |---|---|---|
 | `Cases/FoundationCases.swift` | tokens, shared components, the screen-edge glow | `foundation-` |
 | `Cases/IslandCases.swift` | the notch island | `island-` |
-| `Cases/WindowCases.swift` | the full window's screens: its shell and sidebar, Today, Learn, Map, Practice, a subject's page, the conversation | `window-` |
+| `Cases/WindowCases.swift` | the full window's screens with sample data: its shell and sidebar, Today, Learn, Map, Practice (the whole page, 1180 pt tall), a subject's page, the conversation | `window-` |
 | `Cases/SurfaceCases.swift` | the pointer (flight, landing, colours, activity pill), the Quick Step Guide card, the lesson controls, the canvas palette, a material page, Settings' pieces | `surface-` |
+| `Cases/PracticeCases.swift` | the practice card in every mode (practice, placement, review; typed maths and choices; hints, the worked solution, the mastery change) at the island's width and the window's, the feedback panel, the Practice screen in each state (`practice-screen-*`) and review sessions (`practice-review-*`) | `practice-` |
+| `Cases/PlacementCases.swift` | track setup, the placement test and its result, drawn over the window at 1040 × 700 and the smallest 760 × 520 (`-tall` cases show the whole column) | `placement-` |
+| `Cases/LearnCases.swift` | Learn's start page (ready, Kannada with the Preview chips and the offer of more English, narrow, carry on, before placement, waiting), the offer of more English at each stage, the tutor session and its headers in every state, the summary (with and without the offer), the tutor's card in the window and the island, Today (new student, every hero state with the way back to the placement result, ready, caught up, busy, waiting, sample) and Progress | `learn-` |
+| `Cases/MapCases.swift` | the knowledge map: overview, pointing, Reduce Motion, a cluster, a selected skill (narrow and wide), search, list, the honest states, and the real `graph/build/graph.json` (read-only, through a small converter) at default, narrow and wide widths | `map-` |
+| `Cases/HabitsCases.swift` | the Today widget (small and medium, every state), the daily reminder's words, Settings' Reminders / Exam / Your data pieces | `habits-` |
+| `Cases/OnboardingCases.swift` | the welcome tour (Phase 8): welcome, permissions, the microphone test, talk-key practice, the sample lesson, the track, the placement offer | `onboarding-` |
 
 Each file has one function returning `[UISnapshotCase]`, and
-`UISnapshotRegistry.allCases()` in `UISnapshotRunner.swift` calls all four.
+`UISnapshotRegistry.allCases()` in `UISnapshotRunner.swift` calls each
+file's function. A new file needs its function added there.
+
+Screens and flows are drawn through their pure `…Content` views from
+`LearningSampleData`, with their Sample badge. Learning flows are drawn with
+`scrolls: false` (the column clipped as the scroll view shows it), and a
+typed answer's maths field (a WKWebView) with `drawsAnswerFieldAsStandIn`, a
+flat copy of the page's look; the field itself is checked in headless Chrome
+by `cd canvas-web && npm run check:mathfield`.
 A case is a name, a size in points and a view:
 
 ```swift

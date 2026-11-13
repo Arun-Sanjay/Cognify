@@ -53,6 +53,12 @@ compile_and_run MathAnswerFieldChecks \
   "$CHECKS_DIRECTORY/MathAnswerFieldChecks.swift" \
   "$REPOSITORY_ROOT/Cognify/MathAnswerFieldProtocol.swift"
 
+# How MathPromptView finds maths in a question (paragraphs, display and inline formulas, Markdown across formulas) and trims a formula's picture to its ink.
+compile_and_run MathPromptChecks \
+  "$CHECKS_DIRECTORY/MathPromptChecks.swift" \
+  "$REPOSITORY_ROOT/Cognify/MathPromptMarkup.swift" \
+  "$REPOSITORY_ROOT/Cognify/MathAnswerFieldProtocol.swift"
+
 # The learning protocol's mirrors read what the bridge writes (bridge/test/fixtures/learning/protocol-samples.json).
 compile_and_run LearningProtocolChecks \
   "$CHECKS_DIRECTORY/LearningProtocolChecks.swift" \
@@ -69,11 +75,28 @@ compile_and_run ElevenLabsDialogueChecks \
   "$REPOSITORY_ROOT/Cognify/ElevenLabsDialogueMessages.swift" \
   "$REPOSITORY_ROOT/Cognify/SpokenReplyTextFilter.swift"
 
+# The student's language for the voice: Scribe's language, the on-device locale and which voice speaks (Kannada on Text to Dialogue); English when unknown.
+compile_and_run VoiceLanguageChoiceChecks \
+  "$CHECKS_DIRECTORY/VoiceLanguageChoiceChecks.swift" \
+  "$REPOSITORY_ROOT/Cognify/ElevenLabsVoiceLanguage.swift" \
+  "$REPOSITORY_ROOT/Cognify/OnDeviceSpeechSupport.swift"
+
 # The widget and reminder snapshot moved forward in time, its file, cognify:// links, the reminder's words and week.
 compile_and_run HabitsChecks \
   "$CHECKS_DIRECTORY/HabitsChecks.swift" \
   "$REPOSITORY_ROOT/Cognify/WidgetSnapshot.swift" \
   "$REPOSITORY_ROOT/Cognify/ReminderDigest.swift"
+
+# The welcome tour: steps, launch gate and saved record, permission words, microphone results, talk-key practice, sample lesson, placement offer.
+compile_and_run OnboardingChecks \
+  "$CHECKS_DIRECTORY/OnboardingChecks.swift" \
+  "$REPOSITORY_ROOT/Cognify/OnboardingFlow.swift"
+
+# Learn, Today and the tutor's card: pure logic in SwiftUI files, so it's built from every app source (like the UI snapshots) by its own script; MD as for the snapshots.
+echo "== LearnScreenChecks"
+if ! "$CHECKS_DIRECTORY/run-learn-screen-checks.sh"; then
+  FAILED_CHECK_PROGRAMS="$FAILED_CHECK_PROGRAMS LearnScreenChecks"
+fi
 
 echo ""
 if [ -n "$FAILED_CHECK_PROGRAMS" ]; then

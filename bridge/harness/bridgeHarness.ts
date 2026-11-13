@@ -1983,9 +1983,10 @@ async function runLessonChecks(environment: NodeJS.ProcessEnv): Promise<void> {
 
 /**
  * Phase 5's audit with real Claude: a few scripted students through real
- * tutor sessions (each in its own throwaway folders; tutorAudit.ts deletes
- * its sessions' transcripts itself). Read the transcripts it writes: the
- * counts only catch leaks, false statements and wrong verdicts, not tone.
+ * tutor sessions (each in its own throwaway folders, with ephemeral Claude
+ * sessions, so no transcript reaches ~/.claude/projects; tutorAudit.ts
+ * checks). Read the transcripts it writes to its own folder: the counts only
+ * catch leaks, false statements and wrong verdicts, not tone.
  */
 async function runTutorAuditWithClaude(harnessRootDirectory: string): Promise<void> {
   console.log("Tutor sessions with scripted students (real Claude)");

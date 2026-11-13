@@ -12,6 +12,10 @@
 //  real pieces (SettingsReminderPreview, SettingsExamCountdownRow,
 //  SettingsDataResultRow, SettingsNoticeBanner).
 //
+//  Settings → Language (voice-language, Phase 7): the language list, the
+//  Preview line, the English stage in words and the tutor's suggestion are
+//  the real pieces; only the stage menu (an AppKit pop-up) is a stand-in.
+//
 
 import SwiftUI
 
@@ -21,6 +25,9 @@ func habitsSnapshotCases() -> [UISnapshotCase] {
         UISnapshotCase("habits-widget-medium", size: CGSize(width: 820, height: 690)) { HabitsMediumWidgetSheet() },
         UISnapshotCase("habits-reminder-digests", size: CGSize(width: 620, height: 560)) { HabitsReminderDigestSheet() },
         UISnapshotCase("habits-settings-sections", size: CGSize(width: 620, height: 1130)) { HabitsSettingsSheet() },
+        UISnapshotCase("habits-settings-language", size: CGSize(width: 620, height: 1180)) { HabitsSettingsLanguageSheet() },
+        UISnapshotCase("habits-settings-language-states", size: CGSize(width: 620, height: 1720)) { HabitsSettingsLanguageStatesSheet() },
+        UISnapshotCase("habits-settings-language-problems", size: CGSize(width: 620, height: 1180)) { HabitsSettingsLanguageProblemsSheet() },
     ]
 }
 
@@ -342,5 +349,172 @@ private struct HabitsSettingsSheet: View {
             Spacer()
             trailing()
         }
+    }
+}
+
+// MARK: - Settings → Language
+
+/// A grouped-form section's stand-in (as HabitsSettingsSheet draws them), for the Language sheets.
+private struct HabitsStandInSection<Rows: View>: View {
+    let title: String
+    var caption: String?
+    var footer: String?
+    @ViewBuilder let rows: () -> Rows
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let caption {
+                Text(caption)
+                    .font(CognifyDesign.Typography.meta)
+                    .foregroundStyle(CognifyDesign.Palette.tertiaryText)
+                    .padding(.leading, 10)
+            }
+            SettingsSectionHeader(title)
+                .padding(.leading, 10)
+            VStack(alignment: .leading, spacing: 12) {
+                rows()
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.05)))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(CognifyDesign.Palette.hairline, lineWidth: 1))
+            if let footer {
+                Text(footer)
+                    .font(.caption)
+                    .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                    .padding(.horizontal, 10)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+/// The stage menu's row: its label and the chosen stage, drawn as a stand-in (the pop-up is AppKit).
+private struct HabitsStandInMenuRow: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        HStack {
+            Text(title)
+                .font(CognifyDesign.Typography.body)
+                .foregroundStyle(CognifyDesign.Palette.primaryText)
+            Spacer()
+            HStack(spacing: 6) {
+                Text(value)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 9, weight: .semibold))
+            }
+            .font(CognifyDesign.Typography.body)
+            .foregroundStyle(CognifyDesign.Palette.secondaryText)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(CognifyDesign.Palette.surface2))
+            .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(CognifyDesign.Palette.strongHairline, style: StrokeStyle(lineWidth: 1, dash: [3, 2])))
+        }
+    }
+}
+
+/// The section's rows for one profile, as SettingsView lays them out.
+private struct HabitsLanguageRows: View {
+    let profile: LearnerLanguageProfile?
+    var suggestion: LearnEnglishStageSuggestion?
+    var isEnabled = true
+    var isSaving = false
+    var isBridgeReady = true
+    var lastResult: String?
+
+    var body: some View {
+        if let suggestion {
+            SettingsEnglishStageSuggestionBanner(suggestion: suggestion, isSaving: isSaving, answer: { _ in })
+        }
+        SettingsExplanationLanguageList(selectedLanguage: profile?.explanationLanguage, isEnabled: isEnabled && !isSaving, select: { _ in })
+        SettingsLanguagePreviewNote()
+        if let profile, SettingsLanguageWords.hasStages(profile.explanationLanguage) {
+            let stage = SettingsLanguageWords.shownStage(of: profile)
+            HabitsStandInMenuRow(title: "How much English", value: SettingsLanguageWords.title(of: stage, in: profile.explanationLanguage))
+            SettingsEnglishStageSummary(stage: stage, language: profile.explanationLanguage, movesTowardEnglish: profile.moveTowardEnglish)
+        }
+        if let statusText = SettingsLanguageWords.statusText(
+            isBridgeReady: isBridgeReady,
+            isBuilt: true,
+            hasProfile: profile != nil,
+            isSaving: isSaving,
+            lastResult: lastResult
+        ) {
+            Text(statusText)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+private func habitsLanguageProfile(_ language: ExplanationLanguage, stage: Int, movesTowardEnglish: Bool = true) -> LearnerLanguageProfile {
+    LearnerLanguageProfile(explanationLanguage: language, englishStage: stage, moveTowardEnglish: movesTowardEnglish, changedAt: "2026-11-13T03:30:00.000Z")
+}
+
+/// The Language section as most students see it: English (the default), then Kannada with the tutor's offer waiting.
+private struct HabitsSettingsLanguageSheet: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            SnapshotSectionTitle("Settings → Language: the real list, Preview line, stage words and suggestion; only the stage menu is a stand-in")
+            HabitsStandInSection(title: "Language", caption: "English, the default (no stages)", footer: SettingsLanguageWords.footer) {
+                HabitsLanguageRows(profile: LearningSampleData.languageProfileEnglish)
+            }
+            HabitsStandInSection(title: "Language", caption: "Kannada at stage 1, after a session that suggests stage 2; then saved", footer: SettingsLanguageWords.footer) {
+                HabitsLanguageRows(
+                    profile: habitsLanguageProfile(.kannada, stage: 1),
+                    suggestion: LearnEnglishStageSuggestion(stage: 2, language: .kannada),
+                    lastResult: SettingsLanguageWords.savedText
+                )
+            }
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .tint(CognifyDesign.Palette.accent)
+    }
+}
+
+/// The other states: a mix (two stages), Hindi at English with the move
+/// turned off, and a mix saved below its floor while a change is saving.
+private struct HabitsSettingsLanguageStatesSheet: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            SnapshotSectionTitle("Settings → Language, other states")
+            HabitsStandInSection(title: "Language", caption: "Kanglish: a mix is mostly English, so it has two steps") {
+                HabitsLanguageRows(profile: habitsLanguageProfile(.kannadaEnglish, stage: 2))
+            }
+            HabitsStandInSection(title: "Language", caption: "Hindi at stage 3 (English), Move toward English off (catch-up)") {
+                HabitsLanguageRows(profile: habitsLanguageProfile(.hindi, stage: 3, movesTowardEnglish: false))
+            }
+            HabitsStandInSection(title: "Language", caption: "Hinglish saved at stage 0: shown at 2, where a mix starts; saving after Yes, Next Time") {
+                HabitsLanguageRows(
+                    profile: habitsLanguageProfile(.hindiEnglish, stage: 0),
+                    suggestion: LearnEnglishStageSuggestion(stage: 3, language: .hindiEnglish),
+                    isSaving: true
+                )
+            }
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .tint(CognifyDesign.Palette.accent)
+    }
+}
+
+/// When it can't be used: a failed save, and before the bridge is ready.
+private struct HabitsSettingsLanguageProblemsSheet: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            SnapshotSectionTitle("Settings → Language, when it can't be used")
+            HabitsStandInSection(title: "Language", caption: "Saving failed (the bridge's words)") {
+                HabitsLanguageRows(profile: habitsLanguageProfile(.kannada, stage: 0), lastResult: "Cognify's tutor isn't answering. Try again in a moment.")
+            }
+            HabitsStandInSection(title: "Language", caption: "Before the bridge is ready") {
+                HabitsLanguageRows(profile: nil, isEnabled: false, isBridgeReady: false)
+            }
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .tint(CognifyDesign.Palette.accent)
     }
 }

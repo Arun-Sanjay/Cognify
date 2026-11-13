@@ -8,6 +8,7 @@ process.env.TZ = "Asia/Kolkata";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dailyActivity, localDayKey, startOfLocalWeek, streakSummary } from "../src/learning/learningActivity.js";
+import { todaySessionMinutes, todaySessionMinutesFor } from "../src/learning/todayCommands.js";
 import type { SessionRecord } from "../src/learner/learnerStore.js";
 import type { EvidenceRecord } from "../src/learner/learnerTypes.js";
 import { answerFor, enrolFixtureStudent, openCommandHarness, type CommandHarness } from "./fixtures/learning/commandHarness.js";
@@ -202,4 +203,25 @@ test("time on task is the union of sessions and answers, split at local midnight
   // A session that "ended" ten hours later (the app was left open) counts four hours at most.
   const leftOpen = dailyActivity([session("long", "2026-11-14T01:00:00.000Z", "2026-11-14T11:00:00.000Z")], [], now);
   assert.equal(Math.round(leftOpen.minutesByDay.get("2026-11-14")!), 240);
+});
+
+test("today_get plans the hero's session at the length the student uses, kept between 5 and 120 minutes", async () => {
+  assert.deepEqual([todaySessionMinutesFor(undefined), todaySessionMinutesFor(null), todaySessionMinutesFor(Number.NaN)], [todaySessionMinutes, todaySessionMinutes, todaySessionMinutes]);
+  assert.deepEqual([todaySessionMinutesFor(1), todaySessionMinutesFor(19.6), todaySessionMinutesFor(500)], [5, 20, 120]);
+  await withHarness(async (harness) => {
+    await enrolFixtureStudent(harness);
+    await placeWithQuadraticGap(harness);
+    // The power rule, mastered in placement, comes due for review three days later.
+    harness.advanceDays(5);
+    const byDefault = (await harness.run({ type: "today_get" })).today;
+    const thirty = (await harness.run({ type: "today_get", sessionMinutes: 30 })).today.hero;
+    const short = (await harness.run({ type: "today_get", sessionMinutes: 5 })).today.hero;
+    assert.equal(byDefault.hero.state, "ready");
+    assert.ok(byDefault.dueReviews.count > 0);
+    assert.deepEqual(byDefault.hero, thirty, "left out, the tutor's default length");
+    // Reviews get at most 30% of a session: none fit in 5 minutes (3 minutes each), one does in 30.
+    assert.ok(thirty.planPreview.some((item) => item.kind === "review"));
+    assert.ok(!short.planPreview.some((item) => item.kind === "review"));
+    assert.ok(short.estimatedMinutes! < thirty.estimatedMinutes!, `${short.estimatedMinutes} then ${thirty.estimatedMinutes}`);
+  });
 });

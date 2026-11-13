@@ -6,13 +6,16 @@
 //
 // Query: ?embedded=1 (the practice card draws its own "I don't know" and
 // feedback), ?debug=1 (log every message to the console), ?demo=1 (a sample
-// question, to look at the page in a browser).
+// question, to look at the page in a browser), ?promptOnly=1 (no answer
+// field: a question on its own, or one formula at a time for the app to
+// photograph; mathPromptPage.ts).
 
 import "mathlive/static.css";
 import "./mathfield.css";
 import { MathfieldElement } from "mathlive";
 import { makeHostPoster } from "./hostBridge.ts";
 import { MathFieldPage } from "./mathFieldPage.ts";
+import { MathPromptPage } from "./mathPromptPage.ts";
 import { MATH_FIELD_PROTOCOL_VERSION, parsePageOptions } from "./protocol.ts";
 
 declare global {
@@ -34,11 +37,22 @@ MathfieldElement.soundsDirectory = new URL("./mathlive/sounds", window.location.
 MathfieldElement.keypressSound = null;
 
 const options = parsePageOptions(window.location.search);
-const page = new MathFieldPage(document.getElementById("root")!, options, makeHostPoster({ logsMessages: options.logsMessages }));
-window.cognifyMathField = { protocolVersion: MATH_FIELD_PROTOCOL_VERSION, receive: (command) => page.receive(command) };
+const root = document.getElementById("root")!;
+const poster = makeHostPoster({ logsMessages: options.logsMessages });
 
-if (options.showsDemoPrompt) {
-  page.setPrompt("Simplify $\\dfrac{x^2-1}{x-1}$ for $x \\ne 1$.\n\nType **your answer**; the keyboard button has fractions, powers and roots.");
+if (options.isPromptOnly) {
+  // No field: nothing waits for <math-field>; start() loads the maths fonts first.
+  const page = new MathPromptPage(root, options, poster);
+  window.cognifyMathField = { protocolVersion: MATH_FIELD_PROTOCOL_VERSION, receive: (command) => page.receive(command) };
+  if (options.showsDemoPrompt) {
+    page.setPrompt("Which of these equals $\\dfrac{x^2-1}{x-1}$ when $x \\ne 1$?\n\n$$x + 1$$");
+  }
+  void page.start();
+} else {
+  const page = new MathFieldPage(root, options, poster);
+  window.cognifyMathField = { protocolVersion: MATH_FIELD_PROTOCOL_VERSION, receive: (command) => page.receive(command) };
+  if (options.showsDemoPrompt) {
+    page.setPrompt("Simplify $\\dfrac{x^2-1}{x-1}$ for $x \\ne 1$.\n\nType **your answer**; the keyboard button has fractions, powers and roots.");
+  }
+  void customElements.whenDefined("math-field").then(() => page.start());
 }
-
-void customElements.whenDefined("math-field").then(() => page.start());

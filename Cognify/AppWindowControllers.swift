@@ -16,11 +16,14 @@
 //  - Claude's drawings show in the window while it's on screen at all
 //    (it then brings the conversation up for them), else in the island.
 //  - Replies count as read only while the conversation itself is on
-//    screen, not while the window shows Today or a subject's page.
+//    screen, not while the window shows Today or a subject's page. Learn
+//    counts while it shows a running tutor session: the session is drawn
+//    over that chat's own conversation (LearnSessionView.swift).
 //
 
 import AppKit
 import Combine
+import Observation
 import SwiftUI
 
 /// Switches the activation policy as Cognify's windows open and close.
@@ -51,6 +54,9 @@ enum AppWindowPresence {
 
 @MainActor
 final class FullAppWindowController: NSObject, NSWindowDelegate {
+    /// The window's frame autosave name, which also tells it apart from Cognify's other windows.
+    static let windowFrameAutosaveName = "CognifyMainWindow"
+
     private let companionCoordinator: CompanionCoordinator
     private let onOpenSettings: () -> Void
     /// Where the window is (its sidebar's selection), remembered between launches.
@@ -61,6 +67,7 @@ final class FullAppWindowController: NSObject, NSWindowDelegate {
     /// Whether it currently counts as showing the conversation (for read state).
     private var isCountedAsShowingConversation = false
     private var destinationCancellable: AnyCancellable?
+    private var activeChatCancellable: AnyCancellable?
     /// Counted as open in AppWindowPresence, from show until close. Not
     /// `isVisible`: a minimized window isn't visible, and showing it again
     /// counted it twice, so the Dock icon stayed after it closed.
@@ -73,11 +80,47 @@ final class FullAppWindowController: NSObject, NSWindowDelegate {
         // `$destination` publishes before the change lands, so the new value
         // is read from the publisher, not from the model.
         destinationCancellable = fullWindowNavigation.$destination
-            .map { $0 == .conversation }
             .removeDuplicates()
-            .sink { [weak self] isShowingConversation in
-                self?.updateVisibility(isShowingConversation: isShowingConversation)
+            .sink { [weak self] destination in
+                self?.updateVisibility(destination: destination)
             }
+        // Learn shows the conversation only once the session's chat is the active one.
+        activeChatCancellable = companionCoordinator.$activeChatSessionID
+            .removeDuplicates()
+            .sink { [weak self] _ in
+                // Published before the change lands: look once it has.
+                Task { @MainActor in self?.updateVisibility() }
+            }
+        observeTutorSessionOnLearn()
+    }
+
+    /// Whether this destination shows the active chat's conversation: the
+    /// conversation itself, or Learn while the active chat's tutor session runs there.
+    private func showsActiveChatsConversation(_ destination: FullWindowDestination) -> Bool {
+        switch destination {
+        case .conversation:
+            return true
+        case .learn:
+            guard let tutor = companionCoordinator.learning.tutorSessionShownOnLearn else { return false }
+            return tutor.chatSessionId == companionCoordinator.activeChatSessionID
+        case .today, .map, .practice, .subject:
+            return false
+        }
+    }
+
+    /// LearningController is @Observable, not Combine: watch whether Learn has
+    /// a session to show with observation tracking, again after every change.
+    private func observeTutorSessionOnLearn() {
+        let learning = companionCoordinator.learning
+        withObservationTracking {
+            _ = learning.tutorSessionShownOnLearn != nil
+        } onChange: { [weak self] in
+            // Called just before the change lands: look once it has.
+            Task { @MainActor in
+                self?.updateVisibility()
+                self?.observeTutorSessionOnLearn()
+            }
+        }
     }
 
     /// - Parameter sourceFrame: where the window grows out of (the expanded
@@ -147,21 +190,21 @@ final class FullAppWindowController: NSObject, NSWindowDelegate {
         createdWindow.delegate = self
         createdWindow.setContentSize(NSSize(width: 1040, height: 700))
         createdWindow.center()
-        createdWindow.setFrameAutosaveName("CognifyMainWindow")
+        createdWindow.setFrameAutosaveName(Self.windowFrameAutosaveName)
         window = createdWindow
     }
 
     /// The window is on screen when it's not closed, minimized or fully
     /// covered; the conversation is on screen when the window is and shows it.
-    /// - Parameter isShowingConversation: the destination's, when it's changing (else read from the model).
-    private func updateVisibility(isShowingConversation: Bool? = nil) {
+    /// - Parameter destination: the new one, when it's changing (else read from the model).
+    private func updateVisibility(destination: FullWindowDestination? = nil) {
         let isVisible = window.map { $0.isVisible && $0.occlusionState.contains(.visible) && !$0.isMiniaturized } ?? false
         if isVisible != isCountedAsVisible {
             isCountedAsVisible = isVisible
             // Claude's drawings show here while the window is on screen, else in the island.
             companionCoordinator.fullWindowVisibilityDidChange(isVisible: isVisible)
         }
-        let isConversationOnScreen = isVisible && (isShowingConversation ?? fullWindowNavigation.isShowingConversation)
+        let isConversationOnScreen = isVisible && showsActiveChatsConversation(destination ?? fullWindowNavigation.destination)
         if isConversationOnScreen != isCountedAsShowingConversation {
             isCountedAsShowingConversation = isConversationOnScreen
             if isConversationOnScreen {

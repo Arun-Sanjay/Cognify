@@ -39,6 +39,12 @@
 //  and sends its tutor turns as turns of the chat (`runTutorTurn`), so voice,
 //  canvas and interruptions work as for a typed message.
 //
+//  Languages (Phase 7): Scribe is pinned to the student's explanation
+//  language at each press, and replies are spoken by that language's voice:
+//  the Kannada voice (ElevenLabsDialogueSpeechPlayer) for Kannada and
+//  Kanglish, the English one otherwise. With no language chosen it's all
+//  English, as before. See "The student's language".
+//
 
 import AppKit
 import ApplicationServices
@@ -308,8 +314,19 @@ final class CompanionCoordinator: ObservableObject {
     private let screenCaptureService = ScreenCaptureService()
     private let scribeTranscriber: ElevenLabsScribeTranscriber?
     private let batchTranscriber: ElevenLabsBatchTranscriber?
-    /// Nil when no ElevenLabs key/voice is configured; voice replies are then text-only.
-    private let speechPlayer: ElevenLabsStreamingSpeechPlayer?
+    /// The voice speaking replies now: `englishSpeechPlayer`, or
+    /// `kannadaSpeechPlayer` for a student who chose Kannada or Kanglish
+    /// (see "The student's language"). Only this one is ever speaking: the
+    /// switch is made between replies. Nil when no ElevenLabs key/voice is
+    /// configured; voice replies are then text-only.
+    private var speechPlayer: (any SpokenReplySpeechPlayer)?
+    /// Flash v2.5 on the multi-context socket: English, and Hindi and
+    /// Hinglish too (Flash speaks Hindi; voice-and-speech.md §6).
+    private let englishSpeechPlayer: ElevenLabsStreamingSpeechPlayer?
+    /// eleven_v4_turbo over Text to Dialogue, for Kannada and Kanglish (Flash
+    /// has no Kannada). Made the first time a reply needs it, because it runs
+    /// an audio engine of its own; kept after that, so switching back is free.
+    private var kannadaSpeechPlayer: ElevenLabsDialogueSpeechPlayer?
     /// The screen-edge glow. Its panels are made in start(), not here, so
     /// creating a coordinator draws nothing.
     private let edgeGlowOverlayController = EdgeGlowOverlayController()
@@ -326,6 +343,8 @@ final class CompanionCoordinator: ObservableObject {
     private var currentVoiceTurnIdentifier = UUID()
     /// Display name of the microphone the current recording uses, for error messages.
     private var currentRecordingMicrophoneName = "the microphone"
+    /// The language Scribe is pinned to for the current recording, chosen when the hold armed.
+    private var currentRecordingTranscriptionLanguageCode = VoiceLanguageChoice.english.transcriptionLanguageCode
     /// The turn whose text is streaming into streamingReplyText. The app
     /// names each turn itself (send_message's turnId), so events from a reply
     /// it has already moved on from (superseded by a new message, cancelled
@@ -468,13 +487,15 @@ final class CompanionCoordinator: ObservableObject {
         let localConfiguration = CognifyLocalConfiguration.shared
         let elevenLabsAPIKey = localConfiguration.elevenLabsAPIKey ?? ""
         let elevenLabsVoiceID = localConfiguration.elevenLabsVoiceID ?? ""
-        // Both transcribers are pinned to English: with noisy audio, Scribe's
+        // Both transcribers are pinned to the student's language at each press
+        // (English until they choose another): with noisy audio, Scribe's
         // automatic language detection drifted into other languages.
-        scribeTranscriber = elevenLabsAPIKey.isEmpty ? nil : ElevenLabsScribeTranscriber(elevenLabsAPIKey: elevenLabsAPIKey, languageCode: "en")
-        batchTranscriber = elevenLabsAPIKey.isEmpty ? nil : ElevenLabsBatchTranscriber(elevenLabsAPIKey: elevenLabsAPIKey, languageCode: "en")
-        speechPlayer = (elevenLabsAPIKey.isEmpty || elevenLabsVoiceID.isEmpty)
+        scribeTranscriber = elevenLabsAPIKey.isEmpty ? nil : ElevenLabsScribeTranscriber(elevenLabsAPIKey: elevenLabsAPIKey)
+        batchTranscriber = elevenLabsAPIKey.isEmpty ? nil : ElevenLabsBatchTranscriber(elevenLabsAPIKey: elevenLabsAPIKey)
+        englishSpeechPlayer = (elevenLabsAPIKey.isEmpty || elevenLabsVoiceID.isEmpty)
             ? nil
             : ElevenLabsStreamingSpeechPlayer(elevenLabsAPIKey: elevenLabsAPIKey, elevenLabsVoiceID: elevenLabsVoiceID)
+        speechPlayer = englishSpeechPlayer
         learning.connect(bridge: claudeBridgeClient)
         learning.tutorTurnRunner = { [weak self] tutorTurnAction in self?.runTutorTurn(tutorTurnAction) }
         learning.openTutorChat = { [weak self] tutorChat in await self?.openTutorChat(tutorChat) }
@@ -506,7 +527,7 @@ final class CompanionCoordinator: ObservableObject {
             case .releasedAfterOtherShortcut: break
             }
         }
-        bindSpeechPlayerCallbacks()
+        if let englishSpeechPlayer { bindCallbacks(of: englishSpeechPlayer) }
         startClaudeBridge()
         // Claude opened a drawing: the full window shows it if it's on screen, the island otherwise.
         canvasRevealCancellable = canvasSession.revealRequests
@@ -732,15 +753,19 @@ final class CompanionCoordinator: ObservableObject {
         let voiceTurnIdentifier = UUID()
         currentVoiceTurnIdentifier = voiceTurnIdentifier
         let transcriptionMode = voiceTranscriptionMode
-        CognifyDebugLog.write("⌨️ Push-to-talk armed; microphone: \(currentRecordingMicrophoneName); transcription: \(transcriptionMode.rawValue)")
+        let languageChoice = voiceLanguageChoice
+        currentRecordingTranscriptionLanguageCode = languageChoice.transcriptionLanguageCode
+        CognifyDebugLog.write("⌨️ Push-to-talk armed; microphone: \(currentRecordingMicrophoneName); transcription: \(transcriptionMode.rawValue); \(languageChoice.logDescription)")
 
-        // Open and warm the TTS socket while the user is still talking.
-        speechPlayer?.prepareForReply()
+        // Open and warm the voice for the student's language while they're
+        // still talking (the switch itself waits if a reply is still speaking).
+        chooseSpeechPlayerForStudentsLanguage(replacingReplyStillSpeaking: false)?.prepareForReply()
         liveTranscriptText = ""
 
         // Fast mode streams to realtime Scribe while the key is held.
         let realtimeScribeSession: ElevenLabsScribeSession? = transcriptionMode == .fast
             ? scribeTranscriber.startSession(
+                languageCode: languageChoice.transcriptionLanguageCode,
                 onTranscriptUpdate: { [weak self] transcriptText in
                     Task { @MainActor [weak self] in
                         guard let self, self.currentVoiceTurnIdentifier == voiceTurnIdentifier,
@@ -961,11 +986,12 @@ final class CompanionCoordinator: ObservableObject {
         guard let batchTranscriber else { return }
         let utteranceAudio = recordedUtteranceAudio.withLock { $0 }
         let voiceTurnIdentifier = currentVoiceTurnIdentifier
+        let transcriptionLanguageCode = currentRecordingTranscriptionLanguageCode
         let requestStartedAt = Date()
         batchTranscriptionTask = Task { [weak self] in
             do {
-                let transcriptText = try await batchTranscriber.transcribe(pcm16Audio: utteranceAudio)
-                CognifyDebugLog.write("📝 Batch Scribe (\(ElevenLabsBatchTranscriber.modelID)) transcript in \(Int(Date().timeIntervalSince(requestStartedAt) * 1000)) ms for \(String(format: "%.1f", Double(utteranceAudio.count) / 32_000)) s of audio: \"\(transcriptText.prefix(80))\"")
+                let transcriptText = try await batchTranscriber.transcribe(pcm16Audio: utteranceAudio, languageCode: transcriptionLanguageCode)
+                CognifyDebugLog.write("📝 Batch Scribe (\(ElevenLabsBatchTranscriber.modelID), \(transcriptionLanguageCode)) transcript in \(Int(Date().timeIntervalSince(requestStartedAt) * 1000)) ms for \(String(format: "%.1f", Double(utteranceAudio.count) / 32_000)) s of audio: \"\(transcriptText.prefix(80))\"")
                 self?.handleFinalTranscript(transcriptText, forVoiceTurn: voiceTurnIdentifier)
             } catch {
                 guard !Task.isCancelled else { return }
@@ -1458,7 +1484,7 @@ final class CompanionCoordinator: ObservableObject {
         upsertChatSummary(tutorChat)
         await openChat(sessionID: tutorChat.sessionId)
         guard activeChatSessionID == tutorChat.sessionId else { return }
-        runTutorTurn(.continueSession)
+        runTutorTurn(.startSession)
     }
 
     // MARK: - Lessons
@@ -1524,6 +1550,10 @@ final class CompanionCoordinator: ObservableObject {
 
         if waitsForPreviousReply {
             lessonSpeechWaitingForPreviousReply = [{ [weak self] in self?.beginLessonTurnSpeech() }]
+            // Nobody pressed a key, so nothing opened the unit's socket ahead:
+            // open it now, while the reply before it plays out (the Kannada
+            // voice needs a socket of its own per reply, 0.3–0.45 s to connect).
+            speechPlayer(for: voiceLanguageChoice.replyVoice)?.prepareForReply()
         } else {
             beginLessonTurnSpeech()
         }
@@ -1737,6 +1767,9 @@ final class CompanionCoordinator: ObservableObject {
 
     /// The active turn's reply starts being spoken (its sentences follow as they stream in).
     private func beginReplySpeech() {
+        // In the student's language's voice. The new reply replaces anything
+        // still playing, as beginReply does in one voice.
+        chooseSpeechPlayerForStudentsLanguage(replacingReplyStillSpeaking: true)
         spokenReplyTextFilter = SpokenReplyTextFilter()
         activeTurnSpeechReplyID = speechPlayer?.beginReply()
         // The talk key is held (an armed hold): this reply waits paused too, until the release decides.
@@ -1801,20 +1834,22 @@ final class CompanionCoordinator: ObservableObject {
         }
     }
 
-    private func bindSpeechPlayerCallbacks() {
-        speechPlayer?.onOutputLevel = { [weak self] outputLevel in
-            guard let self, self.activityState == .speaking else { return }
+    /// Once per player, when it's made. Only the current voice is ever
+    /// speaking, but a player that isn't current is ignored all the same.
+    private func bindCallbacks(of boundSpeechPlayer: any SpokenReplySpeechPlayer) {
+        boundSpeechPlayer.onOutputLevel = { [weak self, weak boundSpeechPlayer] outputLevel in
+            guard let self, boundSpeechPlayer === self.speechPlayer, self.activityState == .speaking else { return }
             self.speechOutputLevel = outputLevel
         }
-        speechPlayer?.onFirstAudioStartedPlaying = { [weak self] in
-            guard let self else { return }
+        boundSpeechPlayer.onFirstAudioStartedPlaying = { [weak self, weak boundSpeechPlayer] in
+            guard let self, boundSpeechPlayer === self.speechPlayer else { return }
             self.voiceTurnLatencyRecorder.recordFirstAudioPlaying()
             if self.activityState == .thinking {
                 self.activityState = .speaking
             }
         }
-        speechPlayer?.onReplyPlaybackFinished = { [weak self] finishedReplyID in
-            guard let self else { return }
+        boundSpeechPlayer.onReplyPlaybackFinished = { [weak self, weak boundSpeechPlayer] finishedReplyID in
+            guard let self, boundSpeechPlayer === self.speechPlayer else { return }
             // A lesson unit was heard to its end: the lesson moves on.
             if let lessonTurn = self.lessonTurnAwaitingPlayback, lessonTurn.speechReplyID == finishedReplyID {
                 self.lessonTurnAwaitingPlayback = nil
@@ -1828,6 +1863,74 @@ final class CompanionCoordinator: ObservableObject {
             // A lesson unit that waited for this reply's voice is spoken now.
             self.startLessonSpeechWaitingForPreviousReply()
         }
+    }
+
+    // MARK: The student's language (Phase 7)
+    //
+    // The explanation language the student picked (Settings → Language; the
+    // bridge's speech choice in `learning.speechChoice`) decides the language
+    // Scribe is pinned to and the voice that speaks: the Kannada voice for
+    // Kannada and Kanglish, the English one for everything else. English, a
+    // bridge that hasn't said yet, and anything unknown keep the pipeline
+    // exactly as it was (`VoiceLanguageChoice.english`).
+    //
+    // The voice is only ever switched between replies: as a reply's speech
+    // begins (it replaces whatever still plays, as one voice's beginReply
+    // does), and at push-to-talk arming when nothing is speaking. A reply
+    // paused by a hold that may yet be fn+S keeps its voice and resumes in it.
+
+    /// What the student's explanation language means for the voice right now.
+    var voiceLanguageChoice: VoiceLanguageChoice {
+        guard let speechChoice = learning.speechChoice else { return .english }
+        return VoiceLanguageChoice(
+            speechToTextLanguageCode: speechChoice.speechToText.languageCode,
+            onDeviceLocale: speechChoice.speechToText.onDeviceLocale,
+            textToSpeechTransport: speechChoice.textToSpeech.transport.rawValue,
+            textToSpeechLanguageCode: speechChoice.textToSpeech.languageCode
+        )
+    }
+
+    /// The player for `replyVoice`; the Kannada one is made here the first
+    /// time it's needed. Nil without an ElevenLabs key and voice (no voice at all).
+    private func speechPlayer(for replyVoice: SpokenReplyVoice) -> (any SpokenReplySpeechPlayer)? {
+        guard let englishSpeechPlayer else { return nil }
+        switch replyVoice {
+        case .multiContextFlash:
+            return englishSpeechPlayer
+        case .textToDialogue(let languageCode):
+            if let kannadaSpeechPlayer {
+                kannadaSpeechPlayer.languageCode = languageCode
+                return kannadaSpeechPlayer
+            }
+            // The same key and voice as the English player (cognify.local.json, read at launch).
+            let localConfiguration = CognifyLocalConfiguration.shared
+            let newKannadaSpeechPlayer = ElevenLabsDialogueSpeechPlayer(
+                elevenLabsAPIKey: localConfiguration.elevenLabsAPIKey ?? "",
+                elevenLabsVoiceID: localConfiguration.elevenLabsVoiceID ?? "",
+                languageCode: languageCode
+            )
+            bindCallbacks(of: newKannadaSpeechPlayer)
+            kannadaSpeechPlayer = newKannadaSpeechPlayer
+            CognifyDebugLog.write("🔈 Made the Text to Dialogue voice for Kannada (language \(languageCode ?? "from the text"))")
+            return newKannadaSpeechPlayer
+        }
+    }
+
+    /// Makes the student's language's voice the current one, if it isn't.
+    /// - Parameter replacingReplyStillSpeaking: true as a new reply begins
+    ///   (whatever still plays is cut off anyway); false at arming, where a
+    ///   reply still speaking keeps its voice and the next reply switches.
+    /// - Returns: the voice for the next reply, so its socket can be opened ahead.
+    @discardableResult
+    private func chooseSpeechPlayerForStudentsLanguage(replacingReplyStillSpeaking: Bool) -> (any SpokenReplySpeechPlayer)? {
+        let languageChoice = voiceLanguageChoice
+        let nextReplySpeechPlayer = speechPlayer(for: languageChoice.replyVoice)
+        guard nextReplySpeechPlayer !== speechPlayer else { return nextReplySpeechPlayer }
+        if speechPlayer?.isSpeaking == true, !replacingReplyStillSpeaking { return nextReplySpeechPlayer }
+        speechPlayer?.stopImmediately()
+        speechPlayer = nextReplySpeechPlayer
+        CognifyDebugLog.write("🔈 Voice switched for the student's language: \(languageChoice.logDescription)")
+        return nextReplySpeechPlayer
     }
 
     /// Restores the chat open last time (or the most recent, or a new one).

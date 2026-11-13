@@ -4,12 +4,17 @@
 //
 //  Learn: sessions with the tutor (plan §5, §6.4, §7; Phase 5). Three pages:
 //
-//  - Start: how long (10, 20 or 30 minutes) and, optionally, a subject, so
-//    the tutor teaches from its materials and lessons; today's plan; Start
-//    (or Carry on, for a session left unfinished today; the bridge resumes
-//    it). Before the placement test there's nothing to plan from, so it says
-//    what to do first (the same next step as Today's hero card), and a chat
-//    can be started in the meantime.
+//  - Start: how long (10, 20 or 30 minutes; Today's plan is planned at the
+//    same length), the language the tutor explains in (English, Kannada,
+//    Kanglish, Hindi, Hinglish; LearnLanguageChoice.swift) and, optionally,
+//    a subject, so the tutor teaches from its materials and lessons; today's
+//    plan; Start (or Carry on, for a session left unfinished today; the
+//    bridge resumes it). After a session the tutor may offer more English
+//    next time, which waits here for a yes or a not now. Before the
+//    placement test there's nothing to plan from, so it says what to do
+//    first (the same next step as Today's hero card), and a chat can be
+//    started in the meantime. After the student's data is erased, a
+//    session's chat is no longer shown as a session.
 //  - The session (LearnSessionView.swift): its header over the tutor chat's
 //    own conversation, with the practice card at the end.
 //  - The summary, when the session ends: what was practised, mastered, and
@@ -25,6 +30,8 @@ import SwiftUI
 struct LearnView: View {
     /// The student's learning state and the active chat's tutor session.
     let learning: LearningController
+    /// The session's conversation, composer and board are the coordinator's.
+    let companionCoordinator: CompanionCoordinator
     /// Starts a new chat and shows it (the window's own New Chat).
     let onStartChat: () -> Void
     /// The talk key as the composer names it ("fn", "Right Option").
@@ -40,48 +47,77 @@ struct LearnView: View {
 
     @ViewBuilder
     private var page: some View {
-        let companionCoordinator = LearnCoordinatorDirectory.coordinator(for: learning)
-        if let tutor = learning.tutor, tutor.status != .finished, let companionCoordinator {
+        if let tutor = learning.tutorSessionShownOnLearn {
             LearnSessionScreen(learning: learning, tutor: tutor, companionCoordinator: companionCoordinator)
-        } else if let summary = learning.tutorSummary, summary.tutorSessionId != dismissedSummarySessionID {
+        } else if let summary = learning.tutorSummary, summary.tutorSessionId != dismissedSummarySessionID, !learning.isKnownToHaveNoStudent {
             FullWindowScreenScroll {
                 LearnSessionSummaryContent(
                     summary: summary,
                     skillName: { learning.skill(withID: $0)?.name },
                     isSample: learning.isShowingSampleData,
+                    englishStageSuggestion: LearnEnglishStageSuggestion(learning: learning),
                     onBackToToday: { learning.requestWindowScreen(.today) },
                     onOpenChat: { learning.requestWindowScreen(.conversation) },
                     onStartAnother: {
                         dismissedSummarySessionID = summary.tutorSessionId
-                        learning.takeNextStep(.ready, projectID: LearnPreferences.chosenSubjectID, sessionMinutes: LearnPreferences.sessionMinutes)
+                        learning.startLearnSession(projectID: LearnPreferences.chosenSubjectID)
                     },
-                    onDone: { dismissedSummarySessionID = summary.tutorSessionId }
+                    onDone: { dismissedSummarySessionID = summary.tutorSessionId },
+                    onEnglishStageSuggestion: { learning.answerEnglishStageSuggestion(accepts: $0) }
                 )
             }
-        } else if let companionCoordinator {
+        } else {
             LearnStartPageReadingSubjects(
                 projectsSession: companionCoordinator.projectsSession,
                 learning: learning,
                 onStartChat: onStartChat,
                 pushToTalkKeyName: pushToTalkKeyName
             )
-        } else {
-            LearnStartPage(learning: learning, subjects: [], onStartChat: onStartChat, pushToTalkKeyName: pushToTalkKeyName)
         }
     }
 }
 
-/// The session length and subject last chosen (UserDefaults), so Start offers them again.
+extension LearningController {
+    /// The tutor session Learn shows: the active chat's, while it runs. None
+    /// once the bridge says there's no student (their data was erased: the
+    /// session's chat stays, but its tutor commands answer no-student).
+    /// The window counts Learn as showing the conversation while there is one
+    /// (AppWindowControllers), and keeps the session's board and guide on Learn.
+    var tutorSessionShownOnLearn: TutorStateView? {
+        guard let tutor, tutor.status != .finished, !isKnownToHaveNoStudent else { return nil }
+        return tutor
+    }
+
+    /// The bridge answered and has no student: never enrolled, or erased.
+    /// (nil `learner` means not known yet, which isn't the same.)
+    var isKnownToHaveNoStudent: Bool {
+        guard let learner else { return false }
+        return learner.student == nil
+    }
+
+    /// Starts a session at the length chosen on Learn (Today's plan is
+    /// planned at it too), in `language` or, without one, the language saved
+    /// for the student; in a subject when one is chosen; on a skill when the
+    /// Map's Learn this asked for one.
+    func startLearnSession(projectID: String? = nil, language: ExplanationLanguage? = nil, focusSkillID: String? = nil) {
+        Task {
+            await startTutorSession(
+                projectID: projectID,
+                sessionMinutes: preferredSessionMinutes,
+                language: language,
+                focusSkillID: focusSkillID
+            )
+        }
+    }
+}
+
+/// The subject last chosen (UserDefaults), so Start offers it again. The
+/// session's length is LearningController's `preferredSessionMinutes`
+/// (Today's plan is planned at it), and the explanation language is the
+/// bridge's, saved with the student (`learner_set_language`).
 enum LearnPreferences {
-    static let sessionMinutesKey = "learnSessionMinutes"
     static let subjectIDKey = "learnSessionSubjectID"
     static let sessionLengthChoices = [10, 20, 30]
-    static let defaultSessionMinutes = 20
-
-    static var sessionMinutes: Int {
-        let stored = UserDefaults.standard.integer(forKey: sessionMinutesKey)
-        return sessionLengthChoices.contains(stored) ? stored : defaultSessionMinutes
-    }
 
     static var chosenSubjectID: String? {
         let stored = UserDefaults.standard.string(forKey: subjectIDKey) ?? ""
@@ -108,9 +144,10 @@ private struct LearnStartPage: View {
     let onStartChat: () -> Void
     let pushToTalkKeyName: String
 
-    @AppStorage(LearnPreferences.sessionMinutesKey) private var sessionMinutes = LearnPreferences.defaultSessionMinutes
     @AppStorage(LearnPreferences.subjectIDKey) private var chosenSubjectID = ""
     @AppStorage(LearnUnfinishedSession.defaultsKey) private var unfinishedSessionStorage = ""
+    /// A language just chosen, shown at once while the bridge saves it.
+    @State private var languageBeingSaved: ExplanationLanguage?
 
     /// A subject that's gone (its folder moved away) is no choice.
     private var validChosenSubjectID: String? {
@@ -121,8 +158,8 @@ private struct LearnStartPage: View {
         let state = LearnStartState(
             learning: learning,
             subjects: subjects.map { LearnSubjectChoice(id: $0.projectId, name: $0.name) },
-            sessionMinutes: LearnPreferences.sessionLengthChoices.contains(sessionMinutes) ? sessionMinutes : LearnPreferences.defaultSessionMinutes,
             chosenSubjectID: validChosenSubjectID,
+            languageBeingSaved: languageBeingSaved,
             unfinishedSession: learning.isShowingSampleData ? nil : LearnUnfinishedSession.resumable(from: unfinishedSessionStorage, now: Date())
         )
         FullWindowScreenScroll {
@@ -134,11 +171,25 @@ private struct LearnStartPage: View {
         switch action {
         case .startSession:
             learning.dismissError()
-            learning.takeNextStep(.ready, projectID: validChosenSubjectID, sessionMinutes: sessionMinutes)
+            // The language on screen, even while its save is still on its way;
+            // none before the profile has loaded, so the bridge uses the saved one.
+            let language = languageBeingSaved ?? (learning.languageProfile == nil ? nil : learning.chosenExplanationLanguage)
+            learning.takeNextStep(.ready, projectID: validChosenSubjectID, language: language)
         case .chooseMinutes(let minutes):
-            sessionMinutes = minutes
+            // Saved by the controller, which plans Today's preview (shown here too) again at this length.
+            learning.preferredSessionMinutes = minutes
         case .chooseSubject(let subjectID):
             chosenSubjectID = subjectID ?? ""
+        case .chooseLanguage(let language):
+            guard language != (languageBeingSaved ?? learning.chosenExplanationLanguage) else { return }
+            learning.dismissError()
+            languageBeingSaved = language
+            Task {
+                await learning.setExplanationLanguage(language)
+                if languageBeingSaved == language { languageBeingSaved = nil }
+            }
+        case .answerEnglishStageSuggestion(let accepts):
+            learning.answerEnglishStageSuggestion(accepts: accepts)
         case .takeNextStep(let step):
             learning.dismissError()
             learning.takeNextStep(step)
@@ -162,6 +213,10 @@ enum LearnStartAction: Equatable {
     case chooseMinutes(Int)
     /// nil: no subject.
     case chooseSubject(String?)
+    /// The language the tutor explains in (saved for the student).
+    case chooseLanguage(ExplanationLanguage)
+    /// The tutor's offer to use more English: yes, or not now.
+    case answerEnglishStageSuggestion(accepts: Bool)
     case takeNextStep(TodayHeroState)
     case dismissError
 }
@@ -175,8 +230,12 @@ struct LearnStartState {
     var planPreview: [PlanPreviewItem] = []
     var plannedMinutes: Double?
     var subjects: [LearnSubjectChoice] = []
-    var sessionMinutes = LearnPreferences.defaultSessionMinutes
+    var sessionMinutes = 20
     var chosenSubjectID: String?
+    /// The language the tutor explains in.
+    var explanationLanguage: ExplanationLanguage = .english
+    /// The tutor offered to move a step toward English after a session.
+    var englishStageSuggestion: LearnEnglishStageSuggestion?
     var unfinishedSession: LearnUnfinishedSession?
     var isStartingSession = false
     /// The next step (route, placement) is on its way.
@@ -195,13 +254,14 @@ struct LearnStartState {
             subjects: [LearnSubjectChoice(id: "sample-maths-2", name: "Engineering Mathematics II"), LearnSubjectChoice(id: "sample-mechanics", name: "Engineering Mechanics")],
             sessionMinutes: 20,
             chosenSubjectID: "sample-maths-2",
+            explanationLanguage: .english,
             isSample: true
         )
     }
 }
 
 extension LearnStartState {
-    init(learning: LearningController, subjects: [LearnSubjectChoice], sessionMinutes: Int, chosenSubjectID: String?, unfinishedSession: LearnUnfinishedSession?) {
+    init(learning: LearningController, subjects: [LearnSubjectChoice], chosenSubjectID: String?, languageBeingSaved: ExplanationLanguage? = nil, unfinishedSession: LearnUnfinishedSession?) {
         let nextStep = learning.nextStep
         self.init(
             nextStep: nextStep,
@@ -212,12 +272,14 @@ extension LearnStartState {
             planPreview: learning.today?.hero.planPreview ?? [],
             plannedMinutes: learning.today?.hero.estimatedMinutes,
             subjects: subjects,
-            sessionMinutes: sessionMinutes,
+            sessionMinutes: learning.preferredSessionMinutes,
             chosenSubjectID: chosenSubjectID,
+            explanationLanguage: languageBeingSaved ?? learning.chosenExplanationLanguage,
+            englishStageSuggestion: LearnEnglishStageSuggestion(learning: learning),
             unfinishedSession: unfinishedSession,
             isStartingSession: learning.isStartingTutorSession,
             isTakingStep: nextStep.flatMap(LearningNextStepWords.activity).map(learning.isLoading) ?? false,
-            errorMessage: learning.errorMessage(for: [.tutor, .placement, .enrolment]),
+            errorMessage: learning.errorMessage(for: [.tutor, .placement, .enrolment, .language]),
             graphMessage: learning.graphStatus?.message,
             placementProgress: learning.placementProgress,
             isSample: learning.isShowingSampleData
@@ -246,6 +308,11 @@ struct LearnScreenContent: View {
             )
             switch state.nextStep {
             case .ready?, .allCaughtUp?:
+                if let englishStageSuggestion = state.englishStageSuggestion {
+                    LearnEnglishStageSuggestionCard(suggestion: englishStageSuggestion, isSample: state.isSample) { accepts in
+                        onAction(.answerEnglishStageSuggestion(accepts: accepts))
+                    }
+                }
                 startCard
             case let step? where state.availability == .available:
                 beforeFirstSessionCard(step)
@@ -280,6 +347,7 @@ struct LearnScreenContent: View {
                 }
                 if !resumes {
                     lengthChooser
+                    languageChooser
                     subjectChooser
                 }
                 if !state.planPreview.isEmpty && !resumes {
@@ -304,6 +372,34 @@ struct LearnScreenContent: View {
                     .accessibilityLabel("\(minutes) minutes")
                 }
             }
+        }
+    }
+
+    /// Plan §8 item 9: explanations in English, Kannada or Hindi (or a mix),
+    /// with the maths terms kept in English. The Indian languages are marked
+    /// Preview until a native speaker has checked their maths words.
+    private var languageChooser: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Explained in")
+                .font(CognifyDesign.Typography.meta.weight(.semibold))
+                .foregroundStyle(Palette.secondaryText)
+            LearnChipFlowLayout(spacing: 6) {
+                ForEach(LearnLanguageWords.choices, id: \.self) { language in
+                    LearnChoiceChip(
+                        title: LearnLanguageWords.title(language),
+                        badge: LearnLanguageWords.isPreview(language) ? "Preview" : nil,
+                        isSelected: state.explanationLanguage == language
+                    ) {
+                        onAction(.chooseLanguage(language))
+                    }
+                    .accessibilityLabel(LearnLanguageWords.spokenTitle(language))
+                    .help(LearnLanguageWords.help(language))
+                }
+            }
+            Text(LearnLanguageWords.caption(for: state.explanationLanguage))
+                .font(CognifyDesign.Typography.meta)
+                .foregroundStyle(Palette.tertiaryText)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -369,7 +465,7 @@ struct LearnScreenContent: View {
             }
             .buttonStyle(CognifyProminentCapsuleButtonStyle())
             .disabled(state.isStartingSession || !state.tutorSessionsAvailable)
-            .accessibilityHint(resumes ? "Picks up today's session where you stopped" : "Plans a \(state.sessionMinutes)-minute session and opens it here")
+            .accessibilityHint(resumes ? "Picks up today's session where you stopped" : "Plans a \(state.sessionMinutes)-minute session in \(LearnLanguageWords.title(state.explanationLanguage)) and opens it here")
             statusLine
         }
     }
@@ -492,10 +588,12 @@ struct LearnScreenContent: View {
 
 // MARK: - Pieces
 
-/// A choice among a few: a capsule, Violet with ink words when chosen.
+/// A choice among a few: a capsule, Violet with ink words when chosen. A
+/// badge ("Preview") rides at the end in small capitals.
 struct LearnChoiceChip: View {
     let title: String
     var systemImageName: String?
+    var badge: String?
     let isSelected: Bool
     let action: () -> Void
 
@@ -510,6 +608,14 @@ struct LearnChoiceChip: View {
                 }
                 Text(title)
                     .lineLimit(1)
+                if let badge {
+                    Text(badge.uppercased())
+                        .font(.system(size: 8.5, weight: .bold))
+                        .tracking(0.5)
+                        .foregroundStyle(isSelected ? CognifyDesign.Palette.textOnAccent.opacity(0.85) : CognifyDesign.Palette.tertiaryText)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
             }
             .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(isSelected ? CognifyDesign.Palette.textOnAccent : CognifyDesign.Palette.primaryText)

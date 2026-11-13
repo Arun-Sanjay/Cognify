@@ -19,6 +19,14 @@
 //   the reply's end → `finishTurn`: Claude's [[hint:n]] and the sentences the
 //     guard held go back to the engine for the next brief.
 //
+// The explanation language (plan rule 22; tutorLanguage.ts): each brief's
+// language section comes from the student's profile (learner_set_language)
+// and the terms of the step, glossed once per session; the reply's glosses,
+// the student's own use of the English terms and their right answers go in
+// the per-student ledger. A word answer is guarded in every language the
+// glossary gives it. When a session ends, the next English stage may be
+// offered (tutor_session_finished.englishStageSuggestion), never applied.
+//
 // main.ts decides what a turn is (send_message, or a tutor command with the
 // same turn fields) and runs the reply; nothing here talks to Claude.
 //
@@ -28,6 +36,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isFileNotFoundError, writeJsonFileAtomically } from "../chatStore.js";
+import { forbiddenAnswerForms } from "../languages/glossaryTerms.js";
+import type { EnglishStage, GlossaryTerm } from "../languages/languageTypes.js";
 import { creditStrongPrerequisites, rateReviewCard, reviewQueue } from "../reviews/reviewCards.js";
 import { reviewRatingFor } from "../reviews/reviewRating.js";
 import type { CompiledItem } from "../graph/compileGraph.js";
@@ -61,13 +71,27 @@ import {
   type TutorSessionSummaryView,
   type TutorStateView,
 } from "./learningProtocol.js";
+import { readLanguageProfile, readTermExposure } from "./languageProfileStore.js";
+import { syncStudentReviewCards } from "./learnerViews.js";
 import type { LearningGraph, LearningRuntime } from "./learningRuntime.js";
+import {
+  englishStageSuggestionFor,
+  planTurnLanguage,
+  recordReplyGlosses,
+  recordStudentTurn,
+  sessionLanguageProfile,
+  termsInPlayForTurn,
+  termsOfProblem,
+  type TutorGlossary,
+} from "./tutorLanguage.js";
 import { answerTextForBrief, tutorPracticeItemFor } from "./tutorPracticeItems.js";
 import { practiceCardFor, tutorSessionSummaryViewOf, tutorStateViewOf, type TutorViewContext } from "./tutorStateView.js";
 
 export const tutorSessionFileName = "tutor-session.json";
 export const tutorSessionIndexFileName = "tutor-sessions.json";
 export const defaultTutorSessionMinutes = 30;
+/** What a session's first turn shows as the student's message (the app's tutor_continue opens every session). */
+export const tutorFirstTurnDisplayText = "Let's start.";
 /** How much of a prepared explanation the next brief quotes (what they just heard). */
 const preparedTeachUnitQuoteCharacters = 600;
 
@@ -113,6 +137,8 @@ export type TutorTurnPlan = {
   tutor: TutorStateView;
   /** submit_answer and tutor_dont_know: the grade. */
   feedback: AnswerFeedback | null;
+  /** This turn started the session: its message is shown as `tutorFirstTurnDisplayText`. */
+  isFirstTurn: boolean;
 };
 
 /** What Claude's reply said, for the engine (rule 7's [[hint:n]] check, rule 8's held sentences). */
@@ -122,6 +148,8 @@ export type TutorReplyReport = {
   heldSentenceCount: number;
   /** Items whose card the reply put up with [[practice:id]]. */
   shownCardItemIds: readonly string[];
+  /** What the reply showed and said (held sentences aren't in it): the glosses it gave count. */
+  replyText?: string;
 };
 
 type PreparedTeachUnitHeard = { skillName: string; title: string; spokenText: string };
@@ -139,6 +167,10 @@ export type TutorSessionFile = {
   skillNamesById: Record<string, string>;
   /** A prepared explanation played instead of a reply; the next brief says so, once. */
   preparedTeachUnitHeard: PreparedTeachUnitHeard | null;
+  /** Skills with a "language" diagnosis this session (rule 6): their briefs drop one English stage. */
+  languageDiagnosedSkillIds: string[];
+  /** Each graded answer's diagnosis, in order (null when it was right): the next-stage offer reads them. */
+  itemDiagnoses: (string | null)[];
 };
 
 type TutorSessionIndexFile = {
@@ -154,6 +186,8 @@ export type PreparedTutorSession = {
   /** The chat's name: "Maths session · Solve a quadratic by factorising". */
   chatTitle: string;
   skillNamesById: Record<string, string>;
+  /** The skill the student asked for (focusSkillId) when the plan starts on it. */
+  focusSkillId: string | null;
 };
 
 export type TutorSessionsOptions = {
@@ -167,14 +201,20 @@ export type TutorSessionsOptions = {
   now?: () => Date;
   /** Tests and the offline audit only: the clock moves this much at each turn (scripted students answer in milliseconds). */
   simulatedMillisecondsPerTurn?: number;
+  /** The maths glossary (languages/glossary.ts), loaded once; null or left out: no terms to gloss, word answers in English only. */
+  glossary?: () => TutorGlossary | null;
   log?: (line: string) => void;
 };
+
+/** This turn's language, kept until its reply ends (the glosses the reply gave go in the ledger). */
+type ReplyLanguage = { turnId: string; studentId: string; tutorSessionId: string; language: ExplanationLanguage; terms: GlossaryTerm[] };
 
 export class TutorSessions {
   private readonly cachedFiles = new Map<string, TutorSessionFile>();
   private readonly chatQueues = new Map<string, Promise<unknown>>();
   private practiceItemsCache: { graph: LearningGraph; itemsBySkillId: Map<string, TutorPracticeItem[]> } | null = null;
   private simulatedClockOffsetMilliseconds = 0;
+  private readonly replyLanguageByChat = new Map<string, ReplyLanguage>();
 
   constructor(private readonly options: TutorSessionsOptions) {}
 
@@ -185,6 +225,15 @@ export class TutorSessions {
 
   private log(line: string): void {
     (this.options.log ?? ((text) => console.error(text)))(line);
+  }
+
+  private glossary(): TutorGlossary | null {
+    try {
+      return this.options.glossary?.() ?? null;
+    } catch (error) {
+      this.log(`[tutor] the glossary isn't available: ${String(error)}`);
+      return null;
+    }
   }
 
   // MARK: Reading
@@ -214,8 +263,13 @@ export class TutorSessions {
 
   // MARK: Starting
 
-  /** Today's unfinished session of the local student, if there is one (start_tutor_session picks it up). */
-  async findResumableSession(): Promise<{ chatSessionId: string } | null> {
+  /**
+   * Today's unfinished session of the local student, if there is one
+   * (start_tutor_session picks it up). With `focusSkillId` (the Map's "Learn
+   * this"), only a session that teaches that skill counts: asking for
+   * another skill starts a new session.
+   */
+  async findResumableSession(options: { focusSkillId?: string | null } = {}): Promise<{ chatSessionId: string } | null> {
     const student = this.options.runtime().localStudent();
     if (!student) return null;
     const today = localDateString(this.now());
@@ -225,22 +279,37 @@ export class TutorSessions {
       .sort((first, second) => second.startedAt.localeCompare(first.startedAt));
     for (const candidate of candidates) {
       const file = await this.readFile(candidate.chatSessionId).catch(() => null);
-      if (file && file.state.status !== "finished" && file.state.sessionId === candidate.tutorSessionId) return { chatSessionId: candidate.chatSessionId };
+      if (!file || file.state.status === "finished" || file.state.sessionId !== candidate.tutorSessionId) continue;
+      const focusSkillId = options.focusSkillId;
+      if (focusSkillId && !file.state.plan.segments.some((segment) => segment.kind === "new-skill" && segment.skillId === focusSkillId)) continue;
+      return { chatSessionId: candidate.chatSessionId };
     }
     return null;
   }
 
   /**
    * Plans a new session for the local student (it isn't saved anywhere
-   * yet). Errors: no-student, graph-missing, graph-not-ready, no-items.
+   * yet). `language` left out: the student's saved profile. `focusSkillId`:
+   * the session starts on that skill (the Map's "Learn this"). Errors:
+   * no-student, graph-missing, graph-not-ready, no-items, not-found (a focus
+   * skill the map doesn't have).
    */
-  prepareNewSession(input: { sessionMinutes?: number | null; language?: ExplanationLanguage | null }): PreparedTutorSession {
+  prepareNewSession(input: { sessionMinutes?: number | null; language?: ExplanationLanguage | null; focusSkillId?: string | null }): PreparedTutorSession {
     const runtime = this.options.runtime();
     const student = runtime.requireStudent();
     const graph = runtime.requireGraph();
     const model = runtime.requireModel();
     const now = this.now();
     const sessionMinutes = clampSessionMinutes(input.sessionMinutes);
+    const focusSkillId = input.focusSkillId?.trim() || null;
+    if (focusSkillId) {
+      if (!graph.skill(focusSkillId)) throw new LearningCommandError("not-found", "That skill isn't in the maths map any more.");
+      if (this.practiceItemsFor(graph, focusSkillId).length === 0) {
+        throw new LearningCommandError("no-items", "There's nothing to practise on that skill yet, so a session can't start on it.");
+      }
+    }
+    // A skill mastered since the last look gets its review card first, so the plan sees the same queue Today shows.
+    this.syncReviewCards(runtime, student.studentId);
     // The same inputs as Today's "Start today's session" preview (todayCommands.ts), so the session is the plan they saw.
     const previous = this.previousSessionMemory(runtime, student.studentId);
     const dueReviews = reviewQueue({ model, studentId: student.studentId, now, isReviewable: (skillId) => this.practiceItemsFor(graph, skillId).length > 0 }).due.map(
@@ -256,6 +325,7 @@ export class TutorSessions {
       deferredSkillIds: previous.deferredSkillIds,
       hasPracticeItems: (skillId) => this.practiceItemsFor(graph, skillId).length > 0,
       ...(previous.resumeSkillId ? { resumeSkillId: previous.resumeSkillId } : {}),
+      ...(focusSkillId ? { focusSkillId } : {}),
     });
     if (plan.segments.length === 0) {
       throw new LearningCommandError("no-items", "There's nothing ready to practise yet. Once the maths map has questions for your route, a session can start.");
@@ -269,7 +339,16 @@ export class TutorSessions {
     const firstNewSkill = plan.segments.find((segment) => segment.kind === "new-skill");
     // A folder name too (chatStore.makeSafeFolderName turns ":" into a space), so a middle dot, not a colon.
     const chatTitle = firstNewSkill ? `Maths session · ${skillNamesById[firstNewSkill.skillId]}` : "Maths session";
-    return { studentId: student.studentId, plan, language: input.language ?? "english", chatTitle, skillNamesById };
+    // Left out, the language the student chose in Settings (English until they choose).
+    const language = input.language ?? readLanguageProfile(runtime, student.studentId).explanationLanguage;
+    return {
+      studentId: student.studentId,
+      plan,
+      language,
+      chatTitle,
+      skillNamesById,
+      focusSkillId: focusSkillId && firstNewSkill?.skillId === focusSkillId ? focusSkillId : null,
+    };
   }
 
   /** Puts a prepared session in its new chat: the learner-store session, the state file and the index. */
@@ -295,10 +374,14 @@ export class TutorSessions {
         presentedItemsById: {},
         skillNamesById: { ...prepared.skillNamesById },
         preparedTeachUnitHeard: null,
+        languageDiagnosedSkillIds: [],
+        itemDiagnoses: [],
       };
       await this.writeFile(file);
       await this.addToIndex({ tutorSessionId: learnerSession.sessionId, chatSessionId, studentId: prepared.studentId, startedAt: now.toISOString() });
-      this.log(`[tutor] ${chatSessionId.slice(0, 8)}: planned ${prepared.plan.segments.map((segment) => segment.kind).join(", ")} (about ${prepared.plan.estimatedMinutes} min)`);
+      this.log(
+        `[tutor] ${chatSessionId.slice(0, 8)}: planned ${prepared.plan.segments.map((segment) => segment.kind).join(", ")} (about ${prepared.plan.estimatedMinutes} min, ${prepared.language})${prepared.focusSkillId ? `, starting on ${prepared.focusSkillId} as asked` : ""}`,
+      );
       const view = tutorStateViewOf(state, viewContextOf(file));
       this.options.emitEvent({ type: "event", event: "tutor_state", sessionId: chatSessionId, tutor: view });
       return view;
@@ -315,7 +398,7 @@ export class TutorSessions {
    * finished session), not-found (the problem left the maths map),
    * no-student, graph-missing.
    */
-  beginTurn(chatSessionId: string, action: TutorTurnAction, turnId: string): Promise<TutorTurnPlan> {
+  beginTurn(chatSessionId: string, action: TutorTurnAction, turnId: string, turnContext: { inputMode?: "voice" | "typed" } = {}): Promise<TutorTurnPlan> {
     return this.runInChat(chatSessionId, async () => {
       if (this.options.simulatedMillisecondsPerTurn) this.simulatedClockOffsetMilliseconds += this.options.simulatedMillisecondsPerTurn;
       const file = await this.requireFile(chatSessionId);
@@ -338,6 +421,11 @@ export class TutorSessions {
       const events: TutorEvent[] = [];
       let graded: { item: CompiledItem; answer: LearnerAnswer; grade: GradedAnswer } | null = null;
       const turnBefore = currentTutorTurn(file.state);
+      const segmentIndexBefore = file.state.segmentIndex;
+      const isFirstTurn = file.state.status === "not-started";
+      const glossary = this.glossary();
+      // The terms the student was looking at when they acted (their message's English uses count for these).
+      const termsBefore = this.safely(() => termsInPlayForTurn(turnBefore, graph, glossary), []);
 
       if (file.state.status === "not-started") {
         if (action.kind === "answer" || action.kind === "dont-know") throw new LearningCommandError("conflict", "The session hasn't started yet.");
@@ -405,10 +493,33 @@ export class TutorSessions {
         state = advanced.state;
         effects.push(...advanced.effects);
       }
+      // The session's time is up and a new part just began: go to the closing problem and recall instead (the engine's
+      // end-session), so a 10-minute session ends near 10 minutes. Mid-problem it waits for the next boundary.
+      if (sessionTimeIsUp(state, segmentIndexBefore, Date.parse(at))) {
+        const advanced = advanceTutorSession(state, { type: "end-session", at }, context);
+        state = advanced.state;
+        effects.push(...advanced.effects);
+        extraBriefLines.push("Today's time is nearly up, so this is the last problem, then quick recall. Say so in a few words.");
+        this.log(`[tutor] ${chatSessionId.slice(0, 8)}: the session's ${state.plan.sessionMinutes} minutes are up; on to the closing problem`);
+      }
       file.state = state;
       this.rememberNames(file);
       // A review segment's first answer is a real review: its card is rated (the same rule as review_submit).
       const creditedSkillIds = graded ? this.rateReviewAnswer(runtime, file, recorded, graded.grade.verdict) : [];
+      // A skill mastered by this answer gets its review card now; a failed review's card lapses.
+      if (recorded.length > 0) this.syncReviewCards(runtime, file.state.studentId);
+      if (graded?.grade.evidence) this.rememberDiagnosis(file, state, turnBefore);
+      const correctItem = graded && graded.grade.verdict === "correct" ? turnBefore.item?.item : undefined;
+      this.safely(
+        () =>
+          recordStudentTurn(runtime, file.state.studentId, {
+            messageText: action.kind === "message" ? action.text : null,
+            termsBefore,
+            correctAnswerTerms: correctItem ? termsOfProblem(correctItem, graph, glossary) : [],
+            at,
+          }),
+        undefined,
+      );
 
       let preparedTeachUnit: PreparedTeachUnit | null = null;
       const movedOn = events.some((event) => event.type === "start" || event.type === "continue");
@@ -442,13 +553,15 @@ export class TutorSessions {
       // The brief for this turn (null once a finished session has had its closing turn).
       const turn = currentTutorTurn(state);
       let brief: string | null = null;
+      this.replyLanguageByChat.delete(chatSessionId);
       if (!wasFinished) {
         if (file.preparedTeachUnitHeard) {
           const heard = file.preparedTeachUnitHeard;
           extraBriefLines.push(`Last turn the app played a prepared explanation of ${heard.skillName} (“${heard.title}”). They heard: “${heard.spokenText}” Build on it; don't repeat it.`);
           file.preparedTeachUnitHeard = null;
         }
-        brief = withExtraLines(composeTurnBrief(turn, { misconception }), extraBriefLines);
+        const languageSection = this.languageSectionFor(runtime, graph, file, turn, turnId, glossary, turnContext.inputMode);
+        brief = withExtraLines(composeTurnBrief(turn, { misconception, ...(languageSection ? { languageSection } : {}) }), extraBriefLines);
       }
       if (preparedTeachUnit) {
         file.preparedTeachUnitHeard = {
@@ -481,19 +594,18 @@ export class TutorSessions {
         const changedSkillIds = [...new Set([...recorded.flatMap((result) => [result.evidence.skillId, ...result.changedSkills.map((row) => row.skillId)]), ...creditedSkillIds])];
         this.options.emitEvent({ type: "event", event: "learner_updated", reason: "tutor", changedSkillIds });
       }
-      if (state.status === "finished" && !wasFinished) {
-        this.options.emitEvent({ type: "event", event: "tutor_session_finished", sessionId: chatSessionId, summary: tutorSessionSummaryViewOf(state, viewContext) });
-      }
+      if (state.status === "finished" && !wasFinished) this.emitSessionFinished(runtime, file);
 
       const openItem = turn.item;
       return {
         chatSessionId,
         brief,
-        guardPolicy: preparedTeachUnit ? null : answerGuardPolicyForTurn(turn),
+        guardPolicy: preparedTeachUnit ? null : answerGuardPolicyForTurn(turn, glossary ? { answerForms: (words) => forbiddenAnswerForms(words, glossary) } : {}),
         expectedCard: { cardToShowItemId: state.cardToShowItemId, openItemId: openItem ? openItem.item.itemId : null },
         preparedTeachUnit,
         tutor: view,
         feedback,
+        isFirstTurn,
       };
     });
   }
@@ -508,6 +620,7 @@ export class TutorSessions {
     return this.runInChat(chatSessionId, async () => {
       const file = await this.readFile(chatSessionId);
       if (!file) return null;
+      this.recordGlossesOfReply(chatSessionId, report);
       const expectedItemId = file.state.cardToShowItemId;
       if (file.state.status === "running") {
         const at = this.now().toISOString();
@@ -546,12 +659,109 @@ export class TutorSessions {
         await this.writeFile(file);
         const viewContext = viewContextOf(file);
         this.options.emitEvent({ type: "event", event: "tutor_state", sessionId: chatSessionId, tutor: tutorStateViewOf(file.state, viewContext) });
-        this.options.emitEvent({ type: "event", event: "tutor_session_finished", sessionId: chatSessionId, summary: tutorSessionSummaryViewOf(file.state, viewContext) });
+        this.emitSessionFinished(runtime, file);
         this.options.emitEvent({ type: "event", event: "learner_updated", reason: "tutor", changedSkillIds: [] });
       }
       const viewContext = viewContextOf(file);
       return { tutor: tutorStateViewOf(file.state, viewContext), summary: tutorSessionSummaryViewOf(file.state, viewContext) };
     });
+  }
+
+  // MARK: Language, reviews and the finished event
+
+  /**
+   * This turn's language section (tutorLanguage.ts): the profile the session
+   * explains in, the step's terms and what the student has seen of them. It
+   * remembers the terms until the reply ends, for the glosses it gives. Null
+   * (the engine's one-line description) if the language data can't be read.
+   */
+  private languageSectionFor(
+    runtime: LearningRuntime,
+    graph: LearningGraph,
+    file: TutorSessionFile,
+    turn: TutorTurn,
+    turnId: string,
+    glossary: TutorGlossary | null,
+    inputMode: "voice" | "typed" | undefined,
+  ): string | null {
+    return this.safely<string | null>(() => {
+      const studentId = file.state.studentId;
+      const terms = termsInPlayForTurn(turn, graph, glossary);
+      const skillId = turn.frame?.skillId;
+      const plan = planTurnLanguage({
+        profile: sessionLanguageProfile(runtime, studentId, file.state.language),
+        terms,
+        ledger: readTermExposure(runtime, studentId),
+        sessionId: file.state.sessionId,
+        ...(inputMode ? { inputMode } : {}),
+        turn,
+        languageDiagnosisThisTopic: skillId !== undefined && file.languageDiagnosedSkillIds.includes(skillId),
+      });
+      if (terms.length > 0) this.replyLanguageByChat.set(file.chatSessionId, { turnId, studentId, tutorSessionId: file.state.sessionId, language: file.state.language, terms });
+      return plan.text;
+    }, null);
+  }
+
+  /** The glosses Claude's reply gave (the English and its Kannada or Hindi side by side) count for this session. */
+  private recordGlossesOfReply(chatSessionId: string, report: TutorReplyReport): void {
+    const pending = this.replyLanguageByChat.get(chatSessionId);
+    if (!pending || pending.turnId !== report.turnId) return;
+    this.replyLanguageByChat.delete(chatSessionId);
+    const replyText = report.replyText ?? "";
+    if (replyText.trim().length === 0) return;
+    const glossed = this.safely(
+      () =>
+        recordReplyGlosses(this.options.runtime(), pending.studentId, {
+          replyText,
+          terms: pending.terms,
+          language: pending.language,
+          sessionId: pending.tutorSessionId,
+          at: this.now().toISOString(),
+        }),
+      [],
+    );
+    if (glossed.length > 0) this.log(`[tutor] ${chatSessionId.slice(0, 8)}: the reply glossed ${glossed.join(", ")}`);
+  }
+
+  /** A graded answer's diagnosis (null when right); a "language" one marks its skill for the rest of the session. */
+  private rememberDiagnosis(file: TutorSessionFile, state: TutorSessionState, turnBefore: TutorTurn): void {
+    const answer = state.lastExchange?.answer;
+    if (!answer) return;
+    const diagnosis = state.lastExchange?.diagnosis;
+    file.itemDiagnoses.push(answer.outcome === "correct" ? null : (diagnosis?.errorClass ?? "undiagnosed"));
+    const skillId = turnBefore.frame?.skillId ?? turnBefore.item?.item.skillId;
+    if (diagnosis?.errorClass === "language" && skillId && !file.languageDiagnosedSkillIds.includes(skillId)) file.languageDiagnosedSkillIds.push(skillId);
+  }
+
+  /** New review cards for skills mastered since the last look (learnerViews.ts); never fails a turn. */
+  private syncReviewCards(runtime: LearningRuntime, studentId: string): void {
+    try {
+      syncStudentReviewCards(runtime, studentId);
+    } catch (error) {
+      this.log(`[tutor] couldn't bring the review cards up to date: ${String(error)}`);
+    }
+  }
+
+  /** tutor_session_finished, with the next English stage to offer when it's time (never applied here). */
+  private emitSessionFinished(runtime: LearningRuntime, file: TutorSessionFile): void {
+    const englishStageSuggestion = this.safely<EnglishStage | null>(() => englishStageSuggestionFor(runtime, file.state.studentId), null);
+    this.options.emitEvent({
+      type: "event",
+      event: "tutor_session_finished",
+      sessionId: file.chatSessionId,
+      summary: tutorSessionSummaryViewOf(file.state, viewContextOf(file)),
+      englishStageSuggestion,
+    });
+  }
+
+  /** Language and review bookkeeping must never take a turn down: logged, with a fallback. */
+  private safely<Value>(operation: () => Value, fallback: Value): Value {
+    try {
+      return operation();
+    } catch (error) {
+      this.log(`[tutor] ${String(error)}`);
+      return fallback;
+    }
   }
 
   // MARK: The engine's context
@@ -637,8 +847,9 @@ export class TutorSessions {
     try {
       runtime.store.endSession(file.state.sessionId, {
         endedAt: new Date(file.state.updatedAt),
-        // The engine's summary at the top (Today's plan reads deferredSkillIds and resumeSkillId there), and the app's view.
-        summary: { ...engineSummary, view: tutorSessionSummaryViewOf(file.state, viewContextOf(file)) },
+        // The engine's summary at the top (Today's plan reads deferredSkillIds and resumeSkillId there), the graded
+        // answers' diagnoses (the next-stage offer reads them), and the app's view.
+        summary: { ...engineSummary, itemDiagnoses: [...file.itemDiagnoses], view: tutorSessionSummaryViewOf(file.state, viewContextOf(file)) },
       });
     } catch (error) {
       this.log(`[tutor] couldn't close learner session ${file.state.sessionId}: ${String(error)}`);
@@ -718,6 +929,8 @@ export class TutorSessions {
         presentedItemsById: parsed.presentedItemsById ?? {},
         skillNamesById: parsed.skillNamesById ?? {},
         preparedTeachUnitHeard: parsed.preparedTeachUnitHeard ?? null,
+        languageDiagnosedSkillIds: Array.isArray(parsed.languageDiagnosedSkillIds) ? parsed.languageDiagnosedSkillIds : [],
+        itemDiagnoses: Array.isArray(parsed.itemDiagnoses) ? parsed.itemDiagnoses : [],
       };
       this.cachedFiles.set(chatSessionId, file);
       return file;
@@ -803,6 +1016,20 @@ export function classifyStudentMessage(text: string, turn: TutorTurn): "continue
   const trimmed = text.trim();
   if (trimmed.length === 0 || trimmed.includes("?") || trimmed.split(/\s+/).length > 6) return "conversation";
   return goAheadPattern.test(trimmed) ? "continue" : "conversation";
+}
+
+/**
+ * The planned minutes have passed since the session started, and this turn
+ * just moved it into a new part that isn't the closing problem or recall
+ * (`segmentIndexBefore` is where it was before the turn). The plan is sized
+ * to fit; this catches a session that ran long.
+ */
+function sessionTimeIsUp(state: TutorSessionState, segmentIndexBefore: number, nowMilliseconds: number): boolean {
+  if (state.status !== "running" || state.segmentIndex <= segmentIndexBefore || !state.startedAt) return false;
+  const kind = state.plan.segments[state.segmentIndex]?.kind;
+  if (kind === undefined || kind === "no-help-check" || kind === "retrieval") return false;
+  if (!state.plan.segments.some((segment, index) => index > state.segmentIndex && (segment.kind === "no-help-check" || segment.kind === "retrieval"))) return false;
+  return nowMilliseconds - Date.parse(state.startedAt) >= state.plan.sessionMinutes * 60_000;
 }
 
 function withExtraLines(brief: string | null, extraLines: readonly string[]): string | null {
