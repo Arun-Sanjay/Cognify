@@ -1508,7 +1508,7 @@ skills:
   - id: FUN.EXPLOG.NATURAL
     name: Work with e, natural logarithms and change of base
     cluster: FUN.EXPLOG
-    grade: 12
+    grade: 11
     kind: procedure
     description: "Work with e and ln x = log_e x: simplify e^(ln x) = x and ln(eˣ) = x, move between bases with log_a x = ln x / ln a, and rewrite aˣ as e^(x ln a), the forms calculus uses."
     gateway: false

@@ -1,0 +1,26 @@
+# Pass c (plan §4.4 step 4): a blind third judgement on edges that exactly one earlier pass proposed.
+# Only the candidates judged to be DIRECT prerequisites are listed; a candidate missing here was judged
+# indirect, backwards or merely related. Judge: pass-c-judge-1, 2026-11-13 (candidate set 1).
+file: algebra
+pass: c
+edges:
+  - {skill: FUN.REL.DOMAIN-RANGE, requires: ALG.QUAD.COMPLETE-SQUARE, strength: helpful, weight: 0.4, rationale: 'The range of a quadratic is read off its completed-square form a(x + p)² + q.'}
+  - {skill: NT.DIV.GCD, requires: NUM.FACT.FTA, strength: helpful, weight: 0.3, rationale: 'The skill builds on the school idea of HCF and LCM, and gcd·lcm = ab is the HCF × LCM fact met there.'}
+  - {skill: ALG.QUAD.STANDARD-FORM, requires: EALG.LINEQ.WORD, strength: helpful, weight: 0.4, rationale: 'Forming a quadratic from a word problem reuses choosing the unknown and writing the other quantities in terms of it.'}
+  - {skill: MAT.DET.PROPERTIES, requires: MAT.BASIC.TRANSPOSE, strength: helpful, weight: 0.3, rationale: '|Aᵀ| = |A| is one of the properties, and it is why every row rule also holds for columns.'}
+  - {skill: SEQ.PROG.AP-TERM, requires: ALG.LINSYS.SOLVE-PAIR, strength: helpful, weight: 0.3, rationale: 'Finding a and d from two given terms means solving a + pd = u and a + qd = v as a pair.'}
+  - {skill: CMB.COUNT.BINOMIAL, requires: EALG.EXPR.POWERS, strength: essential, weight: 0.5, rationale: 'Each term of an expansion such as (x² + 1/x)⁶ has to be simplified to a single power of x to find a coefficient or the constant term.'}
+  - {skill: FUN.REL.ONE-ONE-ONTO, requires: EALG.LINEQ.REARRANGE, strength: helpful, weight: 0.4, rationale: 'Showing a function is onto means solving y = f(x) for x, that is making x the subject.'}
+  - {skill: FUN.GRAPH.EVEN-ODD, requires: FUN.GRAPH.STANDARD, strength: helpful, weight: 0.3, rationale: 'Symmetry about the y-axis or the origin is seen on the standard graphs (x², |x|, x³, 1/x), which are also the first examples.'}
+  - {skill: ALG.POLY.FACTOR-THEOREM, requires: ALG.LINSYS.SOLVE-PAIR, strength: helpful, weight: 0.3, rationale: 'Two conditions on a cubic (a factor and a remainder) give a pair of linear equations in the unknown coefficients.'}
+  - {skill: FUN.REL.FUNCTION, requires: EALG.EXPR.EXPAND, strength: helpful, weight: 0.3, rationale: 'Evaluating f of an expression, such as f(x + 1) for f(x) = x² − 3x, means expanding and collecting.'}
+  - {skill: SEQ.PROG.GP-INFINITE, requires: ALG.INEQ.LINEAR, strength: helpful, weight: 0.3, rationale: 'Finding the x for which the series converges turns |r| < 1 into a double linear inequality.'}
+  - {skill: SEQ.PROG.GP-SUM, requires: NUM.RATIO.PERCENT, strength: helpful, weight: 0.2, rationale: 'Interest and growth problems turn a percentage increase into the common ratio, such as 1.08.'}
+  - {skill: ALG.PFRAC.QUADRATIC, requires: ALG.LINSYS.THREE-VARIABLES, strength: helpful, weight: 0.3, rationale: 'Comparing coefficients for A, B and C gives three linear equations in three unknowns.'}
+  - {skill: NT.CONG.TOTIENT, requires: NT.DIV.GCD, strength: helpful, weight: 0.4, rationale: 'φ(n) counts the integers coprime to n and multiplicativity needs gcd(m, n) = 1, so the gcd is in the definition itself.'}
+  - {skill: MAT.BASIC.TYPES, requires: ALG.LINSYS.SOLVE-PAIR, strength: helpful, weight: 0.3, rationale: 'Equating the entries of two equal matrices often gives coupled equations such as x + y = 6 and x − y = 2.'}
+  - {skill: SEQ.PROG.GP-TERM, requires: NUM.POW.ROOTS, strength: helpful, weight: 0.3, rationale: 'Finding the ratio from two terms ends in r³ = 8 or r² = 1/4, solved with a cube or square root.'}
+  - {skill: CMB.COUNT.FACTORIAL, requires: ALG.QUAD.FACTOR, strength: helpful, weight: 0.3, rationale: 'An equation such as n!/(n − 2)! = 12 becomes n² − n − 12 = 0, factorised with the negative root rejected.'}
+  - {skill: ALG.LINSYS.GRAPH, requires: EALG.EXPR.SUBSTITUTE, strength: helpful, weight: 0.3, rationale: 'Each plotted point comes from substituting a chosen x (or 0, for an intercept) into the equation.'}
+  - {skill: NT.CONG.EULER-FERMAT, requires: NT.DIV.PRIMES, strength: helpful, weight: 0.3, rationale: 'Fermat''s theorem holds only for a prime modulus not dividing a, so the modulus is tested for primality first, and Euclid''s lemma is why it works.'}
+  - {skill: FUN.GRAPH.STANDARD, requires: ALG.LINSYS.GRAPH, strength: helpful, weight: 0.4, rationale: 'The identity, constant and linear functions are drawn as straight lines, which is graphing a linear equation.'}

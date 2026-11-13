@@ -1,0 +1,157 @@
+# Pass b of the prerequisite edges into the algebra skills (plan §4.4 step 4; graph/README.md "Passes and conf").
+# Written blind to pass a: from the skills' names, grades, descriptions and mastery checks only, plus the
+# syllabus order in graph/sources/. Direct prerequisites only; a prerequisite may be a skill in any file.
+# Skills tagged foundation-root have no prerequisites here by design.
+file: algebra
+pass: b
+edges:
+  # ALG.POLY: Polynomials
+  - {skill: ALG.POLY.TERMINOLOGY, requires: EALG.EXPR.SUBSTITUTE, strength: essential, weight: 0.7, rationale: 'p(a) is found by substituting a, often negative, into the polynomial.'}
+  - {skill: ALG.POLY.TERMINOLOGY, requires: EALG.EXPR.EXPAND, strength: essential, weight: 0.5, rationale: 'Some polynomials have to be expanded and collected before the degree and coefficients can be read.'}
+  - {skill: ALG.POLY.TERMINOLOGY, requires: EALG.LINEQ.SOLVE, strength: helpful, weight: 0.4, rationale: 'An unknown coefficient is found by solving the linear equation that a given value of p produces.'}
+  - {skill: ALG.POLY.DIVISION, requires: ALG.POLY.TERMINOLOGY, strength: essential, weight: 0.7, rationale: 'Long division needs both polynomials in descending powers with zero gaps filled, and the degree tells when to stop.'}
+  - {skill: ALG.POLY.FACTOR-THEOREM, requires: ALG.POLY.DIVISION, strength: essential, weight: 0.6, rationale: 'The remainder theorem says the remainder of dividing by x − a is p(a), read from dividend = divisor × quotient + remainder.'}
+  - {skill: ALG.POLY.FACTOR-THEOREM, requires: ALG.LINSYS.SOLVE-PAIR, strength: helpful, weight: 0.4, rationale: 'Making two given linear expressions factors gives two equations in the two unknown coefficients.'}
+  - {skill: ALG.POLY.CUBIC, requires: ALG.POLY.FACTOR-THEOREM, strength: essential, weight: 0.9, rationale: 'The first zero is found by testing candidates with the factor theorem.'}
+  - {skill: ALG.POLY.CUBIC, requires: EALG.FACTOR.TRINOMIAL, strength: essential, weight: 0.7, rationale: 'After dividing out one factor, the quadratic quotient is factorised.'}
+  - {skill: ALG.POLY.ZEROS, requires: ALG.POLY.TERMINOLOGY, strength: essential, weight: 0.6, rationale: 'The relations need a, b, c and d read off with their signs.'}
+  - {skill: ALG.POLY.ZEROS, requires: EALG.FACTOR.SQUARE-IDENTITIES, strength: essential, weight: 0.6, rationale: 'α² + β² is evaluated as (α + β)² − 2αβ, and similar symmetric expressions use the square identities.'}
+  - {skill: ALG.POLY.ZEROS, requires: EALG.FACTOR.TRINOMIAL, strength: helpful, weight: 0.4, rationale: 'Factorising a quadratic to find its zeros is how the relations are first checked.'}
+  # ALG.LINSYS: Linear equations in two and three variables
+  - {skill: ALG.LINSYS.GRAPH, requires: CG.PLANE.PLOT, strength: essential, weight: 0.8, rationale: 'The line is drawn through plotted solutions, and the intersection point is read off the axes.'}
+  - {skill: ALG.LINSYS.GRAPH, requires: EALG.EXPR.SUBSTITUTE, strength: essential, weight: 0.6, rationale: 'Solutions are found by choosing x and substituting to get y.'}
+  - {skill: ALG.LINSYS.GRAPH, requires: EALG.LINEQ.REARRANGE, strength: helpful, weight: 0.5, rationale: 'Rewriting ax + by = c as y = mx + c is making y the subject.'}
+  - {skill: ALG.LINSYS.SOLVE-PAIR, requires: EALG.LINEQ.REARRANGE, strength: essential, weight: 0.7, rationale: 'Substitution makes one unknown the subject of an equation, and both methods end in a one-variable linear equation.'}
+  - {skill: ALG.LINSYS.SOLVE-PAIR, requires: EALG.LINEQ.WORD, strength: helpful, weight: 0.4, rationale: 'Word problems for a pair are formed in the same way as for one unknown.'}
+  - {skill: ALG.LINSYS.CONSISTENCY, requires: ALG.LINSYS.SOLVE-PAIR, strength: essential, weight: 0.6, rationale: 'Attempting elimination shows the three cases as one solution, 0 = k or 0 = 0.'}
+  - {skill: ALG.LINSYS.CONSISTENCY, requires: ALG.LINSYS.GRAPH, strength: essential, weight: 0.6, rationale: 'The three cases are intersecting, parallel and coincident lines, read through slopes and intercepts.'}
+  - {skill: ALG.LINSYS.CONSISTENCY, requires: NUM.RATIO.PROPORTION, strength: helpful, weight: 0.4, rationale: 'The test compares the ratios a₁/a₂, b₁/b₂ and c₁/c₂ for equality.'}
+  - {skill: ALG.LINSYS.THREE-VARIABLES, requires: ALG.LINSYS.SOLVE-PAIR, strength: essential, weight: 0.9, rationale: 'Eliminating one unknown twice leaves a pair of linear equations to solve.'}
+  # ALG.QUAD: Quadratic equations
+  - {skill: ALG.QUAD.STANDARD-FORM, requires: ALG.POLY.TERMINOLOGY, strength: essential, weight: 0.7, rationale: 'The equation is expanded and collected into descending powers, and a, b and c are read with their signs.'}
+  - {skill: ALG.QUAD.STANDARD-FORM, requires: EALG.LINEQ.WORD, strength: helpful, weight: 0.4, rationale: 'Forming the equation from a story uses the same choose-the-unknown steps as for linear equations.'}
+  - {skill: ALG.QUAD.FACTOR, requires: ALG.QUAD.STANDARD-FORM, strength: essential, weight: 0.7, rationale: 'The equation must be in the form ax² + bx + c = 0 before factorising.'}
+  - {skill: ALG.QUAD.FACTOR, requires: EALG.FACTOR.TRINOMIAL, strength: essential, weight: 0.9, rationale: 'The method is factorising the trinomial and setting each factor to zero.'}
+  - {skill: ALG.QUAD.FACTOR, requires: EALG.FACTOR.SQUARE-IDENTITIES, strength: helpful, weight: 0.4, rationale: 'Equations such as 4x² − 9 = 0 are factorised as a difference of squares.'}
+  - {skill: ALG.QUAD.FORMULA, requires: ALG.QUAD.STANDARD-FORM, strength: essential, weight: 0.8, rationale: 'a, b and c are substituted with their signs, straight from the standard form.'}
+  - {skill: ALG.QUAD.FORMULA, requires: NUM.REAL.SURDS, strength: essential, weight: 0.7, rationale: 'Roots are given exactly, so √(b² − 4ac) is simplified to simplest surd form.'}
+  - {skill: ALG.QUAD.FORMULA, requires: NUM.DEC.ROUND, strength: helpful, weight: 0.3, rationale: 'Roots in a context are rounded to a stated number of decimal places.'}
+  - {skill: ALG.QUAD.DISCRIMINANT, requires: ALG.QUAD.FORMULA, strength: essential, weight: 0.7, rationale: 'D is the quantity under the root in the formula, and its sign decides what the roots can be.'}
+  - {skill: ALG.QUAD.DISCRIMINANT, requires: ALG.QUAD.FACTOR, strength: helpful, weight: 0.3, rationale: 'Setting D = 0 for a parameter often gives a quadratic in k to factorise.'}
+  - {skill: ALG.QUAD.COMPLETE-SQUARE, requires: EALG.FACTOR.SQUARE-IDENTITIES, strength: essential, weight: 0.9, rationale: 'The method is (x + p)² = x² + 2px + p² used backwards.'}
+  - {skill: ALG.QUAD.COMPLETE-SQUARE, requires: NUM.FRAC.ADD, strength: helpful, weight: 0.4, rationale: 'Halving b/a and combining the constants usually means adding fractions.'}
+  - {skill: ALG.QUAD.COMPLETE-SQUARE, requires: ALG.QUAD.STANDARD-FORM, strength: helpful, weight: 0.3, rationale: 'Solving an equation by this method starts from the standard form.'}
+  # ALG.INEQ: Inequalities
+  - {skill: ALG.INEQ.LINEAR, requires: EALG.LINEQ.SOLVE, strength: essential, weight: 0.8, rationale: 'The steps are those of a linear equation, with the extra rule for multiplying by a negative.'}
+  - {skill: ALG.INEQ.LINEAR, requires: FUN.SET.NOTATION, strength: essential, weight: 0.4, rationale: 'Answers are written as intervals of real numbers.'}
+  - {skill: ALG.INEQ.SIGN-CHART, requires: ALG.INEQ.LINEAR, strength: essential, weight: 0.6, rationale: 'The sign chart lives on the number line, and the answer is a union of intervals with chosen endpoints.'}
+  - {skill: ALG.INEQ.SIGN-CHART, requires: ALG.QUAD.FACTOR, strength: essential, weight: 0.7, rationale: 'The critical points of a quadratic inequality are the roots found by factorising.'}
+  - {skill: ALG.INEQ.SIGN-CHART, requires: EALG.EXPR.RATIONAL, strength: essential, weight: 0.5, rationale: 'A rational inequality is brought to one side as a single fraction, and its excluded points come from the denominator.'}
+  # ALG.PFRAC: Partial fractions
+  - {skill: ALG.PFRAC.LINEAR, requires: EALG.EXPR.RATIONAL, strength: essential, weight: 0.8, rationale: 'Splitting is adding algebraic fractions in reverse, and each answer is checked by recombining.'}
+  - {skill: ALG.PFRAC.LINEAR, requires: ALG.LINSYS.SOLVE-PAIR, strength: helpful, weight: 0.4, rationale: 'Comparing coefficients gives simultaneous linear equations in the constants.'}
+  - {skill: ALG.PFRAC.REPEATED, requires: ALG.PFRAC.LINEAR, strength: essential, weight: 0.9, rationale: 'The distinct-factor method is extended with one term for each power of the repeated factor.'}
+  - {skill: ALG.PFRAC.QUADRATIC, requires: ALG.PFRAC.LINEAR, strength: essential, weight: 0.8, rationale: 'The linear-factor terms and the substitution and coefficient methods are reused.'}
+  - {skill: ALG.PFRAC.QUADRATIC, requires: ALG.QUAD.DISCRIMINANT, strength: essential, weight: 0.5, rationale: 'A quadratic factor is kept whole only when its discriminant is negative.'}
+  - {skill: ALG.PFRAC.IMPROPER, requires: ALG.PFRAC.LINEAR, strength: essential, weight: 0.7, rationale: 'After dividing, the proper part is split as before.'}
+  - {skill: ALG.PFRAC.IMPROPER, requires: ALG.POLY.DIVISION, strength: essential, weight: 0.8, rationale: 'The fraction is first written as quotient plus remainder over the divisor by polynomial division.'}
+  # SEQ.PATTERN: Sequences and sigma notation
+  - {skill: SEQ.PATTERN.RULES, requires: EALG.EXPR.SUBSTITUTE, strength: essential, weight: 0.8, rationale: 'Terms are generated by substituting n, or the previous term, into the rule.'}
+  - {skill: SEQ.PATTERN.SIGMA, requires: SEQ.PATTERN.RULES, strength: essential, weight: 0.7, rationale: 'Expanding or writing a Σ sum means reading or finding the rule for the kth term.'}
+  - {skill: SEQ.PATTERN.SIGMA, requires: EALG.FACTOR.COMMON, strength: helpful, weight: 0.4, rationale: 'Results such as n(n + 1)/2 + n(n + 1)(2n + 1)/6 are simplified by taking out common factors.'}
+  # SEQ.PROG: Arithmetic and geometric progressions
+  - {skill: SEQ.PROG.AP-TERM, requires: SEQ.PATTERN.RULES, strength: essential, weight: 0.6, rationale: 'aₙ = a + (n − 1)d is an explicit rule in n.'}
+  - {skill: SEQ.PROG.AP-TERM, requires: ALG.LINSYS.SOLVE-PAIR, strength: essential, weight: 0.5, rationale: 'a and d from two given terms come from a pair of linear equations, and finding n is a linear equation.'}
+  - {skill: SEQ.PROG.AP-SUM, requires: SEQ.PROG.AP-TERM, strength: essential, weight: 0.8, rationale: 'The sum formulas are built from a, d and the last term.'}
+  - {skill: SEQ.PROG.AP-SUM, requires: ALG.QUAD.FACTOR, strength: essential, weight: 0.5, rationale: 'Finding the number of terms from a sum gives a quadratic in n, and the negative root is rejected.'}
+  - {skill: SEQ.PROG.GP-TERM, requires: SEQ.PATTERN.RULES, strength: essential, weight: 0.6, rationale: 'aₙ = arⁿ⁻¹ is an explicit rule in n.'}
+  - {skill: SEQ.PROG.GP-TERM, requires: NUM.POW.LAWS, strength: essential, weight: 0.6, rationale: 'Dividing two terms gives a power of r, and negative and fractional ratios are raised to powers.'}
+  - {skill: SEQ.PROG.GP-TERM, requires: NUM.POW.ROOTS, strength: helpful, weight: 0.4, rationale: 'r is found from r³ = 27 or r⁴ = 1/16 by taking a root.'}
+  - {skill: SEQ.PROG.GP-SUM, requires: SEQ.PROG.GP-TERM, strength: essential, weight: 0.8, rationale: 'The sum formula uses a, r and n of the progression.'}
+  - {skill: SEQ.PROG.GP-SUM, requires: NUM.RATIO.PERCENT, strength: helpful, weight: 0.3, rationale: 'Growth problems turn a percentage rise into a common ratio such as 1.08.'}
+  - {skill: SEQ.PROG.GP-INFINITE, requires: SEQ.PROG.GP-SUM, strength: essential, weight: 0.8, rationale: 'The infinite sum is what Sₙ approaches as rⁿ shrinks to 0.'}
+  - {skill: SEQ.PROG.GP-INFINITE, requires: NUM.INT.ABSOLUTE, strength: essential, weight: 0.5, rationale: 'The convergence condition is |r| < 1.'}
+  - {skill: SEQ.PROG.GP-INFINITE, requires: ALG.INEQ.LINEAR, strength: essential, weight: 0.4, rationale: 'Finding the x for which a series converges solves a double inequality such as −1 < 2x − 3 < 1.'}
+  - {skill: SEQ.PROG.GP-INFINITE, requires: NUM.REAL.DECIMAL-EXPANSION, strength: helpful, weight: 0.4, rationale: 'Writing a recurring decimal as a fraction is one of its uses, and the decimal method is a check.'}
+  # FUN.SET: Sets
+  - {skill: FUN.SET.NOTATION, requires: NUM.REAL.RATIONAL, strength: helpful, weight: 0.4, rationale: 'The sets ℤ and ℚ and intervals of the number line build on placing and ordering rational numbers.'}
+  - {skill: FUN.SET.OPERATIONS, requires: FUN.SET.NOTATION, strength: essential, weight: 0.8, rationale: 'Union, intersection and complement act on sets and intervals written in the notation.'}
+  # FUN.REL: Relations and functions
+  - {skill: FUN.REL.CARTESIAN, requires: FUN.SET.NOTATION, strength: essential, weight: 0.7, rationale: 'A × B and relations are sets of ordered pairs built from sets in roster or set-builder form.'}
+  - {skill: FUN.REL.FUNCTION, requires: FUN.REL.CARTESIAN, strength: essential, weight: 0.7, rationale: 'A function is a relation in which every input has exactly one output.'}
+  - {skill: FUN.REL.FUNCTION, requires: EALG.EXPR.SUBSTITUTE, strength: essential, weight: 0.6, rationale: 'f(a) is found by substituting a into the formula.'}
+  - {skill: FUN.REL.FUNCTION, requires: EALG.EXPR.EXPAND, strength: helpful, weight: 0.4, rationale: 'f of an expression, such as f(x + 1) for a quadratic f, is expanded and simplified.'}
+  - {skill: FUN.REL.DOMAIN-RANGE, requires: FUN.REL.FUNCTION, strength: essential, weight: 0.7, rationale: 'Domain and range are properties of a function.'}
+  - {skill: FUN.REL.DOMAIN-RANGE, requires: ALG.INEQ.SIGN-CHART, strength: essential, weight: 0.6, rationale: 'The domain of the square root of a quadratic, or of a rational function, is a quadratic or rational inequality.'}
+  - {skill: FUN.REL.DOMAIN-RANGE, requires: ALG.QUAD.COMPLETE-SQUARE, strength: helpful, weight: 0.4, rationale: 'The range of a quadratic is read off its least or greatest value.'}
+  - {skill: FUN.REL.ONE-ONE-ONTO, requires: FUN.REL.DOMAIN-RANGE, strength: essential, weight: 0.6, rationale: 'Onto means the range fills the codomain, so the range must be found.'}
+  - {skill: FUN.REL.ONE-ONE-ONTO, requires: EALG.LINEQ.REARRANGE, strength: essential, weight: 0.5, rationale: 'A preimage is found by solving y = f(x) for x.'}
+  # FUN.GRAPH: Standard functions and their graphs
+  - {skill: FUN.GRAPH.STANDARD, requires: FUN.REL.FUNCTION, strength: essential, weight: 0.6, rationale: 'Each graph shows a function with its domain and range, evaluated at chosen inputs.'}
+  - {skill: FUN.GRAPH.STANDARD, requires: CG.PLANE.PLOT, strength: essential, weight: 0.6, rationale: 'The sketches are drawn from plotted key points, including negative inputs.'}
+  - {skill: FUN.GRAPH.STANDARD, requires: NUM.INT.ABSOLUTE, strength: essential, weight: 0.4, rationale: 'The modulus function is absolute value as a function.'}
+  - {skill: FUN.GRAPH.PIECEWISE, requires: FUN.GRAPH.STANDARD, strength: essential, weight: 0.6, rationale: 'Each piece is a standard graph on its own interval.'}
+  - {skill: FUN.GRAPH.PIECEWISE, requires: ALG.INEQ.LINEAR, strength: essential, weight: 0.5, rationale: 'Choosing the piece means checking which interval condition the input satisfies.'}
+  - {skill: FUN.GRAPH.EVEN-ODD, requires: FUN.REL.FUNCTION, strength: essential, weight: 0.8, rationale: 'The test evaluates f at −x, an expression, and compares it with f(x).'}
+  # FUN.OPS: Combining and inverting functions
+  - {skill: FUN.OPS.ARITHMETIC, requires: FUN.REL.DOMAIN-RANGE, strength: essential, weight: 0.7, rationale: 'The domain of f + g, fg or f/g is the common domain with the zeros of g removed.'}
+  - {skill: FUN.OPS.COMPOSE, requires: FUN.REL.FUNCTION, strength: essential, weight: 0.8, rationale: 'f(g(x)) is f evaluated at an expression.'}
+  - {skill: FUN.OPS.COMPOSE, requires: EALG.EXPR.RATIONAL, strength: helpful, weight: 0.4, rationale: 'f(f(x)) for a rational f gives a compound algebraic fraction to simplify.'}
+  - {skill: FUN.OPS.INVERSE, requires: FUN.REL.ONE-ONE-ONTO, strength: essential, weight: 0.7, rationale: 'Only a one-one function has an inverse, and the inverse undoes it.'}
+  - {skill: FUN.OPS.INVERSE, requires: FUN.OPS.COMPOSE, strength: essential, weight: 0.5, rationale: 'An inverse is checked by showing f(f⁻¹(x)) = x.'}
+  # FUN.EXPLOG: Exponential and logarithmic functions
+  - {skill: FUN.EXPLOG.EXPONENTIAL, requires: NUM.POW.RATIONAL, strength: essential, weight: 0.7, rationale: 'aˣ at negative and fractional x is evaluated with negative and fractional exponents.'}
+  - {skill: FUN.EXPLOG.EXPONENTIAL, requires: FUN.REL.FUNCTION, strength: essential, weight: 0.5, rationale: 'Domain ℝ, range (0, ∞) and evaluating aˣ at a point are function language.'}
+  - {skill: FUN.EXPLOG.EXPONENTIAL, requires: CG.PLANE.PLOT, strength: helpful, weight: 0.4, rationale: 'The graph, its point (0, 1) and its asymptote are sketched from plotted values.'}
+  - {skill: FUN.EXPLOG.DEFINITION, requires: FUN.EXPLOG.EXPONENTIAL, strength: essential, weight: 0.8, rationale: 'log_a y is the exponent that gives y, so every logarithm is read as an exponential statement.'}
+  - {skill: FUN.EXPLOG.LAWS, requires: FUN.EXPLOG.DEFINITION, strength: essential, weight: 0.8, rationale: 'The laws are the index laws read through the definition of a logarithm.'}
+  - {skill: FUN.EXPLOG.NATURAL, requires: FUN.EXPLOG.LAWS, strength: essential, weight: 0.8, rationale: 'Change of base and simplifying e and ln expressions apply the log laws in base e.'}
+  - {skill: FUN.EXPLOG.EQUATIONS, requires: FUN.EXPLOG.LAWS, strength: essential, weight: 0.8, rationale: 'Taking logarithms and combining logarithms into one are the laws in action.'}
+  - {skill: FUN.EXPLOG.EQUATIONS, requires: ALG.QUAD.FACTOR, strength: essential, weight: 0.5, rationale: 'Many such equations become a quadratic in 2ˣ or in the argument, solved by factorising.'}
+  # CMB.COUNT: Counting and the binomial theorem
+  - {skill: CMB.COUNT.PRINCIPLE, requires: PROB.BASIC.SAMPLE-SPACE, strength: helpful, weight: 0.4, rationale: 'Listing outcomes in a tree or a table is the picture behind multiplying the choices at each stage.'}
+  - {skill: CMB.COUNT.FACTORIAL, requires: ALG.QUAD.FACTOR, strength: helpful, weight: 0.4, rationale: 'Equations such as n!/(n − 2)! = 56 become n(n − 1) = 56, a quadratic in n.'}
+  - {skill: CMB.COUNT.PERMUTATIONS, requires: CMB.COUNT.PRINCIPLE, strength: essential, weight: 0.8, rationale: 'nPr counts filling r positions in turn, the counting principle.'}
+  - {skill: CMB.COUNT.PERMUTATIONS, requires: CMB.COUNT.FACTORIAL, strength: essential, weight: 0.8, rationale: 'nPr and the repeated-letters formula are written and simplified with factorials.'}
+  - {skill: CMB.COUNT.COMBINATIONS, requires: CMB.COUNT.PERMUTATIONS, strength: essential, weight: 0.7, rationale: 'nCr is nPr divided by the r! orders of each selection, and problems need arrangement and selection told apart.'}
+  - {skill: CMB.COUNT.BINOMIAL, requires: CMB.COUNT.COMBINATIONS, strength: essential, weight: 0.8, rationale: 'The coefficients of the expansion are nCr.'}
+  - {skill: CMB.COUNT.BINOMIAL, requires: EALG.EXPR.POWERS, strength: essential, weight: 0.6, rationale: 'The general term multiplies powers such as (x²)ⁿ⁻ʳ(1/x)ʳ into one power of x to find a stated or constant term.'}
+  # MAT.BASIC: Matrix algebra
+  - {skill: MAT.BASIC.TYPES, requires: ALG.LINSYS.SOLVE-PAIR, strength: essential, weight: 0.5, rationale: 'Equality of matrices gives linear equations in the unknown entries, often a pair.'}
+  - {skill: MAT.BASIC.TYPES, requires: EALG.EXPR.SUBSTITUTE, strength: essential, weight: 0.4, rationale: 'A matrix is built from a rule for aᵢⱼ by substituting i and j.'}
+  - {skill: MAT.BASIC.ADD-SCALE, requires: MAT.BASIC.TYPES, strength: essential, weight: 0.7, rationale: 'Only matrices of the same order are added, entry by matching entry.'}
+  - {skill: MAT.BASIC.MULTIPLY, requires: MAT.BASIC.TYPES, strength: essential, weight: 0.7, rationale: 'Whether AB exists and its order come from the orders, and entries are located as aᵢⱼ.'}
+  - {skill: MAT.BASIC.TRANSPOSE, requires: MAT.BASIC.MULTIPLY, strength: essential, weight: 0.5, rationale: '(AB)ᵀ = BᵀAᵀ is checked with products.'}
+  - {skill: MAT.BASIC.TRANSPOSE, requires: MAT.BASIC.ADD-SCALE, strength: essential, weight: 0.6, rationale: 'Symmetric and skew-symmetric parts are ½(A + Aᵀ) and ½(A − Aᵀ), and −A is a scalar multiple.'}
+  # MAT.DET: Determinants
+  - {skill: MAT.DET.ORDER-2, requires: MAT.BASIC.TYPES, strength: essential, weight: 0.4, rationale: 'A determinant belongs to a square matrix, and singular is a property of the matrix.'}
+  - {skill: MAT.DET.COFACTORS, requires: MAT.DET.ORDER-2, strength: essential, weight: 0.9, rationale: 'Each minor of a 3 × 3 matrix is a 2 × 2 determinant.'}
+  - {skill: MAT.DET.ORDER-3, requires: MAT.DET.COFACTORS, strength: essential, weight: 0.9, rationale: 'Expansion along a row or column is the sum of entries times their cofactors.'}
+  - {skill: MAT.DET.ORDER-3, requires: ALG.QUAD.FACTOR, strength: helpful, weight: 0.3, rationale: 'A determinant equation in x often expands to a quadratic to factorise.'}
+  - {skill: MAT.DET.PROPERTIES, requires: MAT.DET.ORDER-3, strength: essential, weight: 0.8, rationale: 'The properties are seen and checked on 3 × 3 determinants and used to avoid expanding them.'}
+  - {skill: MAT.DET.PROPERTIES, requires: MAT.BASIC.TRANSPOSE, strength: essential, weight: 0.4, rationale: '|Aᵀ| = |A| and |AB| = |A||B| are about transposes and products.'}
+  # MAT.INV: Inverses and linear systems
+  - {skill: MAT.INV.ADJOINT, requires: MAT.DET.COFACTORS, strength: essential, weight: 0.9, rationale: 'adj A is built from the matrix of cofactors.'}
+  - {skill: MAT.INV.ADJOINT, requires: MAT.BASIC.TRANSPOSE, strength: essential, weight: 0.7, rationale: 'adj A is the transpose of the cofactor matrix.'}
+  - {skill: MAT.INV.INVERSE, requires: MAT.INV.ADJOINT, strength: essential, weight: 0.9, rationale: 'A⁻¹ is adj A divided by |A|.'}
+  - {skill: MAT.INV.INVERSE, requires: MAT.DET.ORDER-3, strength: essential, weight: 0.8, rationale: '|A| decides whether the inverse exists and is the divisor.'}
+  - {skill: MAT.INV.SOLVE, requires: MAT.INV.INVERSE, strength: essential, weight: 0.9, rationale: 'X = A⁻¹B needs the inverse.'}
+  - {skill: MAT.INV.SOLVE, requires: ALG.LINSYS.CONSISTENCY, strength: helpful, weight: 0.4, rationale: 'A singular A meaning no solution or infinitely many is the parallel or coincident case seen for two lines.'}
+  - {skill: MAT.INV.CRAMER, requires: MAT.DET.ORDER-2, strength: essential, weight: 0.8, rationale: 'Δ, Δx and Δy are 2 × 2 determinants of the coefficients with one column replaced.'}
+  # NT.DIV: Divisibility and greatest common divisors
+  - {skill: NT.DIV.ALGORITHM, requires: EALG.EXPR.EXPAND, strength: essential, weight: 0.5, rationale: 'Proofs by cases write n as 3k + r and expand and regroup expressions such as (3k + 1)².'}
+  - {skill: NT.DIV.GCD, requires: NT.DIV.ALGORITHM, strength: essential, weight: 0.8, rationale: 'The Euclidean algorithm is the division algorithm repeated on the remainders.'}
+  - {skill: NT.DIV.GCD, requires: NUM.FACT.FTA, strength: essential, weight: 0.5, rationale: 'The gcd is the HCF already met through prime factorisations, and gcd·lcm = ab is the HCF × LCM rule.'}
+  - {skill: NT.DIV.GCD, requires: EALG.LINEQ.REARRANGE, strength: helpful, weight: 0.4, rationale: 'Bézout''s identity comes from rearranging each division line as r = a − bq and substituting back.'}
+  - {skill: NT.DIV.PRIMES, requires: NT.DIV.GCD, strength: essential, weight: 0.6, rationale: 'Euclid''s lemma and gcd(p, a) = 1 for a prime p not dividing a rest on gcds and Bézout''s identity.'}
+  # NT.CONG: Congruences and RSA
+  - {skill: NT.CONG.ARITHMETIC, requires: NT.DIV.ALGORITHM, strength: essential, weight: 0.8, rationale: 'Reducing modulo n replaces each number by its remainder on division by n.'}
+  - {skill: NT.CONG.INVERSE, requires: NT.DIV.GCD, strength: essential, weight: 0.9, rationale: 'The inverse exists when gcd(a, n) = 1 and is read from the extended Euclidean algorithm.'}
+  - {skill: NT.CONG.INVERSE, requires: NT.CONG.ARITHMETIC, strength: essential, weight: 0.7, rationale: 'The answer is checked and reduced as a congruence a·a⁻¹ ≡ 1 (mod n).'}
+  - {skill: NT.CONG.LINEAR, requires: NT.CONG.INVERSE, strength: essential, weight: 0.9, rationale: 'ax ≡ b is solved by multiplying by an inverse of a, after dividing through by the gcd.'}
+  - {skill: NT.CONG.CRT, requires: NT.CONG.LINEAR, strength: essential, weight: 0.7, rationale: 'Each step of successive substitution, and each Mᵢ inverse, is a linear congruence.'}
+  - {skill: NT.CONG.TOTIENT, requires: NUM.FACT.FTA, strength: essential, weight: 0.8, rationale: 'φ(n) is computed from the unique prime factorisation of n.'}
+  - {skill: NT.CONG.EULER-FERMAT, requires: NT.CONG.TOTIENT, strength: essential, weight: 0.8, rationale: 'Euler''s theorem needs φ(n) to cut the exponent down.'}
+  - {skill: NT.CONG.EULER-FERMAT, requires: NT.CONG.ARITHMETIC, strength: essential, weight: 0.8, rationale: 'The reduced power is then computed modulo n.'}
+  - {skill: NT.CONG.RSA, requires: NT.CONG.EULER-FERMAT, strength: essential, weight: 0.7, rationale: 'Decryption works because of Euler''s theorem, and the large powers are reduced with it.'}
+  - {skill: NT.CONG.RSA, requires: NT.CONG.INVERSE, strength: essential, weight: 0.8, rationale: 'The private key d is the inverse of e modulo φ(n).'}

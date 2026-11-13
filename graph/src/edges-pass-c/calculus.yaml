@@ -1,0 +1,29 @@
+# Pass c, third independent pass on prerequisite edges proposed by only one earlier pass (plan §4.4 step 4).
+# Written blind by pass-c-judge-2, 2026-11-13: only the candidates judged to be DIRECT prerequisites are listed.
+file: calculus
+pass: c
+edges:
+  - {skill: DIF.IDEA.EXP-LOG, requires: DIF.RULE.LINEARITY, strength: helpful, weight: 0.4, rationale: 'The skill includes constant multiples and treating ln 5 or e² as constants, which is the linearity rule.'}
+  - {skill: DIF.IDEA.STANDARD, requires: DIF.IDEA.MEANING, strength: helpful, weight: 0.3, rationale: 'The standard derivatives are formulas for the slope or rate that a derivative stands for.'}
+  - {skill: INT.AREA.UNDER-CURVE, requires: ALG.INEQ.SIGN-CHART, strength: helpful, weight: 0.3, rationale: 'Splitting where the curve crosses the axis needs the sign of f on each interval.'}
+  - {skill: INT.DEF.PROPERTIES, requires: FUN.GRAPH.PIECEWISE, strength: helpful, weight: 0.4, rationale: 'Splitting at c for |x − c| or a piecewise integrand means choosing the right formula on each part.'}
+  - {skill: INT.INDEF.TRIG-IDENTITIES, requires: TRIG.ID.TRIPLE, strength: helpful, weight: 0.4, rationale: 'sin³ x and cos³ x are integrated after rewriting them with the triple-angle formulas.'}
+  - {skill: LIM.EVAL.EXP-LOG, requires: FUN.EXPLOG.NATURAL, strength: essential, weight: 0.6, rationale: 'The limits are stated with e and ln, and (aˣ − 1)/x → ln a rests on aˣ = e^(x ln a).'}
+  - {skill: LIM.EVAL.FACTORISE, requires: EALG.FACTOR.CUBE-IDENTITIES, strength: helpful, weight: 0.3, rationale: 'Many 0/0 quotients have x³ − a³ or x³ + a³ to factorise.'}
+  - {skill: LIM.EVAL.POWER-RULE, requires: EALG.EXPR.POWERS, strength: helpful, weight: 0.4, rationale: 'For rational n the roots must be written as powers and naⁿ⁻¹ evaluated with a fractional exponent.'}
+  - {skill: LIM.EVAL.POWER-RULE, requires: LIM.EVAL.FACTORISE, strength: helpful, weight: 0.5, rationale: 'The standard limit resolves a 0/0 form; why the factor (x − a) may be cancelled is learned by factorising.'}
+  - {skill: LIM.EVAL.RATIONALISE, requires: LIM.EVAL.FACTORISE, strength: helpful, weight: 0.5, rationale: 'Rationalising ends in the same cancel-the-common-factor step as factorising, for the same 0/0 reason.'}
+  - {skill: PD.APPLY.JACOBIAN, requires: POL.COORD.CONVERT, strength: helpful, weight: 0.4, rationale: 'The polar Jacobian ∂(x, y)/∂(r, θ) is computed from x = r cos θ and y = r sin θ.'}
+  - {skill: PD.APPLY.TAYLOR-2VAR, requires: SER.EXPAND.TAYLOR, strength: helpful, weight: 0.6, rationale: 'The two-variable expansion generalises the one-variable Taylor series term by term.'}
+  - {skill: PD.DERIV.FIRST, requires: DIF.IDEA.EXP-LOG, strength: helpful, weight: 0.4, rationale: 'Partial differentiation applies the single-variable rules, and exponentials and logarithms such as e^(xy) or log(x² + y²) are among the commonest functions.'}
+  - {skill: PD.DERIV.HIGHER, requires: DIF.RULE.SECOND, strength: helpful, weight: 0.4, rationale: 'Second partial derivatives differentiate again as second derivatives do, and checking a relation such as Laplace''s equation mirrors checking one in y, y′ and y″.'}
+  - {skill: PDE.FORM.CONSTANTS, requires: ODE.BASIC.FORM, strength: helpful, weight: 0.6, rationale: 'It is the same differentiate-and-eliminate method as forming an ODE from a family, with partial derivatives.'}
+  - {skill: PDE.FORM.DIRECT, requires: PD.DERIV.HIGHER, strength: helpful, weight: 0.4, rationale: 'Reading z_xy or z_xx and undoing them one variable at a time needs the meaning of higher partial derivatives.'}
+  - {skill: PDE.FORM.FUNCTIONS, requires: PD.DERIV.CHAIN, strength: helpful, weight: 0.5, rationale: 'p and q come from differentiating f(u) through u with the chain rule.'}
+  - {skill: PDE.SEP.CLASSICAL, requires: TRIG.ID.HYPERBOLIC, strength: helpful, weight: 0.25, rationale: 'On a rectangle the y-factor in Laplace''s equation is a combination of cosh and sinh, and a zero boundary value picks sinh.'}
+  - {skill: PDE.SEP.DERIVE, requires: DIF.APPLY.MOTION, strength: helpful, weight: 0.3, rationale: 'Newton''s second law on the string element needs acceleration as the second time derivative of displacement.'}
+  - {skill: PDE.SEP.DERIVE, requires: DIF.IDEA.FIRST-PRINCIPLES, strength: helpful, weight: 0.4, rationale: 'The derivation shrinks the element and takes the limit of a difference quotient to get u_xx.'}
+  - {skill: PDE.SEP.METHOD, requires: PD.DERIV.HIGHER, strength: helpful, weight: 0.5, rationale: 'Substituting u = X(x)T(t) needs u_xx, u_t and u_tt of the product.'}
+  - {skill: SER.INDET.LHOPITAL, requires: DIF.IDEA.EXP-LOG, strength: helpful, weight: 0.3, rationale: 'The rule is needed for limits that factorising cannot reach, which nearly always involve eˣ, aˣ or log x, so their derivatives are used.'}
+  - {skill: SER.INDET.LHOPITAL, requires: LIM.EVAL.FACTORISE, strength: helpful, weight: 0.3, rationale: 'Recognising a 0/0 indeterminate form, and that it is not the answer, is first learned with factorised limits.'}
+  - {skill: SER.INDET.LHOPITAL, requires: LIM.EVAL.INFINITY, strength: helpful, weight: 0.3, rationale: 'The ∞/∞ case needs limits as x → ∞ and the meaning of that form.'}

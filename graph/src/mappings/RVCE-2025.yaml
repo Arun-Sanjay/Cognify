@@ -1,0 +1,798 @@
+# Curriculum mapping: RVCE-2025, RV College of Engineering's 2025-scheme first-year mathematics
+# (graph/README.md "Mappings"). PROVISIONAL.
+#
+# RVCE is autonomous under VTU and sets its own courses: MA211TA-TD in semester I and MA221TA-TD in semester
+# II, one per stream (A electronics, B mechanical, C computer science, D civil), every unit 9 hours. The
+# course book was read from the Internet Archive snapshot of 2025-08-24 because RVCE's site refuses
+# automated requests (both refused again on 2026-11-13, so this file follows graph/sources/RVCE-2025.md,
+# which summarises that reading with page numbers). Pages are those of the snapshot PDF; each course
+# occupies two pages, and the book gives no textbook sections per unit. Nothing below is syllabus text.
+#
+# PROVISIONAL, in two ways (graph/sources/RVCE-2025.md lists what to ask RVCE's maths faculty for):
+#   1. RVCE's 2025-scheme bridge course for lateral entrants is not public. MAT149AT, the 2022-scheme bridge
+#      course (semester IV, 30 hours, CIE only), stands in for it at the end of this file.
+#   2. MA211T* and MA221T* may have been revised after the August 2025 snapshot.
+#
+# Depth (plan §4.3; route priors come from it):
+#   core   named in the unit (RVCE publishes no depth notes like VTU's blow-ups, so a named topic is core;
+#          "no proof" and "formulae only" still count as core).
+#   intro  a partial case of the skill as the graph scopes it (e.g. the intermediate value property alone
+#          for bisection), or a prerequisite the unit uses without naming it.
+#
+# Semesters double as route bounds (graph/README.md "Routes"): RVCE-2025@1-2 is MA211T* and MA221T*, and
+# its goal skills are the union of the four streams; RVCE-2025@4 is the MAT149AT stand-in alone.
+#
+# Two school skills are named at core by an RVCE unit and so become goals. DATA.DISP.VARIANCE (class 11;
+# MA211TC V and MA211TD V) is right as it is: C-20's 20SC02P covers it, C-25 never does. NUM.FACT.FTA
+# (class 10; MA221TC I) gets the 0.30 gap prior on any route whose origin is the diploma alone, although
+# every lateral entrant met it in class 10; give the route a class 10 origin if that matters.
+
+framework: RVCE-2025
+units:
+
+  # ── MA211TA Fundamentals of Linear Algebra, Calculus and Numerical Methods (electronics stream, semester I) ───
+  - id: MA211TA.U1
+    course_code: MA211TA
+    semester: 1
+    unit: "I"
+    title: Elementary linear algebra
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TA, Unit I', page: "12-13"}
+    hours: 9
+    covers:
+      - {skill: LA.ROW.OPERATIONS, depth: core, order: 1}
+      - {skill: LA.ROW.ECHELON-RANK, depth: core, order: 2}   # rank by echelon form
+      - {skill: LA.SYS.CONSISTENCY, depth: core, order: 3}
+      - {skill: LA.SYS.HOMOGENEOUS, depth: core, order: 4}   # homogeneous and non-homogeneous systems are both named
+      - {skill: LA.SOLVE.GAUSS, depth: core, order: 5}
+      - {skill: LA.SOLVE.GAUSS-JORDAN, depth: core, order: 6}
+      - {skill: LA.SOLVE.GAUSS-SEIDEL, depth: core, order: 7}
+      - {skill: LA.EIGEN.CHARACTERISTIC, depth: core, order: 8}
+      - {skill: LA.EIGEN.VALUES-VECTORS, depth: core, order: 9}
+      - {skill: LA.EIGEN.PROPERTIES, depth: core, order: 10}
+      - {skill: LA.NUMERIC.POWER-METHOD, depth: core, order: 11}   # Rayleigh's power method, for the largest and the smallest eigenvalue
+
+  - id: MA211TA.U2
+    course_code: MA211TA
+    semester: 1
+    unit: "II"
+    title: Differential calculus
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TA, Unit II', page: "12-13"}
+    hours: 9
+    covers:
+      - {skill: POL.COORD.CONVERT, depth: core, order: 1}
+      - {skill: POL.COORD.CURVES, depth: core, order: 2}
+      - {skill: POL.TANGENT.ANGLE, depth: core, order: 3}   # angle between the radius vector and the tangent only
+      - {skill: POL.CURVATURE.CARTESIAN, depth: core, order: 4}   # no proof
+      - {skill: POL.CURVATURE.POLAR, depth: core, order: 5}
+      - {skill: POL.CURVATURE.PARAMETRIC, depth: core, order: 6}
+      - {skill: POL.CURVATURE.CENTRE, depth: core, order: 7}   # centre and circle of curvature, formulae only
+      - {skill: SER.EXPAND.TAYLOR, depth: core, order: 8}   # one variable
+      - {skill: SER.EXPAND.MACLAURIN, depth: core, order: 9}
+
+  - id: MA211TA.U3
+    course_code: MA211TA
+    semester: 1
+    unit: "III"
+    title: Partial differentiation
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TA, Unit III', page: "12-13"}
+    hours: 9
+    covers:
+      - {skill: PD.DERIV.FIRST, depth: core, order: 1}
+      - {skill: PD.DERIV.HIGHER, depth: core, order: 2}
+      - {skill: PD.DERIV.TOTAL, depth: core, order: 3}   # total differentials and derivatives
+      - {skill: PD.DERIV.CHAIN, depth: core, order: 4}   # composite functions
+      - {skill: PD.APPLY.EXTREMA, depth: core, order: 5}
+      - {skill: PD.APPLY.LAGRANGE, depth: core, order: 6}
+      - {skill: PD.APPLY.JACOBIAN, depth: core, order: 7}   # with properties
+
+  - id: MA211TA.U4
+    course_code: MA211TA
+    semester: 1
+    unit: "IV"
+    title: Multiple integrals
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TA, Unit IV', page: "12-13"}
+    hours: 9
+    covers:
+      - {skill: MI.ITERATED.DOUBLE, depth: core, order: 1}
+      - {skill: MI.ITERATED.LIMITS, depth: core, order: 2}   # changing the order of integration needs it
+      - {skill: MI.ITERATED.CHANGE-ORDER, depth: core, order: 3}
+      - {skill: MI.ITERATED.POLAR, depth: core, order: 4}
+      - {skill: MI.APPLY.AREA, depth: core, order: 5}
+      - {skill: MI.APPLY.VOLUME, depth: core, order: 6}
+      - {skill: MI.APPLY.CENTROID, depth: core, order: 7}   # centre of gravity, by double and triple integrals
+      - {skill: MI.ITERATED.TRIPLE, depth: core, order: 8}
+      - {skill: MI.APPLY.SOLID-VOLUME, depth: core, order: 9}
+
+  - id: MA211TA.U5
+    course_code: MA211TA
+    semester: 1
+    unit: "V"
+    title: Interpolation, numerical differentiation and quadrature
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TA, Unit V', page: "12-13"}
+    hours: 9
+    covers:
+      - {skill: NM.DIFF.TABLES, depth: core, order: 1}
+      - {skill: NM.DIFF.NEWTON-FORWARD, depth: core, order: 2}   # interpolation and extrapolation
+      - {skill: NM.DIFF.NEWTON-BACKWARD, depth: core, order: 3}
+      - {skill: NM.INTERP.LAGRANGE, depth: core, order: 4}
+      - {skill: NM.DIFF.DERIVATIVES, depth: core, order: 5}   # numerical differentiation (velocity, acceleration)
+      - {skill: NM.QUAD.SIMPSON-THIRD, depth: core, order: 6}
+      - {skill: NM.QUAD.SIMPSON-EIGHTH, depth: core, order: 7}
+      - {skill: NM.QUAD.WEDDLE, depth: core, order: 8}
+
+  # ── MA211TB Fundamentals of Linear Algebra, Calculus and Differential Equations (mechanical stream, semester I) ───
+  - id: MA211TB.U1
+    course_code: MA211TB
+    semester: 1
+    unit: "I"
+    title: Elementary linear algebra
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TB, Unit I', page: "14-15"}
+    hours: 9
+    covers:
+      - {skill: LA.ROW.OPERATIONS, depth: core, order: 1}
+      - {skill: LA.ROW.ECHELON-RANK, depth: core, order: 2}   # rank by echelon form
+      - {skill: LA.SYS.CONSISTENCY, depth: core, order: 3}
+      - {skill: LA.SYS.HOMOGENEOUS, depth: core, order: 4}   # homogeneous and non-homogeneous systems are both named
+      - {skill: LA.SOLVE.GAUSS, depth: core, order: 5}
+      - {skill: LA.SOLVE.GAUSS-JORDAN, depth: core, order: 6}
+      - {skill: LA.SOLVE.GAUSS-SEIDEL, depth: core, order: 7}
+      - {skill: LA.EIGEN.CHARACTERISTIC, depth: core, order: 8}
+      - {skill: LA.EIGEN.VALUES-VECTORS, depth: core, order: 9}
+      - {skill: LA.EIGEN.PROPERTIES, depth: core, order: 10}
+      - {skill: LA.NUMERIC.POWER-METHOD, depth: core, order: 11}   # Rayleigh's power method, for the largest and the smallest eigenvalue
+
+  - id: MA211TB.U2
+    course_code: MA211TB
+    semester: 1
+    unit: "II"
+    title: Differential calculus
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TB, Unit II', page: "14-15"}
+    hours: 9
+    covers:
+      - {skill: POL.COORD.CONVERT, depth: core, order: 1}
+      - {skill: POL.COORD.CURVES, depth: core, order: 2}
+      - {skill: POL.TANGENT.ANGLE, depth: core, order: 3}   # angle between the radius vector and the tangent only
+      - {skill: POL.CURVATURE.CARTESIAN, depth: core, order: 4}   # no proof
+      - {skill: POL.CURVATURE.POLAR, depth: core, order: 5}
+      - {skill: POL.CURVATURE.PARAMETRIC, depth: core, order: 6}
+      - {skill: POL.CURVATURE.CENTRE, depth: core, order: 7}   # centre and circle of curvature, formulae only
+      - {skill: SER.EXPAND.TAYLOR, depth: core, order: 8}   # one variable
+      - {skill: SER.EXPAND.MACLAURIN, depth: core, order: 9}
+
+  - id: MA211TB.U3
+    course_code: MA211TB
+    semester: 1
+    unit: "III"
+    title: Partial differentiation
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TB, Unit III', page: "14-15"}
+    hours: 9
+    covers:
+      - {skill: PD.DERIV.FIRST, depth: core, order: 1}
+      - {skill: PD.DERIV.HIGHER, depth: core, order: 2}
+      - {skill: PD.DERIV.TOTAL, depth: core, order: 3}   # total differentials and derivatives
+      - {skill: PD.DERIV.CHAIN, depth: core, order: 4}   # composite functions
+      - {skill: PD.APPLY.EXTREMA, depth: core, order: 5}
+      - {skill: PD.APPLY.LAGRANGE, depth: core, order: 6}
+      - {skill: PD.APPLY.JACOBIAN, depth: core, order: 7}   # with properties
+
+  - id: MA211TB.U4
+    course_code: MA211TB
+    semester: 1
+    unit: "IV"
+    title: Multiple integrals
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TB, Unit IV', page: "14-15"}
+    hours: 9
+    covers:
+      - {skill: MI.ITERATED.DOUBLE, depth: core, order: 1}
+      - {skill: MI.ITERATED.LIMITS, depth: core, order: 2}   # changing the order of integration needs it
+      - {skill: MI.ITERATED.CHANGE-ORDER, depth: core, order: 3}
+      - {skill: MI.ITERATED.POLAR, depth: core, order: 4}
+      - {skill: MI.APPLY.AREA, depth: core, order: 5}
+      - {skill: MI.APPLY.VOLUME, depth: core, order: 6}
+      - {skill: MI.APPLY.CENTROID, depth: core, order: 7}   # centre of gravity, by double and triple integrals
+      - {skill: MI.ITERATED.TRIPLE, depth: core, order: 8}
+      - {skill: MI.APPLY.SOLID-VOLUME, depth: core, order: 9}
+
+  - id: MA211TB.U5
+    course_code: MA211TB
+    semester: 1
+    unit: "V"
+    title: Higher-order linear differential equations
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TB, Unit V', page: "14-15"}
+    hours: 9
+    covers:
+      - {skill: ODE.CONST.CF-REAL, depth: core, order: 1}
+      - {skill: ODE.CONST.CF-COMPLEX, depth: core, order: 2}
+      - {skill: ODE.CONST.PI-EXPONENTIAL, depth: core, order: 3}   # particular integrals by inverse operators, by type of input
+      - {skill: ODE.CONST.PI-TRIG, depth: core, order: 4}
+      - {skill: ODE.CONST.PI-POLYNOMIAL, depth: core, order: 5}
+      - {skill: ODE.VARIABLE.PARAMETERS, depth: core, order: 6}
+      - {skill: ODE.VARIABLE.CAUCHY, depth: core, order: 7}   # no Legendre equation
+      - {skill: ODE.VARIABLE.OSCILLATIONS, depth: core, order: 8}   # simple harmonic motion and L-R-C circuits
+
+  # ── MA211TC Fundamentals of Linear Algebra, Calculus and Statistics (computer science stream, semester I) ───
+  - id: MA211TC.U1
+    course_code: MA211TC
+    semester: 1
+    unit: "I"
+    title: Elementary linear algebra
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TC, Unit I', page: "16-17"}
+    hours: 9
+    covers:
+      - {skill: LA.ROW.OPERATIONS, depth: core, order: 1}
+      - {skill: LA.ROW.ECHELON-RANK, depth: core, order: 2}   # rank by echelon form
+      - {skill: LA.SYS.CONSISTENCY, depth: core, order: 3}
+      - {skill: LA.SYS.HOMOGENEOUS, depth: core, order: 4}   # homogeneous and non-homogeneous systems are both named
+      - {skill: LA.SOLVE.GAUSS, depth: core, order: 5}
+      - {skill: LA.SOLVE.GAUSS-JORDAN, depth: core, order: 6}
+      - {skill: LA.SOLVE.GAUSS-SEIDEL, depth: core, order: 7}
+      - {skill: LA.EIGEN.CHARACTERISTIC, depth: core, order: 8}
+      - {skill: LA.EIGEN.VALUES-VECTORS, depth: core, order: 9}
+      - {skill: LA.EIGEN.PROPERTIES, depth: core, order: 10}
+      - {skill: LA.NUMERIC.POWER-METHOD, depth: core, order: 11}   # Rayleigh's power method, for the largest and the smallest eigenvalue
+
+  - id: MA211TC.U2
+    course_code: MA211TC
+    semester: 1
+    unit: "II"
+    title: Differential calculus
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TC, Unit II', page: "16-17"}
+    hours: 9
+    covers:
+      - {skill: POL.COORD.CONVERT, depth: core, order: 1}
+      - {skill: POL.COORD.CURVES, depth: core, order: 2}
+      - {skill: POL.TANGENT.ANGLE, depth: core, order: 3}   # angle between the radius vector and the tangent only
+      - {skill: POL.CURVATURE.CARTESIAN, depth: core, order: 4}   # no proof
+      - {skill: POL.CURVATURE.POLAR, depth: core, order: 5}
+      - {skill: POL.CURVATURE.PARAMETRIC, depth: core, order: 6}
+      - {skill: POL.CURVATURE.CENTRE, depth: core, order: 7}   # centre and circle of curvature, formulae only
+      - {skill: SER.EXPAND.TAYLOR, depth: core, order: 8}   # one variable
+      - {skill: SER.EXPAND.MACLAURIN, depth: core, order: 9}
+
+  - id: MA211TC.U3
+    course_code: MA211TC
+    semester: 1
+    unit: "III"
+    title: Partial differentiation
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TC, Unit III', page: "16-17"}
+    hours: 9
+    covers:
+      - {skill: PD.DERIV.FIRST, depth: core, order: 1}
+      - {skill: PD.DERIV.HIGHER, depth: core, order: 2}
+      - {skill: PD.DERIV.TOTAL, depth: core, order: 3}   # total differentials and derivatives
+      - {skill: PD.DERIV.CHAIN, depth: core, order: 4}   # composite functions
+      - {skill: PD.APPLY.EXTREMA, depth: core, order: 5}
+      - {skill: PD.APPLY.LAGRANGE, depth: core, order: 6}
+      - {skill: PD.APPLY.JACOBIAN, depth: core, order: 7}   # with properties
+
+  - id: MA211TC.U4
+    course_code: MA211TC
+    semester: 1
+    unit: "IV"
+    title: Multiple integrals
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TC, Unit IV', page: "16-17"}
+    hours: 9
+    covers:
+      - {skill: MI.ITERATED.DOUBLE, depth: core, order: 1}
+      - {skill: MI.ITERATED.LIMITS, depth: core, order: 2}   # changing the order of integration needs it
+      - {skill: MI.ITERATED.CHANGE-ORDER, depth: core, order: 3}
+      - {skill: MI.ITERATED.POLAR, depth: core, order: 4}
+      - {skill: MI.APPLY.AREA, depth: core, order: 5}
+      - {skill: MI.APPLY.VOLUME, depth: core, order: 6}
+      - {skill: MI.APPLY.CENTROID, depth: core, order: 7}   # centre of gravity, by double and triple integrals
+      - {skill: MI.ITERATED.TRIPLE, depth: core, order: 8}
+      - {skill: MI.APPLY.SOLID-VOLUME, depth: core, order: 9}
+
+  - id: MA211TC.U5
+    course_code: MA211TC
+    semester: 1
+    unit: "V"
+    title: Statistics
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TC, Unit V', page: "16-17"}
+    hours: 9
+    covers:
+      - {skill: DATA.CENT.GROUPED-MEAN, depth: intro, order: 1}   # used for moments of a frequency distribution; not named
+      - {skill: DATA.MOMENT.CENTRAL, depth: core, order: 2}
+      - {skill: DATA.DISP.VARIANCE, depth: core, order: 3}   # mean and variance from the moments
+      - {skill: DATA.MOMENT.SKEW-KURTOSIS, depth: core, order: 4}   # from the moments
+      - {skill: DATA.FIT.LINE, depth: core, order: 5}   # least squares
+      - {skill: DATA.FIT.PARABOLA, depth: core, order: 6}   # polynomial curves
+      - {skill: DATA.FIT.EXP-POWER, depth: core, order: 7}
+      - {skill: DATA.CORR.PEARSON, depth: core, order: 8}
+      - {skill: DATA.CORR.REGRESSION, depth: core, order: 9}   # linear regression
+
+  # ── MA211TD Applied Mathematics-I (civil stream, semester I) ────────────────────────────────────────
+  - id: MA211TD.U1
+    course_code: MA211TD
+    semester: 1
+    unit: "I"
+    title: Elementary linear algebra
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TD, Unit I', page: "18-19"}
+    hours: 9
+    covers:
+      - {skill: LA.ROW.OPERATIONS, depth: core, order: 1}
+      - {skill: LA.ROW.ECHELON-RANK, depth: core, order: 2}   # rank by echelon form
+      - {skill: LA.SYS.CONSISTENCY, depth: core, order: 3}
+      - {skill: LA.SYS.HOMOGENEOUS, depth: core, order: 4}   # homogeneous and non-homogeneous systems are both named
+      - {skill: LA.SOLVE.GAUSS, depth: core, order: 5}
+      - {skill: LA.SOLVE.GAUSS-JORDAN, depth: core, order: 6}
+      - {skill: LA.SOLVE.GAUSS-SEIDEL, depth: core, order: 7}
+      - {skill: LA.EIGEN.CHARACTERISTIC, depth: core, order: 8}
+      - {skill: LA.EIGEN.VALUES-VECTORS, depth: core, order: 9}
+      - {skill: LA.EIGEN.PROPERTIES, depth: core, order: 10}
+      - {skill: LA.NUMERIC.POWER-METHOD, depth: core, order: 11}   # Rayleigh's power method, for the largest and the smallest eigenvalue
+
+  - id: MA211TD.U2
+    course_code: MA211TD
+    semester: 1
+    unit: "II"
+    title: Partial differentiation
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TD, Unit II', page: "18-19"}
+    hours: 9
+    covers:
+      - {skill: PD.DERIV.FIRST, depth: core, order: 1}
+      - {skill: PD.DERIV.HIGHER, depth: core, order: 2}
+      - {skill: PD.DERIV.TOTAL, depth: core, order: 3}   # total differentials and derivatives
+      - {skill: PD.DERIV.CHAIN, depth: core, order: 4}   # composite functions
+      - {skill: PD.APPLY.EXTREMA, depth: core, order: 5}
+      - {skill: PD.APPLY.LAGRANGE, depth: core, order: 6}
+      - {skill: PD.APPLY.JACOBIAN, depth: core, order: 7}   # with properties
+
+  - id: MA211TD.U3
+    course_code: MA211TD
+    semester: 1
+    unit: "III"
+    title: Multiple integrals
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TD, Unit III', page: "18-19"}
+    hours: 9
+    covers:
+      - {skill: MI.ITERATED.DOUBLE, depth: core, order: 1}
+      - {skill: MI.ITERATED.LIMITS, depth: core, order: 2}   # changing the order of integration needs it
+      - {skill: MI.ITERATED.CHANGE-ORDER, depth: core, order: 3}
+      - {skill: MI.ITERATED.POLAR, depth: core, order: 4}
+      - {skill: MI.APPLY.AREA, depth: core, order: 5}
+      - {skill: MI.APPLY.VOLUME, depth: core, order: 6}
+      - {skill: MI.APPLY.CENTROID, depth: core, order: 7}   # centre of gravity, by double and triple integrals
+      - {skill: MI.ITERATED.TRIPLE, depth: core, order: 8}
+      - {skill: MI.APPLY.SOLID-VOLUME, depth: core, order: 9}
+
+  - id: MA211TD.U4
+    course_code: MA211TD
+    semester: 1
+    unit: "IV"
+    title: Higher-order linear differential equations
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TD, Unit IV', page: "18-19"}
+    hours: 9
+    covers:
+      - {skill: ODE.CONST.CF-REAL, depth: core, order: 1}
+      - {skill: ODE.CONST.CF-COMPLEX, depth: core, order: 2}
+      - {skill: ODE.CONST.PI-EXPONENTIAL, depth: core, order: 3}   # particular integrals by inverse operators, by type of input
+      - {skill: ODE.CONST.PI-TRIG, depth: core, order: 4}
+      - {skill: ODE.CONST.PI-POLYNOMIAL, depth: core, order: 5}
+      - {skill: ODE.VARIABLE.PARAMETERS, depth: core, order: 6}
+      - {skill: ODE.VARIABLE.CAUCHY, depth: core, order: 7}   # no Legendre equation
+      - {skill: ODE.VARIABLE.OSCILLATIONS, depth: core, order: 8}   # simple harmonic motion and L-R-C circuits
+
+  - id: MA211TD.U5
+    course_code: MA211TD
+    semester: 1
+    unit: "V"
+    title: Statistics
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA211TD, Unit V', page: "18-19"}
+    hours: 9
+    covers:
+      - {skill: DATA.CENT.GROUPED-MEAN, depth: intro, order: 1}   # used for moments of a frequency distribution; not named
+      - {skill: DATA.MOMENT.CENTRAL, depth: core, order: 2}
+      - {skill: DATA.DISP.VARIANCE, depth: core, order: 3}   # mean and variance from the moments
+      - {skill: DATA.MOMENT.SKEW-KURTOSIS, depth: core, order: 4}   # from the moments
+      - {skill: DATA.FIT.LINE, depth: core, order: 5}   # least squares
+      - {skill: DATA.FIT.PARABOLA, depth: core, order: 6}   # polynomial curves
+      - {skill: DATA.FIT.EXP-POWER, depth: core, order: 7}
+      - {skill: DATA.CORR.PEARSON, depth: core, order: 8}   # correlation (not named Karl Pearson's here)
+      - {skill: DATA.CORR.REGRESSION, depth: core, order: 9}   # linear regression
+
+  # ── MA221TA Vector Calculus, Laplace Transform and Numerical Methods (electronics stream, semester II) ───
+  - id: MA221TA.U1
+    course_code: MA221TA
+    semester: 2
+    unit: "I"
+    title: Vector differentiation in Cartesian and curvilinear coordinates
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TA, Unit I', page: "20-21"}
+    hours: 9
+    covers:
+      - {skill: VCAL.GRAD.FIELDS, depth: core, order: 1}   # vector functions, scalar and vector fields
+      - {skill: VCAL.GRAD.GRADIENT, depth: core, order: 2}
+      - {skill: VCAL.GRAD.NORMAL, depth: core, order: 3}   # normal to a surface
+      - {skill: VCAL.GRAD.DIRECTIONAL, depth: core, order: 4}
+      - {skill: VCAL.DIVCURL.POTENTIAL, depth: core, order: 5}
+      - {skill: VCAL.DIVCURL.DIVERGENCE, depth: core, order: 6}   # solenoidal fields
+      - {skill: VCAL.DIVCURL.CURL, depth: core, order: 7}   # irrotational fields
+      - {skill: VCAL.DIVCURL.LAPLACIAN, depth: core, order: 8}
+      - {skill: VCAL.DIVCURL.MEANING, depth: core, order: 9}   # physical meaning
+      - {skill: VCAL.CURVILINEAR.TRANSFORM, depth: intro, order: 10}   # cylindrical and spherical systems, used, not named
+      - {skill: VCAL.CURVILINEAR.SCALE-FACTORS, depth: intro, order: 11}   # the operators need them; not named
+      - {skill: VCAL.CURVILINEAR.OPERATORS, depth: core, order: 12}   # grad, div, curl and Laplacian in cylindrical and spherical coordinates
+
+  - id: MA221TA.U2
+    course_code: MA221TA
+    semester: 2
+    unit: "II"
+    title: Vector integration
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TA, Unit II', page: "20-21"}
+    hours: 9
+    covers:
+      - {skill: VCAL.INT.LINE, depth: core, order: 1}   # including work done
+      - {skill: VCAL.INT.SURFACE, depth: core, order: 2}
+      - {skill: VCAL.INT.VOLUME, depth: core, order: 3}
+      - {skill: VCAL.INT.GREEN, depth: core, order: 4}   # statement and problems
+      - {skill: VCAL.INT.STOKES, depth: core, order: 5}   # statement and problems
+      - {skill: VCAL.INT.GAUSS, depth: core, order: 6}   # statement and problems
+
+  - id: MA221TA.U3
+    course_code: MA221TA
+    semester: 2
+    unit: "III"
+    title: Laplace transforms
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TA, Unit III', page: "20-21"}
+    hours: 9
+    covers:
+      - {skill: LAP.BASIC.DEFINITION, depth: core, order: 1}   # existence, uniqueness and region of convergence
+      - {skill: LAP.BASIC.TABLE, depth: core, order: 2}
+      - {skill: LAP.BASIC.LINEARITY-SCALING, depth: core, order: 3}
+      - {skill: LAP.PROP.FIRST-SHIFT, depth: core, order: 4}   # the s-shift
+      - {skill: LAP.PROP.MULTIPLY-T, depth: core, order: 5}   # differentiation in s
+      - {skill: LAP.PROP.DIVIDE-T, depth: core, order: 6}
+      - {skill: LAP.PROP.DERIVATIVE-INTEGRAL, depth: core, order: 7}   # derivatives and integrals in t
+      - {skill: LAP.SPECIAL.UNIT-STEP, depth: core, order: 8}   # the t-shift and the unit step
+      - {skill: LAP.SPECIAL.IMPULSE, depth: core, order: 9}   # unit impulse
+      - {skill: LAP.SPECIAL.PERIODIC, depth: core, order: 10}   # square, saw-tooth, triangular and rectified waves
+
+  - id: MA221TA.U4
+    course_code: MA221TA
+    semester: 2
+    unit: "IV"
+    title: Inverse Laplace transforms
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TA, Unit IV', page: "20-21"}
+    hours: 9
+    covers:
+      - {skill: LAP.INVERSE.TABLE, depth: core, order: 1}
+      - {skill: LAP.INVERSE.PARTIAL-FRACTIONS, depth: core, order: 2}
+      - {skill: LAP.INVERSE.LOG-ARCTAN, depth: core, order: 3}   # one of the methods
+      - {skill: LAP.INVERSE.CONVOLUTION, depth: core, order: 4}   # without proof
+      - {skill: LAP.INVERSE.SOLVE-ODE, depth: core, order: 5}   # linear ODEs
+
+  - id: MA221TA.U5
+    course_code: MA221TA
+    semester: 2
+    unit: "V"
+    title: Roots of equations and numerical solution of ODEs
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TA, Unit V', page: "20-21"}
+    hours: 9
+    covers:
+      - {skill: NM.ROOT.BISECTION, depth: intro, order: 1}   # the intermediate value property to locate a root; bisection steps are not named
+      - {skill: NM.ROOT.REGULA-FALSI, depth: core, order: 2}
+      - {skill: NM.ROOT.SECANT, depth: core, order: 3}
+      - {skill: NM.ROOT.NEWTON-RAPHSON, depth: core, order: 4}
+      - {skill: NM.ODE.TAYLOR, depth: core, order: 5}
+      - {skill: NM.ODE.RUNGE-KUTTA, depth: core, order: 6}   # fourth order
+      - {skill: NM.ODE.ADAMS-BASHFORTH, depth: core, order: 7}
+
+  # ── MA221TB Vector Calculus and Computational Methods (mechanical stream, semester II) ──────────────
+  - id: MA221TB.U1
+    course_code: MA221TB
+    semester: 2
+    unit: "I"
+    title: Vector differentiation
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TB, Unit I', page: "22-23"}
+    hours: 9
+    covers:
+      - {skill: VCAL.CURVE.DERIVATIVE, depth: core, order: 1}   # derivative of a vector function and the tangent
+      - {skill: VCAL.CURVE.MOTION, depth: core, order: 2}   # velocity and acceleration
+      - {skill: VCAL.GRAD.FIELDS, depth: core, order: 3}
+      - {skill: VCAL.GRAD.GRADIENT, depth: core, order: 4}
+      - {skill: VCAL.GRAD.NORMAL, depth: core, order: 5}   # normal to a surface
+      - {skill: VCAL.GRAD.DIRECTIONAL, depth: core, order: 6}
+      - {skill: VCAL.DIVCURL.POTENTIAL, depth: core, order: 7}
+      - {skill: VCAL.DIVCURL.DIVERGENCE, depth: core, order: 8}   # solenoidal fields
+      - {skill: VCAL.DIVCURL.CURL, depth: core, order: 9}   # irrotational fields
+      - {skill: VCAL.DIVCURL.LAPLACIAN, depth: core, order: 10}
+      - {skill: VCAL.DIVCURL.MEANING, depth: core, order: 11}   # physical meaning
+
+  - id: MA221TB.U2
+    course_code: MA221TB
+    semester: 2
+    unit: "II"
+    title: Vector integration
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TB, Unit II', page: "22-23"}
+    hours: 9
+    covers:
+      - {skill: VCAL.INT.LINE, depth: core, order: 1}   # including work done
+      - {skill: VCAL.INT.SURFACE, depth: core, order: 2}
+      - {skill: VCAL.INT.VOLUME, depth: core, order: 3}
+      - {skill: VCAL.INT.GREEN, depth: core, order: 4}   # statement and problems
+      - {skill: VCAL.INT.STOKES, depth: core, order: 5}   # statement and problems
+      - {skill: VCAL.INT.GAUSS, depth: core, order: 6}   # statement and problems
+
+  - id: MA221TB.U3
+    course_code: MA221TB
+    semester: 2
+    unit: "III"
+    title: Partial differential equations
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TB, Unit III', page: "22-23"}
+    hours: 9
+    covers:
+      - {skill: PDE.FORM.CONSTANTS, depth: core, order: 1}
+      - {skill: PDE.FORM.FUNCTIONS, depth: core, order: 2}
+      - {skill: PDE.FORM.LAGRANGE, depth: core, order: 3}   # Lagrange's linear equation
+      - {skill: PDE.SEP.METHOD, depth: core, order: 4}
+      - {skill: PDE.SEP.CLASSICAL, depth: core, order: 5}   # one-dimensional wave and heat equations, two-dimensional Laplace equation
+
+  - id: MA221TB.U4
+    course_code: MA221TB
+    semester: 2
+    unit: "IV"
+    title: Roots of equations and numerical solution of ODEs
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TB, Unit IV', page: "22-23"}
+    hours: 9
+    covers:
+      - {skill: NM.ROOT.BISECTION, depth: intro, order: 1}   # the intermediate value property to locate a root; bisection steps are not named
+      - {skill: NM.ROOT.REGULA-FALSI, depth: core, order: 2}
+      - {skill: NM.ROOT.SECANT, depth: core, order: 3}
+      - {skill: NM.ROOT.NEWTON-RAPHSON, depth: core, order: 4}
+      - {skill: NM.ODE.TAYLOR, depth: core, order: 5}
+      - {skill: NM.ODE.RUNGE-KUTTA, depth: core, order: 6}   # fourth order
+      - {skill: NM.ODE.ADAMS-BASHFORTH, depth: core, order: 7}
+
+  - id: MA221TB.U5
+    course_code: MA221TB
+    semester: 2
+    unit: "V"
+    title: Interpolation, numerical differentiation and quadrature
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TB, Unit V', page: "22-23"}
+    hours: 9
+    covers:
+      - {skill: NM.DIFF.TABLES, depth: core, order: 1}
+      - {skill: NM.DIFF.NEWTON-FORWARD, depth: core, order: 2}   # interpolation and extrapolation
+      - {skill: NM.DIFF.NEWTON-BACKWARD, depth: core, order: 3}
+      - {skill: NM.INTERP.LAGRANGE, depth: core, order: 4}
+      - {skill: NM.DIFF.DERIVATIVES, depth: core, order: 5}   # numerical differentiation (velocity, acceleration)
+      - {skill: NM.QUAD.SIMPSON-THIRD, depth: core, order: 6}
+      - {skill: NM.QUAD.SIMPSON-EIGHTH, depth: core, order: 7}
+      - {skill: NM.QUAD.WEDDLE, depth: core, order: 8}
+
+  # ── MA221TC Number Theory, Vector Calculus and Computational Methods (computer science stream, semester II) ───
+  - id: MA221TC.U1
+    course_code: MA221TC
+    semester: 2
+    unit: "I"
+    title: Number theory
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TC, Unit I', page: "24-25"}
+    hours: 9
+    covers:
+      - {skill: NT.DIV.ALGORITHM, depth: core, order: 1}   # divisibility
+      - {skill: NT.DIV.GCD, depth: core, order: 2}
+      - {skill: NT.DIV.PRIMES, depth: core, order: 3}
+      - {skill: NUM.FACT.FTA, depth: core, order: 4}   # the fundamental theorem of arithmetic is named (class 10 skill; see the header)
+      - {skill: NT.CONG.ARITHMETIC, depth: core, order: 5}
+      - {skill: NT.CONG.LINEAR, depth: core, order: 6}
+      - {skill: NT.CONG.CRT, depth: core, order: 7}
+      - {skill: NT.CONG.INVERSE, depth: core, order: 8}   # multiplicative inverses
+      - {skill: NT.CONG.TOTIENT, depth: core, order: 9}
+      - {skill: NT.CONG.EULER-FERMAT, depth: core, order: 10}   # Euler's theorem
+      - {skill: NT.CONG.RSA, depth: core, order: 11}
+
+  - id: MA221TC.U2
+    course_code: MA221TC
+    semester: 2
+    unit: "II"
+    title: Vector differentiation
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TC, Unit II', page: "24-25"}
+    hours: 9
+    covers:
+      - {skill: VCAL.CURVE.DERIVATIVE, depth: core, order: 1}   # derivative of a vector function and the tangent
+      - {skill: VCAL.CURVE.MOTION, depth: core, order: 2}   # velocity and acceleration
+      - {skill: VCAL.GRAD.FIELDS, depth: core, order: 3}
+      - {skill: VCAL.GRAD.GRADIENT, depth: core, order: 4}
+      - {skill: VCAL.GRAD.NORMAL, depth: core, order: 5}   # normal to a surface
+      - {skill: VCAL.GRAD.DIRECTIONAL, depth: core, order: 6}
+      - {skill: VCAL.DIVCURL.POTENTIAL, depth: core, order: 7}
+      - {skill: VCAL.DIVCURL.DIVERGENCE, depth: core, order: 8}   # solenoidal fields
+      - {skill: VCAL.DIVCURL.CURL, depth: core, order: 9}   # irrotational fields
+      - {skill: VCAL.DIVCURL.LAPLACIAN, depth: core, order: 10}
+      - {skill: VCAL.DIVCURL.MEANING, depth: core, order: 11}   # physical meaning
+
+  - id: MA221TC.U3
+    course_code: MA221TC
+    semester: 2
+    unit: "III"
+    title: Vector integration
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TC, Unit III', page: "24-25"}
+    hours: 9
+    covers:
+      - {skill: VCAL.INT.LINE, depth: core, order: 1}   # including work done
+      - {skill: VCAL.INT.SURFACE, depth: core, order: 2}
+      - {skill: VCAL.INT.VOLUME, depth: core, order: 3}
+      - {skill: VCAL.INT.GREEN, depth: core, order: 4}   # statement and problems
+      - {skill: VCAL.INT.STOKES, depth: core, order: 5}   # statement and problems
+      - {skill: VCAL.INT.GAUSS, depth: core, order: 6}   # statement and problems
+
+  - id: MA221TC.U4
+    course_code: MA221TC
+    semester: 2
+    unit: "IV"
+    title: Higher-order linear differential equations
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TC, Unit IV', page: "24-25"}
+    hours: 9
+    covers:
+      - {skill: ODE.CONST.CF-REAL, depth: core, order: 1}
+      - {skill: ODE.CONST.CF-COMPLEX, depth: core, order: 2}
+      - {skill: ODE.CONST.PI-EXPONENTIAL, depth: core, order: 3}   # particular integrals by inverse operators, by type of input
+      - {skill: ODE.CONST.PI-TRIG, depth: core, order: 4}
+      - {skill: ODE.CONST.PI-POLYNOMIAL, depth: core, order: 5}
+      - {skill: ODE.VARIABLE.PARAMETERS, depth: core, order: 6}
+      - {skill: ODE.VARIABLE.CAUCHY, depth: core, order: 7}   # no Legendre equation
+      - {skill: ODE.VARIABLE.OSCILLATIONS, depth: core, order: 8}   # simple harmonic motion and L-R-C circuits
+
+  - id: MA221TC.U5
+    course_code: MA221TC
+    semester: 2
+    unit: "V"
+    title: Interpolation, numerical differentiation and quadrature
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TC, Unit V', page: "24-25"}
+    hours: 9
+    covers:
+      - {skill: NM.DIFF.TABLES, depth: core, order: 1}
+      - {skill: NM.DIFF.NEWTON-FORWARD, depth: core, order: 2}   # interpolation and extrapolation
+      - {skill: NM.DIFF.NEWTON-BACKWARD, depth: core, order: 3}
+      - {skill: NM.INTERP.LAGRANGE, depth: core, order: 4}
+      - {skill: NM.DIFF.DERIVATIVES, depth: core, order: 5}   # numerical differentiation (velocity, acceleration)
+      - {skill: NM.QUAD.SIMPSON-THIRD, depth: core, order: 6}
+      - {skill: NM.QUAD.SIMPSON-EIGHTH, depth: core, order: 7}
+      - {skill: NM.QUAD.WEDDLE, depth: core, order: 8}
+
+  # ── MA221TD Applied Mathematics-II (civil stream, semester II) ──────────────────────────────────────
+  - id: MA221TD.U1
+    course_code: MA221TD
+    semester: 2
+    unit: "I"
+    title: Vector differentiation
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TD, Unit I', page: "26-27"}
+    hours: 9
+    covers:
+      - {skill: VCAL.CURVE.DERIVATIVE, depth: core, order: 1}   # derivative of a vector function and the tangent
+      - {skill: VCAL.CURVE.MOTION, depth: core, order: 2}   # velocity and acceleration
+      - {skill: VCAL.GRAD.FIELDS, depth: core, order: 3}
+      - {skill: VCAL.GRAD.GRADIENT, depth: core, order: 4}
+      - {skill: VCAL.GRAD.NORMAL, depth: core, order: 5}   # normal to a surface
+      - {skill: VCAL.GRAD.DIRECTIONAL, depth: core, order: 6}
+      - {skill: VCAL.DIVCURL.POTENTIAL, depth: core, order: 7}
+      - {skill: VCAL.DIVCURL.DIVERGENCE, depth: core, order: 8}   # solenoidal fields
+      - {skill: VCAL.DIVCURL.CURL, depth: core, order: 9}   # irrotational fields
+      - {skill: VCAL.DIVCURL.LAPLACIAN, depth: core, order: 10}
+      - {skill: VCAL.DIVCURL.MEANING, depth: core, order: 11}   # physical meaning
+
+  - id: MA221TD.U2
+    course_code: MA221TD
+    semester: 2
+    unit: "II"
+    title: Vector integration
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TD, Unit II', page: "26-27"}
+    hours: 9
+    covers:
+      - {skill: VCAL.INT.LINE, depth: core, order: 1}   # including work done
+      - {skill: VCAL.INT.SURFACE, depth: core, order: 2}
+      - {skill: VCAL.INT.VOLUME, depth: core, order: 3}
+      - {skill: VCAL.INT.GREEN, depth: core, order: 4}   # statement and problems
+      - {skill: VCAL.INT.STOKES, depth: core, order: 5}   # statement and problems
+      - {skill: VCAL.INT.GAUSS, depth: core, order: 6}   # statement and problems
+
+  - id: MA221TD.U3
+    course_code: MA221TD
+    semester: 2
+    unit: "III"
+    title: Laplace and inverse Laplace transforms
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TD, Unit III', page: "26-27"}
+    hours: 9
+    covers:
+      # No periodic functions, unit step or unit impulse in this course.
+      - {skill: LAP.BASIC.DEFINITION, depth: core, order: 1}   # existence, uniqueness and region of convergence
+      - {skill: LAP.BASIC.TABLE, depth: core, order: 2}
+      - {skill: LAP.BASIC.LINEARITY-SCALING, depth: core, order: 3}
+      - {skill: LAP.PROP.FIRST-SHIFT, depth: core, order: 4}   # the s-shift
+      - {skill: LAP.PROP.MULTIPLY-T, depth: core, order: 5}   # differentiation in s
+      - {skill: LAP.PROP.DIVIDE-T, depth: core, order: 6}
+      - {skill: LAP.PROP.DERIVATIVE-INTEGRAL, depth: core, order: 7}   # derivatives and integrals in t
+      - {skill: LAP.INVERSE.TABLE, depth: core, order: 8}
+      - {skill: LAP.INVERSE.PARTIAL-FRACTIONS, depth: core, order: 9}
+      - {skill: LAP.INVERSE.LOG-ARCTAN, depth: core, order: 10}   # one of the methods
+      - {skill: LAP.INVERSE.CONVOLUTION, depth: core, order: 11}
+      - {skill: LAP.INVERSE.SOLVE-ODE, depth: core, order: 12}
+
+  - id: MA221TD.U4
+    course_code: MA221TD
+    semester: 2
+    unit: "IV"
+    title: Roots, series and numerical solution of ODEs
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TD, Unit IV', page: "26-27"}
+    hours: 9
+    covers:
+      - {skill: NM.ROOT.BISECTION, depth: intro, order: 1}   # the intermediate value property to locate a root; bisection steps are not named
+      - {skill: NM.ROOT.REGULA-FALSI, depth: core, order: 2}
+      - {skill: NM.ROOT.SECANT, depth: core, order: 3}
+      - {skill: NM.ROOT.NEWTON-RAPHSON, depth: core, order: 4}
+      - {skill: NM.ODE.TAYLOR, depth: core, order: 5}
+      - {skill: NM.ODE.RUNGE-KUTTA, depth: core, order: 6}   # fourth order
+      - {skill: NM.ODE.ADAMS-BASHFORTH, depth: core, order: 7}
+      - {skill: SER.EXPAND.TAYLOR, depth: core, order: 8}   # one variable, added in this course
+      - {skill: SER.EXPAND.MACLAURIN, depth: core, order: 9}
+
+  - id: MA221TD.U5
+    course_code: MA221TD
+    semester: 2
+    unit: "V"
+    title: Interpolation, numerical differentiation and quadrature
+    section_ref: {doc: 'RVCE scheme and syllabus of I and II semester, 2025 scheme (Internet Archive snapshot of 2025-08-24)', section: 'MA221TD, Unit V', page: "26-27"}
+    hours: 9
+    covers:
+      - {skill: NM.DIFF.TABLES, depth: core, order: 1}
+      - {skill: NM.DIFF.NEWTON-FORWARD, depth: core, order: 2}   # interpolation and extrapolation
+      - {skill: NM.DIFF.NEWTON-BACKWARD, depth: core, order: 3}
+      - {skill: NM.INTERP.LAGRANGE, depth: core, order: 4}
+      - {skill: NM.DIFF.DERIVATIVES, depth: core, order: 5}   # numerical differentiation (velocity, acceleration)
+      - {skill: NM.QUAD.SIMPSON-THIRD, depth: core, order: 6}
+      - {skill: NM.QUAD.SIMPSON-EIGHTH, depth: core, order: 7}
+      - {skill: NM.QUAD.WEDDLE, depth: core, order: 8}
+
+  # ── MAT149AT Bridge Course: Mathematics, 2022 scheme (PROVISIONAL stand-in for the 2025-scheme bridge course) ───
+  # Semester IV mandatory audit course for lateral-entry diploma students, all programmes; 30 hours, CIE 50, no SEE.
+  # Replace these three units once RVCE supplies its 2025-scheme bridge course (graph/sources/RVCE-2025.md).
+  # Earlier schemes used 18DMA37 and 18DMA48 for the same purpose.
+  - id: MAT149AT.U1
+    course_code: MAT149AT
+    semester: 4
+    unit: "I"
+    title: Partial and vector differentiation (provisional, 2022-scheme bridge course)
+    section_ref: {doc: 'RVCE scheme and syllabus of III and IV semester, 2022 scheme, ISE book, 2024 edition (Internet Archive snapshot of 2025-04-09)', section: 'MAT149AT, Unit I', page: "70 (printed 59)"}
+    hours: 10
+    covers:
+      - {skill: PD.DERIV.FIRST, depth: core, order: 1}
+      - {skill: PD.DERIV.TOTAL, depth: core, order: 2}
+      - {skill: PD.DERIV.CHAIN, depth: core, order: 3}   # composite functions
+      - {skill: PD.APPLY.JACOBIAN, depth: core, order: 4}   # simple problems
+      - {skill: VCAL.CURVE.DERIVATIVE, depth: intro, order: 5}   # vector differentiation, met through velocity and acceleration
+      - {skill: VCAL.CURVE.MOTION, depth: core, order: 6}
+      - {skill: VCAL.GRAD.GRADIENT, depth: core, order: 7}
+      - {skill: VCAL.DIVCURL.DIVERGENCE, depth: core, order: 8}   # solenoidal fields
+      - {skill: VCAL.DIVCURL.CURL, depth: core, order: 9}   # irrotational fields
+      - {skill: VCAL.DIVCURL.LAPLACIAN, depth: core, order: 10}
+
+  - id: MAT149AT.U2
+    course_code: MAT149AT
+    semester: 4
+    unit: "II"
+    title: Higher-order linear differential equations (provisional, 2022-scheme bridge course)
+    section_ref: {doc: 'RVCE scheme and syllabus of III and IV semester, 2022 scheme, ISE book, 2024 edition (Internet Archive snapshot of 2025-04-09)', section: 'MAT149AT, Unit II', page: "70 (printed 59)"}
+    hours: 10
+    covers:
+      - {skill: ODE.CONST.CF-REAL, depth: core, order: 1}
+      - {skill: ODE.CONST.CF-COMPLEX, depth: core, order: 2}
+      - {skill: ODE.CONST.PI-EXPONENTIAL, depth: core, order: 3}   # particular integrals by inverse operators, by type of input
+      - {skill: ODE.CONST.PI-TRIG, depth: core, order: 4}
+      - {skill: ODE.CONST.PI-POLYNOMIAL, depth: core, order: 5}
+
+  - id: MAT149AT.U3
+    course_code: MAT149AT
+    semester: 4
+    unit: "III"
+    title: Numerical methods (provisional, 2022-scheme bridge course)
+    section_ref: {doc: 'RVCE scheme and syllabus of III and IV semester, 2022 scheme, ISE book, 2024 edition (Internet Archive snapshot of 2025-04-09)', section: 'MAT149AT, Unit III', page: "70 (printed 59)"}
+    hours: 10
+    covers:
+      # All without proof.
+      - {skill: NM.ROOT.BISECTION, depth: intro, order: 1}   # the intermediate value property to locate a root
+      - {skill: NM.ROOT.NEWTON-RAPHSON, depth: core, order: 2}
+      - {skill: NM.ODE.TAYLOR, depth: core, order: 3}
+      - {skill: NM.ODE.RUNGE-KUTTA, depth: core, order: 4}   # fourth order
+      - {skill: NM.QUAD.SIMPSON-THIRD, depth: core, order: 5}
+      - {skill: NM.QUAD.SIMPSON-EIGHTH, depth: core, order: 6}
+      - {skill: NM.QUAD.WEDDLE, depth: core, order: 7}

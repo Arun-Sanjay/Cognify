@@ -1,0 +1,313 @@
+# KSEAB-2026-27: Karnataka SSLC mathematics, classes 9-10, session 2026-27.
+# Generated 2026-11-13 from the shared NCERT revised-2022 unit list (the same list as CBSE-2026-27's
+# class X units). Source: graph/sources/board-switch/KSEAB-2026-27.md. Book pages are printed pages
+# of the KTBS 2026-27 English-medium editions (Part I / Part II restart their numbering).
+#
+# - Class 9 is the old NCERT class 9 book (CBSE moved to a new course in 2026-27): no probability,
+#   no progressions, no slope, no graphs or pairs of linear equations, no distance formula.
+# - Class 10 is the same book as CBSE class X. If you change a class 10 unit here, change the same
+#   unit in CBSE-2026-27.yaml unless the boards really differ.
+# - No 2026-27 SSLC blueprint was found, so the whole book is taken as examined (core).
+# - Kannada-medium students meet the same content in Kannada: a language branch, not a depth change.
+#
+# Depth (plan §4.3): core = taught and examined; intro = met but not examined, or recalled from an
+# earlier class; extended = beyond the core (an optional or harder course). order = teaching order.
+# A unit with covers: [] has no skill in the graph yet; its comment names the skills it needs, which
+# graph/sources/board-switch/missing-skills.md describes.
+# References only (plan §4.5): titles are chapter names, never syllabus text.
+
+framework: KSEAB-2026-27
+units:
+  - id: IX.01
+    course_code: "SSLC-9"
+    class: 9
+    unit: "1"
+    title: "Number systems"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 9, English medium (reprint of NCERT, revised October 2022)", chapter: "1", page: "Part I, pp. 1-24"}
+    covers:
+      - {skill: NUM.REAL.RATIONAL, depth: core, order: 1}
+      # irrationals met and placed on the line; the proofs are class 10 (X.01)
+      - {skill: NUM.REAL.IRRATIONAL, depth: intro, order: 2}
+      - {skill: NUM.REAL.DECIMAL-EXPANSION, depth: core, order: 3}
+      - {skill: NUM.REAL.SURDS, depth: core, order: 4}
+      - {skill: NUM.POW.LAWS, depth: intro, order: 5}
+      - {skill: NUM.POW.RATIONAL, depth: core, order: 6}
+
+  - id: IX.02
+    course_code: "SSLC-9"
+    class: 9
+    unit: "2"
+    title: "Polynomials"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 9, English medium (reprint of NCERT, revised October 2022)", chapter: "2", page: "Part I, pp. 25-42"}
+    covers:
+      - {skill: ALG.POLY.TERMINOLOGY, depth: core, order: 1}
+      - {skill: ALG.POLY.DIVISION, depth: intro, order: 2}
+      - {skill: ALG.POLY.FACTOR-THEOREM, depth: core, order: 3}
+      - {skill: EALG.FACTOR.TRINOMIAL, depth: core, order: 4}
+      - {skill: ALG.POLY.CUBIC, depth: core, order: 5}
+      - {skill: EALG.FACTOR.SQUARE-IDENTITIES, depth: core, order: 6}
+      - {skill: EALG.FACTOR.CUBE-IDENTITIES, depth: core, order: 7}
+
+  - id: IX.03
+    course_code: "SSLC-9"
+    class: 9
+    unit: "3"
+    title: "Coordinate geometry"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 9, English medium (reprint of NCERT, revised October 2022)", chapter: "3", page: "Part I, pp. 43-53"}
+    covers:
+      - {skill: CG.PLANE.PLOT, depth: core, order: 1}
+      # the distance and midpoint formulas are class 10 in this book
+
+  - id: IX.04
+    course_code: "SSLC-9"
+    class: 9
+    unit: "4"
+    title: "Linear equations in two variables"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 9, English medium (reprint of NCERT, revised October 2022)", chapter: "4", page: "Part I, pp. 55-59"}
+    covers:
+      # solutions of one equation only; the 2022 book has no graphs and no pairs
+      - {skill: ALG.LINSYS.GRAPH, depth: intro, order: 1}
+
+  - id: IX.05
+    course_code: "SSLC-9"
+    class: 9
+    unit: "5"
+    title: "Introduction to Euclid's geometry"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 9, English medium (reprint of NCERT, revised October 2022)", chapter: "5", page: "Part I, pp. 60-68"}
+    covers: []   # needs: GEOM.PROOF.EUCLID
+
+  - id: IX.06
+    course_code: "SSLC-9"
+    class: 9
+    unit: "6"
+    title: "Lines and angles"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 9, English medium (reprint of NCERT, revised October 2022)", chapter: "6", page: "Part I, pp. 69-82"}
+    covers:
+      - {skill: GEOM.ANGLE.PAIRS, depth: core, order: 1}
+
+  - id: IX.A1
+    course_code: "SSLC-9"
+    class: 9
+    unit: "A1"
+    title: "Proofs in mathematics (appendix)"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 9, English medium (reprint of NCERT, revised October 2022)", chapter: "A1", page: "Part I, pp. 83-102"}
+    covers: []   # needs: GEOM.PROOF.CONVERSE
+
+  - id: IX.07
+    course_code: "SSLC-9"
+    class: 9
+    unit: "7"
+    title: "Triangles"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 9, English medium (reprint of NCERT, revised October 2022)", chapter: "7", page: "Part II, pp. 1-21"}
+    covers: []   # needs: GEOM.TRI.CONGRUENCE, GEOM.TRI.ISOSCELES
+
+  - id: IX.08
+    course_code: "SSLC-9"
+    class: 9
+    unit: "8"
+    title: "Quadrilaterals"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 9, English medium (reprint of NCERT, revised October 2022)", chapter: "8", page: "Part II, pp. 22-33"}
+    covers: []   # needs: GEOM.QUAD.PARALLELOGRAM, GEOM.QUAD.MIDPOINT-THEOREM
+
+  - id: IX.09
+    course_code: "SSLC-9"
+    class: 9
+    unit: "9"
+    title: "Circles"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 9, English medium (reprint of NCERT, revised October 2022)", chapter: "9", page: "Part II, pp. 34-47"}
+    covers:
+      - {skill: GEOM.SHAPE.CIRCLE-PARTS, depth: intro, order: 1}
+      # not mapped yet (no skill): GEOM.CIRCLE.CHORDS, GEOM.CIRCLE.ANGLES, GEOM.CIRCLE.CYCLIC
+
+  - id: IX.10
+    course_code: "SSLC-9"
+    class: 9
+    unit: "10"
+    title: "Heron's formula"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 9, English medium (reprint of NCERT, revised October 2022)", chapter: "10", page: "Part II, pp. 49-54"}
+    covers:
+      - {skill: MENS.AREA.HERON, depth: core, order: 1}
+
+  - id: IX.11
+    course_code: "SSLC-9"
+    class: 9
+    unit: "11"
+    title: "Surface areas and volumes"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 9, English medium (reprint of NCERT, revised October 2022)", chapter: "11", page: "Part II, pp. 55-68"}
+    covers:
+      - {skill: MENS.SOLID.ROUND, depth: core, order: 1}
+
+  - id: IX.12
+    course_code: "SSLC-9"
+    class: 9
+    unit: "12"
+    title: "Statistics"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 9, English medium (reprint of NCERT, revised October 2022)", chapter: "12", page: "Part II, pp. 69-84"}
+    covers:
+      - {skill: DATA.REP.FREQUENCY, depth: intro, order: 1}
+      - {skill: DATA.REP.GRAPHS, depth: core, order: 2}
+
+  - id: IX.A2
+    course_code: "SSLC-9"
+    class: 9
+    unit: "A2"
+    title: "Introduction to mathematical modelling (appendix)"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 9, English medium (reprint of NCERT, revised October 2022)", chapter: "A2", page: "Part II, pp. 85-101"}
+    covers:
+      - {skill: EALG.LINEQ.WORD, depth: intro, order: 1}
+
+  - id: X.01
+    course_code: "SSLC-10"
+    class: 10
+    unit: "1"
+    title: "Real numbers"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 10, English medium (reprint of NCERT, revised October 2022)", chapter: "1", page: "Part I, pp. 1-9"}
+    covers:
+      - {skill: NUM.FACT.HCF-LCM, depth: intro, order: 1}
+      - {skill: NUM.FACT.FTA, depth: core, order: 2}
+      - {skill: NUM.REAL.IRRATIONAL, depth: core, order: 3}
+
+  - id: X.02
+    course_code: "SSLC-10"
+    class: 10
+    unit: "2"
+    title: "Polynomials"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 10, English medium (reprint of NCERT, revised October 2022)", chapter: "2", page: "Part I, pp. 10-23"}
+    covers:
+      - {skill: ALG.POLY.TERMINOLOGY, depth: intro, order: 1}
+      - {skill: ALG.POLY.ZEROS, depth: core, order: 2}
+
+  - id: X.03
+    course_code: "SSLC-10"
+    class: 10
+    unit: "3"
+    title: "Pair of linear equations in two variables"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 10, English medium (reprint of NCERT, revised October 2022)", chapter: "3", page: "Part I, pp. 24-37"}
+    covers:
+      - {skill: ALG.LINSYS.GRAPH, depth: core, order: 1}
+      - {skill: ALG.LINSYS.CONSISTENCY, depth: core, order: 2}
+      - {skill: ALG.LINSYS.SOLVE-PAIR, depth: core, order: 3}
+
+  - id: X.04
+    course_code: "SSLC-10"
+    class: 10
+    unit: "4"
+    title: "Quadratic equations"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 10, English medium (reprint of NCERT, revised October 2022)", chapter: "4", page: "Part I, pp. 38-47"}
+    covers:
+      - {skill: ALG.QUAD.STANDARD-FORM, depth: core, order: 1}
+      - {skill: ALG.QUAD.FACTOR, depth: core, order: 2}
+      - {skill: ALG.QUAD.FORMULA, depth: core, order: 3}
+      - {skill: ALG.QUAD.DISCRIMINANT, depth: core, order: 4}
+      # completing the square (ALG.QUAD.COMPLETE-SQUARE) left the book in 2022
+
+  - id: X.05
+    course_code: "SSLC-10"
+    class: 10
+    unit: "5"
+    title: "Arithmetic progressions"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 10, English medium (reprint of NCERT, revised October 2022)", chapter: "5", page: "Part I, pp. 48-71"}
+    covers:
+      - {skill: SEQ.PATTERN.RULES, depth: intro, order: 1}
+      - {skill: SEQ.PROG.AP-TERM, depth: core, order: 2}
+      - {skill: SEQ.PROG.AP-SUM, depth: core, order: 3}
+
+  - id: X.06
+    course_code: "SSLC-10"
+    class: 10
+    unit: "6"
+    title: "Triangles"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 10, English medium (reprint of NCERT, revised October 2022)", chapter: "6", page: "Part I, pp. 72-96"}
+    covers:
+      - {skill: GEOM.SHAPE.SIMILAR, depth: core, order: 1}
+
+  - id: X.07
+    course_code: "SSLC-10"
+    class: 10
+    unit: "7"
+    title: "Coordinate geometry"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 10, English medium (reprint of NCERT, revised October 2022)", chapter: "7", page: "Part I, pp. 98-111"}
+    covers:
+      - {skill: CG.PLANE.PLOT, depth: intro, order: 1}
+      - {skill: CG.PLANE.DISTANCE, depth: core, order: 2}
+      - {skill: CG.PLANE.SECTION, depth: core, order: 3}
+
+  - id: X.A1
+    course_code: "SSLC-10"
+    class: 10
+    unit: "A1"
+    title: "Proofs in mathematics (appendix)"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 10, English medium (reprint of NCERT, revised October 2022)", chapter: "A1", page: "Part I, pp. 112-131"}
+    covers: []   # needs: GEOM.PROOF.CONVERSE
+
+  - id: X.08
+    course_code: "SSLC-10"
+    class: 10
+    unit: "8"
+    title: "Introduction to trigonometry"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 10, English medium (reprint of NCERT, revised October 2022)", chapter: "8", page: "Part II, pp. 1-20"}
+    covers:
+      - {skill: TRIG.RATIO.DEFINE, depth: core, order: 1}
+      - {skill: TRIG.RATIO.STANDARD-ANGLES, depth: core, order: 2}
+      - {skill: TRIG.RATIO.FROM-ONE, depth: core, order: 3}
+      - {skill: TRIG.ID.PYTHAGOREAN, depth: core, order: 4}
+
+  - id: X.09
+    course_code: "SSLC-10"
+    class: 10
+    unit: "9"
+    title: "Some applications of trigonometry"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 10, English medium (reprint of NCERT, revised October 2022)", chapter: "9", page: "Part II, pp. 21-31"}
+    covers:
+      - {skill: TRIG.RATIO.HEIGHTS, depth: core, order: 1}
+
+  - id: X.10
+    course_code: "SSLC-10"
+    class: 10
+    unit: "10"
+    title: "Circles"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 10, English medium (reprint of NCERT, revised October 2022)", chapter: "10", page: "Part II, pp. 32-41"}
+    covers:
+      - {skill: GEOM.SHAPE.CIRCLE-PARTS, depth: core, order: 1}
+
+  - id: X.11
+    course_code: "SSLC-10"
+    class: 10
+    unit: "11"
+    title: "Areas related to circles"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 10, English medium (reprint of NCERT, revised October 2022)", chapter: "11", page: "Part II, pp. 42-48"}
+    covers:
+      - {skill: MENS.AREA.CIRCLE, depth: intro, order: 1}
+      - {skill: MENS.AREA.SECTOR, depth: core, order: 2}
+
+  - id: X.12
+    course_code: "SSLC-10"
+    class: 10
+    unit: "12"
+    title: "Surface areas and volumes"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 10, English medium (reprint of NCERT, revised October 2022)", chapter: "12", page: "Part II, pp. 49-58"}
+    covers:
+      - {skill: MENS.SOLID.PRISMS, depth: intro, order: 1}
+      - {skill: MENS.SOLID.ROUND, depth: intro, order: 2}
+      - {skill: MENS.SOLID.COMBINED, depth: core, order: 3}
+
+  - id: X.13
+    course_code: "SSLC-10"
+    class: 10
+    unit: "13"
+    title: "Statistics"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 10, English medium (reprint of NCERT, revised October 2022)", chapter: "13", page: "Part II, pp. 59-88"}
+    covers:
+      - {skill: DATA.REP.FREQUENCY, depth: intro, order: 1}
+      - {skill: DATA.CENT.GROUPED-MEAN, depth: core, order: 2}
+      - {skill: DATA.CENT.GROUPED-MEDIAN-MODE, depth: core, order: 3}
+
+  - id: X.14
+    course_code: "SSLC-10"
+    class: 10
+    unit: "14"
+    title: "Probability"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 10, English medium (reprint of NCERT, revised October 2022)", chapter: "14", page: "Part II, pp. 90-105"}
+    covers:
+      - {skill: PROB.BASIC.SAMPLE-SPACE, depth: intro, order: 1}
+      - {skill: PROB.BASIC.CLASSICAL, depth: core, order: 2}

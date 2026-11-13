@@ -1,0 +1,230 @@
+file: engineering
+pass: b
+# Pass b: an independent second pass of the prerequisite edges INTO the engineering skills
+# (plan §4.4 step 4). Written blind to pass a, from the skill list, the syllabus notes
+# in graph/sources/ and a teacher's view of where a weak student breaks.
+# Direct prerequisites only; weight = how much of the prerequisite the skill uses.
+edges:
+  # LA.ROW: row reduction and rank
+  - {skill: LA.ROW.OPERATIONS, requires: MAT.BASIC.ADD-SCALE, strength: essential, weight: 0.5, rationale: 'A row operation scales one row and adds it to another, entry by entry.'}
+  - {skill: LA.ROW.OPERATIONS, requires: ALG.LINSYS.SOLVE-PAIR, strength: helpful, weight: 0.4, rationale: 'Elimination on a pair of equations shows why the operations keep the solutions.'}
+  - {skill: LA.ROW.ECHELON-RANK, requires: LA.ROW.OPERATIONS, strength: essential, weight: 0.9, rationale: 'Echelon form is reached by a sequence of row operations.'}
+
+  # LA.SYS: consistency of linear systems
+  - {skill: LA.SYS.CONSISTENCY, requires: LA.ROW.ECHELON-RANK, strength: essential, weight: 0.9, rationale: 'The test compares the ranks of A and [A | B], read from echelon form.'}
+  - {skill: LA.SYS.CONSISTENCY, requires: ALG.LINSYS.CONSISTENCY, strength: helpful, weight: 0.5, rationale: 'None, one or infinitely many solutions are the three school cases for a pair of lines.'}
+  - {skill: LA.SYS.CONSISTENCY, requires: ALG.LINSYS.THREE-VARIABLES, strength: helpful, weight: 0.3, rationale: 'Writing the infinite case with a free parameter is back-substitution by hand.'}
+  - {skill: LA.SYS.HOMOGENEOUS, requires: LA.SYS.CONSISTENCY, strength: essential, weight: 0.7, rationale: 'Non-trivial solutions exist when the rank is below the number of unknowns.'}
+  - {skill: LA.SYS.HOMOGENEOUS, requires: MAT.DET.ORDER-3, strength: essential, weight: 0.5, rationale: 'For a square system the parameter value comes from |A| = 0.'}
+  - {skill: LA.SYS.NETWORK-FLOW, requires: LA.SYS.CONSISTENCY, strength: essential, weight: 0.7, rationale: 'The flows are the general solution of a consistent system with a free parameter.'}
+  - {skill: LA.SYS.NETWORK-FLOW, requires: ALG.INEQ.LINEAR, strength: helpful, weight: 0.4, rationale: 'Non-negative one-way flows bound the parameter by linear inequalities.'}
+  - {skill: LA.SYS.NETWORK-FLOW, requires: EALG.LINEQ.WORD, strength: helpful, weight: 0.3, rationale: 'The balance equations are formed from a word description of the junctions.'}
+
+  # LA.SOLVE: solving linear systems
+  - {skill: LA.SOLVE.GAUSS, requires: LA.ROW.ECHELON-RANK, strength: essential, weight: 0.8, rationale: 'The method reduces [A | B] to upper-triangular form.'}
+  - {skill: LA.SOLVE.GAUSS, requires: ALG.LINSYS.THREE-VARIABLES, strength: helpful, weight: 0.4, rationale: 'Back-substitution and checking the answer in all three equations are done as in school elimination.'}
+  - {skill: LA.SOLVE.GAUSS-JORDAN, requires: LA.SOLVE.GAUSS, strength: essential, weight: 0.8, rationale: 'It carries Gauss elimination on above the pivots.'}
+  - {skill: LA.SOLVE.GAUSS-JORDAN, requires: MAT.INV.INVERSE, strength: essential, weight: 0.4, rationale: 'Reading A⁻¹ from [I | A⁻¹] and checking AA⁻¹ = I needs the meaning of an inverse.'}
+  - {skill: LA.SOLVE.LU, requires: LA.SOLVE.GAUSS, strength: essential, weight: 0.6, rationale: 'U is the elimination result, and back-substitution finishes the solve.'}
+  - {skill: LA.SOLVE.LU, requires: MAT.BASIC.MULTIPLY, strength: essential, weight: 0.6, rationale: 'The entries of L and U come from matching LU = A row by column.'}
+  - {skill: LA.SOLVE.LU, requires: MAT.DET.PROPERTIES, strength: helpful, weight: 0.3, rationale: '|A| is the product of the diagonal of U, because |LU| = |L||U|.'}
+  - {skill: LA.SOLVE.GAUSS-SEIDEL, requires: EALG.LINEQ.REARRANGE, strength: essential, weight: 0.6, rationale: 'Each unknown is made the subject of its own equation.'}
+  - {skill: LA.SOLVE.GAUSS-SEIDEL, requires: EALG.EXPR.SUBSTITUTE, strength: essential, weight: 0.5, rationale: 'Every iteration substitutes the newest values into the rearranged equations.'}
+  - {skill: LA.SOLVE.GAUSS-SEIDEL, requires: NUM.DEC.ROUND, strength: essential, weight: 0.4, rationale: 'Stopping needs successive iterates compared to a stated number of decimal places.'}
+  - {skill: LA.SOLVE.GAUSS-SEIDEL, requires: NUM.INT.ABSOLUTE, strength: helpful, weight: 0.3, rationale: 'Diagonal dominance compares the sizes of the coefficients.'}
+
+  # LA.EIGEN: eigenvalues and eigenvectors
+  - {skill: LA.EIGEN.CHARACTERISTIC, requires: MAT.DET.ORDER-3, strength: essential, weight: 0.7, rationale: '|A − λI| is a 3 × 3 determinant with λ in its entries.'}
+  - {skill: LA.EIGEN.CHARACTERISTIC, requires: EALG.EXPR.EXPAND, strength: essential, weight: 0.5, rationale: 'Products like (2 − λ)(3 − λ) are expanded and collected into a polynomial in λ.'}
+  - {skill: LA.EIGEN.CHARACTERISTIC, requires: MAT.BASIC.ADD-SCALE, strength: helpful, weight: 0.4, rationale: 'A − λI subtracts a scalar multiple of the identity.'}
+  - {skill: LA.EIGEN.VALUES-VECTORS, requires: LA.EIGEN.CHARACTERISTIC, strength: essential, weight: 0.8, rationale: 'The eigenvalues are the roots of the characteristic equation.'}
+  - {skill: LA.EIGEN.VALUES-VECTORS, requires: ALG.POLY.CUBIC, strength: essential, weight: 0.6, rationale: 'A 3 × 3 matrix gives a cubic, factorised by trying divisors of the constant term.'}
+  - {skill: LA.EIGEN.VALUES-VECTORS, requires: LA.SYS.HOMOGENEOUS, strength: essential, weight: 0.7, rationale: 'Each eigenvector is a non-zero solution of (A − λI)X = 0.'}
+  - {skill: LA.EIGEN.PROPERTIES, requires: LA.EIGEN.VALUES-VECTORS, strength: essential, weight: 0.7, rationale: 'The properties are statements about eigenvalues the student can already find.'}
+  - {skill: LA.EIGEN.PROPERTIES, requires: ALG.POLY.ZEROS, strength: helpful, weight: 0.4, rationale: 'Trace and determinant as sum and product of the eigenvalues are the sum and product of a polynomial''s zeros.'}
+  - {skill: LA.EIGEN.DIAGONALISE, requires: LA.EIGEN.VALUES-VECTORS, strength: essential, weight: 0.8, rationale: 'P is built from the eigenvectors and D from the eigenvalues in the same order.'}
+  - {skill: LA.EIGEN.DIAGONALISE, requires: MAT.INV.INVERSE, strength: essential, weight: 0.6, rationale: 'P⁻¹ is needed for P⁻¹AP and for PDⁿP⁻¹.'}
+  - {skill: LA.EIGEN.DIAGONALISE, requires: MAT.BASIC.MULTIPLY, strength: essential, weight: 0.5, rationale: 'Checking P⁻¹AP = D and forming Aⁿ are matrix products.'}
+
+  # LA.ADVANCED: matrix polynomials and the pseudoinverse
+  - {skill: LA.ADVANCED.CAYLEY-HAMILTON, requires: LA.EIGEN.CHARACTERISTIC, strength: essential, weight: 0.8, rationale: 'The theorem substitutes A into the characteristic polynomial.'}
+  - {skill: LA.ADVANCED.CAYLEY-HAMILTON, requires: MAT.BASIC.MULTIPLY, strength: essential, weight: 0.6, rationale: 'A² and A³ are computed to verify the theorem and to reduce powers.'}
+  - {skill: LA.ADVANCED.CAYLEY-HAMILTON, requires: MAT.INV.INVERSE, strength: helpful, weight: 0.4, rationale: 'Getting A⁻¹ means multiplying through by A⁻¹ and using AA⁻¹ = I.'}
+  - {skill: LA.ADVANCED.CAYLEY-HAMILTON, requires: ALG.POLY.DIVISION, strength: helpful, weight: 0.3, rationale: 'Reducing a high power of A is the remainder on dividing by the characteristic polynomial.'}
+  - {skill: LA.ADVANCED.MINIMAL-POLYNOMIAL, requires: LA.ADVANCED.CAYLEY-HAMILTON, strength: essential, weight: 0.7, rationale: 'The minimal polynomial is found by substituting A into factors of the characteristic polynomial.'}
+  - {skill: LA.ADVANCED.MINIMAL-POLYNOMIAL, requires: LA.EIGEN.VALUES-VECTORS, strength: helpful, weight: 0.4, rationale: 'The factors (λ − λᵢ) come from the eigenvalues of each block.'}
+  - {skill: LA.ADVANCED.PSEUDOINVERSE, requires: MAT.BASIC.TRANSPOSE, strength: essential, weight: 0.6, rationale: 'A⁺ is built from AᵀA and Aᵀ.'}
+  - {skill: LA.ADVANCED.PSEUDOINVERSE, requires: MAT.INV.INVERSE, strength: essential, weight: 0.6, rationale: 'AᵀA (or AAᵀ) has to be inverted.'}
+  - {skill: LA.ADVANCED.PSEUDOINVERSE, requires: MAT.BASIC.MULTIPLY, strength: essential, weight: 0.5, rationale: 'AᵀA, the product with Aᵀ and A⁺b are all matrix products.'}
+  - {skill: LA.ADVANCED.PSEUDOINVERSE, requires: LA.SYS.CONSISTENCY, strength: helpful, weight: 0.4, rationale: 'The least-squares answer is for a system already shown to be inconsistent.'}
+
+  # LA.NUMERIC: numerical linear algebra
+  - {skill: LA.NUMERIC.POWER-METHOD, requires: LA.EIGEN.PROPERTIES, strength: essential, weight: 0.5, rationale: 'It finds the dominant eigenvalue, and the smallest one through the reciprocal eigenvalues of A⁻¹.'}
+  - {skill: LA.NUMERIC.POWER-METHOD, requires: MAT.BASIC.MULTIPLY, strength: essential, weight: 0.7, rationale: 'Each step multiplies the matrix by a column vector.'}
+  - {skill: LA.NUMERIC.POWER-METHOD, requires: MAT.INV.INVERSE, strength: helpful, weight: 0.4, rationale: 'The smallest eigenvalue needs A⁻¹ first.'}
+  - {skill: LA.NUMERIC.POWER-METHOD, requires: NUM.DEC.ROUND, strength: helpful, weight: 0.3, rationale: 'Iteration stops when the estimate is stable to the stated decimals.'}
+  - {skill: LA.NUMERIC.JACOBI, requires: LA.EIGEN.PROPERTIES, strength: essential, weight: 0.4, rationale: 'The eigenvalues are read off the diagonal of the nearly diagonal matrix.'}
+  - {skill: LA.NUMERIC.JACOBI, requires: MAT.BASIC.TRANSPOSE, strength: essential, weight: 0.5, rationale: 'Each rotation forms SᵀAS for a symmetric A.'}
+  - {skill: LA.NUMERIC.JACOBI, requires: MAT.BASIC.MULTIPLY, strength: essential, weight: 0.6, rationale: 'SᵀAS is a triple matrix product.'}
+  - {skill: LA.NUMERIC.JACOBI, requires: TRIG.INV.PRINCIPAL, strength: essential, weight: 0.5, rationale: 'θ comes from tan⁻¹ of the ratio, with θ = π/4 when the two diagonal entries are equal.'}
+  - {skill: LA.NUMERIC.NORMS, requires: NUM.INT.ABSOLUTE, strength: essential, weight: 0.6, rationale: 'Every norm adds or compares the sizes of the entries.'}
+  - {skill: LA.NUMERIC.NORMS, requires: VEC.ALGEBRA.COMPONENTS, strength: essential, weight: 0.4, rationale: 'The L2 norm is the length of the vector.'}
+  - {skill: LA.NUMERIC.NORMS, requires: MAT.BASIC.TYPES, strength: helpful, weight: 0.3, rationale: 'Column sums and row sums need rows and columns kept apart.'}
+  - {skill: LA.NUMERIC.CONDITION, requires: LA.NUMERIC.NORMS, strength: essential, weight: 0.7, rationale: 'κ(A) multiplies two matrix norms.'}
+  - {skill: LA.NUMERIC.CONDITION, requires: MAT.INV.INVERSE, strength: essential, weight: 0.6, rationale: 'A⁻¹ must be found to take its norm.'}
+  - {skill: LA.NUMERIC.CONDITION, requires: ALG.LINSYS.SOLVE-PAIR, strength: helpful, weight: 0.4, rationale: 'Showing the effect of a small change means solving the 2 × 2 system twice.'}
+
+  # LA.SPACE: vector spaces
+  - {skill: LA.SPACE.SUBSPACE, requires: VEC.ALGEBRA.ADD-SCALE, strength: essential, weight: 0.6, rationale: 'Closure is about sums and scalar multiples of vectors.'}
+  - {skill: LA.SPACE.SUBSPACE, requires: FUN.SET.NOTATION, strength: essential, weight: 0.5, rationale: 'The subsets are given in set-builder notation.'}
+  - {skill: LA.SPACE.SPAN, requires: LA.SYS.CONSISTENCY, strength: essential, weight: 0.7, rationale: 'Whether w is a combination of the vectors is whether the system with them as columns is consistent.'}
+  - {skill: LA.SPACE.SPAN, requires: VEC.ALGEBRA.ADD-SCALE, strength: essential, weight: 0.5, rationale: 'A linear combination is scaling and adding vectors.'}
+  - {skill: LA.SPACE.INDEPENDENCE, requires: LA.SPACE.SPAN, strength: essential, weight: 0.6, rationale: 'The test sets up a combination of the vectors as a linear system.'}
+  - {skill: LA.SPACE.INDEPENDENCE, requires: LA.SYS.HOMOGENEOUS, strength: essential, weight: 0.7, rationale: 'Independence means the homogeneous system has only the zero solution.'}
+  - {skill: LA.SPACE.BASIS, requires: LA.SPACE.INDEPENDENCE, strength: essential, weight: 0.8, rationale: 'A basis is an independent spanning set.'}
+  - {skill: LA.SPACE.BASIS, requires: LA.SPACE.SUBSPACE, strength: helpful, weight: 0.4, rationale: 'Bases are found for spans and solution spaces, which are subspaces.'}
+  - {skill: LA.SPACE.ROW-COLUMN, requires: LA.SPACE.BASIS, strength: essential, weight: 0.8, rationale: 'The skill is finding bases of the row and column spaces.'}
+  - {skill: LA.SPACE.INNER-PRODUCT, requires: VEC.PRODUCT.PROJECTION, strength: essential, weight: 0.7, rationale: 'Inner products, angles and orthogonality in ℝⁿ extend the dot-product and perpendicularity work in ℝ³.'}
+  - {skill: LA.SPACE.INNER-PRODUCT, requires: VEC.ALGEBRA.UNIT-VECTOR, strength: helpful, weight: 0.4, rationale: 'Normalising a vector is dividing it by its length.'}
+  - {skill: LA.SPACE.INNER-PRODUCT, requires: VEC.PRODUCT.CROSS, strength: helpful, weight: 0.3, rationale: 'Completing an orthogonal set in ℝ³ is quickest with a cross product.'}
+
+  # LA.MAP: linear transformations
+  - {skill: LA.MAP.LINEARITY, requires: VEC.ALGEBRA.ADD-SCALE, strength: essential, weight: 0.6, rationale: 'The two conditions are about sums and scalar multiples.'}
+  - {skill: LA.MAP.LINEARITY, requires: FUN.REL.FUNCTION, strength: essential, weight: 0.5, rationale: 'A transformation is a function evaluated at expressions such as u + v and cu.'}
+  - {skill: LA.MAP.MATRIX, requires: LA.MAP.LINEARITY, strength: essential, weight: 0.7, rationale: 'The columns are the images of the basis vectors, and linearity gives every other image.'}
+  - {skill: LA.MAP.MATRIX, requires: MAT.BASIC.MULTIPLY, strength: essential, weight: 0.6, rationale: 'T(x) = Ax is a matrix-vector product.'}
+  - {skill: LA.MAP.MATRIX, requires: LA.SPACE.BASIS, strength: essential, weight: 0.4, rationale: 'With a non-standard basis, the standard vectors are first written in that basis.'}
+  - {skill: LA.MAP.ALGEBRA, requires: LA.MAP.MATRIX, strength: essential, weight: 0.8, rationale: 'Sums and compositions are computed on the matrices.'}
+  - {skill: LA.MAP.ALGEBRA, requires: MAT.INV.INVERSE, strength: essential, weight: 0.6, rationale: 'The inverse transformation is the inverse matrix, which exists exactly when the determinant is non-zero.'}
+  - {skill: LA.MAP.ALGEBRA, requires: FUN.OPS.COMPOSE, strength: helpful, weight: 0.4, rationale: 'S ∘ T applies T first, which fixes the order of the matrix product.'}
+  - {skill: LA.MAP.RANK-NULLITY, requires: LA.MAP.MATRIX, strength: essential, weight: 0.6, rationale: 'Kernel and range are found from the matrix of T.'}
+  - {skill: LA.MAP.RANK-NULLITY, requires: LA.SPACE.ROW-COLUMN, strength: essential, weight: 0.7, rationale: 'The range is the column space, and the rank is its dimension.'}
+
+  # ODE.BASIC: first-order equations
+  - {skill: ODE.BASIC.ORDER-DEGREE, requires: DIF.RULE.SECOND, strength: essential, weight: 0.4, rationale: 'Reading the order needs the notation for second and higher derivatives.'}
+  - {skill: ODE.BASIC.ORDER-DEGREE, requires: ALG.POLY.TERMINOLOGY, strength: essential, weight: 0.4, rationale: 'The degree is the power of the highest derivative once the equation is a polynomial in the derivatives.'}
+  - {skill: ODE.BASIC.ORDER-DEGREE, requires: INT.INDEF.ANTIDERIVATIVE, strength: helpful, weight: 0.3, rationale: 'Arbitrary constants, and fixing one by a condition, are first met as + C.'}
+  - {skill: ODE.BASIC.FORM, requires: ODE.BASIC.ORDER-DEGREE, strength: essential, weight: 0.5, rationale: 'The family is differentiated once per constant, which fixes the order of the result.'}
+  - {skill: ODE.BASIC.FORM, requires: DIF.FORM.IMPLICIT, strength: essential, weight: 0.6, rationale: 'Families written implicitly are differentiated implicitly before the constant is eliminated.'}
+  - {skill: ODE.BASIC.SEPARABLE, requires: INT.METHOD.SUBSTITUTION, strength: essential, weight: 0.6, rationale: 'The two sides are usually f′/f or other substitution integrals.'}
+  - {skill: ODE.BASIC.SEPARABLE, requires: FUN.EXPLOG.LAWS, strength: essential, weight: 0.5, rationale: 'Combining the ln terms and turning ln y = … into y = … use the laws of logarithms.'}
+  - {skill: ODE.BASIC.HOMOGENEOUS, requires: ODE.BASIC.SEPARABLE, strength: essential, weight: 0.8, rationale: 'After y = vx the equation separates in v and x.'}
+  - {skill: ODE.BASIC.HOMOGENEOUS, requires: DIF.RULE.PRODUCT, strength: essential, weight: 0.5, rationale: 'dy/dx = v + x dv/dx comes from differentiating the product vx.'}
+  - {skill: ODE.BASIC.HOMOGENEOUS, requires: EALG.EXPR.RATIONAL, strength: helpful, weight: 0.4, rationale: 'F(x, vx) simplifies by cancelling the powers of x in a fraction.'}
+  - {skill: ODE.BASIC.HOMOGENEOUS, requires: INT.METHOD.PARTIAL-FRACTIONS, strength: helpful, weight: 0.4, rationale: 'The integral in v is often a rational function to split.'}
+  - {skill: ODE.BASIC.LINEAR, requires: INT.METHOD.PARTS, strength: essential, weight: 0.6, rationale: '∫ Q·IF dx often needs integration by parts.'}
+  - {skill: ODE.BASIC.LINEAR, requires: INT.METHOD.SUBSTITUTION, strength: essential, weight: 0.5, rationale: '∫ P dx is usually a log form, and e to that power gives the integrating factor.'}
+  - {skill: ODE.BASIC.LINEAR, requires: ODE.BASIC.ORDER-DEGREE, strength: helpful, weight: 0.4, rationale: 'The constant and an initial condition give the particular solution.'}
+  - {skill: ODE.BASIC.BERNOULLI, requires: ODE.BASIC.LINEAR, strength: essential, weight: 0.8, rationale: 'The substitution z = y^(1−n) turns it into a linear equation in z.'}
+
+  # ODE.EXACT: exact equations and first-order models
+  - {skill: ODE.EXACT.TEST-SOLVE, requires: PD.DERIV.FIRST, strength: essential, weight: 0.7, rationale: 'The test compares ∂M/∂y with ∂N/∂x.'}
+  - {skill: ODE.EXACT.TEST-SOLVE, requires: INT.INDEF.STANDARD, strength: essential, weight: 0.6, rationale: 'M is integrated with respect to x with y held constant.'}
+  - {skill: ODE.EXACT.TEST-SOLVE, requires: ODE.BASIC.ORDER-DEGREE, strength: helpful, weight: 0.3, rationale: 'The answer is a general solution with one constant, fixed by any condition given.'}
+  - {skill: ODE.EXACT.INTEGRATING-FACTOR, requires: ODE.EXACT.TEST-SOLVE, strength: essential, weight: 0.8, rationale: 'After multiplying by the factor, the equation is re-tested and solved as exact.'}
+  - {skill: ODE.EXACT.INTEGRATING-FACTOR, requires: EALG.EXPR.RATIONAL, strength: helpful, weight: 0.4, rationale: 'Seeing that (M_y − N_x)/N depends on x alone needs the fraction simplified.'}
+  - {skill: ODE.EXACT.INTEGRATING-FACTOR, requires: ODE.BASIC.LINEAR, strength: helpful, weight: 0.3, rationale: 'The e^(∫f dx) factor is the same idea as the integrating factor of a linear equation.'}
+  - {skill: ODE.EXACT.ORTHOGONAL, requires: ODE.BASIC.FORM, strength: essential, weight: 0.7, rationale: 'The first step is forming the differential equation of the given family.'}
+  - {skill: ODE.EXACT.ORTHOGONAL, requires: CG.LINE.PARALLEL-PERPENDICULAR, strength: essential, weight: 0.5, rationale: 'Replacing dy/dx by −dx/dy is the condition m₁m₂ = −1.'}
+  - {skill: ODE.EXACT.ORTHOGONAL, requires: ODE.BASIC.SEPARABLE, strength: essential, weight: 0.6, rationale: 'The new equation is usually solved by separating the variables.'}
+  - {skill: ODE.EXACT.ORTHOGONAL, requires: POL.TANGENT.INTERSECTION, strength: helpful, weight: 0.3, rationale: 'The polar rule comes from the condition for two polar curves to cut at right angles.'}
+  - {skill: ODE.EXACT.MODELS, requires: ODE.BASIC.SEPARABLE, strength: essential, weight: 0.7, rationale: 'The growth, decay and cooling equations separate.'}
+  - {skill: ODE.EXACT.MODELS, requires: ODE.BASIC.LINEAR, strength: essential, weight: 0.6, rationale: 'L-R and C-R circuits with a source are linear first-order equations.'}
+  - {skill: ODE.EXACT.MODELS, requires: FUN.EXPLOG.EQUATIONS, strength: essential, weight: 0.6, rationale: 'The how-long questions end in an exponential equation solved by taking logs.'}
+  - {skill: ODE.EXACT.MODELS, requires: DIF.IDEA.MEANING, strength: helpful, weight: 0.4, rationale: 'Reading a rate proportional to the amount as a derivative is how the model is set up.'}
+
+  # ODE.NONLINEAR: equations of higher degree
+  - {skill: ODE.NONLINEAR.SOLVABLE-P, requires: ALG.QUAD.FACTOR, strength: essential, weight: 0.6, rationale: 'The equation is factorised as a quadratic in p.'}
+  - {skill: ODE.NONLINEAR.SOLVABLE-P, requires: ODE.BASIC.SEPARABLE, strength: essential, weight: 0.6, rationale: 'Each factor p = f(x, y) is a first-order equation, usually separable.'}
+  - {skill: ODE.NONLINEAR.CLAIRAUT, requires: DIF.FORM.IMPLICIT, strength: essential, weight: 0.6, rationale: 'Differentiating y = px + f(p) with p a function of x splits into the general and the singular branch.'}
+  - {skill: ODE.NONLINEAR.CLAIRAUT, requires: ODE.BASIC.ORDER-DEGREE, strength: essential, weight: 0.4, rationale: 'Telling the general solution (with c) from the singular one (with no constant) is the solution-type idea.'}
+
+  # ODE.CONST: constant-coefficient equations
+  - {skill: ODE.CONST.CF-REAL, requires: ALG.QUAD.FACTOR, strength: essential, weight: 0.6, rationale: 'The auxiliary equation of a second-order ODE is a quadratic in m.'}
+  - {skill: ODE.CONST.CF-REAL, requires: ALG.POLY.CUBIC, strength: essential, weight: 0.5, rationale: 'A third-order equation gives a cubic auxiliary equation.'}
+  - {skill: ODE.CONST.CF-REAL, requires: ODE.BASIC.ORDER-DEGREE, strength: essential, weight: 0.5, rationale: 'The complementary function has as many constants as the order.'}
+  - {skill: ODE.CONST.CF-REAL, requires: DIF.IDEA.EXP-LOG, strength: helpful, weight: 0.4, rationale: 'e^(mx) works because D e^(mx) = m e^(mx).'}
+  - {skill: ODE.CONST.CF-COMPLEX, requires: ODE.CONST.CF-REAL, strength: essential, weight: 0.7, rationale: 'Same auxiliary-equation method; complex roots change only the form of the terms.'}
+  - {skill: ODE.CONST.CF-COMPLEX, requires: CPX.ALGEBRA.QUADRATIC, strength: essential, weight: 0.7, rationale: 'The roots come as a conjugate pair α ± iβ.'}
+  - {skill: ODE.CONST.CF-COMPLEX, requires: CPX.FORM.EXPONENTIAL, strength: helpful, weight: 0.3, rationale: 'Euler''s formula explains why cos βx and sin βx appear.'}
+  - {skill: ODE.CONST.PI-EXPONENTIAL, requires: ODE.CONST.CF-REAL, strength: essential, weight: 0.7, rationale: 'φ(a) = 0 exactly when a is a root of the auxiliary equation, and the PI is added to the CF.'}
+  - {skill: ODE.CONST.PI-TRIG, requires: ODE.CONST.PI-EXPONENTIAL, strength: essential, weight: 0.6, rationale: 'The operator-substitution method and the failure case carry over from the exponential input.'}
+  - {skill: ODE.CONST.PI-TRIG, requires: ODE.CONST.CF-COMPLEX, strength: helpful, weight: 0.4, rationale: 'The failure case happens when ±ia are roots, so the CF already holds cos ax and sin ax.'}
+  - {skill: ODE.CONST.PI-TRIG, requires: EALG.FACTOR.SQUARE-IDENTITIES, strength: helpful, weight: 0.3, rationale: 'Rationalising with (D + k)(D − k) = D² − k² is a difference of squares.'}
+  - {skill: ODE.CONST.PI-POLYNOMIAL, requires: ODE.CONST.PI-EXPONENTIAL, strength: essential, weight: 0.5, rationale: 'It uses the same 1/φ(D) notation and the same CF-plus-PI structure.'}
+  - {skill: ODE.CONST.PI-POLYNOMIAL, requires: SEQ.PROG.GP-INFINITE, strength: essential, weight: 0.5, rationale: '(1 − z)⁻¹ = 1 + z + z² + … is the infinite geometric series.'}
+  - {skill: ODE.CONST.PI-POLYNOMIAL, requires: INT.INDEF.STANDARD, strength: helpful, weight: 0.3, rationale: 'A factor 1/D means integrating the polynomial.'}
+  - {skill: ODE.CONST.INITIAL-VALUES, requires: ODE.CONST.PI-EXPONENTIAL, strength: essential, weight: 0.6, rationale: 'A complete solution with a non-zero input is the CF plus a PI.'}
+  - {skill: ODE.CONST.INITIAL-VALUES, requires: ALG.LINSYS.SOLVE-PAIR, strength: essential, weight: 0.6, rationale: 'y(x₀) and y′(x₀) give two linear equations for the two constants.'}
+
+  # ODE.VARIABLE: further methods and applications
+  - {skill: ODE.VARIABLE.PARAMETERS, requires: ODE.CONST.CF-COMPLEX, strength: essential, weight: 0.6, rationale: 'y₁ and y₂ come from the CF, most often cos x and sin x.'}
+  - {skill: ODE.VARIABLE.PARAMETERS, requires: MAT.DET.ORDER-2, strength: essential, weight: 0.4, rationale: 'The Wronskian is a 2 × 2 determinant.'}
+  - {skill: ODE.VARIABLE.PARAMETERS, requires: INT.METHOD.SUBSTITUTION, strength: essential, weight: 0.6, rationale: 'The integrals for the PI, such as ∫ tan x dx, are substitution forms.'}
+  - {skill: ODE.VARIABLE.CAUCHY, requires: ODE.CONST.CF-COMPLEX, strength: essential, weight: 0.6, rationale: 'After x = e^z it is a constant-coefficient equation with real or complex roots.'}
+  - {skill: ODE.VARIABLE.CAUCHY, requires: ODE.CONST.PI-EXPONENTIAL, strength: essential, weight: 0.5, rationale: 'Right-hand sides such as xᵏ become exponential inputs e^(kz).'}
+  - {skill: ODE.VARIABLE.LEGENDRE, requires: ODE.VARIABLE.CAUCHY, strength: essential, weight: 0.8, rationale: 'It is the Cauchy–Euler method with ax + b in place of x.'}
+  - {skill: ODE.VARIABLE.OSCILLATIONS, requires: ODE.CONST.INITIAL-VALUES, strength: essential, weight: 0.7, rationale: 'Each model is solved with its initial displacement and velocity.'}
+  - {skill: ODE.VARIABLE.OSCILLATIONS, requires: ODE.CONST.CF-COMPLEX, strength: essential, weight: 0.6, rationale: 'Undamped and under-damped motion come from complex roots.'}
+  - {skill: ODE.VARIABLE.OSCILLATIONS, requires: ALG.QUAD.DISCRIMINANT, strength: essential, weight: 0.6, rationale: 'The type of damping is the sign of the discriminant of the auxiliary equation.'}
+  - {skill: ODE.VARIABLE.OSCILLATIONS, requires: TRIG.CIRCLE.GRAPHS, strength: helpful, weight: 0.3, rationale: 'The period of the motion is the period 2π/ω of the sine.'}
+
+  # NM.ROOT: errors and roots of equations
+  - {skill: NM.ROOT.ERRORS, requires: NUM.RATIO.PERCENT, strength: essential, weight: 0.6, rationale: 'Percentage error is the error as a percentage of the true value.'}
+  - {skill: NM.ROOT.ERRORS, requires: NUM.INT.ABSOLUTE, strength: essential, weight: 0.5, rationale: 'Absolute error is the size of true minus approximate.'}
+  - {skill: NM.ROOT.ERRORS, requires: NUM.DEC.ROUND, strength: essential, weight: 0.5, rationale: 'Round-off error comes from rounding to fewer digits.'}
+  - {skill: NM.ROOT.BISECTION, requires: EALG.EXPR.SUBSTITUTE, strength: essential, weight: 0.6, rationale: 'Each step evaluates f at a new point, minding signs and decimals.'}
+  - {skill: NM.ROOT.BISECTION, requires: NM.ROOT.ERRORS, strength: helpful, weight: 0.3, rationale: 'When to stop depends on the accuracy asked for.'}
+  - {skill: NM.ROOT.BISECTION, requires: TRIG.CIRCLE.RADIAN, strength: helpful, weight: 0.3, rationale: 'Equations with trigonometric terms are evaluated in radians.'}
+  - {skill: NM.ROOT.REGULA-FALSI, requires: NM.ROOT.BISECTION, strength: essential, weight: 0.6, rationale: 'It keeps the bisection bracket and changes only how the new point is chosen.'}
+  - {skill: NM.ROOT.REGULA-FALSI, requires: CG.LINE.INTERCEPTS, strength: helpful, weight: 0.3, rationale: 'The new point is the x-intercept of the chord.'}
+  - {skill: NM.ROOT.SECANT, requires: NM.ROOT.REGULA-FALSI, strength: essential, weight: 0.6, rationale: 'The same chord formula is applied to the two latest estimates, without a bracket.'}
+  - {skill: NM.ROOT.NEWTON-RAPHSON, requires: DIF.IDEA.EXP-LOG, strength: essential, weight: 0.5, rationale: 'Each step needs f′, often of exponential or logarithmic terms.'}
+  - {skill: NM.ROOT.NEWTON-RAPHSON, requires: DIF.RULE.PRODUCT, strength: helpful, weight: 0.3, rationale: 'Equations like x eˣ = 2 need the product rule for f′.'}
+  - {skill: NM.ROOT.NEWTON-RAPHSON, requires: DIF.APPLY.TANGENT-NORMAL, strength: helpful, weight: 0.4, rationale: 'Each step follows the tangent down to the x-axis.'}
+  - {skill: NM.ROOT.NEWTON-RAPHSON, requires: NM.ROOT.BISECTION, strength: helpful, weight: 0.4, rationale: 'The starting value is chosen near a sign change, and iteration stops at the stated accuracy.'}
+
+  # NM.DIFF: finite differences
+  - {skill: NM.DIFF.TABLES, requires: NUM.INT.OPS, strength: essential, weight: 0.5, rationale: 'The table is repeated subtraction, with negative entries.'}
+  - {skill: NM.DIFF.TABLES, requires: NUM.DEC.OPERATIONS, strength: essential, weight: 0.4, rationale: 'Tabulated data are usually decimals.'}
+  - {skill: NM.DIFF.TABLES, requires: SEQ.PATTERN.RULES, strength: helpful, weight: 0.4, rationale: 'Constant differences for a polynomial extend the difference patterns of sequences.'}
+  - {skill: NM.DIFF.TABLES, requires: EALG.LINEQ.SOLVE, strength: helpful, weight: 0.3, rationale: 'A missing entry comes from setting a difference to zero and solving.'}
+  - {skill: NM.DIFF.NEWTON-FORWARD, requires: NM.DIFF.TABLES, strength: essential, weight: 0.8, rationale: 'The formula uses the leading diagonal of the forward-difference table.'}
+  - {skill: NM.DIFF.NEWTON-FORWARD, requires: EALG.EXPR.SUBSTITUTE, strength: essential, weight: 0.5, rationale: 'p = (x − x₀)/h is substituted into the terms p(p − 1)….'}
+  - {skill: NM.DIFF.NEWTON-FORWARD, requires: EALG.EXPR.EXPAND, strength: essential, weight: 0.4, rationale: 'Writing the interpolating polynomial in x means multiplying out the products.'}
+  - {skill: NM.DIFF.NEWTON-FORWARD, requires: CMB.COUNT.FACTORIAL, strength: helpful, weight: 0.3, rationale: 'Each term divides by k!.'}
+  - {skill: NM.DIFF.NEWTON-BACKWARD, requires: NM.DIFF.NEWTON-FORWARD, strength: essential, weight: 0.6, rationale: 'The same construction, read from the bottom diagonal.'}
+  - {skill: NM.DIFF.DERIVATIVES, requires: NM.DIFF.NEWTON-BACKWARD, strength: essential, weight: 0.6, rationale: 'The derivative formulas come from differentiating the forward and backward formulas.'}
+  - {skill: NM.DIFF.DERIVATIVES, requires: DIF.APPLY.MOTION, strength: helpful, weight: 0.4, rationale: 'Velocity and acceleration from a distance table are the first and second derivatives.'}
+
+  # NM.INTERP: unequal intervals
+  - {skill: NM.INTERP.DIVIDED, requires: NM.DIFF.NEWTON-FORWARD, strength: essential, weight: 0.5, rationale: 'The same table-then-nested-products form, with divided differences for uneven spacing.'}
+  - {skill: NM.INTERP.LAGRANGE, requires: EALG.EXPR.SUBSTITUTE, strength: essential, weight: 0.6, rationale: 'Each Lᵢ is evaluated by substituting into products of differences.'}
+  - {skill: NM.INTERP.LAGRANGE, requires: EALG.EXPR.EXPAND, strength: essential, weight: 0.5, rationale: 'The expanded polynomial needs the products multiplied out.'}
+  - {skill: NM.INTERP.LAGRANGE, requires: NUM.FRAC.ADD, strength: helpful, weight: 0.4, rationale: 'The terms are fractions with different denominators to be added.'}
+  - {skill: NM.INTERP.LAGRANGE, requires: SEQ.PATTERN.SIGMA, strength: helpful, weight: 0.3, rationale: 'The formula is written as a Σ of terms.'}
+  - {skill: NM.INTERP.PIECEWISE, requires: NM.INTERP.LAGRANGE, strength: essential, weight: 0.6, rationale: 'Each piece is a linear or quadratic interpolant through two or three points.'}
+  - {skill: NM.INTERP.PIECEWISE, requires: FUN.GRAPH.PIECEWISE, strength: essential, weight: 0.5, rationale: 'The estimate uses the piece whose sub-interval contains the point.'}
+
+  # NM.QUAD: numerical integration
+  - {skill: NM.QUAD.TRAPEZOIDAL, requires: EALG.EXPR.SUBSTITUTE, strength: essential, weight: 0.5, rationale: 'The ordinates are the values of f at n + 1 equally spaced points.'}
+  - {skill: NM.QUAD.TRAPEZOIDAL, requires: NUM.DEC.ROUND, strength: essential, weight: 0.4, rationale: 'Answers are asked for to 4 decimal places.'}
+  - {skill: NM.QUAD.TRAPEZOIDAL, requires: INT.AREA.UNDER-CURVE, strength: helpful, weight: 0.5, rationale: 'The rule estimates the area under a curve strip by strip.'}
+  - {skill: NM.QUAD.TRAPEZOIDAL, requires: MENS.AREA.POLYGONS, strength: helpful, weight: 0.3, rationale: 'Each strip is a trapezium.'}
+  - {skill: NM.QUAD.SIMPSON-THIRD, requires: NM.QUAD.TRAPEZOIDAL, strength: essential, weight: 0.6, rationale: 'The same strips and ordinates, with different weights.'}
+  - {skill: NM.QUAD.SIMPSON-EIGHTH, requires: NM.QUAD.SIMPSON-THIRD, strength: essential, weight: 0.5, rationale: 'The same weighting pattern, with groups of three strips.'}
+  - {skill: NM.QUAD.WEDDLE, requires: NM.QUAD.SIMPSON-EIGHTH, strength: essential, weight: 0.5, rationale: 'The same panel-by-panel weighting, now in panels of six strips.'}
+
+  # NM.ODE: numerical solution of ODEs
+  - {skill: NM.ODE.TAYLOR, requires: SER.EXPAND.TAYLOR, strength: essential, weight: 0.7, rationale: 'The estimate is the Taylor sum y₀ + hy₀′ + h²y₀″/2! + ….'}
+  - {skill: NM.ODE.TAYLOR, requires: DIF.FORM.IMPLICIT, strength: essential, weight: 0.6, rationale: 'y″ and y‴ come from differentiating f(x, y) with y a function of x.'}
+  - {skill: NM.ODE.TAYLOR, requires: ODE.BASIC.ORDER-DEGREE, strength: helpful, weight: 0.3, rationale: 'An initial-value problem picks out one solution of y′ = f(x, y).'}
+  - {skill: NM.ODE.EULER, requires: EALG.EXPR.SUBSTITUTE, strength: essential, weight: 0.6, rationale: 'Each step evaluates f(xₙ, yₙ).'}
+  - {skill: NM.ODE.EULER, requires: DIF.IDEA.MEANING, strength: helpful, weight: 0.5, rationale: 'A step along the tangent uses the derivative as the slope.'}
+  - {skill: NM.ODE.EULER, requires: ODE.BASIC.ORDER-DEGREE, strength: helpful, weight: 0.3, rationale: 'It approximates the solution of an initial-value problem.'}
+  - {skill: NM.ODE.EULER, requires: NUM.DEC.ROUND, strength: helpful, weight: 0.3, rationale: 'Estimates are given to 4 decimal places.'}
+  - {skill: NM.ODE.MODIFIED-EULER, requires: NM.ODE.EULER, strength: essential, weight: 0.8, rationale: 'The predictor is an Euler step.'}
+  - {skill: NM.ODE.MODIFIED-EULER, requires: NM.QUAD.TRAPEZOIDAL, strength: helpful, weight: 0.3, rationale: 'The corrector averages the slopes at the two ends, as the trapezoidal rule does.'}
+  - {skill: NM.ODE.RUNGE-KUTTA, requires: NM.ODE.EULER, strength: essential, weight: 0.6, rationale: 'Each k is an Euler-style slope times h, taken at a shifted point.'}
+  - {skill: NM.ODE.MILNE, requires: NM.ODE.MODIFIED-EULER, strength: essential, weight: 0.5, rationale: 'Predict, recompute the slope, then correct is the predictor–corrector cycle met in modified Euler.'}
+  - {skill: NM.ODE.ADAMS-BASHFORTH, requires: NM.ODE.MODIFIED-EULER, strength: essential, weight: 0.5, rationale: 'Predict, recompute the slope, then correct is the predictor–corrector cycle met in modified Euler.'}

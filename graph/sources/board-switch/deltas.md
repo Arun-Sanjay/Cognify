@@ -192,3 +192,36 @@ These assertions only hold once routes can bound frameworks by class (the `@` sy
 - The ICSE 2027 class IX syllabus (we assumed it matches 2028), the CISCE regulations on whether ICSE X examines class 9 topics, and official cisce.org copies (we read mirrors).
 - A 2026-27 SSLC maths blueprint (only 2018-19 found), and the share of Kannada-medium students among likely switchers.
 - No study measuring board switchers' actual gaps was found (as plan §4.6 says). Cognify's own placement data would be the first.
+
+## Mapping notes (2026-11-13)
+
+Added when the school mappings were written (`src/mappings/CBSE-2026-27.yaml`, `CBSE-ADV-2026-27`, `CBSE-MID-2026-27`, `KSEAB-2026-27`, `KSEAB-PUC-2026-27`, `KA-STATE-2026-27`, `CISCE-ICSE-2026-27`, `CISCE-ISC-2026-27`). The tables above are unchanged. Skills the routes need but the graph lacks are in `missing-skills.md`.
+
+### The ★ rows against the mappings
+
+The priors below were computed from the mapping files with class bounds, using `priorFor`'s rule, before the pipeline supported bounds (a scratch script; the old-book framework NCERT-2022 came from a draft mapping that isn't in `src/` yet).
+
+- **Every ★ row that has a skill gets 0.30**, and every "0.75" row checked gets 0.75: 83 skill checks across switches 2, 3, 4a (with and without the Advanced Level) and 4b, with no mismatch.
+- **Switch 1 with destination `CBSE-2026-27@10`: no 0.30 at all.** Both sides' class 10 units come from one unit list, so this holds by construction. With the proposed `@10-12`, 124 skills get 0.30: every class 11–12 skill, because the origin hasn't taught them yet. Those are "not yet taught", not switch gaps. The same holds for switch 2 (`@10` gives exactly the five ★ rows; `@10-11` adds the class 11 course) and switch 4a (`CISCE-ICSE-2026-27@9` gives 10 skills at 0.30; `@9-10` gives 31, adding ICSE X's own topics). Whoever writes `routes.yaml` should decide whether a destination bound means "classes the student joins after" (then end it at the class before joining) or "everything ahead".
+- **★ rows with no skill yet** (the prior can't appear until the skill exists): Euclid's axioms, propositions and converses, centroid and midpoint quadrilateral, circumcircle, circle angle theorems (4b), Brahmagupta's formula, pyramids, weighted average, stacked bar graphs, algorithms (switch 3); compound interest, cross-multiplication, triangle inequalities, the equal intercept theorem, constructions, area theorems and class boundaries (4a, though class boundaries surface as `DATA.REP.FREQUENCY` at 0.30).
+- **Rows that come out differently, on purpose:**
+  - Density of the rationals (4b ★): folded into `NUM.REAL.RATIONAL`, which ICSE IX covers, so 0.75.
+  - Distance and midpoint (switch 3 ★): `CG.PLANE.SECTION` is mapped core in CBSE IX for the midpoint, although division in a ratio m : n is class X. The skill isn't split.
+  - "0.5 (pending)" rows can't be expressed by a mapping: a prior of 0.5 needs both sides silent. Fractional indices (`NUM.POW.RATIONAL`, unmapped in CBSE IX) and the cube identities (`EALG.FACTOR.CUBE-IDENTITIES`, intro in CBSE IX) therefore come out at **0.30** for switch 4a until *Ganita Manjari* chs 3–4 are checked. That is the cautious side: placement probes them.
+  - ICSE IX decimal expansions are mapped intro (the syllabus names rationals and irrationals as real numbers but not expansions), so `NUM.REAL.DECIMAL-EXPANSION` is 0.30 on switch 4b.
+- **ICSE middle school is not mapped.** Angle facts (`GEOM.ANGLE.PAIRS`, `GEOM.ANGLE.TRIANGLE-SUM`) are mapped where ICSE IX examines them, so switch 4b doesn't turn them into false gaps.
+
+### KSEAB deltas from CBSE on the same NCERT books
+
+KSEAB-2026-27 and KSEAB-PUC-2026-27 were generated from the unit list CBSE-2026-27 uses for classes X–XII (the loader has no cross-file alias). The differences are:
+
+1. **Class 9**: a different course altogether (the old NCERT book vs CBSE's new class IX). That is switch 3.
+2. **Class 10**: none. The units are identical.
+3. **I PUC vs CBSE XI**: CBSE adds, at intro, the topics it teaches but assesses only formatively (CBSE-XI p.6) and the ones its curriculum names but the 2022 book has no section for: composition of functions, general solutions of trigonometric equations, the polar form and complex roots of quadratics, the 3-D section formula, the chain rule in class XI, exponential and logarithmic functions and their limits. PUC follows the book chapter by chapter, so KSEAB-PUC has none of them. The I PUC assessment plan also stops at 14.1.3 in Probability, so the addition theorem (`PROB.BASIC.ADDITION`) is intro in KSEAB-PUC and core in CBSE. A KSEAB I PUC → CBSE XII switch (not analysed above) would therefore start with exactly one 0.30 from class 11: `PROB.BASIC.ADDITION`.
+4. **II PUC vs CBSE XII**: none (same chapters; no II PUC blueprint was found, so every chapter is taken as examined).
+5. **No 2026-27 SSLC blueprint** was found, so the whole SSLC book is mapped as examined.
+6. **Medium of instruction** (Kannada) changes no depth. It stays a language branch.
+
+### The formative-only decision, and the lateral route
+
+CBSE class XI's formative-only topics are **intro**: "met, not examined" is how §4.3 defines intro, and it stops them showing as gaps against a KSEAB or ICSE origin. If the lateral route ever adds `CBSE-2026-27@11-12` to its destination, these skills will get 0.5 rather than 0.30 for diploma students, because no diploma syllabus covers them: `FUN.OPS.COMPOSE`, `TRIG.INV.EQUATIONS`, `CPX.ALGEBRA.QUADRATIC`, `S3.SPACE.SECTION`, `SEQ.PATTERN.SIGMA`, `FUN.EXPLOG.DEFINITION` (and for C-20 students also `CPX.FORM.POLAR`, `CPX.FORM.MODULUS-ARGUMENT`, `LIM.EVAL.EXP-LOG`, `FUN.EXPLOG.EXPONENTIAL`). The chain rule is unaffected (core in XII). If the lateral route needs them as gaps, the cleaner fix is a goal unit in VTU-2025 or a per-route override, not a different CBSE depth.

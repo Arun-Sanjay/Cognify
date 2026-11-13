@@ -14,13 +14,25 @@
 // The model is run exactly as in the app, in memory: priors from the route
 // (optionally noisy, or flat, to see how much they matter), the placement
 // update on every answer, and the model's own guess and slip per item kind.
+//
+// Two optional extras, both off by default (the tuning never uses them):
+// - a sitting break: after that many answers the test's progress is saved,
+//   the probabilities are rebuilt from the saved answers the way the learner
+//   model replays its evidence log, and the test is resumed in a second
+//   sitting, as the app does across a restart;
+// - tutor probes: after the placement, that many more answers from the first
+//   tutor session, chosen and applied as tutorProbes.ts describes; the
+//   placement's held-out answer is then scored against the model's prediction
+//   after the session.
 
 import { areaUnderRocCurve } from "../../evaluation/predictionMetrics.js";
 import { randomStandardNormal } from "../../evaluation/seededRandom.js";
+import { guessSlipForItem, predictedCorrectProbability } from "../evidenceStrength.js";
 import type { LearnerModelParameters } from "../learnerParameters.js";
 import { classifyKnowledge } from "../mastery.js";
-import { PlacementTest, type PlacementParameters, type PlacementStopReason } from "../placement.js";
-import { routePriorsForStudent } from "../priors.js";
+import { PlacementTest, type PlacementItem, type PlacementParameters, type PlacementProgress, type PlacementStopReason, type PlacementTestSetup } from "../placement.js";
+import { applyPlacementEvidence } from "../placementUpdate.js";
+import { routePriorsForStudent, type RoutePriorBasis } from "../priors.js";
 import { logOdds, probabilityFromLogOdds, SkillProbabilities } from "../skillProbabilities.js";
 import type { SimulationWorld } from "./graphShape.js";
 import { mixSeeds, namedRandom } from "./simulationRandom.js";
@@ -33,6 +45,7 @@ import {
   type SyntheticStudent,
 } from "./syntheticStudents.js";
 import type { GuessSlip } from "../learnerTypes.js";
+import { applyTutorProbeAnswer, chooseTutorProbe, createTutorProbeContext } from "./tutorProbes.js";
 
 /** The acceptance line from plan §9 Phase 3. */
 export const targetClassifiedShare = 0.75;
@@ -54,6 +67,10 @@ export type PlacementSimulationSettings = {
   modelParameters: LearnerModelParameters;
   placementParameters: PlacementParameters;
   priors: PriorScenario;
+  /** Save and resume the test in a second sitting once this many questions are answered (see the header). */
+  sittingBreakAfterQuestions?: number;
+  /** After the placement, this many answers from the first tutor session (tutorProbes.ts). */
+  tutorProbes?: number;
 };
 
 /** One simulated student, ready to be placed under any settings. */
@@ -68,8 +85,13 @@ export type SimulatedPlacement = {
   profile: string;
   studentKey: string;
   scopeSize: number;
+  /** Every answer: the placement's (held-out included) and any tutor probes. */
   questions: number;
   adaptiveQuestions: number;
+  /** Tutor-session answers after the placement (0 without `tutorProbes`). */
+  probeAnswers: number;
+  /** Sittings the placement took. */
+  sittings: number;
   stopReason: PlacementStopReason | null;
   classifiedShare: number;
   /** Of the scope: classified and right. */
@@ -86,6 +108,9 @@ export type SimulatedPlacement = {
   trueKnownShare: number;
   /** Questions answered when the classified share first reached 75%; null if it never did. */
   questionsToTarget: number | null;
+  /** The scope by why each prior is what it is: how many skills, and how many ended classified. */
+  classifiedByPriorBasis: Record<RoutePriorBasis, { skills: number; classified: number }>;
+  /** The held-out answer against the final prediction (after the tutor probes, when there are any). */
   heldOut: { prediction: number; correct: boolean } | null;
   /** Every adaptive question's prediction and answer (next-answer prediction). */
   adaptive: { prediction: number; correct: boolean }[];
@@ -116,6 +141,8 @@ export type ProfileSummary = {
   adaptiveAuroc: number | null;
   medianQuestionsToTarget: number | null;
   stopReasons: Partial<Record<PlacementStopReason, number>>;
+  /** Pooled over the students: of the scope skills with each prior basis, the share classified (null when there are none). */
+  classifiedShareByPriorBasis: Record<RoutePriorBasis, number | null>;
 };
 
 export type SimulationSummary = {
@@ -159,23 +186,26 @@ export function simulatePlacement(member: CohortMember, settings: PlacementSimul
     const noisy = settings.priors.noiseSd > 0 ? probabilityFromLogOdds(logOdds(prior) + settings.priors.noiseSd * randomStandardNormal(noise)) : prior;
     startingPrior.set(skill.skillId, noisy);
   }
-  const test = PlacementTest.start(
-    {
-      graph,
-      itemBank: world.itemBank,
-      modelParameters: settings.modelParameters,
-      goalSkillIds: routeGoals,
-      probabilities: new SkillProbabilities((skillId) => startingPrior.get(skillId) ?? 0.5),
-      priorBasisOf: (skillId) => priors.priorBySkillId.get(skillId)?.basis ?? "default",
-    },
-    { parameters: settings.placementParameters, seed: mixSeeds(seed, student.studentKey, "held-out") },
-  );
+  const setup: PlacementTestSetup = {
+    graph,
+    itemBank: world.itemBank,
+    modelParameters: settings.modelParameters,
+    goalSkillIds: routeGoals,
+    probabilities: new SkillProbabilities((skillId) => startingPrior.get(skillId) ?? 0.5),
+    priorBasisOf: (skillId) => priors.priorBySkillId.get(skillId)?.basis ?? "default",
+  };
+  let test = PlacementTest.start(setup, { parameters: settings.placementParameters, seed: mixSeeds(seed, student.studentKey, "held-out") });
 
   let questionsToTarget: number | null = test.classifiedShare() >= targetClassifiedShare ? 0 : null;
   const adaptive: SimulatedPlacement["adaptive"] = [];
   let heldOut: SimulatedPlacement["heldOut"] = null;
+  let sittings = 1;
   // A test can't ask more than maxQuestions; the guard only catches a bug.
   for (let guard = 0; guard <= settings.placementParameters.maxQuestions; guard += 1) {
+    if (sittings === 1 && settings.sittingBreakAfterQuestions !== undefined && test.answers.length === settings.sittingBreakAfterQuestions && !test.finished) {
+      test = resumedInNextSitting(test, setup, (skillId) => startingPrior.get(skillId) ?? 0.5);
+      sittings += 1;
+    }
     const question = test.nextQuestion();
     if (!question) break;
     const item = world.itemBank.item(question.itemId)!;
@@ -190,17 +220,54 @@ export function simulatePlacement(member: CohortMember, settings: PlacementSimul
   }
   if (!test.finished) throw new Error(`the placement for ${student.studentKey} didn't finish within its question limit`);
 
+  let probeAnswers = 0;
+  if (settings.tutorProbes !== undefined && settings.tutorProbes > 0) {
+    const heldOutAnswer = test.answers.find((answer) => answer.purpose === "held-out");
+    const context = createTutorProbeContext({
+      graph,
+      itemBank: world.itemBank,
+      modelParameters: settings.modelParameters,
+      scope: new Set(test.scopeSkillIds),
+      probabilities: test.probabilities,
+      usedItemIds: new Set(test.answers.map((answer) => answer.itemId)),
+      excludedSkillIds: new Set(test.heldOutSkillId ? [test.heldOutSkillId] : []),
+      itemKinds: new Set(settings.placementParameters.itemKinds),
+      shortlistSize: settings.placementParameters.shortlistSize,
+    });
+    for (; probeAnswers < settings.tutorProbes; probeAnswers += 1) {
+      const choice = chooseTutorProbe(context);
+      if (!choice) break;
+      const response = simulatedResponse(student, choice.item, itemTruth.get(choice.item.itemId)!, seed);
+      adaptive.push({ prediction: choice.probabilityRight, correct: response.outcome === "correct" });
+      applyTutorProbeAnswer(context, choice, response.gradedCorrectness);
+      if (questionsToTarget === null && test.classifiedShare() >= targetClassifiedShare) questionsToTarget = test.answers.length + probeAnswers + 1;
+    }
+    if (heldOut && heldOutAnswer) {
+      const item = world.itemBank.item(heldOutAnswer.itemId)!;
+      const prediction = predictedCorrectProbability(test.probabilities.get(heldOutAnswer.skillId), guessSlipOf(item, settings.modelParameters));
+      heldOut = { prediction, correct: heldOut.correct };
+    }
+  }
+
   let classified = 0;
   let correctCount = 0;
   let falseKnown = 0;
   let falseUnknown = 0;
   let trulyKnown = 0;
+  const classifiedByPriorBasis: SimulatedPlacement["classifiedByPriorBasis"] = {
+    "taught-by-origin": { skills: 0, classified: 0 },
+    "route-gap": { skills: 0, classified: 0 },
+    default: { skills: 0, classified: 0 },
+  };
   for (const skillId of test.scopeSkillIds) {
     const knows = student.knownSkillIds.has(skillId);
     if (knows) trulyKnown += 1;
+    const basis = classifiedByPriorBasis[priors.priorBySkillId.get(skillId)?.basis ?? "default"];
+    basis.skills += 1;
     const knowledge = classifyKnowledge(test.probabilities.get(skillId), settings.modelParameters.knowledge);
     if (knowledge === "uncertain") continue;
     classified += 1;
+    basis.classified += 1;
     if ((knowledge === "known") === knows) correctCount += 1;
     else if (knowledge === "known") falseKnown += 1;
     else falseUnknown += 1;
@@ -212,8 +279,10 @@ export function simulatePlacement(member: CohortMember, settings: PlacementSimul
     profile: student.profile.name,
     studentKey: student.studentKey,
     scopeSize,
-    questions: test.answers.length,
-    adaptiveQuestions: test.answers.filter((answer) => answer.purpose !== "held-out").length,
+    questions: test.answers.length + probeAnswers,
+    adaptiveQuestions: test.answers.filter((answer) => answer.purpose !== "held-out").length + probeAnswers,
+    probeAnswers,
+    sittings,
     stopReason: test.stopReason,
     classifiedShare: share(classified),
     correctShare: share(correctCount),
@@ -223,9 +292,38 @@ export function simulatePlacement(member: CohortMember, settings: PlacementSimul
     accuracyOnClassified: classified === 0 ? null : correctCount / classified,
     trueKnownShare: share(trulyKnown),
     questionsToTarget,
+    classifiedByPriorBasis,
     heldOut,
     adaptive,
   };
+}
+
+/**
+ * The app's second sitting: the progress is saved, the probabilities are
+ * rebuilt from the priors and the saved answers (the held-out one skipped, as
+ * replay.ts does), and the test resumes from them.
+ */
+function resumedInNextSitting(test: PlacementTest, setup: PlacementTestSetup, priorFor: (skillId: string) => number): PlacementTest {
+  test.endSitting();
+  const saved: PlacementProgress = test.progress();
+  const probabilities = new SkillProbabilities(priorFor);
+  for (const answer of saved.answers) {
+    if (answer.purpose === "held-out") continue;
+    const item = setup.itemBank.item(answer.itemId)!;
+    applyPlacementEvidence(
+      probabilities,
+      setup.graph,
+      { skillId: answer.skillId, gradedCorrectness: answer.gradedCorrectness, guessSlip: guessSlipOf(item, setup.modelParameters) },
+      setup.modelParameters.placementPropagation,
+    );
+  }
+  const resumed = PlacementTest.resume({ ...setup, probabilities }, saved);
+  resumed.startSitting();
+  return resumed;
+}
+
+function guessSlipOf(item: PlacementItem, modelParameters: LearnerModelParameters): GuessSlip {
+  return guessSlipForItem(item.itemKind, { guess: item.guessOverride, slip: item.slipOverride }, modelParameters.guessSlipByItemKind);
 }
 
 /** Places every member of the cohort under `settings` and summarizes per profile. */
@@ -254,6 +352,11 @@ export function summarizePlacements(profile: string, placements: readonly Simula
   for (const placement of placements) {
     if (placement.stopReason) stopReasons[placement.stopReason] = (stopReasons[placement.stopReason] ?? 0) + 1;
   }
+  const basisShare = (basis: RoutePriorBasis) => {
+    const skills = placements.reduce((total, placement) => total + placement.classifiedByPriorBasis[basis].skills, 0);
+    const classified = placements.reduce((total, placement) => total + placement.classifiedByPriorBasis[basis].classified, 0);
+    return skills === 0 ? null : classified / skills;
+  };
   return {
     profile,
     students: placements.length,
@@ -275,5 +378,6 @@ export function summarizePlacements(profile: string, placements: readonly Simula
     adaptiveAuroc: areaUnderRocCurve(adaptive.map((entry) => entry.prediction), adaptive.map((entry) => entry.correct)),
     medianQuestionsToTarget: toTarget.length === 0 ? null : toTarget[Math.floor((toTarget.length - 1) / 2)],
     stopReasons,
+    classifiedShareByPriorBasis: { "taught-by-origin": basisShare("taught-by-origin"), "route-gap": basisShare("route-gap"), default: basisShare("default") },
   };
 }

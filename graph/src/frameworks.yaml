@@ -74,6 +74,147 @@ frameworks:
       retrieved: "2026-11-13"
       notes: >-
         Class XI-XII Mathematics (041) and the NCF-SE 2023 redesigned classes IX and X documents
-        (CurriculumMain27/SecPart1 and SecPart2). Class VIII has no CBSE document; it follows NCERT's
-        Ganita Prakash, whose chapter list could not be verified. See graph/sources/CBSE-2026-27.md
-        (lateral-entry gap layer) and graph/sources/board-switch/CBSE-2026-27.md (board-switch detail).
+        (CurriculumMain27/SecPart1 and SecPart2). The mapping (mappings/CBSE-2026-27.yaml) covers
+        classes IX-XII only. Class VIII has no CBSE document; CBSE schools use NCERT's Ganita Prakash 8,
+        whose chapter list is now verified (graph/sources/catch-up/CBSE-MID-2026-27.md), and it is
+        mapped once, in CBSE-MID-2026-27, not here. Class IX is the new course (Ganita Manjari);
+        classes X-XII use the NCERT books revised in 2022, the same books as KSEAB-2026-27 and
+        KSEAB-PUC-2026-27. Class XI topics CBSE assesses only formatively are mapped at intro. See
+        graph/sources/CBSE-2026-27.md (lateral-entry gap layer) and
+        graph/sources/board-switch/CBSE-2026-27.md (board-switch detail).
+
+  # Board switch (v1.1) and catch-up (v1.2), merged 2026-11-13 from
+  # graph/sources/board-switch/frameworks-proposal.yaml. Stages are separate frameworks (SSLC vs PUC,
+  # ICSE vs ISC, middle vs secondary) so a student who leaves after one stage isn't credited with the
+  # next; routes also bound each framework by class (FRAMEWORK@9-10; see routes-proposal.yaml).
+
+  - id: CBSE-ADV-2026-27
+    board: CBSE
+    name: CBSE Mathematics at Advanced Level (optional), class IX
+    version: 2026-27
+    level: school
+    source:
+      title: Mathematics at Advanced Level (Optional), Grade 9, 2026-27, CBSE Academic Unit
+      url: https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/MathsAd_SecP1_2026-27.pdf
+      retrieved: "2026-11-13"
+      notes: >-
+        An optional second course beside Mathematics (041) in class IX. 97 pages of CBSE's own
+        material: sets, logarithms, relations and functions, coordinate geometry with slope and line
+        forms, combinatorics, GP sums and infinite GP and the method of differences. Mapped at depth
+        extended. Whether it continues into class X in 2027-28 is only reported by news sites. See
+        graph/sources/board-switch/CBSE-2026-27.md.
+
+  - id: CBSE-MID-2026-27
+    board: CBSE (NCERT textbooks)
+    name: CBSE route, classes 6-8, NCERT Ganita Prakash 6, 7 and 8
+    version: 2026-27 (Ganita Prakash 6 from 2024-25; 7 and 8 from 2025-26)
+    level: school
+    source:
+      title: NCERT Ganita Prakash 6, 7 (Parts I-II) and 8 (Parts I-II), read in the Karnataka Textbook Society's 2026-27 reprints
+      url: https://textbooks.karnataka.gov.in/
+      retrieved: "2026-11-13"
+      notes: >-
+        CBSE publishes no classes 6-8 curriculum (curriculum_2027.html covers IX-XII); schools use
+        these NCERT books. ncert.nic.in timed out, so chapters and pages come from KTBS's unchanged
+        reprints (NCERT chapter codes and copyright). Class 8 is mapped here, not in CBSE-2026-27.
+        Book-neutral Catch-up skills map here for today's class 8 (CBSE) and for Karnataka classes
+        6-8 (KA-STATE-2026-27 repeats these units). See graph/sources/catch-up/CBSE-MID-2026-27.md.
+
+  - id: NCERT-2022
+    board: NCERT (textbooks used by CBSE and Karnataka)
+    name: NCERT Mathematics textbooks, classes 6-12, rationalised editions (before Ganita Prakash and Ganita Manjari)
+    version: Revised (rationalised) editions of October-November 2022
+    level: school
+    source:
+      title: NCERT Mathematics textbooks for classes 7-12, read in the Karnataka Textbook Society's 2025-26 and 2026-27 reprints and the Pre-University department's copies
+      url: https://textbooks.karnataka.gov.in/
+      retrieved: "2026-11-13"
+      notes: >-
+        One book series, many users. In 2026-27 it is CBSE's class 10-12 book and KSEAB's class
+        9-12 book. Before that it was everyone's class 6-8 book (CBSE class 7-8 until 2024-25,
+        Karnataka until 2025-26) and CBSE's class 9 book until 2025-26. So it is the origin for
+        Catch-up students and for board switchers' earlier classes, used with a class bound
+        (NCERT-2022@6-8; see routes-proposal.yaml). CBSE-2026-27 (classes 10-12), KSEAB-2026-27
+        and KSEAB-PUC-2026-27 repeat its class 9-12 units (CBSE adds its formative-only class 11
+        topics at intro). Class 7 has simple interest; class 8 has no compound interest and no
+        probability. Class 6 of this edition was not read. See
+        graph/sources/catch-up/CBSE-MID-2026-27.md and board-switch/KSEAB-2026-27.md.
+
+  - id: KSEAB-2026-27
+    board: KSEAB (Karnataka School Examination and Assessment Board); textbooks by KTBS
+    name: Karnataka SSLC Mathematics, classes 9-10
+    version: 2026-27 (KTBS 2026-27 textbooks; NCERT revised edition October 2022)
+    level: school
+    source:
+      title: KTBS 2026-27 textbooks, Mathematics Parts 1-2 for classes 9 and 10 (reprints of NCERT, revised October 2022)
+      url: https://textbooks.karnataka.gov.in/
+      retrieved: "2026-11-13"
+      notes: >-
+        Same content as NCERT class 9 (2022) and NCERT class 10 (2022), the book CBSE also uses
+        for class X in 2026-27, so its class 10 units are generated from the same unit list as
+        CBSE-2026-27's class X. Text identical to the 2025-26 edition. NCERT-based at least since
+        2018-19 (KSEAB 2018-19 SSLC weightage). Published in seven mediums, Kannada medium common.
+        Exam: KSEAB SSLC 2027 Exam-1 and Exam-2. See graph/sources/board-switch/KSEAB-2026-27.md.
+
+  - id: KSEAB-PUC-2026-27
+    board: KSEAB (exams); Department of School Education (Pre-University) (syllabus)
+    name: Karnataka I and II PUC Mathematics (subject code 35), classes 11-12
+    version: 2026-27 (NCERT classes 11 and 12, revised November 2022)
+    level: school
+    source:
+      title: I and II PUC Mathematics lesson-based assessment plan 2026-27, and I PUC blueprint 2026-27, Department of School Education (Pre-University)
+      url: https://dpue-pragathi.karnataka.gov.in/LBA/
+      retrieved: "2026-11-13"
+      notes: >-
+        NCERT class 11 and 12 books, chapter for chapter (I PUC ch 1-14; II PUC ch 1-13), reportedly
+        since 2012-13. The assessment plan uses only sections 13.4-13.5.4 of Statistics and
+        14.1-14.1.3 of Probability in I PUC, so the rest of those chapters is mapped at intro.
+        Split from KSEAB-2026-27 so a student leaving after SSLC isn't credited with PUC coverage.
+        See graph/sources/board-switch/KSEAB-2026-27.md.
+
+  - id: KA-STATE-2026-27
+    board: Karnataka state syllabus (Department of School Education and Literacy; textbooks by KTBS)
+    name: Karnataka state-syllabus Mathematics, classes 5-8
+    version: 2026-27 (KTBS 2026-27 textbooks)
+    level: school
+    source:
+      title: KTBS 2026-27 Mathematics textbooks, classes 5-8 (class 5 KTBS's own; classes 6-8 reprints of NCERT Ganita Prakash)
+      url: https://textbooks.karnataka.gov.in/
+      retrieved: "2026-11-13"
+      notes: >-
+        Class 5 is KTBS's own 20-unit book (unaided schools may use NCERT's). Classes 6-8 are
+        Ganita Prakash, so their units repeat CBSE-MID-2026-27's. In 2025-26 classes 7-8 were still
+        the old NCERT books (NCERT-2022@7-8), which matters for today's class 8 and above. See
+        graph/sources/catch-up/KA-STATE-2026-27.md.
+
+  - id: CISCE-ICSE-2026-27
+    board: CISCE
+    name: ICSE Mathematics (51), classes 9-10, session 2026-27
+    version: "Session 2026-27: class 9 on the ICSE 2028 syllabus (January 2026); class 10 on the ICSE 2027 syllabus (February 2025)"
+    level: school
+    source:
+      title: CISCE Regulations and Syllabuses, ICSE 2027 and ICSE 2028, Mathematics (51)
+      url: https://cisce.org/regulations-and-syllabuses/
+      retrieved: "2026-11-13"
+      notes: >-
+        cisce.org blocked our tools (Cloudflare challenge), so the documents were read from AglaSem
+        Docs mirrors of the CISCE PDFs (title pages and dates match). Download them from cisce.org
+        before relying on them. CISCE names syllabi by exam year, so units cite the exam-year
+        syllabus and its section (e.g. ICSE 2028 IX §7). No prescribed textbook. ICSE middle school
+        (CISCE classes I-VIII) is not mapped. See graph/sources/board-switch/CISCE-2026-27.md.
+
+  - id: CISCE-ISC-2026-27
+    board: CISCE
+    name: ISC Mathematics (860), classes 11-12, session 2026-27
+    version: "Session 2026-27: class 11 on the ISC 2028 syllabus (January 2026); class 12 on the ISC 2027 syllabus (February 2025)"
+    level: school
+    source:
+      title: CISCE Regulations and Syllabuses, ISC 2027 and ISC 2028, Mathematics (860)
+      url: https://cisce.org/regulations-and-syllabuses/
+      retrieved: "2026-11-13"
+      notes: >-
+        Read from AglaSem Docs mirrors (as for ICSE). ISC XI goes deeper than CBSE XI: quadratic
+        functions and inequalities, circles in detail, focal properties of conics, half angles,
+        cube roots of unity, special sums and differences. Needed if a route ever goes CBSE → ISC,
+        and as ICSE students' usual destination. The class XII syllabus was read only in summary.
+        See graph/sources/board-switch/CISCE-2026-27.md.

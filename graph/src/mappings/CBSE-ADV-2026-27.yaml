@@ -1,0 +1,79 @@
+# CBSE-ADV-2026-27: CBSE Mathematics at Advanced Level (optional), class IX, 2026-27.
+# Written 2026-11-13 from graph/sources/board-switch/CBSE-2026-27.md. Pages are the material's
+# printed pages. Everything is extended: an optional course that reaches into class 11 content.
+#
+# Depth (plan §4.3): core = taught and examined; intro = met but not examined, or recalled from an
+# earlier class; extended = beyond the core (an optional or harder course). order = teaching order.
+# A unit with covers: [] has no skill in the graph yet; its comment names the skills it needs, which
+# graph/sources/board-switch/missing-skills.md describes.
+# References only (plan §4.5): titles are chapter names, never syllabus text.
+
+framework: CBSE-ADV-2026-27
+units:
+  - id: ADV-IX.1
+    course_code: "MATHS-ADV-IX"
+    class: 9
+    unit: "1"
+    title: "Sets"
+    section_ref: {doc: "CBSE Mathematics at Advanced Level (Optional), Grade 9, 2026-27 (MathsAd_SecP1_2026-27.pdf)", chapter: "1", page: "printed pp. 1-21"}
+    covers:
+      - {skill: FUN.SET.NOTATION, depth: extended, order: 1}
+      - {skill: FUN.SET.OPERATIONS, depth: extended, order: 2}
+
+  - id: ADV-IX.2
+    course_code: "MATHS-ADV-IX"
+    class: 9
+    unit: "2"
+    title: "Logarithms"
+    section_ref: {doc: "CBSE Mathematics at Advanced Level (Optional), Grade 9, 2026-27 (MathsAd_SecP1_2026-27.pdf)", chapter: "2", page: "printed pp. 22-37"}
+    covers:
+      - {skill: FUN.EXPLOG.DEFINITION, depth: extended, order: 1}
+      - {skill: FUN.EXPLOG.LAWS, depth: extended, order: 2}
+      - {skill: FUN.EXPLOG.EQUATIONS, depth: extended, order: 3}
+      # not mapped yet (no skill): FUN.EXPLOG.COMMON (base-10 logarithms in use)
+
+  - id: ADV-IX.3
+    course_code: "MATHS-ADV-IX"
+    class: 9
+    unit: "3"
+    title: "Relations and functions"
+    section_ref: {doc: "CBSE Mathematics at Advanced Level (Optional), Grade 9, 2026-27 (MathsAd_SecP1_2026-27.pdf)", chapter: "3", page: "printed pp. 38-54"}
+    covers:
+      - {skill: FUN.REL.CARTESIAN, depth: extended, order: 1}
+      - {skill: FUN.REL.FUNCTION, depth: extended, order: 2}
+      - {skill: FUN.GRAPH.STANDARD, depth: extended, order: 3}
+
+  - id: ADV-IX.4
+    course_code: "MATHS-ADV-IX"
+    class: 9
+    unit: "4"
+    title: "Coordinate geometry"
+    section_ref: {doc: "CBSE Mathematics at Advanced Level (Optional), Grade 9, 2026-27 (MathsAd_SecP1_2026-27.pdf)", chapter: "4", page: "printed pp. 55-70"}
+    covers:
+      - {skill: CG.LINE.SLOPE, depth: extended, order: 1}
+      - {skill: CG.LINE.INTERCEPTS, depth: extended, order: 2}
+      - {skill: CG.LINE.EQUATION, depth: extended, order: 3}
+      # not mapped yet (no skill): CG.PLANE.REFLECT (reflections of points)
+
+  - id: ADV-IX.5
+    course_code: "MATHS-ADV-IX"
+    class: 9
+    unit: "5"
+    title: "Combinatorics"
+    section_ref: {doc: "CBSE Mathematics at Advanced Level (Optional), Grade 9, 2026-27 (MathsAd_SecP1_2026-27.pdf)", chapter: "5", page: "printed pp. 71-83"}
+    covers:
+      - {skill: CMB.COUNT.PRINCIPLE, depth: extended, order: 1}
+      - {skill: CMB.COUNT.FACTORIAL, depth: extended, order: 2}
+      - {skill: CMB.COUNT.PERMUTATIONS, depth: extended, order: 3}
+      - {skill: CMB.COUNT.COMBINATIONS, depth: extended, order: 4}
+
+  - id: ADV-IX.6
+    course_code: "MATHS-ADV-IX"
+    class: 9
+    unit: "6"
+    title: "Exploring some more progressions"
+    section_ref: {doc: "CBSE Mathematics at Advanced Level (Optional), Grade 9, 2026-27 (MathsAd_SecP1_2026-27.pdf)", chapter: "6", page: "printed pp. 84-94"}
+    covers:
+      - {skill: SEQ.PROG.GP-SUM, depth: extended, order: 1}
+      - {skill: SEQ.PROG.GP-INFINITE, depth: extended, order: 2}
+      # not mapped yet (no skill): SEQ.PATTERN.DIFFERENCES (the method of differences)

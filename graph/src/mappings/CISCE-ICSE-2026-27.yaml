@@ -1,0 +1,430 @@
+# CISCE-ICSE-2026-27: ICSE mathematics (51), classes 9-10, session 2026-27.
+# Written 2026-11-13 from graph/sources/board-switch/CISCE-2026-27.md. Class 9 follows the ICSE 2028
+# syllabus, class 10 the ICSE 2027 syllabus; units cite their sections (§). Read from AglaSem mirrors
+# of the CISCE PDFs because cisce.org blocked our tools: re-check against cisce.org.
+# ICSE middle school (CISCE I-VIII) is not mapped, so a few class 6-8 skills that ICSE 9 relies on
+# (angle facts) are mapped where ICSE 9 examines them.
+#
+# Depth (plan §4.3): core = taught and examined; intro = met but not examined, or recalled from an
+# earlier class; extended = beyond the core (an optional or harder course). order = teaching order.
+# A unit with covers: [] has no skill in the graph yet; its comment names the skills it needs, which
+# graph/sources/board-switch/missing-skills.md describes.
+# References only (plan §4.5): titles are chapter names, never syllabus text.
+
+framework: CISCE-ICSE-2026-27
+units:
+  - id: IX.1
+    course_code: "51"
+    class: 9
+    unit: "§1"
+    title: "Pure arithmetic: rational and irrational numbers"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§1"}
+    covers:
+      - {skill: NUM.REAL.RATIONAL, depth: core, order: 1}
+      - {skill: NUM.REAL.DECIMAL-EXPANSION, depth: intro, order: 2}
+      - {skill: NUM.REAL.IRRATIONAL, depth: core, order: 3}
+      - {skill: NUM.REAL.SURDS, depth: core, order: 4}
+
+  - id: IX.2
+    course_code: "51"
+    class: 9
+    unit: "§2"
+    title: "Compound interest"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§2"}
+    covers:
+      - {skill: NUM.RATIO.PERCENT, depth: intro, order: 1}
+      # not mapped yet (no skill): NUM.RATIO.COMPOUND-INTEREST (on NUM.RATIO.SIMPLE-INTEREST)
+
+  - id: IX.3-i
+    course_code: "51"
+    class: 9
+    unit: "§3(i)"
+    title: "Expansions"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§3(i)"}
+    covers:
+      - {skill: EALG.EXPR.EXPAND, depth: core, order: 1}
+      - {skill: EALG.FACTOR.SQUARE-IDENTITIES, depth: core, order: 2}
+      - {skill: EALG.FACTOR.CUBE-IDENTITIES, depth: core, order: 3}
+
+  - id: IX.3-ii
+    course_code: "51"
+    class: 9
+    unit: "§3(ii)"
+    title: "Factorisation"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§3(ii)"}
+    covers:
+      - {skill: EALG.FACTOR.COMMON, depth: core, order: 1}
+      - {skill: EALG.FACTOR.TRINOMIAL, depth: core, order: 2}
+      - {skill: EALG.FACTOR.CUBE-IDENTITIES, depth: core, order: 3}
+
+  - id: IX.3-iii
+    course_code: "51"
+    class: 9
+    unit: "§3(iii)"
+    title: "Simultaneous linear equations"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§3(iii)"}
+    covers:
+      - {skill: ALG.LINSYS.SOLVE-PAIR, depth: core, order: 1}
+      # pairs are solved, but no consistency conditions are taught
+      - {skill: ALG.LINSYS.CONSISTENCY, depth: intro, order: 2}
+      # not mapped yet (no skill): ALG.LINSYS.CROSS-MULTIPLY
+
+  - id: IX.3-iv
+    course_code: "51"
+    class: 9
+    unit: "§3(iv)"
+    title: "Indices"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§3(iv)"}
+    covers:
+      - {skill: NUM.POW.LAWS, depth: core, order: 1}
+      - {skill: NUM.POW.RATIONAL, depth: core, order: 2}
+
+  - id: IX.3-v
+    course_code: "51"
+    class: 9
+    unit: "§3(v)"
+    title: "Logarithms"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§3(v)"}
+    covers:
+      # log means base 10 by default in ICSE
+      - {skill: FUN.EXPLOG.DEFINITION, depth: core, order: 1}
+      - {skill: FUN.EXPLOG.LAWS, depth: core, order: 2}
+      # not mapped yet (no skill): FUN.EXPLOG.COMMON
+
+  - id: IX.4-i-a
+    course_code: "51"
+    class: 9
+    unit: "§4(i)(a)"
+    title: "Triangles: congruence"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§4(i)(a)"}
+    covers:
+      # assumed from ICSE middle school (not mapped) and used in examined problems
+      - {skill: GEOM.ANGLE.TRIANGLE-SUM, depth: core, order: 1}
+      # not mapped yet (no skill): GEOM.TRI.CONGRUENCE, GEOM.TRI.ISOSCELES
+
+  - id: IX.4-i-b
+    course_code: "51"
+    class: 9
+    unit: "§4(i)(b)"
+    title: "Triangles: inequalities"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§4(i)(b)"}
+    covers: []   # needs: GEOM.TRI.INEQUALITY
+
+  - id: IX.4-i-c
+    course_code: "51"
+    class: 9
+    unit: "§4(i)(c)"
+    title: "Mid-point and equal intercept theorems"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§4(i)(c)"}
+    covers: []   # needs: GEOM.QUAD.MIDPOINT-THEOREM, GEOM.QUAD.INTERCEPT
+
+  - id: IX.4-i-d
+    course_code: "51"
+    class: 9
+    unit: "§4(i)(d)"
+    title: "Pythagoras theorem"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§4(i)(d)"}
+    covers:
+      - {skill: GEOM.SHAPE.PYTHAGORAS, depth: core, order: 1}
+
+  - id: IX.4-ii-a
+    course_code: "51"
+    class: 9
+    unit: "§4(ii)(a)"
+    title: "Rectilinear figures: parallelograms"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§4(ii)(a)"}
+    covers:
+      # angle facts for parallel lines, assumed from middle school and used here
+      - {skill: GEOM.ANGLE.PAIRS, depth: core, order: 1}
+      # not mapped yet (no skill): GEOM.QUAD.PARALLELOGRAM, GEOM.QUAD.POLYGON-ANGLES
+
+  - id: IX.4-ii-b
+    course_code: "51"
+    class: 9
+    unit: "§4(ii)(b)"
+    title: "Rectilinear figures: constructions"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§4(ii)(b)"}
+    covers: []   # needs: GEOM.CONSTRUCT.POLYGONS
+
+  - id: IX.4-ii-c
+    course_code: "51"
+    class: 9
+    unit: "§4(ii)(c)"
+    title: "Rectilinear figures: area theorems"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§4(ii)(c)"}
+    covers: []   # needs: GEOM.QUAD.AREA-THEOREMS
+
+  - id: IX.4-iii
+    course_code: "51"
+    class: 9
+    unit: "§4(iii)"
+    title: "Circle: chords and arcs"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§4(iii)"}
+    covers:
+      - {skill: GEOM.SHAPE.CIRCLE-PARTS, depth: intro, order: 1}
+      # not mapped yet (no skill): GEOM.CIRCLE.CHORDS
+
+  - id: IX.5
+    course_code: "51"
+    class: 9
+    unit: "§5"
+    title: "Statistics"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§5"}
+    covers:
+      - {skill: DATA.REP.FREQUENCY, depth: core, order: 1}
+      - {skill: DATA.CENT.RAW, depth: core, order: 2}
+      - {skill: DATA.REP.GRAPHS, depth: core, order: 3}
+      # not mapped yet (no skill): DATA.REP.CLASS-BOUNDARIES
+
+  - id: IX.6-a
+    course_code: "51"
+    class: 9
+    unit: "§6(a)"
+    title: "Mensuration: plane figures"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§6(a)"}
+    covers:
+      - {skill: MENS.AREA.POLYGONS, depth: core, order: 1}
+      - {skill: MENS.AREA.HERON, depth: core, order: 2}
+
+  - id: IX.6-b
+    course_code: "51"
+    class: 9
+    unit: "§6(b)"
+    title: "Mensuration: circle"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§6(b)"}
+    covers:
+      - {skill: MENS.AREA.CIRCLE, depth: core, order: 1}
+      # sectors other than quadrants and semicircles are excluded
+
+  - id: IX.6-c
+    course_code: "51"
+    class: 9
+    unit: "§6(c)"
+    title: "Mensuration: solids (cube and cuboid)"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§6(c)"}
+    covers:
+      - {skill: MENS.SOLID.PRISMS, depth: core, order: 1}
+
+  - id: IX.7
+    course_code: "51"
+    class: 9
+    unit: "§7"
+    title: "Trigonometry"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§7"}
+    covers:
+      - {skill: TRIG.RATIO.DEFINE, depth: core, order: 1}
+      - {skill: TRIG.RATIO.STANDARD-ANGLES, depth: core, order: 2}
+      - {skill: TRIG.RATIO.FROM-ONE, depth: core, order: 3}
+      # not mapped yet (no skill): TRIG.RATIO.COMPLEMENTARY
+
+  - id: IX.8
+    course_code: "51"
+    class: 9
+    unit: "§8"
+    title: "Coordinate geometry"
+    section_ref: {doc: "ICSE 2028 Mathematics (51), class IX syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "§8"}
+    covers:
+      - {skill: CG.PLANE.PLOT, depth: core, order: 1}
+      - {skill: ALG.LINSYS.GRAPH, depth: core, order: 2}
+      - {skill: CG.PLANE.DISTANCE, depth: core, order: 3}
+
+  - id: X.1-i
+    course_code: "51"
+    class: 10
+    unit: "§1(i)"
+    title: "Goods and services tax"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§1(i)"}
+    covers:
+      - {skill: NUM.RATIO.PERCENT, depth: intro, order: 1}
+      # not mapped yet (no skill): NUM.RATIO.GST
+
+  - id: X.1-ii
+    course_code: "51"
+    class: 10
+    unit: "§1(ii)"
+    title: "Banking: recurring deposits"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§1(ii)"}
+    covers: []   # needs: NUM.RATIO.RECURRING-DEPOSIT
+
+  - id: X.1-iii
+    course_code: "51"
+    class: 10
+    unit: "§1(iii)"
+    title: "Shares and dividends"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§1(iii)"}
+    covers: []   # needs: NUM.RATIO.SHARES
+
+  - id: X.2-i
+    course_code: "51"
+    class: 10
+    unit: "§2(i)"
+    title: "Linear inequations"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§2(i)"}
+    covers:
+      # solution sets in set-builder form over N, W, Z or R
+      - {skill: FUN.SET.NOTATION, depth: intro, order: 1}
+      - {skill: ALG.INEQ.LINEAR, depth: core, order: 2}
+
+  - id: X.2-ii
+    course_code: "51"
+    class: 10
+    unit: "§2(ii)"
+    title: "Quadratic equations in one variable"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§2(ii)"}
+    covers:
+      - {skill: ALG.QUAD.STANDARD-FORM, depth: core, order: 1}
+      - {skill: ALG.QUAD.FACTOR, depth: core, order: 2}
+      - {skill: ALG.QUAD.FORMULA, depth: core, order: 3}
+      - {skill: ALG.QUAD.DISCRIMINANT, depth: core, order: 4}
+
+  - id: X.2-iii
+    course_code: "51"
+    class: 10
+    unit: "§2(iii)"
+    title: "Ratio and proportion"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§2(iii)"}
+    covers:
+      - {skill: NUM.RATIO.PROPORTION, depth: core, order: 1}
+      # not mapped yet (no skill): NUM.RATIO.PROPERTIES (componendo, dividendo)
+
+  - id: X.2-iv
+    course_code: "51"
+    class: 10
+    unit: "§2(iv)"
+    title: "Factorisation of polynomials"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§2(iv)"}
+    covers:
+      - {skill: ALG.POLY.TERMINOLOGY, depth: intro, order: 1}
+      - {skill: ALG.POLY.FACTOR-THEOREM, depth: core, order: 2}
+      - {skill: ALG.POLY.DIVISION, depth: intro, order: 3}
+      - {skill: ALG.POLY.CUBIC, depth: core, order: 4}
+
+  - id: X.2-v
+    course_code: "51"
+    class: 10
+    unit: "§2(v)"
+    title: "Matrices"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§2(v)"}
+    covers:
+      - {skill: MAT.BASIC.TYPES, depth: core, order: 1}
+      - {skill: MAT.BASIC.ADD-SCALE, depth: core, order: 2}
+      - {skill: MAT.BASIC.MULTIPLY, depth: core, order: 3}
+      # no determinants or inverses
+
+  - id: X.2-vi
+    course_code: "51"
+    class: 10
+    unit: "§2(vi)"
+    title: "Arithmetic and geometric progressions"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§2(vi)"}
+    covers:
+      - {skill: SEQ.PROG.AP-TERM, depth: core, order: 1}
+      - {skill: SEQ.PROG.AP-SUM, depth: core, order: 2}
+      - {skill: SEQ.PROG.GP-TERM, depth: core, order: 3}
+      - {skill: SEQ.PROG.GP-SUM, depth: core, order: 4}
+
+  - id: X.2-vii-a
+    course_code: "51"
+    class: 10
+    unit: "§2(vii)(a)"
+    title: "Reflection"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§2(vii)(a)"}
+    covers: []   # needs: CG.PLANE.REFLECT
+
+  - id: X.2-vii-b
+    course_code: "51"
+    class: 10
+    unit: "§2(vii)(b)"
+    title: "Section formula and the equation of a line"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§2(vii)(b)"}
+    covers:
+      - {skill: CG.PLANE.SECTION, depth: core, order: 1}
+      - {skill: CG.LINE.SLOPE, depth: core, order: 2}
+      - {skill: CG.LINE.INTERCEPTS, depth: intro, order: 3}
+      - {skill: CG.LINE.EQUATION, depth: core, order: 4}
+      - {skill: CG.LINE.PARALLEL-PERPENDICULAR, depth: core, order: 5}
+
+  - id: X.3-a
+    course_code: "51"
+    class: 10
+    unit: "§3(a)"
+    title: "Similarity"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§3(a)"}
+    covers:
+      - {skill: GEOM.SHAPE.SIMILAR, depth: core, order: 1}
+      # not mapped yet (no skill): GEOM.SHAPE.SIMILAR-AREAS
+
+  - id: X.3-b
+    course_code: "51"
+    class: 10
+    unit: "§3(b)"
+    title: "Loci"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§3(b)"}
+    covers: []   # needs: GEOM.CONSTRUCT.LOCI
+
+  - id: X.3-c
+    course_code: "51"
+    class: 10
+    unit: "§3(c)"
+    title: "Circles"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§3(c)"}
+    covers:
+      - {skill: GEOM.SHAPE.CIRCLE-PARTS, depth: core, order: 1}
+      # not mapped yet (no skill): GEOM.CIRCLE.ANGLES, GEOM.CIRCLE.CYCLIC, GEOM.CIRCLE.TANGENT-SECANT, GEOM.CIRCLE.ALTERNATE-SEGMENT
+
+  - id: X.3-d
+    course_code: "51"
+    class: 10
+    unit: "§3(d)"
+    title: "Constructions"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§3(d)"}
+    covers: []   # needs: GEOM.CONSTRUCT.CIRCLES
+
+  - id: X.4
+    course_code: "51"
+    class: 10
+    unit: "§4"
+    title: "Mensuration: cylinder, cone and sphere"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§4"}
+    covers:
+      - {skill: MENS.SOLID.PRISMS, depth: core, order: 1}
+      - {skill: MENS.SOLID.ROUND, depth: core, order: 2}
+      - {skill: MENS.SOLID.COMBINED, depth: core, order: 3}
+
+  - id: X.5
+    course_code: "51"
+    class: 10
+    unit: "§5"
+    title: "Trigonometry"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§5"}
+    covers:
+      - {skill: TRIG.ID.PYTHAGOREAN, depth: core, order: 1}
+      # with trigonometric tables
+      - {skill: TRIG.RATIO.HEIGHTS, depth: core, order: 2}
+
+  - id: X.6
+    course_code: "51"
+    class: 10
+    unit: "§6"
+    title: "Statistics"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§6"}
+    covers:
+      - {skill: DATA.CENT.RAW, depth: core, order: 1}
+      - {skill: DATA.REP.FREQUENCY, depth: core, order: 2}
+      - {skill: DATA.CENT.GROUPED-MEAN, depth: core, order: 3}
+      - {skill: DATA.REP.GRAPHS, depth: core, order: 4}
+      # median and mode are read from graphs, not by formula
+      - {skill: DATA.CENT.GROUPED-MEDIAN-MODE, depth: intro, order: 5}
+      # quartiles and the interquartile range from an ogive
+      - {skill: DATA.DISP.QUARTILE, depth: core, order: 6}
+      # not mapped yet (no skill): DATA.REP.OGIVE, DATA.CENT.HISTOGRAM-MODE
+
+  - id: X.7
+    course_code: "51"
+    class: 10
+    unit: "§7"
+    title: "Probability"
+    section_ref: {doc: "ICSE 2027 Mathematics (51), class X syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "§7"}
+    covers:
+      - {skill: PROB.BASIC.SAMPLE-SPACE, depth: core, order: 1}
+      - {skill: PROB.BASIC.CLASSICAL, depth: core, order: 2}

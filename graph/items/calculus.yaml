@@ -4484,9 +4484,7 @@ items:
     solution:
       - '$p = 2ax$ and $q = 2by$, so $a = \frac{p}{2x}$ and $b = \frac{q}{2y}$.'
       - '$z = \frac{p}{2x}x^2 + \frac{q}{2y}y^2 = \frac{px + qy}{2}$, that is $2z = px + qy$.'
-    verify:
-      type: mcq
-      check: {type: equivalent, expected: 'z = \frac{p}{2x}x^2 + \frac{q}{2y}y^2'}
+    verify: {type: mcq, check: {type: pde, family: 'z = ax^2 + by^2', parameters: [a, b]}}
     misconceptions: [MIS.PDE.FORM.CONSTANTS.ELIMINATION-SLIP, MIS.PDE.FORM.CONSTANTS.KEEP-CONSTANT]
     provenance: llm
 
@@ -4889,9 +4887,7 @@ items:
     solution:
       - 'The modes are $\sin nx\,(A_n\cos 3nt + B_n\sin 3nt)$; released from rest means every $B_n = 0$.'
       - 'Only $n = 1$ appears, with $A_1 = 2$: $u = 2\sin x\cos 3t$.'
-    verify:
-      type: mcq
-      check: {type: equivalent, expected: '2\sin(x)\cos(\sqrt{9} \cdot 1 \cdot t)'}
+    verify: {type: mcq, check: {type: pde, equation: 'u_{tt} = 9u_{xx}', variables: [x, t], conditions: [{at: {x: '0'}, value: '0'}, {at: {x: '\pi'}, value: '0'}, {at: {t: '0'}, value: '2\sin x'}, {at: {t: '0'}, derivative: t, value: '0'}]}}
     misconceptions: [MIS.PDE.SEP.CLASSICAL.WAVE-AS-HEAT, MIS.PDE.SEP.CLASSICAL.TIME-FACTOR-RATE]
     provenance: llm
 

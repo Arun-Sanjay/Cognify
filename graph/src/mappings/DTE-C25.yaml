@@ -1,0 +1,191 @@
+# Curriculum mapping: DTE-C25, the Karnataka engineering diploma, C-25 curriculum (graph/README.md "Mappings").
+#
+# In force for students admitted from 2025-26, who reach BE semester 3 by lateral entry around 2028-29.
+# Two integrated courses, common to all engineering programmes: 25SC11I (semester I) and 25SC21I
+# (semester II), each 4 theory + 4 practice hours a week for 13 weeks. Topic lists, page numbers and open
+# questions are in graph/sources/DTE-C25.md. Re-read from the official PDFs on 2026-11-13; nothing below is
+# syllabus text. The documents plan by week, so a unit here is one theory topic (its weeks are in
+# section_ref), and no hours are recorded.
+#
+# Depth (plan §4.3; route priors come from it):
+#   core   taught in the theory weeks, with problems.
+#   intro  a recap, practice-session work only (spreadsheet or GeoGebra plotting), used as a tool without
+#          being taught, or a partial case of the skill (2 × 2 only where the graph's skill is n × n).
+#
+# Against C-20 (DTE-C20.yaml): C-25 adds vectors, complex numbers and limits, restores the chain rule and
+# substitution, keeps matrices at 2 × 2, and has no statistics course (only spreadsheet charts in the
+# 25SC11I practice sessions). It drops the angle between two lines, sum-to-product formulas, inverse
+# trigonometric derivatives, maxima and minima, and 3 × 3 determinants.
+#
+# 25SC21I's scheme table prints its code as 24SC21I; the course page and file name say 25SC21I.
+
+framework: DTE-C25
+units:
+
+  # ── 25SC11I Engineering Mathematics-I (semester I), week-by-week plan pp. 4-7 ───────────────────────
+  - id: 25SC11I.U1
+    course_code: 25SC11I
+    semester: 1
+    unit: "1"
+    title: Matrices and determinants, 2 × 2
+    section_ref: {doc: 'C-25 25SC11I Engineering Mathematics-I (5_25SC11I_Engineering_Maths_I.pdf)', section: 'Weeks 1-3', page: "4-5"}
+    covers:
+      - {skill: MAT.BASIC.TYPES, depth: core, order: 1}
+      - {skill: MAT.BASIC.ADD-SCALE, depth: core, order: 2}   # scalar multiple, sum and difference
+      - {skill: MAT.BASIC.TRANSPOSE, depth: core, order: 3}
+      - {skill: MAT.BASIC.MULTIPLY, depth: core, order: 4}   # 2 × 2 only
+      - {skill: MAT.DET.ORDER-2, depth: core, order: 5}
+      - {skill: MAT.INV.CRAMER, depth: core, order: 6}   # two unknowns
+      - {skill: MAT.DET.COFACTORS, depth: core, order: 7}   # 2 × 2
+      - {skill: MAT.INV.ADJOINT, depth: core, order: 8}   # 2 × 2
+      - {skill: MAT.INV.INVERSE, depth: core, order: 9}   # 2 × 2
+      - {skill: LA.EIGEN.CHARACTERISTIC, depth: intro, order: 10}   # 2 × 2 only, and no 3 × 3 determinants anywhere in C-25
+      - {skill: LA.EIGEN.VALUES-VECTORS, depth: intro, order: 11}   # "characteristic roots" of a 2 × 2; no eigenvectors
+
+  - id: 25SC11I.U2
+    course_code: 25SC11I
+    semester: 1
+    unit: "2"
+    title: Vectors
+    section_ref: {doc: 'C-25 25SC11I Engineering Mathematics-I (5_25SC11I_Engineering_Maths_I.pdf)', section: 'Weeks 3-5', page: "5"}
+    covers:
+      - {skill: VEC.ALGEBRA.DEFINE, depth: core, order: 1}   # null, unit, equal, coplanar and collinear vectors
+      - {skill: VEC.ALGEBRA.COMPONENTS, depth: core, order: 2}   # position vector and magnitude; triangle types from three vertices
+      - {skill: VEC.ALGEBRA.UNIT-VECTOR, depth: core, order: 3}
+      - {skill: VEC.ALGEBRA.ADD-SCALE, depth: core, order: 4}
+      - {skill: VEC.PRODUCT.DOT, depth: core, order: 5}   # with the angle between two vectors
+      - {skill: VEC.PRODUCT.PROJECTION, depth: core, order: 6}   # orthogonality and projections
+      - {skill: VEC.PRODUCT.WORK, depth: core, order: 7}
+
+  - id: 25SC11I.U3
+    course_code: 25SC11I
+    semester: 1
+    unit: "3"
+    title: Trigonometry
+    section_ref: {doc: 'C-25 25SC11I Engineering Mathematics-I (5_25SC11I_Engineering_Maths_I.pdf)', section: 'Weeks 6-8, with practice sessions 11-16', page: "5-6"}
+    covers:
+      - {skill: TRIG.RATIO.DEFINE, depth: intro, order: 1}   # a recap session
+      - {skill: TRIG.ID.PYTHAGOREAN, depth: intro, order: 2}   # recapped, and used in the double-angle proofs
+      - {skill: TRIG.RATIO.STANDARD-ANGLES, depth: core, order: 3}   # used throughout (allied angles; values at 15°, 75° and 105°)
+      - {skill: TRIG.CIRCLE.RADIAN, depth: core, order: 4}
+      - {skill: TRIG.CIRCLE.SIGNS, depth: core, order: 5}   # the ASTC rule
+      - {skill: TRIG.CIRCLE.UNIT, depth: intro, order: 6}   # ratios of any angle through ASTC, not the unit circle
+      - {skill: TRIG.CIRCLE.ALLIED, depth: core, order: 7}   # −θ, 90°, 180°, 270° and 360° ± θ
+      - {skill: TRIG.ID.COMPOUND, depth: core, order: 8}   # without proof
+      - {skill: TRIG.ID.DOUBLE, depth: core, order: 9}   # with proof
+      - {skill: TRIG.ID.TRIPLE, depth: core, order: 10}   # sin 3A and cos 3A, with proof
+      - {skill: TRIG.RATIO.HEIGHTS, depth: core, order: 11}   # angle of elevation only
+      - {skill: TRIG.CIRCLE.GRAPHS, depth: intro, order: 12}   # practice: plotted in GeoGebra on [−π, π]
+
+  - id: 25SC11I.U4
+    course_code: 25SC11I
+    semester: 1
+    unit: "4"
+    title: Complex numbers
+    section_ref: {doc: 'C-25 25SC11I Engineering Mathematics-I (5_25SC11I_Engineering_Maths_I.pdf)', section: 'Weeks 9-10, with practice sessions 17-18', page: "6"}
+    covers:
+      - {skill: CPX.ALGEBRA.DEFINE, depth: core, order: 1}
+      - {skill: CPX.FORM.MODULUS-ARGUMENT, depth: core, order: 2}   # modulus and amplitude
+      - {skill: CPX.ALGEBRA.ARITHMETIC, depth: core, order: 3}   # with the conjugate
+      - {skill: CPX.ALGEBRA.DIVIDE, depth: core, order: 4}
+      - {skill: CPX.FORM.POLAR, depth: core, order: 5}
+      - {skill: CPX.FORM.EXPONENTIAL, depth: core, order: 6}   # with conversion from Cartesian form
+      - {skill: CPX.FORM.ARGAND, depth: intro, order: 7}   # practice: plotted on graph sheets
+
+  - id: 25SC11I.U5
+    course_code: 25SC11I
+    semester: 1
+    unit: "5"
+    title: Limits
+    section_ref: {doc: 'C-25 25SC11I Engineering Mathematics-I (5_25SC11I_Engineering_Maths_I.pdf)', section: 'Weeks 11-13, with practice sessions 24-26', page: "6-7"}
+    covers:
+      - {skill: FUN.REL.FUNCTION, depth: intro, order: 1}   # constants, variables and the definition of a function
+      - {skill: LIM.IDEA.INTUITIVE, depth: core, order: 2}   # the idea of a limit; sin x/x checked numerically in a spreadsheet
+      - {skill: LIM.IDEA.LAWS, depth: intro, order: 3}   # used in every evaluation; not taught as a topic
+      - {skill: LIM.EVAL.FACTORISE, depth: core, order: 4}
+      - {skill: LIM.EVAL.RATIONALISE, depth: core, order: 5}
+      - {skill: LIM.EVAL.INFINITY, depth: core, order: 6}   # quotients as x → ∞
+      - {skill: LIM.EVAL.POWER-RULE, depth: core, order: 7}   # without proof
+      - {skill: LIM.EVAL.TRIG, depth: core, order: 8}   # sin θ/θ and tan θ/θ, without proof
+      - {skill: LIM.EVAL.EXP-LOG, depth: intro, order: 9}   # only (eˣ − 1)/x; no logarithmic forms, and logarithms are never taught
+      - {skill: FUN.GRAPH.EVEN-ODD, depth: intro, order: 10}   # practice: odd and even functions plotted in GeoGebra
+      - {skill: FUN.GRAPH.STANDARD, depth: intro, order: 11}   # practice: algebraic and trigonometric graphs plotted
+      - {skill: FUN.EXPLOG.EXPONENTIAL, depth: intro, order: 12}   # practice: exponential and logarithmic graphs plotted
+
+  - id: 25SC11I.P
+    course_code: 25SC11I
+    semester: 1
+    unit: "Practice"
+    title: Frequency tables and charts in a spreadsheet
+    section_ref: {doc: 'C-25 25SC11I Engineering Mathematics-I (5_25SC11I_Engineering_Maths_I.pdf)', section: 'Practice sessions 19-23 (weeks 9-12)', page: "6-7"}
+    covers:
+      - {skill: DATA.REP.FREQUENCY, depth: intro, order: 1}   # frequency distribution tables of random data
+      - {skill: DATA.REP.GRAPHS, depth: intro, order: 2}   # bar, pie, line, scatter and histogram charts
+
+  # ── 25SC21I Engineering Mathematics-II (semester II), week-by-week plan pp. 4-7 ─────────────────────
+  - id: 25SC21I.U1
+    course_code: 25SC21I
+    semester: 2
+    unit: "1"
+    title: Straight lines
+    section_ref: {doc: 'C-25 25SC21I Engineering Mathematics-II (6_25SC21I_Engineering_Maths_II.pdf)', section: 'Weeks 1-2, with practice sessions 1-6', page: "4-5"}
+    covers:
+      - {skill: CG.LINE.SLOPE, depth: core, order: 1}   # m = tan θ
+      - {skill: CG.LINE.INTERCEPTS, depth: core, order: 2}
+      - {skill: CG.LINE.EQUATION, depth: core, order: 3}   # slope-intercept, slope-point, two-point and intercept forms, without proof
+      - {skill: CG.LINE.GENERAL-FORM, depth: core, order: 4}
+      - {skill: CG.LINE.PARALLEL-PERPENDICULAR, depth: core, order: 5}   # with the line through a point parallel to a given line
+      - {skill: DATA.FIT.LINE, depth: intro, order: 6}   # practice 4: a linear fit of two-variable data in a spreadsheet, used to interpolate
+
+  - id: 25SC21I.U2
+    course_code: 25SC21I
+    semester: 2
+    unit: "2"
+    title: Differentiation
+    section_ref: {doc: 'C-25 25SC21I Engineering Mathematics-II (6_25SC21I_Engineering_Maths_II.pdf)', section: 'Weeks 3-6', page: "5"}
+    covers:
+      - {skill: DIF.IDEA.MEANING, depth: core, order: 1}   # the definition, then slope and rate in the applications weeks
+      - {skill: DIF.IDEA.FIRST-PRINCIPLES, depth: core, order: 2}   # a constant, xⁿ and e^(ax)
+      - {skill: DIF.IDEA.STANDARD, depth: core, order: 3}   # algebraic and trigonometric, from a table
+      - {skill: DIF.IDEA.EXP-LOG, depth: core, order: 4}   # exponential and logarithmic, from the same table
+      - {skill: DIF.RULE.LINEARITY, depth: core, order: 5}
+      - {skill: DIF.RULE.PRODUCT, depth: core, order: 6}   # two and three factors
+      - {skill: DIF.RULE.QUOTIENT, depth: core, order: 7}
+      - {skill: DIF.RULE.CHAIN, depth: core, order: 8}   # two functions only
+      - {skill: DIF.RULE.SECOND, depth: core, order: 9}
+
+  - id: 25SC21I.U3
+    course_code: 25SC21I
+    semester: 2
+    unit: "3"
+    title: Applications of derivatives
+    section_ref: {doc: 'C-25 25SC21I Engineering Mathematics-II (6_25SC21I_Engineering_Maths_II.pdf)', section: 'Weeks 6-7', page: "6"}
+    covers:
+      - {skill: DIF.APPLY.TANGENT-NORMAL, depth: core, order: 1}   # tangents and normals
+      - {skill: DIF.APPLY.MOTION, depth: core, order: 2}   # velocity and acceleration
+
+  - id: 25SC21I.U4
+    course_code: 25SC21I
+    semester: 2
+    unit: "4"
+    title: Integration
+    section_ref: {doc: 'C-25 25SC21I Engineering Mathematics-II (6_25SC21I_Engineering_Maths_II.pdf)', section: 'Weeks 8-11', page: "6"}
+    covers:
+      - {skill: INT.INDEF.ANTIDERIVATIVE, depth: core, order: 1}
+      - {skill: INT.INDEF.STANDARD, depth: core, order: 2}   # algebraic, trigonometric and exponential
+      - {skill: INT.INDEF.REWRITE, depth: core, order: 3}
+      - {skill: INT.INDEF.TRIG-IDENTITIES, depth: intro, order: 4}   # trigonometric integrands are practised; identity-driven integration is not named
+      - {skill: INT.METHOD.SUBSTITUTION, depth: core, order: 5}   # the forms f′(x)[f(x)]ⁿ and f′(x)/f(x)
+      - {skill: INT.METHOD.PARTS, depth: core, order: 6}   # ILATE: x sin x, x cos x, x sec² x, x cosec² x, x eˣ, log x, x log x, x² log x
+
+  - id: 25SC21I.U5
+    course_code: 25SC21I
+    semester: 2
+    unit: "5"
+    title: Definite integrals and their applications
+    section_ref: {doc: 'C-25 25SC21I Engineering Mathematics-II (6_25SC21I_Engineering_Maths_II.pdf)', section: 'Weeks 11-13', page: "7"}
+    covers:
+      - {skill: INT.DEF.EVALUATE, depth: core, order: 1}   # algebraic and trigonometric
+      - {skill: INT.DEF.SUBSTITUTION, depth: core, order: 2}
+      - {skill: INT.AREA.UNDER-CURVE, depth: core, order: 3}   # between a curve and the x-axis
+      - {skill: INT.AREA.REVOLUTION, depth: core, order: 4}   # about the x-axis

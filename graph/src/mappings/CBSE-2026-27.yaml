@@ -1,0 +1,729 @@
+# CBSE-2026-27: what each unit of CBSE mathematics covers, classes IX-XII, session 2026-27.
+# Written 2026-11-13 from graph/sources/CBSE-2026-27.md and graph/sources/board-switch/CBSE-2026-27.md.
+# "curriculum p." is a PDF page of the CBSE 2026-27 curriculum; "book" pages are printed pages of the
+# NCERT books in KTBS's reprints (class XII: chapter only, pages not recorded).
+#
+# - Class VIII is not mapped here. It is mapped once, in CBSE-MID-2026-27 (Ganita Prakash 8).
+# - Class IX (IX.01-IX.15) is the new NCF-SE course. Ganita Manjari's chapter numbers are unverified,
+#   so units cite the curriculum's chapters.
+# - Classes X-XII (X.01-XII.13) follow the NCERT books revised in 2022. KSEAB-2026-27 (class 10) and
+#   KSEAB-PUC-2026-27 (classes 11-12) were generated from the same unit list: keep the three files in
+#   step when you edit a shared unit.
+# - Class XI topics that CBSE teaches but assesses only formatively (CBSE-XI p.6) are intro. So are
+#   topics the curriculum names but the NCERT book has no section for (exponential and logarithmic
+#   functions and their limits). These are marked "CBSE-only" and are absent from KSEAB-PUC-2026-27.
+# - The optional Advanced Level course is CBSE-ADV-2026-27.
+#
+# Depth (plan §4.3): core = taught and examined; intro = met but not examined, or recalled from an
+# earlier class; extended = beyond the core (an optional or harder course). order = teaching order.
+# A unit with covers: [] has no skill in the graph yet; its comment names the skills it needs, which
+# graph/sources/board-switch/missing-skills.md describes.
+# References only (plan §4.5): titles are chapter names, never syllabus text.
+
+framework: CBSE-2026-27
+units:
+  - id: IX.01
+    course_code: "041"
+    class: 9
+    unit: "I"
+    title: "Number system"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class IX (Maths_SecP1IX_2026-27.pdf)", chapter: "Number System", page: "4"}
+    covers:
+      # includes the density of the rationals, with a proof
+      - {skill: NUM.REAL.RATIONAL, depth: core, order: 1}
+      - {skill: NUM.REAL.DECIMAL-EXPANSION, depth: core, order: 2}
+      - {skill: NUM.REAL.IRRATIONAL, depth: core, order: 3}
+      # the square-root spiral meets √n; rationalising isn't listed
+      - {skill: NUM.REAL.SURDS, depth: intro, order: 4}
+      # NUM.POW.RATIONAL is not listed: Ganita Manjari ch 3 unverified (deltas.md switch 4a, pending)
+
+  - id: IX.02
+    course_code: "041"
+    class: 9
+    unit: "II"
+    title: "Introduction to polynomials"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class IX (Maths_SecP1IX_2026-27.pdf)", chapter: "Introduction to Polynomials", page: "5"}
+    covers:
+      - {skill: ALG.POLY.TERMINOLOGY, depth: core, order: 1}
+      - {skill: ALG.LINSYS.GRAPH, depth: intro, order: 2}
+      # slope and y-intercept of y = ax + b, two years before CBSE XI
+      - {skill: CG.LINE.SLOPE, depth: core, order: 3}
+      # not mapped yet (no skill): ALG.LINSYS.LINEAR-MODEL (linear growth and decay)
+
+  - id: IX.03
+    course_code: "041"
+    class: 9
+    unit: "II"
+    title: "Sequences and progressions"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class IX (Maths_SecP1IX_2026-27.pdf)", chapter: "Sequences and Progressions", page: "5"}
+    covers:
+      - {skill: SEQ.PATTERN.RULES, depth: core, order: 1}
+      - {skill: SEQ.PROG.AP-TERM, depth: core, order: 2}
+      # only the sum of the first n natural numbers
+      - {skill: SEQ.PROG.AP-SUM, depth: intro, order: 3}
+      - {skill: SEQ.PROG.GP-TERM, depth: core, order: 4}
+      # not mapped yet (no skill): NUM.ALGO.STEPS (Tower of Hanoi)
+
+  - id: IX.04
+    course_code: "041"
+    class: 9
+    unit: "II"
+    title: "Exploring algebraic identities"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class IX (Maths_SecP1IX_2026-27.pdf)", chapter: "Exploring Algebraic Identities", page: "6"}
+    covers:
+      - {skill: EALG.EXPR.EXPAND, depth: intro, order: 1}
+      - {skill: EALG.FACTOR.SQUARE-IDENTITIES, depth: core, order: 2}
+      # "more identities": which ones isn't listed (Ganita Manjari ch 4 unverified)
+      - {skill: EALG.FACTOR.CUBE-IDENTITIES, depth: intro, order: 3}
+      - {skill: EALG.FACTOR.COMMON, depth: intro, order: 4}
+      - {skill: EALG.FACTOR.TRINOMIAL, depth: core, order: 5}
+      - {skill: EALG.EXPR.RATIONAL, depth: core, order: 6}
+
+  - id: IX.05
+    course_code: "041"
+    class: 9
+    unit: "II"
+    title: "Linear equations in two variables"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class IX (Maths_SecP1IX_2026-27.pdf)", chapter: "Linear Equations in Two Variables", page: "6"}
+    covers:
+      - {skill: ALG.LINSYS.GRAPH, depth: core, order: 1}
+      - {skill: ALG.LINSYS.SOLVE-PAIR, depth: core, order: 2}
+      - {skill: ALG.LINSYS.CONSISTENCY, depth: core, order: 3}
+
+  - id: IX.06
+    course_code: "041"
+    class: 9
+    unit: "III"
+    title: "Coordinate geometry"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class IX (Maths_SecP1IX_2026-27.pdf)", chapter: "Coordinate Geometry", page: "7"}
+    covers:
+      - {skill: CG.PLANE.PLOT, depth: core, order: 1}
+      - {skill: CG.PLANE.DISTANCE, depth: core, order: 2}
+      # the midpoint (and the fourth vertex of a parallelogram); division in a ratio m:n is class X
+      - {skill: CG.PLANE.SECTION, depth: core, order: 3}
+
+  - id: IX.07
+    course_code: "041"
+    class: 9
+    unit: "IV"
+    title: "Introduction to Euclid's geometry"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class IX (Maths_SecP1IX_2026-27.pdf)", chapter: "Introduction to Euclid's Geometry", page: "7"}
+    covers: []   # needs: GEOM.PROOF.EUCLID
+
+  - id: IX.08
+    course_code: "041"
+    class: 9
+    unit: "IV"
+    title: "Lines and angles"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class IX (Maths_SecP1IX_2026-27.pdf)", chapter: "Lines and Angles", page: "7"}
+    covers:
+      - {skill: GEOM.ANGLE.PAIRS, depth: core, order: 1}
+      - {skill: GEOM.ANGLE.TRIANGLE-SUM, depth: core, order: 2}
+
+  - id: IX.09
+    course_code: "041"
+    class: 9
+    unit: "IV"
+    title: "Triangles: congruence theorems"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class IX (Maths_SecP1IX_2026-27.pdf)", chapter: "Triangles: Congruence Theorems", page: "8"}
+    covers: []   # needs: GEOM.TRI.CONGRUENCE, GEOM.TRI.ISOSCELES, GEOM.PROOF.CONVERSE
+
+  - id: IX.10
+    course_code: "041"
+    class: 9
+    unit: "IV"
+    title: "Quadrilaterals (4-gons)"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class IX (Maths_SecP1IX_2026-27.pdf)", chapter: "4-gons (Quadrilaterals)", page: "9"}
+    covers: []   # needs: GEOM.QUAD.PARALLELOGRAM, GEOM.QUAD.MIDPOINT-THEOREM, GEOM.TRI.CENTROID
+
+  - id: IX.11
+    course_code: "041"
+    class: 9
+    unit: "IV"
+    title: "Circles"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class IX (Maths_SecP1IX_2026-27.pdf)", chapter: "Circles", page: "9"}
+    covers:
+      - {skill: GEOM.SHAPE.CIRCLE-PARTS, depth: intro, order: 1}
+      # not mapped yet (no skill): GEOM.CIRCLE.CHORDS, GEOM.CIRCLE.CIRCUMCIRCLE, GEOM.CIRCLE.ANGLES, GEOM.CIRCLE.CYCLIC
+
+  - id: IX.12
+    course_code: "041"
+    class: 9
+    unit: "V"
+    title: "Area and perimeter"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class IX (Maths_SecP1IX_2026-27.pdf)", chapter: "Area and Perimeter", page: "10-11"}
+    covers:
+      - {skill: MENS.AREA.CIRCLE, depth: core, order: 1}
+      - {skill: MENS.AREA.POLYGONS, depth: core, order: 2}
+      - {skill: MENS.AREA.HERON, depth: core, order: 3}
+      # arc length, sectors and segments moved down from class X
+      - {skill: MENS.AREA.SECTOR, depth: core, order: 4}
+      # not mapped yet (no skill): MENS.AREA.BRAHMAGUPTA
+
+  - id: IX.13
+    course_code: "041"
+    class: 9
+    unit: "V"
+    title: "Surface area and volume"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class IX (Maths_SecP1IX_2026-27.pdf)", chapter: "Surface Area and Volume", page: "11-12"}
+    covers:
+      - {skill: MENS.SOLID.PRISMS, depth: core, order: 1}
+      - {skill: MENS.SOLID.ROUND, depth: core, order: 2}
+      # not mapped yet (no skill): MENS.SOLID.PYRAMID
+
+  - id: IX.14
+    course_code: "041"
+    class: 9
+    unit: "VI"
+    title: "Statistics"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class IX (Maths_SecP1IX_2026-27.pdf)", chapter: "Statistics", page: "12"}
+    covers:
+      - {skill: DATA.REP.GRAPHS, depth: core, order: 1}
+      - {skill: DATA.CENT.RAW, depth: core, order: 2}
+      # not mapped yet (no skill): DATA.CENT.WEIGHTED-MEAN, DATA.REP.STACKED-BAR, DATA.REP.QUESTION
+
+  - id: IX.15
+    course_code: "041"
+    class: 9
+    unit: "VI"
+    title: "Introduction to probability"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class IX (Maths_SecP1IX_2026-27.pdf)", chapter: "Introduction to Probability", page: "12"}
+    covers:
+      - {skill: PROB.BASIC.EMPIRICAL, depth: core, order: 1}
+      # sample spaces with lists, tables and tree diagrams
+      - {skill: PROB.BASIC.SAMPLE-SPACE, depth: core, order: 2}
+      - {skill: PROB.BASIC.CLASSICAL, depth: core, order: 3}
+      # not mapped yet (no skill): PROB.BASIC.CHANCE (randomness and the probability scale, before any counting)
+
+  - id: X.01
+    course_code: "041"
+    class: 10
+    unit: "1"
+    title: "Real numbers"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class X (Maths_SecP1X_2026-27.pdf), with the NCERT class X book (revised 2022)", chapter: "1", page: "curriculum p. 3; book Part I, pp. 1-9"}
+    covers:
+      - {skill: NUM.FACT.HCF-LCM, depth: intro, order: 1}
+      - {skill: NUM.FACT.FTA, depth: core, order: 2}
+      - {skill: NUM.REAL.IRRATIONAL, depth: core, order: 3}
+
+  - id: X.02
+    course_code: "041"
+    class: 10
+    unit: "2"
+    title: "Polynomials"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class X (Maths_SecP1X_2026-27.pdf), with the NCERT class X book (revised 2022)", chapter: "2", page: "curriculum p. 3; book Part I, pp. 10-23"}
+    covers:
+      - {skill: ALG.POLY.TERMINOLOGY, depth: intro, order: 1}
+      - {skill: ALG.POLY.ZEROS, depth: core, order: 2}
+
+  - id: X.03
+    course_code: "041"
+    class: 10
+    unit: "3"
+    title: "Pair of linear equations in two variables"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class X (Maths_SecP1X_2026-27.pdf), with the NCERT class X book (revised 2022)", chapter: "3", page: "curriculum p. 4; book Part I, pp. 24-37"}
+    covers:
+      - {skill: ALG.LINSYS.GRAPH, depth: core, order: 1}
+      - {skill: ALG.LINSYS.CONSISTENCY, depth: core, order: 2}
+      - {skill: ALG.LINSYS.SOLVE-PAIR, depth: core, order: 3}
+
+  - id: X.04
+    course_code: "041"
+    class: 10
+    unit: "4"
+    title: "Quadratic equations"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class X (Maths_SecP1X_2026-27.pdf), with the NCERT class X book (revised 2022)", chapter: "4", page: "curriculum p. 4; book Part I, pp. 38-47"}
+    covers:
+      - {skill: ALG.QUAD.STANDARD-FORM, depth: core, order: 1}
+      - {skill: ALG.QUAD.FACTOR, depth: core, order: 2}
+      - {skill: ALG.QUAD.FORMULA, depth: core, order: 3}
+      - {skill: ALG.QUAD.DISCRIMINANT, depth: core, order: 4}
+      # completing the square (ALG.QUAD.COMPLETE-SQUARE) left the book in 2022
+
+  - id: X.05
+    course_code: "041"
+    class: 10
+    unit: "5"
+    title: "Arithmetic progressions"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class X (Maths_SecP1X_2026-27.pdf), with the NCERT class X book (revised 2022)", chapter: "5", page: "curriculum p. 4; book Part I, pp. 48-71"}
+    covers:
+      - {skill: SEQ.PATTERN.RULES, depth: intro, order: 1}
+      - {skill: SEQ.PROG.AP-TERM, depth: core, order: 2}
+      - {skill: SEQ.PROG.AP-SUM, depth: core, order: 3}
+
+  - id: X.06
+    course_code: "041"
+    class: 10
+    unit: "6"
+    title: "Triangles"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class X (Maths_SecP1X_2026-27.pdf), with the NCERT class X book (revised 2022)", chapter: "6", page: "curriculum p. 5; book Part I, pp. 72-96"}
+    covers:
+      - {skill: GEOM.SHAPE.SIMILAR, depth: core, order: 1}
+
+  - id: X.07
+    course_code: "041"
+    class: 10
+    unit: "7"
+    title: "Coordinate geometry"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class X (Maths_SecP1X_2026-27.pdf), with the NCERT class X book (revised 2022)", chapter: "7", page: "curriculum p. 5; book Part I, pp. 98-111"}
+    covers:
+      - {skill: CG.PLANE.PLOT, depth: intro, order: 1}
+      - {skill: CG.PLANE.DISTANCE, depth: core, order: 2}
+      - {skill: CG.PLANE.SECTION, depth: core, order: 3}
+
+  - id: X.08
+    course_code: "041"
+    class: 10
+    unit: "8"
+    title: "Introduction to trigonometry"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class X (Maths_SecP1X_2026-27.pdf), with the NCERT class X book (revised 2022)", chapter: "8", page: "curriculum p. 6; book Part II, pp. 1-20"}
+    covers:
+      - {skill: TRIG.RATIO.DEFINE, depth: core, order: 1}
+      - {skill: TRIG.RATIO.STANDARD-ANGLES, depth: core, order: 2}
+      - {skill: TRIG.RATIO.FROM-ONE, depth: core, order: 3}
+      - {skill: TRIG.ID.PYTHAGOREAN, depth: core, order: 4}
+
+  - id: X.09
+    course_code: "041"
+    class: 10
+    unit: "9"
+    title: "Some applications of trigonometry"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class X (Maths_SecP1X_2026-27.pdf), with the NCERT class X book (revised 2022)", chapter: "9", page: "curriculum p. 6; book Part II, pp. 21-31"}
+    covers:
+      - {skill: TRIG.RATIO.HEIGHTS, depth: core, order: 1}
+
+  - id: X.10
+    course_code: "041"
+    class: 10
+    unit: "10"
+    title: "Circles"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class X (Maths_SecP1X_2026-27.pdf), with the NCERT class X book (revised 2022)", chapter: "10", page: "curriculum p. 6; book Part II, pp. 32-41"}
+    covers:
+      - {skill: GEOM.SHAPE.CIRCLE-PARTS, depth: core, order: 1}
+
+  - id: X.11
+    course_code: "041"
+    class: 10
+    unit: "11"
+    title: "Areas related to circles"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class X (Maths_SecP1X_2026-27.pdf), with the NCERT class X book (revised 2022)", chapter: "11", page: "curriculum p. 7; book Part II, pp. 42-48"}
+    covers:
+      - {skill: MENS.AREA.CIRCLE, depth: intro, order: 1}
+      - {skill: MENS.AREA.SECTOR, depth: core, order: 2}
+
+  - id: X.12
+    course_code: "041"
+    class: 10
+    unit: "12"
+    title: "Surface areas and volumes"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class X (Maths_SecP1X_2026-27.pdf), with the NCERT class X book (revised 2022)", chapter: "12", page: "curriculum p. 7; book Part II, pp. 49-58"}
+    covers:
+      - {skill: MENS.SOLID.PRISMS, depth: intro, order: 1}
+      - {skill: MENS.SOLID.ROUND, depth: intro, order: 2}
+      - {skill: MENS.SOLID.COMBINED, depth: core, order: 3}
+
+  - id: X.13
+    course_code: "041"
+    class: 10
+    unit: "13"
+    title: "Statistics"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class X (Maths_SecP1X_2026-27.pdf), with the NCERT class X book (revised 2022)", chapter: "13", page: "curriculum p. 7; book Part II, pp. 59-88"}
+    covers:
+      - {skill: DATA.REP.FREQUENCY, depth: intro, order: 1}
+      - {skill: DATA.CENT.GROUPED-MEAN, depth: core, order: 2}
+      - {skill: DATA.CENT.GROUPED-MEDIAN-MODE, depth: core, order: 3}
+
+  - id: X.14
+    course_code: "041"
+    class: 10
+    unit: "14"
+    title: "Probability"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics class X (Maths_SecP1X_2026-27.pdf), with the NCERT class X book (revised 2022)", chapter: "14", page: "curriculum p. 7; book Part II, pp. 90-105"}
+    covers:
+      - {skill: PROB.BASIC.SAMPLE-SPACE, depth: intro, order: 1}
+      - {skill: PROB.BASIC.CLASSICAL, depth: core, order: 2}
+
+  - id: XI.01
+    course_code: "041"
+    class: 11
+    unit: "1"
+    title: "Sets"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XI book (revised 2022)", chapter: "1", page: "curriculum p. 2; book pp. 1-23"}
+    covers:
+      - {skill: FUN.SET.NOTATION, depth: core, order: 1}
+      - {skill: FUN.SET.OPERATIONS, depth: core, order: 2}
+
+  - id: XI.02
+    course_code: "041"
+    class: 11
+    unit: "2"
+    title: "Relations and functions"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XI book (revised 2022)", chapter: "2", page: "curriculum p. 2; book pp. 24-42"}
+    covers:
+      - {skill: FUN.REL.CARTESIAN, depth: core, order: 1}
+      - {skill: FUN.REL.FUNCTION, depth: core, order: 2}
+      - {skill: FUN.REL.DOMAIN-RANGE, depth: core, order: 3}
+      - {skill: FUN.GRAPH.STANDARD, depth: core, order: 4}
+      # modulus, signum and greatest-integer functions are piecewise; no section of their own
+      - {skill: FUN.GRAPH.PIECEWISE, depth: intro, order: 5}
+      # CBSE-only: the curriculum names exponential and logarithmic functions (CBSE-XI p.2); the book has no section on them
+      - {skill: FUN.EXPLOG.EXPONENTIAL, depth: intro, order: 6}
+      - {skill: FUN.EXPLOG.DEFINITION, depth: intro, order: 7}
+      - {skill: FUN.OPS.ARITHMETIC, depth: core, order: 8}
+      # CBSE-only: taught but assessed only formatively (CBSE-XI p.6)
+      - {skill: FUN.OPS.COMPOSE, depth: intro, order: 9}
+
+  - id: XI.03
+    course_code: "041"
+    class: 11
+    unit: "3"
+    title: "Trigonometric functions"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XI book (revised 2022)", chapter: "3", page: "curriculum p. 2; book pp. 43-75"}
+    covers:
+      - {skill: TRIG.RATIO.STANDARD-ANGLES, depth: intro, order: 1}
+      - {skill: TRIG.CIRCLE.RADIAN, depth: core, order: 2}
+      - {skill: TRIG.CIRCLE.UNIT, depth: core, order: 3}
+      - {skill: TRIG.ID.PYTHAGOREAN, depth: intro, order: 4}
+      - {skill: TRIG.CIRCLE.SIGNS, depth: core, order: 5}
+      - {skill: TRIG.CIRCLE.GRAPHS, depth: core, order: 6}
+      - {skill: TRIG.ID.COMPOUND, depth: core, order: 7}
+      - {skill: TRIG.CIRCLE.ALLIED, depth: core, order: 8}
+      - {skill: TRIG.ID.SUM-PRODUCT, depth: core, order: 9}
+      - {skill: TRIG.ID.DOUBLE, depth: core, order: 10}
+      - {skill: TRIG.ID.TRIPLE, depth: core, order: 11}
+      # CBSE-only: general solutions are formative-only (CBSE-XI p.6); the 2022 book dropped them
+      - {skill: TRIG.INV.EQUATIONS, depth: intro, order: 12}
+
+  - id: XI.04
+    course_code: "041"
+    class: 11
+    unit: "4"
+    title: "Complex numbers and quadratic equations"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XI book (revised 2022)", chapter: "4", page: "curriculum p. 3; book pp. 76-88"}
+    covers:
+      - {skill: CPX.ALGEBRA.DEFINE, depth: core, order: 1}
+      - {skill: CPX.ALGEBRA.ARITHMETIC, depth: core, order: 2}
+      - {skill: CPX.ALGEBRA.DIVIDE, depth: core, order: 3}
+      - {skill: CPX.FORM.ARGAND, depth: core, order: 4}
+      # the modulus is in the book; the argument comes only with the polar form
+      - {skill: CPX.FORM.MODULUS-ARGUMENT, depth: intro, order: 5}
+      # CBSE-only: polar form and complex roots of quadratics are formative-only (CBSE-XI p.6)
+      - {skill: CPX.FORM.POLAR, depth: intro, order: 6}
+      - {skill: CPX.ALGEBRA.QUADRATIC, depth: intro, order: 7}
+
+  - id: XI.05
+    course_code: "041"
+    class: 11
+    unit: "5"
+    title: "Linear inequalities"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XI book (revised 2022)", chapter: "5", page: "curriculum p. 3; book pp. 89-99"}
+    covers:
+      - {skill: ALG.INEQ.LINEAR, depth: core, order: 1}
+      # not mapped yet (no skill): ALG.INEQ.TWO-VARIABLE (graphical solution in two variables; formative only, CBSE-XI p.6)
+
+  - id: XI.06
+    course_code: "041"
+    class: 11
+    unit: "6"
+    title: "Permutations and combinations"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XI book (revised 2022)", chapter: "6", page: "curriculum p. 3; book pp. 100-125"}
+    covers:
+      - {skill: CMB.COUNT.PRINCIPLE, depth: core, order: 1}
+      - {skill: CMB.COUNT.FACTORIAL, depth: core, order: 2}
+      - {skill: CMB.COUNT.PERMUTATIONS, depth: core, order: 3}
+      - {skill: CMB.COUNT.COMBINATIONS, depth: core, order: 4}
+
+  - id: XI.07
+    course_code: "041"
+    class: 11
+    unit: "7"
+    title: "Binomial theorem"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XI book (revised 2022)", chapter: "7", page: "curriculum p. 3; book pp. 126-134"}
+    covers:
+      - {skill: CMB.COUNT.BINOMIAL, depth: core, order: 1}
+
+  - id: XI.08
+    course_code: "041"
+    class: 11
+    unit: "8"
+    title: "Sequences and series"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XI book (revised 2022)", chapter: "8", page: "curriculum p. 3; book pp. 135-150"}
+    covers:
+      - {skill: SEQ.PATTERN.RULES, depth: intro, order: 1}
+      - {skill: SEQ.PROG.AP-TERM, depth: intro, order: 2}
+      - {skill: SEQ.PATTERN.SIGMA, depth: intro, order: 3}
+      - {skill: SEQ.PROG.GP-TERM, depth: core, order: 4}
+      - {skill: SEQ.PROG.GP-SUM, depth: core, order: 5}
+      - {skill: SEQ.PROG.GP-INFINITE, depth: core, order: 6}
+      # not mapped yet (no skill): SEQ.PROG.MEANS (arithmetic and geometric means, AM-GM)
+
+  - id: XI.09
+    course_code: "041"
+    class: 11
+    unit: "9"
+    title: "Straight lines"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XI book (revised 2022)", chapter: "9", page: "curriculum p. 3; book pp. 151-175"}
+    covers:
+      - {skill: CG.PLANE.DISTANCE, depth: intro, order: 1}
+      - {skill: CG.PLANE.SECTION, depth: intro, order: 2}
+      - {skill: CG.LINE.SLOPE, depth: core, order: 3}
+      - {skill: CG.LINE.PARALLEL-PERPENDICULAR, depth: core, order: 4}
+      - {skill: CG.LINE.ANGLE, depth: core, order: 5}
+      - {skill: CG.LINE.EQUATION, depth: core, order: 6}
+      - {skill: CG.LINE.INTERCEPTS, depth: core, order: 7}
+      # the general form is formative-only in CBSE (XI p.6) and has no section in the book, but the distance formula uses it
+      - {skill: CG.LINE.GENERAL-FORM, depth: intro, order: 8}
+      - {skill: CG.LINE.POINT-DISTANCE, depth: core, order: 9}
+
+  - id: XI.10
+    course_code: "041"
+    class: 11
+    unit: "10"
+    title: "Conic sections"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XI book (revised 2022)", chapter: "10", page: "curriculum p. 3; book pp. 176-207"}
+    covers:
+      - {skill: CG.CONIC.SECTIONS, depth: core, order: 1}
+      - {skill: CG.CONIC.CIRCLE, depth: core, order: 2}
+      - {skill: CG.CONIC.PARABOLA, depth: core, order: 3}
+      - {skill: CG.CONIC.ELLIPSE, depth: core, order: 4}
+      - {skill: CG.CONIC.HYPERBOLA, depth: core, order: 5}
+
+  - id: XI.11
+    course_code: "041"
+    class: 11
+    unit: "11"
+    title: "Introduction to three-dimensional geometry"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XI book (revised 2022)", chapter: "11", page: "curriculum p. 3; book pp. 208-216"}
+    covers:
+      - {skill: S3.SPACE.COORDINATES, depth: core, order: 1}
+      - {skill: S3.SPACE.DISTANCE, depth: core, order: 2}
+      # CBSE-only: the 3-D section formula is formative-only (CBSE-XI p.6)
+      - {skill: S3.SPACE.SECTION, depth: intro, order: 3}
+
+  - id: XI.12
+    course_code: "041"
+    class: 11
+    unit: "12"
+    title: "Limits and derivatives"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XI book (revised 2022)", chapter: "12", page: "curriculum p. 4; book pp. 217-256"}
+    covers:
+      - {skill: DIF.IDEA.MEANING, depth: core, order: 1}
+      - {skill: LIM.IDEA.INTUITIVE, depth: core, order: 2}
+      - {skill: LIM.IDEA.LAWS, depth: core, order: 3}
+      - {skill: LIM.EVAL.FACTORISE, depth: core, order: 4}
+      - {skill: LIM.EVAL.RATIONALISE, depth: core, order: 5}
+      - {skill: LIM.EVAL.POWER-RULE, depth: core, order: 6}
+      - {skill: LIM.EVAL.TRIG, depth: core, order: 7}
+      # CBSE-only: named in the curriculum (CBSE-XI p.4); no section in the book (12.1-12.5)
+      - {skill: LIM.EVAL.EXP-LOG, depth: intro, order: 8}
+      - {skill: DIF.IDEA.FIRST-PRINCIPLES, depth: core, order: 9}
+      - {skill: DIF.IDEA.STANDARD, depth: core, order: 10}
+      - {skill: DIF.RULE.LINEARITY, depth: core, order: 11}
+      - {skill: DIF.RULE.PRODUCT, depth: core, order: 12}
+      - {skill: DIF.RULE.QUOTIENT, depth: core, order: 13}
+      # CBSE-only: the chain rule is formative-only in XI (CBSE-XI p.6); it is core in XII.05
+      - {skill: DIF.RULE.CHAIN, depth: intro, order: 14}
+
+  - id: XI.13
+    course_code: "041"
+    class: 11
+    unit: "13"
+    title: "Statistics"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XI book (revised 2022)", chapter: "13", page: "curriculum p. 4; book pp. 257-288"}
+    covers:
+      - {skill: DATA.CENT.RAW, depth: intro, order: 1}
+      - {skill: DATA.CENT.GROUPED-MEAN, depth: intro, order: 2}
+      - {skill: DATA.CENT.GROUPED-MEDIAN-MODE, depth: intro, order: 3}
+      - {skill: DATA.DISP.MEAN-DEVIATION, depth: core, order: 4}
+      - {skill: DATA.DISP.VARIANCE, depth: core, order: 5}
+
+  - id: XI.14
+    course_code: "041"
+    class: 11
+    unit: "14"
+    title: "Probability"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XI book (revised 2022)", chapter: "14", page: "curriculum p. 4; book pp. 289-313"}
+    covers:
+      # random experiments and sample spaces are formative-only in CBSE (XI p.6); the book starts at events
+      - {skill: PROB.BASIC.SAMPLE-SPACE, depth: intro, order: 1}
+      - {skill: PROB.BASIC.EVENTS, depth: core, order: 2}
+      - {skill: PROB.BASIC.ADDITION, depth: core, order: 3}
+
+  - id: XII.01
+    course_code: "041"
+    class: 12
+    unit: "1"
+    title: "Relations and functions"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XII book (revised 2022)", chapter: "1", page: "curriculum p. 7-9; book Part I"}
+    covers:
+      - {skill: FUN.REL.FUNCTION, depth: intro, order: 1}
+      - {skill: FUN.REL.ONE-ONE-ONTO, depth: core, order: 2}
+      # not mapped yet (no skill): FUN.REL.TYPES (reflexive, symmetric, transitive, equivalence relations)
+
+  - id: XII.02
+    course_code: "041"
+    class: 12
+    unit: "2"
+    title: "Inverse trigonometric functions"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XII book (revised 2022)", chapter: "2", page: "curriculum p. 7-9; book Part I"}
+    covers:
+      - {skill: TRIG.INV.PRINCIPAL, depth: core, order: 1}
+      - {skill: TRIG.INV.GRAPHS, depth: core, order: 2}
+
+  - id: XII.03
+    course_code: "041"
+    class: 12
+    unit: "3"
+    title: "Matrices"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XII book (revised 2022)", chapter: "3", page: "curriculum p. 7-9; book Part I"}
+    covers:
+      - {skill: MAT.BASIC.TYPES, depth: core, order: 1}
+      - {skill: MAT.BASIC.ADD-SCALE, depth: core, order: 2}
+      - {skill: MAT.BASIC.MULTIPLY, depth: core, order: 3}
+      - {skill: MAT.BASIC.TRANSPOSE, depth: core, order: 4}
+
+  - id: XII.04
+    course_code: "041"
+    class: 12
+    unit: "4"
+    title: "Determinants"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XII book (revised 2022)", chapter: "4", page: "curriculum p. 7-9; book Part I"}
+    covers:
+      - {skill: MAT.DET.ORDER-2, depth: core, order: 1}
+      - {skill: MAT.DET.ORDER-3, depth: core, order: 2}
+      - {skill: CG.PLANE.TRIANGLE-AREA, depth: core, order: 3}
+      - {skill: MAT.DET.COFACTORS, depth: core, order: 4}
+      - {skill: MAT.INV.ADJOINT, depth: core, order: 5}
+      - {skill: MAT.INV.INVERSE, depth: core, order: 6}
+      - {skill: MAT.INV.SOLVE, depth: core, order: 7}
+
+  - id: XII.05
+    course_code: "041"
+    class: 12
+    unit: "5"
+    title: "Continuity and differentiability"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XII book (revised 2022)", chapter: "5", page: "curriculum p. 7-9; book Part I"}
+    covers:
+      - {skill: LIM.CONT.POINT, depth: core, order: 1}
+      - {skill: LIM.CONT.DIFFERENTIABLE, depth: core, order: 2}
+      - {skill: DIF.RULE.CHAIN, depth: core, order: 3}
+      - {skill: DIF.FORM.IMPLICIT, depth: core, order: 4}
+      - {skill: DIF.FORM.INVERSE-TRIG, depth: core, order: 5}
+      # e, ln and the log laws are recalled before differentiating; log x means ln x in this chapter
+      - {skill: FUN.EXPLOG.NATURAL, depth: intro, order: 6}
+      - {skill: FUN.EXPLOG.LAWS, depth: intro, order: 7}
+      - {skill: DIF.IDEA.EXP-LOG, depth: core, order: 8}
+      - {skill: DIF.FORM.LOGARITHMIC, depth: core, order: 9}
+      - {skill: DIF.FORM.PARAMETRIC, depth: core, order: 10}
+      - {skill: DIF.RULE.SECOND, depth: core, order: 11}
+
+  - id: XII.06
+    course_code: "041"
+    class: 12
+    unit: "6"
+    title: "Application of derivatives"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XII book (revised 2022)", chapter: "6", page: "curriculum p. 7-9; book Part I"}
+    covers:
+      - {skill: DIF.APPLY.RATES, depth: core, order: 1}
+      - {skill: DIF.APPLY.MONOTONIC, depth: core, order: 2}
+      - {skill: DIF.APPLY.EXTREMA, depth: core, order: 3}
+      - {skill: DIF.APPLY.OPTIMISE, depth: core, order: 4}
+      # tangents and normals (DIF.APPLY.TANGENT-NORMAL) left the book in 2022
+
+  - id: XII.07
+    course_code: "041"
+    class: 12
+    unit: "7"
+    title: "Integrals"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XII book (revised 2022)", chapter: "7", page: "curriculum p. 7-9; book Part II"}
+    covers:
+      - {skill: INT.INDEF.ANTIDERIVATIVE, depth: core, order: 1}
+      - {skill: INT.INDEF.STANDARD, depth: core, order: 2}
+      - {skill: INT.INDEF.REWRITE, depth: core, order: 3}
+      - {skill: INT.METHOD.SUBSTITUTION, depth: core, order: 4}
+      - {skill: INT.INDEF.TRIG-IDENTITIES, depth: core, order: 5}
+      - {skill: INT.FORMS.QUADRATIC, depth: core, order: 6}
+      - {skill: INT.FORMS.LINEAR-OVER-QUADRATIC, depth: core, order: 7}
+      - {skill: ALG.PFRAC.LINEAR, depth: core, order: 8}
+      - {skill: ALG.PFRAC.REPEATED, depth: core, order: 9}
+      - {skill: ALG.PFRAC.QUADRATIC, depth: core, order: 10}
+      - {skill: ALG.PFRAC.IMPROPER, depth: intro, order: 11}
+      - {skill: INT.METHOD.PARTIAL-FRACTIONS, depth: core, order: 12}
+      - {skill: INT.METHOD.PARTS, depth: core, order: 13}
+      - {skill: INT.METHOD.PARTS-REPEATED, depth: core, order: 14}
+      - {skill: INT.FORMS.ROOTS, depth: core, order: 15}
+      - {skill: INT.DEF.EVALUATE, depth: core, order: 16}
+      - {skill: INT.DEF.SUBSTITUTION, depth: core, order: 17}
+      - {skill: INT.DEF.PROPERTIES, depth: core, order: 18}
+
+  - id: XII.08
+    course_code: "041"
+    class: 12
+    unit: "8"
+    title: "Application of integrals"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XII book (revised 2022)", chapter: "8", page: "curriculum p. 7-9; book Part II"}
+    covers:
+      - {skill: INT.AREA.UNDER-CURVE, depth: core, order: 1}
+      - {skill: CG.CONIC.REGIONS, depth: core, order: 2}
+      # the area between two curves (INT.AREA.BETWEEN-CURVES) left the book in 2022
+
+  - id: XII.09
+    course_code: "041"
+    class: 12
+    unit: "9"
+    title: "Differential equations"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XII book (revised 2022)", chapter: "9", page: "curriculum p. 7-9; book Part II"}
+    covers:
+      - {skill: ODE.BASIC.ORDER-DEGREE, depth: core, order: 1}
+      - {skill: ODE.BASIC.SEPARABLE, depth: core, order: 2}
+      - {skill: ODE.BASIC.HOMOGENEOUS, depth: core, order: 3}
+      - {skill: ODE.BASIC.LINEAR, depth: core, order: 4}
+
+  - id: XII.10
+    course_code: "041"
+    class: 12
+    unit: "10"
+    title: "Vector algebra"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XII book (revised 2022)", chapter: "10", page: "curriculum p. 7-9; book Part II"}
+    covers:
+      - {skill: VEC.ALGEBRA.DEFINE, depth: core, order: 1}
+      - {skill: VEC.ALGEBRA.COMPONENTS, depth: core, order: 2}
+      - {skill: S3.LINE.DIRECTION, depth: intro, order: 3}
+      - {skill: VEC.ALGEBRA.ADD-SCALE, depth: core, order: 4}
+      - {skill: VEC.ALGEBRA.UNIT-VECTOR, depth: core, order: 5}
+      - {skill: VEC.ALGEBRA.SECTION, depth: core, order: 6}
+      - {skill: VEC.PRODUCT.DOT, depth: core, order: 7}
+      - {skill: VEC.PRODUCT.PROJECTION, depth: core, order: 8}
+      - {skill: VEC.PRODUCT.CROSS, depth: core, order: 9}
+
+  - id: XII.11
+    course_code: "041"
+    class: 12
+    unit: "11"
+    title: "Three dimensional geometry"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XII book (revised 2022)", chapter: "11", page: "curriculum p. 7-9; book Part II"}
+    covers:
+      - {skill: S3.LINE.DIRECTION, depth: core, order: 1}
+      - {skill: S3.LINE.EQUATION, depth: core, order: 2}
+      - {skill: S3.LINE.ANGLE, depth: core, order: 3}
+      - {skill: S3.LINE.SHORTEST-DISTANCE, depth: core, order: 4}
+
+  - id: XII.12
+    course_code: "041"
+    class: 12
+    unit: "12"
+    title: "Linear programming"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XII book (revised 2022)", chapter: "12", page: "curriculum p. 7-9; book Part II"}
+    covers: []   # needs: LP.GRAPH.FEASIBLE-REGION, LP.GRAPH.OPTIMISE (both on ALG.INEQ.TWO-VARIABLE)
+
+  - id: XII.13
+    course_code: "041"
+    class: 12
+    unit: "13"
+    title: "Probability"
+    section_ref: {doc: "CBSE Curriculum 2026-27, Mathematics classes XI-XII (Maths_SecP2_2026-27.pdf), with the NCERT class XII book (revised 2022)", chapter: "13", page: "curriculum p. 7-9; book Part II"}
+    covers:
+      - {skill: PROB.COND.CONDITIONAL, depth: core, order: 1}
+      - {skill: PROB.COND.MULTIPLICATION, depth: core, order: 2}
+      - {skill: PROB.COND.TOTAL, depth: core, order: 3}
+      - {skill: PROB.COND.BAYES, depth: core, order: 4}

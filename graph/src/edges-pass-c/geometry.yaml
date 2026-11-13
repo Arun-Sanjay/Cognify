@@ -1,0 +1,35 @@
+# Pass c, third independent pass on prerequisite edges proposed by only one earlier pass (plan §4.4 step 4).
+# Written blind by pass-c-judge-2, 2026-11-13: only the candidates judged to be DIRECT prerequisites are listed.
+file: geometry
+pass: c
+edges:
+  - {skill: CG.CONIC.REGIONS, requires: ALG.LINSYS.SOLVE-PAIR, strength: helpful, weight: 0.3, rationale: 'Corners where two boundary lines meet, and line-curve meeting points by substitution, come from solving the equations together.'}
+  - {skill: CG.CONIC.SECTIONS, requires: CG.LINE.POINT-DISTANCE, strength: helpful, weight: 0.4, rationale: 'The focus-directrix definition compares the distance to a point with the perpendicular distance to a line.'}
+  - {skill: CG.LINE.INTERCEPTS, requires: ALG.LINSYS.GRAPH, strength: helpful, weight: 0.4, rationale: 'Intercepts are where the graph of a linear equation crosses the axes, found by putting the other variable to zero.'}
+  - {skill: CG.LINE.POINT-DISTANCE, requires: CG.LINE.PARALLEL-PERPENDICULAR, strength: helpful, weight: 0.3, rationale: 'The distance is measured along the perpendicular, and the parallel-lines case needs the lines recognised as parallel.'}
+  - {skill: CG.LINE.SLOPE, requires: ALG.LINSYS.GRAPH, strength: helpful, weight: 0.3, rationale: 'Slope measures the steepness of the straight-line graphs drawn from linear equations.'}
+  - {skill: CG.LINE.SLOPE, requires: TRIG.CIRCLE.ALLIED, strength: helpful, weight: 0.3, rationale: 'For an obtuse inclination, tan θ comes from tan(180° − θ) = −tan θ.'}
+  - {skill: CG.PLANE.SECTION, requires: EALG.LINEQ.SOLVE, strength: helpful, weight: 0.4, rationale: 'Finding the ratio k : 1 in which a point or an axis divides a segment means solving a linear equation in k.'}
+  - {skill: CG.PLANE.TRIANGLE-AREA, requires: EALG.EXPR.SUBSTITUTE, strength: helpful, weight: 0.3, rationale: 'Using the formula is substituting signed coordinates, where bracketing the negatives is the usual source of errors.'}
+  - {skill: CG.PLANE.TRIANGLE-AREA, requires: EALG.LINEQ.SOLVE, strength: helpful, weight: 0.3, rationale: 'Setting the area to zero or to a given value gives a linear equation for the unknown coordinate.'}
+  - {skill: MI.APPLY.AREA, requires: POL.COORD.CURVES, strength: helpful, weight: 0.4, rationale: 'Polar areas such as a cardioid or a rose petal need the curve sketched to read the θ and r limits.'}
+  - {skill: MI.APPLY.SOLID-VOLUME, requires: MI.APPLY.VOLUME, strength: helpful, weight: 0.4, rationale: 'After the z-integration a triple-integral volume is the double integral of the height between the surfaces over the shadow region.'}
+  - {skill: MI.ITERATED.POLAR, requires: MI.ITERATED.LIMITS, strength: essential, weight: 0.6, rationale: 'The region has to be read from, or turned into, iterated limits before it can be described in r and θ.'}
+  - {skill: MI.ITERATED.POLAR, requires: PD.APPLY.JACOBIAN, strength: helpful, weight: 0.3, rationale: 'The factor r in dx dy = r dr dθ is the Jacobian of the polar substitution.'}
+  - {skill: S3.LINE.DIRECTION, requires: TRIG.CIRCLE.ALLIED, strength: helpful, weight: 0.3, rationale: 'Direction angles run up to 180°, so obtuse angles such as 120° or 135° need allied-angle cosines.'}
+  - {skill: S3.LINE.EQUATION, requires: CG.LINE.EQUATION, strength: helpful, weight: 0.3, rationale: 'The point-and-direction and two-point forms in space extend the point-slope and two-point forms of a line in the plane.'}
+  - {skill: S3.SPACE.SURFACES, requires: CG.CONIC.SECTIONS, strength: helpful, weight: 0.4, rationale: 'The curves where spheres, cones and paraboloids meet planes are circles, ellipses and parabolas.'}
+  - {skill: VCAL.CURVE.DERIVATIVE, requires: VEC.PRODUCT.CROSS, strength: helpful, weight: 0.4, rationale: 'The product rule for the derivative of a × b needs the cross product, in the right order.'}
+  - {skill: VCAL.CURVE.DERIVATIVE, requires: VEC.PRODUCT.DOT, strength: helpful, weight: 0.4, rationale: 'The product rule for the derivative of a · b needs the dot product.'}
+  - {skill: VCAL.CURVE.MOTION, requires: DIF.APPLY.MOTION, strength: helpful, weight: 0.5, rationale: 'Velocity and acceleration as the first and second derivatives of position carry over from straight-line motion, one component at a time.'}
+  - {skill: VCAL.CURVILINEAR.SCALE-FACTORS, requires: VEC.PRODUCT.PROJECTION, strength: helpful, weight: 0.3, rationale: 'Checking that the base vectors are orthogonal is the a · b = 0 test.'}
+  - {skill: VCAL.DIVCURL.CURL, requires: VCAL.GRAD.GRADIENT, strength: helpful, weight: 0.3, rationale: 'Curl is ∇ × F, built on the del operator that the gradient introduces.'}
+  - {skill: VCAL.DIVCURL.DIVERGENCE, requires: VCAL.GRAD.GRADIENT, strength: helpful, weight: 0.3, rationale: 'Divergence is ∇ · F, using the del operator first met with the gradient.'}
+  - {skill: VCAL.GRAD.FIELDS, requires: S3.SPACE.SURFACES, strength: helpful, weight: 0.4, rationale: 'Describing level surfaces φ = c means recognising them as spheres, planes, cylinders or cones.'}
+  - {skill: VCAL.INT.LINE, requires: DIF.FORM.PARAMETRIC, strength: helpful, weight: 0.3, rationale: 'Along a parametrised curve dx and dy become x′(t) dt and y′(t) dt, the derivatives of the parametric equations.'}
+  - {skill: VCAL.INT.LINE, requires: INT.DEF.SUBSTITUTION, strength: helpful, weight: 0.3, rationale: 'Rewriting the integral in the parameter changes the limits to parameter values, as in a definite-integral substitution.'}
+  - {skill: VCAL.INT.LINE, requires: S3.LINE.EQUATION, strength: helpful, weight: 0.3, rationale: 'A straight segment is parametrised by the vector equation of the line through its end points.'}
+  - {skill: VCAL.INT.LINE, requires: VCAL.CURVE.DERIVATIVE, strength: essential, weight: 0.6, rationale: 'F · dr becomes F(r(t)) · r′(t) dt, so the curve has to be differentiated.'}
+  - {skill: VCAL.INT.LINE, requires: VCAL.GRAD.FIELDS, strength: helpful, weight: 0.5, rationale: 'The integrand is a vector field evaluated at the points of the curve.'}
+  - {skill: VEC.PRODUCT.CROSS, requires: VEC.ALGEBRA.UNIT-VECTOR, strength: helpful, weight: 0.3, rationale: 'The unit vector perpendicular to two vectors is a × b divided by its length.'}
+  - {skill: VEC.PRODUCT.DOT, requires: TRIG.CIRCLE.ALLIED, strength: helpful, weight: 0.3, rationale: 'A negative dot product gives an obtuse angle, read with cos(180° − θ) = −cos θ.'}

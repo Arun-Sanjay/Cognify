@@ -1,0 +1,26 @@
+# Pass c (plan §4.4 step 4): a blind third judgement on edges that exactly one earlier pass proposed.
+# Only the candidates judged to be DIRECT prerequisites are listed; a candidate missing here was judged
+# indirect, backwards or merely related. Judge: pass-c-judge-1, 2026-11-13 (candidate set 1).
+file: trigonometry
+pass: c
+edges:
+  - {skill: TRIG.CIRCLE.GRAPHS, requires: TRIG.CIRCLE.ALLIED, strength: helpful, weight: 0.4, rationale: 'Tabulating values from 0 to 2π, and symmetries such as sin(π − x) = sin x, use allied-angle reductions.'}
+  - {skill: TRIG.CIRCLE.GRAPHS, requires: FUN.REL.FUNCTION, strength: helpful, weight: 0.3, rationale: 'Reading the domain, range and period off the graphs uses the vocabulary of functions.'}
+  - {skill: TRIG.ID.COMPOUND, requires: TRIG.RATIO.FROM-ONE, strength: helpful, weight: 0.4, rationale: 'Combining sin A = 3/5 with cos B = 5/13 first needs the missing cos A and sin B from a right triangle.'}
+  - {skill: TRIG.INV.PRINCIPAL, requires: TRIG.CIRCLE.GRAPHS, strength: helpful, weight: 0.5, rationale: 'The principal branches are the stretches of the sin, cos and tan graphs on which each function is one-one.'}
+  - {skill: TRIG.ID.HYPERBOLIC, requires: DIF.IDEA.EXP-LOG, strength: helpful, weight: 0.4, rationale: 'The derivatives of sinh and cosh follow from d/dx eˣ = eˣ.'}
+  - {skill: TRIG.ID.HYPERBOLIC, requires: DIF.RULE.CHAIN, strength: helpful, weight: 0.3, rationale: 'd/dx cosh x = sinh x needs d/dx e^(−x) = −e^(−x), a chain-rule step.'}
+  - {skill: CPX.FORM.ARGAND, requires: CG.PLANE.DISTANCE, strength: helpful, weight: 0.4, rationale: 'Reading |z₁ − z₂| as the distance between two points is the distance formula.'}
+  - {skill: POL.COORD.CONVERT, requires: TRIG.ID.DOUBLE, strength: helpful, weight: 0.3, rationale: 'Converting curves such as r² = a² cos 2θ or r = a sin 2θ needs the double-angle forms before x and y can replace r and θ.'}
+  - {skill: POL.COORD.CURVES, requires: FUN.GRAPH.EVEN-ODD, strength: helpful, weight: 0.2, rationale: 'Testing symmetry about the initial line replaces θ by −θ, which is the even-function test applied to r(θ).'}
+  - {skill: POL.CURVATURE.PARAMETRIC, requires: TRIG.ID.DOUBLE, strength: helpful, weight: 0.3, rationale: 'For the cycloid, ẋ² + ẏ² = 2a²(1 − cos t) only simplifies to 4a² sin²(t/2) with the half-angle form.'}
+  - {skill: LAP.BASIC.DEFINITION, requires: INT.DEF.IMPROPER, strength: essential, weight: 0.9, rationale: 'The transform is an improper integral to infinity, so both its existence and its value come from evaluating one.'}
+  - {skill: LAP.BASIC.DEFINITION, requires: INT.DEF.PROPERTIES, strength: helpful, weight: 0.3, rationale: 'Transforming a piecewise function splits the integral at each break, which is additivity over intervals.'}
+  - {skill: LAP.BASIC.TABLE, requires: CMB.COUNT.FACTORIAL, strength: helpful, weight: 0.3, rationale: 'L{tⁿ} = n!/sⁿ⁺¹ is written and used with factorials.'}
+  - {skill: LAP.BASIC.TABLE, requires: TRIG.ID.HYPERBOLIC, strength: helpful, weight: 0.4, rationale: 'L{sinh at} and L{cosh at} come from writing them as exponentials and transforming each half.'}
+  - {skill: LAP.PROP.FIRST-SHIFT, requires: LAP.BASIC.LINEARITY-SCALING, strength: helpful, weight: 0.5, rationale: 'F(s) has to be found before shifting, and for e^(at)(t² + 3t) or e^(at) cos² t that takes linearity and the power-to-sum rewrite.'}
+  - {skill: LAP.PROP.MULTIPLY-T, requires: LAP.BASIC.LINEARITY-SCALING, strength: helpful, weight: 0.4, rationale: 'Products such as t sin 3t cos t or t cos² t are rewritten as sums and transformed term by term before differentiating in s.'}
+  - {skill: LAP.PROP.MULTIPLY-T, requires: DIF.RULE.SECOND, strength: helpful, weight: 0.4, rationale: 'L{t² f(t)} = F″(s) needs the second derivative of a rational function of s.'}
+  - {skill: LAP.PROP.DIVIDE-T, requires: LAP.BASIC.LINEARITY-SCALING, strength: essential, weight: 0.6, rationale: 'f(t)/t needs f(0) = 0, so f is almost always a difference such as 1 − cos at or e^(−at) − e^(−bt), transformed term by term.'}
+  - {skill: LAP.PROP.DIVIDE-T, requires: INT.FORMS.QUADRATIC, strength: helpful, weight: 0.5, rationale: 'Integrating a/(u² + a²) from s to ∞ gives the inverse-tangent results, including ∫₀^∞ (sin t)/t dt = π/2.'}
+  - {skill: LAP.INVERSE.TABLE, requires: LAP.SPECIAL.UNIT-STEP, strength: helpful, weight: 0.4, rationale: 'Terms with e^(−as) are inverted with the second shifting theorem read backwards into a unit step.'}

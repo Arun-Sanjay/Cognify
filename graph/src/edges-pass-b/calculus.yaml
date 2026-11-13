@@ -1,0 +1,224 @@
+file: calculus
+pass: b
+# Pass b: an independent second pass of the prerequisite edges INTO the calculus skills
+# (plan §4.4 step 4). Written blind to pass a, from the skill list, the syllabus notes
+# in graph/sources/ and a teacher's view of where a weak student breaks.
+# Direct prerequisites only; weight = how much of the prerequisite the skill uses.
+edges:
+  # LIM.IDEA: the idea of a limit
+  - {skill: LIM.IDEA.INTUITIVE, requires: FUN.REL.FUNCTION, strength: essential, weight: 0.6, rationale: 'Reading f(x) at inputs near a, and seeing f(a) as a separate value, is what a limit table or graph asks for.'}
+  - {skill: LIM.IDEA.INTUITIVE, requires: FUN.GRAPH.STANDARD, strength: helpful, weight: 0.4, rationale: 'Modulus, signum and greatest-integer graphs are the standard places where the left- and right-hand limits differ.'}
+  - {skill: LIM.IDEA.LAWS, requires: LIM.IDEA.INTUITIVE, strength: essential, weight: 0.7, rationale: 'The laws and direct substitution only make sense once a limit means the value f approaches.'}
+  - {skill: LIM.IDEA.LAWS, requires: EALG.EXPR.SUBSTITUTE, strength: essential, weight: 0.5, rationale: 'Direct substitution is evaluating the expression at the point, with negative values in brackets.'}
+
+  # LIM.EVAL: evaluating limits
+  - {skill: LIM.EVAL.FACTORISE, requires: LIM.IDEA.LAWS, strength: essential, weight: 0.6, rationale: 'Spotting that substitution gives 0/0, and substituting again after cancelling, come from the limit laws.'}
+  - {skill: LIM.EVAL.FACTORISE, requires: EALG.EXPR.RATIONAL, strength: essential, weight: 0.8, rationale: 'Factorising top and bottom and cancelling the common factor is algebraic-fraction work.'}
+  - {skill: LIM.EVAL.FACTORISE, requires: ALG.POLY.FACTOR-THEOREM, strength: helpful, weight: 0.4, rationale: 'The numerator is 0 at x = a, so x − a is a factor; that is how a cubic numerator gets split.'}
+  - {skill: LIM.EVAL.RATIONALISE, requires: LIM.EVAL.FACTORISE, strength: essential, weight: 0.5, rationale: 'After rationalising, the same cancel-the-(x − a)-then-substitute step finishes the limit.'}
+  - {skill: LIM.EVAL.RATIONALISE, requires: NUM.REAL.SURDS, strength: essential, weight: 0.7, rationale: 'Multiplying by the conjugate to clear a square root is rationalising a surd.'}
+  - {skill: LIM.EVAL.POWER-RULE, requires: LIM.IDEA.LAWS, strength: essential, weight: 0.5, rationale: 'Splitting a quotient of two standard forms and substituting uses the limit laws.'}
+  - {skill: LIM.EVAL.POWER-RULE, requires: EALG.EXPR.POWERS, strength: essential, weight: 0.6, rationale: 'The answer n a^(n−1) with a fractional n needs roots written as powers and simplified.'}
+  - {skill: LIM.EVAL.TRIG, requires: LIM.IDEA.LAWS, strength: essential, weight: 0.5, rationale: 'Rearranging into sin(kx)/(kx) times constants relies on the product and quotient laws.'}
+  - {skill: LIM.EVAL.TRIG, requires: TRIG.CIRCLE.RADIAN, strength: essential, weight: 0.5, rationale: 'sin x / x → 1 holds only with x in radians.'}
+  - {skill: LIM.EVAL.TRIG, requires: TRIG.ID.DOUBLE, strength: essential, weight: 0.5, rationale: 'Rewriting 1 − cos x as 2 sin²(x/2) is the double-angle formula read backwards.'}
+  - {skill: LIM.EVAL.EXP-LOG, requires: LIM.IDEA.LAWS, strength: essential, weight: 0.5, rationale: 'Scaling to (e^(kx) − 1)/(kx) and splitting a difference into two limits uses the limit laws.'}
+  - {skill: LIM.EVAL.EXP-LOG, requires: FUN.EXPLOG.NATURAL, strength: essential, weight: 0.6, rationale: 'The standard forms and their answers are written in e and ln, so natural logs must already be familiar.'}
+  - {skill: LIM.EVAL.INFINITY, requires: LIM.IDEA.LAWS, strength: essential, weight: 0.6, rationale: 'After dividing through, the limit of each term is taken separately with the laws.'}
+  - {skill: LIM.EVAL.INFINITY, requires: EALG.EXPR.POWERS, strength: essential, weight: 0.5, rationale: 'Dividing every term by the highest power of x, including under a square root, is work with powers.'}
+  - {skill: LIM.EVAL.INFINITY, requires: ALG.POLY.TERMINOLOGY, strength: helpful, weight: 0.4, rationale: 'Comparing the degrees and leading coefficients of top and bottom predicts the answer.'}
+  - {skill: LIM.EVAL.INFINITY, requires: NUM.INT.ABSOLUTE, strength: helpful, weight: 0.3, rationale: '√(x²) = |x| = −x as x → −∞ is exactly where the sign slips.'}
+
+  # LIM.CONT: continuity and differentiability
+  - {skill: LIM.CONT.POINT, requires: FUN.GRAPH.PIECEWISE, strength: essential, weight: 0.7, rationale: 'Continuity is tested at the joins of piecewise functions, taking the right piece on each side and finding the constant that joins them.'}
+  - {skill: LIM.CONT.POINT, requires: LIM.EVAL.FACTORISE, strength: essential, weight: 0.5, rationale: 'The value that fills a 0/0 gap is found by evaluating that limit.'}
+  - {skill: LIM.CONT.POINT, requires: LIM.EVAL.TRIG, strength: helpful, weight: 0.3, rationale: 'Many continuity questions put a sin kx / x form in one piece.'}
+  - {skill: LIM.CONT.DIFFERENTIABLE, requires: LIM.CONT.POINT, strength: essential, weight: 0.7, rationale: 'Differentiability is checked after continuity at the same join.'}
+  - {skill: LIM.CONT.DIFFERENTIABLE, requires: DIF.IDEA.FIRST-PRINCIPLES, strength: essential, weight: 0.6, rationale: 'Left- and right-hand derivatives are one-sided limits of the difference quotient.'}
+  - {skill: LIM.CONT.DIFFERENTIABLE, requires: DIF.RULE.LINEARITY, strength: helpful, weight: 0.4, rationale: 'Matching the slopes of polynomial pieces at a join needs each piece differentiated.'}
+
+  # DIF.IDEA: the derivative
+  - {skill: DIF.IDEA.FIRST-PRINCIPLES, requires: LIM.EVAL.RATIONALISE, strength: essential, weight: 0.5, rationale: 'The √x case is a rationalised 0/0 limit, and the other cases cancel h in the same way.'}
+  - {skill: DIF.IDEA.FIRST-PRINCIPLES, requires: EALG.EXPR.EXPAND, strength: essential, weight: 0.5, rationale: 'Expanding f(x + h), as in (x + h)², is the first step for every polynomial.'}
+  - {skill: DIF.IDEA.FIRST-PRINCIPLES, requires: DIF.IDEA.MEANING, strength: helpful, weight: 0.4, rationale: 'The difference quotient is the slope of a chord, which tells the student what the limit is for.'}
+  - {skill: DIF.IDEA.FIRST-PRINCIPLES, requires: LIM.EVAL.EXP-LOG, strength: helpful, weight: 0.3, rationale: 'The e^(ax) case ends in the standard limit of (e^(ah) − 1)/h.'}
+  - {skill: DIF.IDEA.MEANING, requires: CG.LINE.SLOPE, strength: essential, weight: 0.7, rationale: 'Chord and tangent slopes are slopes of lines through points.'}
+  - {skill: DIF.IDEA.MEANING, requires: LIM.IDEA.INTUITIVE, strength: essential, weight: 0.5, rationale: 'The tangent slope is the limit of chord slopes as the second point closes in.'}
+  - {skill: DIF.IDEA.STANDARD, requires: EALG.EXPR.POWERS, strength: essential, weight: 0.8, rationale: 'Roots and reciprocals must be rewritten as powers before the power rule applies.'}
+  - {skill: DIF.IDEA.STANDARD, requires: TRIG.RATIO.DEFINE, strength: essential, weight: 0.4, rationale: 'The six trigonometric derivatives need sec, cosec and cot known as the reciprocals of cos, sin and tan.'}
+  - {skill: DIF.IDEA.EXP-LOG, requires: FUN.EXPLOG.NATURAL, strength: essential, weight: 0.7, rationale: 'aˣ ln a and 1/(x ln a) are written with natural logs, and ln 5 or e² must be seen as constants.'}
+  - {skill: DIF.IDEA.EXP-LOG, requires: DIF.RULE.LINEARITY, strength: essential, weight: 0.5, rationale: 'The items are sums with constant multiples, differentiated term by term.'}
+
+  # DIF.RULE: rules of differentiation
+  - {skill: DIF.RULE.LINEARITY, requires: DIF.IDEA.STANDARD, strength: essential, weight: 0.8, rationale: 'Each term is a standard derivative; linearity only adds and scales them.'}
+  - {skill: DIF.RULE.PRODUCT, requires: DIF.RULE.LINEARITY, strength: essential, weight: 0.7, rationale: 'Each factor is differentiated with the term-by-term rules before u′v + uv′ is assembled.'}
+  - {skill: DIF.RULE.QUOTIENT, requires: DIF.RULE.LINEARITY, strength: essential, weight: 0.7, rationale: 'u′ and v′ come from the term-by-term rules.'}
+  - {skill: DIF.RULE.QUOTIENT, requires: EALG.EXPR.RATIONAL, strength: helpful, weight: 0.4, rationale: 'Simplifying the numerator over v² is algebraic-fraction work, and that is where answers go wrong.'}
+  - {skill: DIF.RULE.CHAIN, requires: FUN.OPS.COMPOSE, strength: essential, weight: 0.8, rationale: 'The chain rule starts by splitting the function into its inner and outer parts.'}
+  - {skill: DIF.RULE.CHAIN, requires: DIF.RULE.LINEARITY, strength: essential, weight: 0.6, rationale: 'The outer and inner derivatives are standard ones, often of sums.'}
+  - {skill: DIF.RULE.SECOND, requires: DIF.RULE.CHAIN, strength: essential, weight: 0.6, rationale: 'The first derivative of a composite is itself a composite to differentiate again.'}
+  - {skill: DIF.RULE.SECOND, requires: DIF.RULE.PRODUCT, strength: essential, weight: 0.6, rationale: 'y′ is often a product, so the second differentiation needs the product rule.'}
+
+  # DIF.FORM: special forms
+  - {skill: DIF.FORM.INVERSE-TRIG, requires: DIF.RULE.CHAIN, strength: essential, weight: 0.7, rationale: 'The inverse-trigonometric results are almost always applied to an inner function.'}
+  - {skill: DIF.FORM.INVERSE-TRIG, requires: TRIG.INV.PRINCIPAL, strength: essential, weight: 0.4, rationale: 'Knowing what sin⁻¹ and tan⁻¹ mean, and their principal ranges, keeps a substitution such as x = tan θ valid.'}
+  - {skill: DIF.FORM.INVERSE-TRIG, requires: TRIG.ID.DOUBLE, strength: helpful, weight: 0.4, rationale: 'Substitutions like x = tan θ simplify through the double-angle formulas.'}
+  - {skill: DIF.FORM.IMPLICIT, requires: DIF.RULE.CHAIN, strength: essential, weight: 0.8, rationale: 'd/dx(y²) = 2y dy/dx is the chain rule with y as the inner function.'}
+  - {skill: DIF.FORM.IMPLICIT, requires: DIF.RULE.PRODUCT, strength: essential, weight: 0.6, rationale: 'An xy term needs the product rule.'}
+  - {skill: DIF.FORM.IMPLICIT, requires: EALG.LINEQ.REARRANGE, strength: essential, weight: 0.5, rationale: 'Collecting the dy/dx terms and solving for dy/dx is making it the subject of the equation.'}
+  - {skill: DIF.FORM.LOGARITHMIC, requires: DIF.FORM.IMPLICIT, strength: essential, weight: 0.6, rationale: 'After taking logs, ln y is differentiated implicitly to y′/y.'}
+  - {skill: DIF.FORM.LOGARITHMIC, requires: FUN.EXPLOG.LAWS, strength: essential, weight: 0.7, rationale: 'The method rests on expanding the log of a product, quotient or power into simple terms.'}
+  - {skill: DIF.FORM.LOGARITHMIC, requires: DIF.IDEA.EXP-LOG, strength: essential, weight: 0.6, rationale: 'Differentiating the log of each factor needs d/dx ln x = 1/x.'}
+  - {skill: DIF.FORM.PARAMETRIC, requires: DIF.RULE.CHAIN, strength: essential, weight: 0.7, rationale: 'dy/dx = (dy/dt)/(dx/dt), and d²y/dx² as d/dt(dy/dx) times dt/dx, are chain-rule steps.'}
+  - {skill: DIF.FORM.PARAMETRIC, requires: DIF.RULE.QUOTIENT, strength: helpful, weight: 0.4, rationale: 'For the second derivative, dy/dx is usually a quotient in t to differentiate.'}
+
+  # DIF.APPLY: applications of derivatives
+  - {skill: DIF.APPLY.TANGENT-NORMAL, requires: DIF.IDEA.MEANING, strength: essential, weight: 0.6, rationale: 'f′(a) is used as the slope of the tangent at the point.'}
+  - {skill: DIF.APPLY.TANGENT-NORMAL, requires: DIF.RULE.LINEARITY, strength: essential, weight: 0.5, rationale: 'The curve has to be differentiated to get the slope.'}
+  - {skill: DIF.APPLY.TANGENT-NORMAL, requires: CG.LINE.EQUATION, strength: essential, weight: 0.7, rationale: 'The tangent and the normal are written in point-slope form.'}
+  - {skill: DIF.APPLY.TANGENT-NORMAL, requires: CG.LINE.PARALLEL-PERPENDICULAR, strength: essential, weight: 0.5, rationale: 'The normal slope −1/m, and tangents parallel to a given line, use the slope conditions.'}
+  - {skill: DIF.APPLY.MOTION, requires: DIF.IDEA.MEANING, strength: essential, weight: 0.6, rationale: 'Velocity is the rate of change of displacement, read with its sign.'}
+  - {skill: DIF.APPLY.MOTION, requires: DIF.RULE.SECOND, strength: essential, weight: 0.5, rationale: 'Acceleration is the second derivative of displacement.'}
+  - {skill: DIF.APPLY.MOTION, requires: ALG.QUAD.FACTOR, strength: essential, weight: 0.4, rationale: 'The times at rest come from v(t) = 0, usually a quadratic.'}
+  - {skill: DIF.APPLY.RATES, requires: DIF.RULE.CHAIN, strength: essential, weight: 0.8, rationale: 'Differentiating the linking equation with respect to time is the chain rule, as in dV/dt = 4πr² dr/dt.'}
+  - {skill: DIF.APPLY.RATES, requires: DIF.IDEA.MEANING, strength: essential, weight: 0.5, rationale: 'Every given and wanted quantity is a rate of change, with a sign for decreasing ones.'}
+  - {skill: DIF.APPLY.RATES, requires: MENS.SOLID.ROUND, strength: essential, weight: 0.4, rationale: 'The sphere and cone problems start from their volume formulas.'}
+  - {skill: DIF.APPLY.RATES, requires: GEOM.SHAPE.SIMILAR, strength: helpful, weight: 0.4, rationale: 'The filling-cone and shadow problems fix a ratio of lengths by similar triangles.'}
+  - {skill: DIF.APPLY.RATES, requires: GEOM.SHAPE.PYTHAGORAS, strength: helpful, weight: 0.3, rationale: 'The sliding ladder links its two distances by Pythagoras'' theorem.'}
+  - {skill: DIF.APPLY.MONOTONIC, requires: ALG.INEQ.SIGN-CHART, strength: essential, weight: 0.7, rationale: 'Deciding where f′ > 0 is a sign chart over the zeros of f′.'}
+  - {skill: DIF.APPLY.MONOTONIC, requires: DIF.IDEA.MEANING, strength: essential, weight: 0.5, rationale: 'A positive slope means the function is rising.'}
+  - {skill: DIF.APPLY.MONOTONIC, requires: DIF.RULE.LINEARITY, strength: essential, weight: 0.5, rationale: 'f′ has to be found first.'}
+  - {skill: DIF.APPLY.MONOTONIC, requires: TRIG.INV.EQUATIONS, strength: helpful, weight: 0.3, rationale: 'For a trigonometric function, the zeros of f′ on an interval come from a trigonometric equation.'}
+  - {skill: DIF.APPLY.EXTREMA, requires: DIF.APPLY.MONOTONIC, strength: essential, weight: 0.6, rationale: 'The first-derivative test reads the change of sign of f′ on either side of a critical point.'}
+  - {skill: DIF.APPLY.EXTREMA, requires: DIF.RULE.SECOND, strength: essential, weight: 0.5, rationale: 'The second-derivative test needs f″ at each critical point.'}
+  - {skill: DIF.APPLY.OPTIMISE, requires: DIF.APPLY.EXTREMA, strength: essential, weight: 0.8, rationale: 'Once the function is set up, the optimum is a classified critical point or an end value.'}
+  - {skill: DIF.APPLY.OPTIMISE, requires: EALG.LINEQ.REARRANGE, strength: essential, weight: 0.5, rationale: 'The constraint is solved for one variable to leave a function of a single variable.'}
+  - {skill: DIF.APPLY.OPTIMISE, requires: MENS.SOLID.PRISMS, strength: helpful, weight: 0.4, rationale: 'Box and can problems need the surface-area and volume formulas.'}
+  - {skill: DIF.APPLY.OPTIMISE, requires: FUN.REL.DOMAIN-RANGE, strength: helpful, weight: 0.3, rationale: 'Stating the allowed values of the variable rules out impossible critical points.'}
+
+  # INT.INDEF: indefinite integrals
+  - {skill: INT.INDEF.ANTIDERIVATIVE, requires: DIF.RULE.LINEARITY, strength: essential, weight: 0.7, rationale: 'Antidifferentiating is running the derivative rules backwards, and checking means differentiating.'}
+  - {skill: INT.INDEF.STANDARD, requires: INT.INDEF.ANTIDERIVATIVE, strength: essential, weight: 0.7, rationale: 'The table of integrals is the table of derivatives read backwards, plus C.'}
+  - {skill: INT.INDEF.STANDARD, requires: DIF.IDEA.EXP-LOG, strength: essential, weight: 0.5, rationale: '∫ 1/x dx = ln|x| and ∫ aˣ dx = aˣ/ln a reverse the exponential and logarithmic derivatives.'}
+  - {skill: INT.INDEF.REWRITE, requires: INT.INDEF.STANDARD, strength: essential, weight: 0.7, rationale: 'Rewriting only helps if each resulting term is a standard integral.'}
+  - {skill: INT.INDEF.REWRITE, requires: EALG.EXPR.EXPAND, strength: essential, weight: 0.5, rationale: 'Products and powers such as (1 + √x)² are expanded first.'}
+  - {skill: INT.INDEF.REWRITE, requires: EALG.EXPR.RATIONAL, strength: essential, weight: 0.5, rationale: 'Splitting over a single-term denominator and cancelling after factorising are algebraic-fraction steps.'}
+  - {skill: INT.INDEF.TRIG-IDENTITIES, requires: INT.INDEF.STANDARD, strength: essential, weight: 0.6, rationale: 'After the identity, the pieces are standard integrals such as cos 2x and sec² x.'}
+  - {skill: INT.INDEF.TRIG-IDENTITIES, requires: TRIG.ID.DOUBLE, strength: essential, weight: 0.7, rationale: 'sin² x and cos² x are lowered with the double-angle formula.'}
+  - {skill: INT.INDEF.TRIG-IDENTITIES, requires: TRIG.ID.SUM-PRODUCT, strength: essential, weight: 0.5, rationale: 'Products such as sin mx cos nx are turned into sums.'}
+  - {skill: INT.INDEF.TRIG-IDENTITIES, requires: TRIG.ID.TRIPLE, strength: helpful, weight: 0.4, rationale: 'sin³ x and cos³ x are rewritten with the triple-angle formulas.'}
+
+  # INT.METHOD: methods of integration
+  - {skill: INT.METHOD.SUBSTITUTION, requires: INT.INDEF.STANDARD, strength: essential, weight: 0.7, rationale: 'After the change of variable, the integral in u must be a standard one.'}
+  - {skill: INT.METHOD.SUBSTITUTION, requires: DIF.RULE.CHAIN, strength: essential, weight: 0.7, rationale: 'Spotting g′(x) in the integrand is the chain rule in reverse.'}
+  - {skill: INT.METHOD.PARTS, requires: INT.INDEF.STANDARD, strength: essential, weight: 0.8, rationale: 'Both dv and the new integral of v du are integrated with the standard results.'}
+  - {skill: INT.METHOD.PARTS, requires: DIF.RULE.PRODUCT, strength: helpful, weight: 0.4, rationale: 'Parts is the product rule read backwards, which explains the formula and the choice of u.'}
+  - {skill: INT.METHOD.PARTS-REPEATED, requires: INT.METHOD.PARTS, strength: essential, weight: 0.9, rationale: 'Each step is one integration by parts.'}
+  - {skill: INT.METHOD.PARTS-REPEATED, requires: EALG.LINEQ.SOLVE, strength: helpful, weight: 0.3, rationale: 'When the original integral returns, it is solved for like an unknown in a linear equation.'}
+  - {skill: INT.METHOD.PARTIAL-FRACTIONS, requires: ALG.PFRAC.LINEAR, strength: essential, weight: 0.7, rationale: 'Distinct linear factors are split first; this is the commonest case.'}
+  - {skill: INT.METHOD.PARTIAL-FRACTIONS, requires: ALG.PFRAC.REPEATED, strength: essential, weight: 0.5, rationale: 'A repeated factor needs one term for each power.'}
+  - {skill: INT.METHOD.PARTIAL-FRACTIONS, requires: ALG.PFRAC.IMPROPER, strength: essential, weight: 0.5, rationale: 'An improper fraction is divided before it is split.'}
+  - {skill: INT.METHOD.PARTIAL-FRACTIONS, requires: INT.INDEF.STANDARD, strength: essential, weight: 0.5, rationale: 'Each partial fraction integrates to a log or a power of (x − a).'}
+
+  # INT.FORMS: standard quadratic and root forms
+  - {skill: INT.FORMS.QUADRATIC, requires: ALG.QUAD.COMPLETE-SQUARE, strength: essential, weight: 0.7, rationale: 'ax² + bx + c is brought into one of the standard forms by completing the square.'}
+  - {skill: INT.FORMS.QUADRATIC, requires: INT.METHOD.SUBSTITUTION, strength: essential, weight: 0.5, rationale: 'Using a result with x + p in place of x is a linear substitution.'}
+  - {skill: INT.FORMS.QUADRATIC, requires: DIF.FORM.INVERSE-TRIG, strength: essential, weight: 0.4, rationale: 'The answers are tan⁻¹ and sin⁻¹ forms, the inverse-trigonometric derivatives read backwards.'}
+  - {skill: INT.FORMS.LINEAR-OVER-QUADRATIC, requires: INT.FORMS.QUADRATIC, strength: essential, weight: 0.8, rationale: 'The B part is a standard quadratic form, and the A part an f′/f form.'}
+  - {skill: INT.FORMS.LINEAR-OVER-QUADRATIC, requires: ALG.LINSYS.SOLVE-PAIR, strength: helpful, weight: 0.3, rationale: 'A and B come from comparing coefficients, a small pair of equations.'}
+  - {skill: INT.FORMS.ROOTS, requires: INT.FORMS.QUADRATIC, strength: essential, weight: 0.6, rationale: 'The root results carry the same sin⁻¹ and log terms and the same completed square.'}
+  - {skill: INT.FORMS.ROOTS, requires: INT.METHOD.PARTS, strength: helpful, weight: 0.3, rationale: 'The results are derived by parts, which helps students remember their shape.'}
+
+  # INT.DEF: definite integrals
+  - {skill: INT.DEF.EVALUATE, requires: INT.INDEF.STANDARD, strength: essential, weight: 0.8, rationale: 'F(b) − F(a) needs an antiderivative first.'}
+  - {skill: INT.DEF.EVALUATE, requires: TRIG.CIRCLE.ALLIED, strength: helpful, weight: 0.4, rationale: 'Limits like π and 3π/2 need exact trigonometric values beyond the acute angles.'}
+  - {skill: INT.DEF.SUBSTITUTION, requires: INT.DEF.EVALUATE, strength: essential, weight: 0.7, rationale: 'The last step is still the antiderivative at the upper limit minus at the lower.'}
+  - {skill: INT.DEF.SUBSTITUTION, requires: INT.METHOD.SUBSTITUTION, strength: essential, weight: 0.8, rationale: 'The integral is changed to u exactly as in the indefinite case.'}
+  - {skill: INT.DEF.PROPERTIES, requires: INT.DEF.EVALUATE, strength: essential, weight: 0.7, rationale: 'The properties transform definite integrals that are then evaluated.'}
+  - {skill: INT.DEF.PROPERTIES, requires: FUN.GRAPH.EVEN-ODD, strength: essential, weight: 0.6, rationale: 'The [−a, a] property needs the integrand tested for odd or even.'}
+  - {skill: INT.DEF.PROPERTIES, requires: FUN.GRAPH.PIECEWISE, strength: helpful, weight: 0.5, rationale: 'Integrating |x − c| means writing it as two pieces and splitting at c.'}
+  - {skill: INT.DEF.IMPROPER, requires: INT.DEF.EVALUATE, strength: essential, weight: 0.7, rationale: 'The integral up to t is evaluated before the limit is taken.'}
+  - {skill: INT.DEF.IMPROPER, requires: LIM.EVAL.INFINITY, strength: essential, weight: 0.5, rationale: 'Convergence is decided by a limit as t → ∞.'}
+  - {skill: INT.DEF.IMPROPER, requires: FUN.EXPLOG.EXPONENTIAL, strength: helpful, weight: 0.4, rationale: 'e^(−t) → 0 as t → ∞ is the asymptote of the decaying exponential.'}
+  - {skill: INT.DEF.IMPROPER, requires: INT.METHOD.PARTS, strength: helpful, weight: 0.4, rationale: 'Integrals such as ∫ x e^(−x) dx need parts before the limit.'}
+
+  # INT.AREA: areas and volumes
+  - {skill: INT.AREA.UNDER-CURVE, requires: INT.DEF.EVALUATE, strength: essential, weight: 0.8, rationale: 'Each area is a definite integral.'}
+  - {skill: INT.AREA.UNDER-CURVE, requires: FUN.GRAPH.STANDARD, strength: helpful, weight: 0.4, rationale: 'A sketch shows where the curve dips below the axis, so the interval can be split there.'}
+  - {skill: INT.AREA.UNDER-CURVE, requires: EALG.LINEQ.REARRANGE, strength: helpful, weight: 0.3, rationale: 'Area against the y-axis needs x written in terms of y.'}
+  - {skill: INT.AREA.BETWEEN-CURVES, requires: INT.AREA.UNDER-CURVE, strength: essential, weight: 0.7, rationale: 'Upper minus lower extends the area under a single curve.'}
+  - {skill: INT.AREA.BETWEEN-CURVES, requires: CG.CONIC.REGIONS, strength: essential, weight: 0.7, rationale: 'Finding where the curves meet and which is on top is sketching the region.'}
+  - {skill: INT.AREA.REVOLUTION, requires: INT.DEF.EVALUATE, strength: essential, weight: 0.7, rationale: 'The volume is a definite integral of πy².'}
+  - {skill: INT.AREA.REVOLUTION, requires: EALG.FACTOR.SQUARE-IDENTITIES, strength: essential, weight: 0.4, rationale: 'y has to be squared correctly, often a binomial, before integrating.'}
+  - {skill: INT.AREA.REVOLUTION, requires: MENS.SOLID.ROUND, strength: helpful, weight: 0.3, rationale: 'The cone and sphere formulas check the answer.'}
+
+  # INT.SPECIAL: reduction formulae, gamma and beta
+  - {skill: INT.SPECIAL.REDUCTION, requires: INT.DEF.PROPERTIES, strength: essential, weight: 0.5, rationale: 'Going from 0 to π/2 out to 0 to π, and swapping sin for cos, use the symmetry properties.'}
+  - {skill: INT.SPECIAL.REDUCTION, requires: INT.METHOD.PARTS, strength: helpful, weight: 0.5, rationale: 'The reduction formulae come from integrating by parts.'}
+  - {skill: INT.SPECIAL.GAMMA, requires: INT.DEF.IMPROPER, strength: essential, weight: 0.6, rationale: 'Γ(n) is an integral to infinity.'}
+  - {skill: INT.SPECIAL.GAMMA, requires: CMB.COUNT.FACTORIAL, strength: essential, weight: 0.5, rationale: 'Γ(n + 1) = n! and the recurrence are factorial work.'}
+  - {skill: INT.SPECIAL.GAMMA, requires: INT.DEF.SUBSTITUTION, strength: essential, weight: 0.5, rationale: 'Reducing ∫ xᵐ e^(−ax) dx to a gamma value is the substitution t = ax with its limits.'}
+  - {skill: INT.SPECIAL.BETA, requires: INT.SPECIAL.GAMMA, strength: essential, weight: 0.7, rationale: 'Beta values are evaluated through B(m, n) = Γ(m)Γ(n)/Γ(m + n).'}
+  - {skill: INT.SPECIAL.BETA, requires: INT.SPECIAL.REDUCTION, strength: helpful, weight: 0.3, rationale: 'The trigonometric form can be cross-checked with the sinᵐ cosⁿ formula.'}
+
+  # SER.EXPAND: power series
+  - {skill: SER.EXPAND.MACLAURIN, requires: DIF.RULE.SECOND, strength: essential, weight: 0.7, rationale: 'The coefficients need second and higher derivatives at 0.'}
+  - {skill: SER.EXPAND.MACLAURIN, requires: CMB.COUNT.FACTORIAL, strength: essential, weight: 0.5, rationale: 'Each term divides by k!.'}
+  - {skill: SER.EXPAND.MACLAURIN, requires: DIF.IDEA.EXP-LOG, strength: essential, weight: 0.4, rationale: 'eˣ and ln(1 + x) are among the core expansions.'}
+  - {skill: SER.EXPAND.TAYLOR, requires: SER.EXPAND.MACLAURIN, strength: essential, weight: 0.8, rationale: 'Taylor about a is the Maclaurin pattern moved to powers of (x − a).'}
+  - {skill: SER.EXPAND.TAYLOR, requires: NUM.DEC.ROUND, strength: helpful, weight: 0.3, rationale: 'Approximations are asked for to a stated number of decimal places.'}
+
+  # SER.INDET: indeterminate forms
+  - {skill: SER.INDET.LHOPITAL, requires: LIM.IDEA.LAWS, strength: essential, weight: 0.5, rationale: 'The form has to be checked by substitution before every use of the rule.'}
+  - {skill: SER.INDET.LHOPITAL, requires: DIF.RULE.CHAIN, strength: essential, weight: 0.6, rationale: 'Numerator and denominator are differentiated separately, and they are usually composites.'}
+  - {skill: SER.INDET.LHOPITAL, requires: DIF.IDEA.EXP-LOG, strength: helpful, weight: 0.4, rationale: 'Most of these limits have exponential or logarithmic terms.'}
+  - {skill: SER.INDET.OTHER-FORMS, requires: SER.INDET.LHOPITAL, strength: essential, weight: 0.8, rationale: 'Each form is rewritten as 0/0 or ∞/∞ and finished by L''Hôpital''s rule.'}
+  - {skill: SER.INDET.OTHER-FORMS, requires: FUN.EXPLOG.LAWS, strength: essential, weight: 0.5, rationale: 'For 1^∞, 0⁰ and ∞⁰, ln y = g ln f uses the power law of logarithms.'}
+  - {skill: SER.INDET.OTHER-FORMS, requires: EALG.EXPR.RATIONAL, strength: essential, weight: 0.4, rationale: '∞ − ∞ is brought over a common denominator.'}
+
+  # PD.DERIV: partial derivatives
+  - {skill: PD.DERIV.FIRST, requires: DIF.RULE.CHAIN, strength: essential, weight: 0.7, rationale: 'Partials of composites such as e^(xy) are chain-rule steps with the other variable held constant.'}
+  - {skill: PD.DERIV.FIRST, requires: DIF.IDEA.EXP-LOG, strength: essential, weight: 0.4, rationale: 'e^(xy) and ln(x² + y²) are the typical functions.'}
+  - {skill: PD.DERIV.FIRST, requires: DIF.RULE.PRODUCT, strength: helpful, weight: 0.4, rationale: 'A product of two factors that both contain x still needs the product rule.'}
+  - {skill: PD.DERIV.HIGHER, requires: PD.DERIV.FIRST, strength: essential, weight: 0.9, rationale: 'Second partials are first partials taken again.'}
+  - {skill: PD.DERIV.TOTAL, requires: PD.DERIV.FIRST, strength: essential, weight: 0.8, rationale: 'dz = z_x dx + z_y dy is built from the first partials.'}
+  - {skill: PD.DERIV.TOTAL, requires: NUM.RATIO.PERCENT, strength: essential, weight: 0.4, rationale: 'Errors are asked for as percentages of the measured value.'}
+  - {skill: PD.DERIV.TOTAL, requires: DIF.IDEA.MEANING, strength: helpful, weight: 0.4, rationale: 'A small change is about the derivative times the small step, the one-variable idea behind the differential.'}
+  - {skill: PD.DERIV.CHAIN, requires: PD.DERIV.TOTAL, strength: essential, weight: 0.7, rationale: 'dz/dt = z_x dx/dt + z_y dy/dt is the one-parameter case of adding over every path.'}
+  - {skill: PD.DERIV.IMPLICIT, requires: PD.DERIV.FIRST, strength: essential, weight: 0.8, rationale: 'dy/dx = −f_x/f_y needs both first partials.'}
+  - {skill: PD.DERIV.IMPLICIT, requires: DIF.FORM.IMPLICIT, strength: helpful, weight: 0.4, rationale: 'It gives the same slope as class-12 implicit differentiation, a useful check.'}
+
+  # PD.APPLY: Jacobians, expansions and extrema
+  - {skill: PD.APPLY.JACOBIAN, requires: PD.DERIV.FIRST, strength: essential, weight: 0.8, rationale: 'The entries are first partial derivatives.'}
+  - {skill: PD.APPLY.JACOBIAN, requires: MAT.DET.ORDER-3, strength: essential, weight: 0.6, rationale: 'A Jacobian is a 2 × 2 or 3 × 3 determinant.'}
+  - {skill: PD.APPLY.JACOBIAN, requires: POL.COORD.CONVERT, strength: helpful, weight: 0.4, rationale: 'The polar Jacobian starts from x = r cos θ, y = r sin θ.'}
+  - {skill: PD.APPLY.TAYLOR-2VAR, requires: SER.EXPAND.TAYLOR, strength: essential, weight: 0.6, rationale: 'It follows the one-variable pattern of derivatives at a point over factorials.'}
+  - {skill: PD.APPLY.TAYLOR-2VAR, requires: PD.DERIV.HIGHER, strength: essential, weight: 0.7, rationale: 'The second-degree terms need f_xx, f_xy and f_yy at the point.'}
+  - {skill: PD.APPLY.EXTREMA, requires: PD.DERIV.HIGHER, strength: essential, weight: 0.8, rationale: 'r, s and t are second partial derivatives.'}
+  - {skill: PD.APPLY.EXTREMA, requires: DIF.APPLY.EXTREMA, strength: helpful, weight: 0.5, rationale: 'Stationary points and a second-derivative test carry over from one variable.'}
+  - {skill: PD.APPLY.EXTREMA, requires: ALG.LINSYS.SOLVE-PAIR, strength: helpful, weight: 0.3, rationale: 'f_x = 0 and f_y = 0 are solved together, usually by substitution.'}
+  - {skill: PD.APPLY.EXTREMA, requires: ALG.QUAD.FACTOR, strength: helpful, weight: 0.3, rationale: 'The stationary equations usually factorise.'}
+  - {skill: PD.APPLY.LAGRANGE, requires: PD.DERIV.FIRST, strength: essential, weight: 0.7, rationale: 'The equations f_x = λg_x and so on are written with first partials.'}
+  - {skill: PD.APPLY.LAGRANGE, requires: DIF.APPLY.OPTIMISE, strength: helpful, weight: 0.4, rationale: 'Setting up the quantity and the constraint from a description is the optimisation skill.'}
+  - {skill: PD.APPLY.LAGRANGE, requires: ALG.LINSYS.THREE-VARIABLES, strength: helpful, weight: 0.3, rationale: 'The equations with λ are solved together by elimination.'}
+
+  # PDE.FORM: forming and solving first PDEs
+  - {skill: PDE.FORM.CONSTANTS, requires: PD.DERIV.FIRST, strength: essential, weight: 0.7, rationale: 'p and q are first partials of z, taken with z depending on both x and y.'}
+  - {skill: PDE.FORM.CONSTANTS, requires: ODE.BASIC.FORM, strength: helpful, weight: 0.5, rationale: 'Differentiating and eliminating constants is the same idea as forming an ODE.'}
+  - {skill: PDE.FORM.FUNCTIONS, requires: PDE.FORM.CONSTANTS, strength: essential, weight: 0.6, rationale: 'Same p, q notation and the same differentiate-then-eliminate pattern, now eliminating f′.'}
+  - {skill: PDE.FORM.DIRECT, requires: PD.DERIV.HIGHER, strength: essential, weight: 0.5, rationale: 'Reading ∂²z/∂x∂y as two partial steps is needed to undo them one at a time.'}
+  - {skill: PDE.FORM.DIRECT, requires: INT.INDEF.STANDARD, strength: essential, weight: 0.6, rationale: 'Each partial integration uses the standard integrals.'}
+  - {skill: PDE.FORM.DIRECT, requires: ODE.CONST.CF-COMPLEX, strength: essential, weight: 0.5, rationale: 'Equations like ∂²z/∂x² + z = 0 are solved as ODEs whose solutions are cos and sin.'}
+  - {skill: PDE.FORM.LAGRANGE, requires: ODE.BASIC.SEPARABLE, strength: essential, weight: 0.8, rationale: 'Each pair of subsidiary equations is a separable ODE.'}
+  - {skill: PDE.FORM.LAGRANGE, requires: PDE.FORM.FUNCTIONS, strength: helpful, weight: 0.4, rationale: 'The general solution φ(u, v) = 0 reverses eliminating an arbitrary function.'}
+  - {skill: PDE.FORM.LAGRANGE, requires: NUM.RATIO.PROPORTION, strength: helpful, weight: 0.3, rationale: 'Multipliers rely on equal ratios staying equal when their tops and bottoms are combined.'}
+
+  # PDE.SEP: separation of variables
+  - {skill: PDE.SEP.METHOD, requires: PD.DERIV.HIGHER, strength: essential, weight: 0.5, rationale: 'Substituting X(x)T(t) needs partials such as u_xx = X″T.'}
+  - {skill: PDE.SEP.METHOD, requires: ODE.BASIC.SEPARABLE, strength: essential, weight: 0.5, rationale: 'First-order factor equations such as X′ = kX are separable.'}
+  - {skill: PDE.SEP.METHOD, requires: ODE.CONST.CF-COMPLEX, strength: essential, weight: 0.6, rationale: 'X″ = kX gives exponentials, a line, or cos and sin, by the sign of k.'}
+  - {skill: PDE.SEP.DERIVE, requires: PD.DERIV.HIGHER, strength: essential, weight: 0.6, rationale: 'The equations are statements about u_tt, u_t and u_xx.'}
+  - {skill: PDE.SEP.DERIVE, requires: DIF.IDEA.FIRST-PRINCIPLES, strength: helpful, weight: 0.4, rationale: 'The difference of slopes across a small piece, over its length, tends to u_xx.'}
+  - {skill: PDE.SEP.CLASSICAL, requires: PDE.SEP.METHOD, strength: essential, weight: 0.8, rationale: 'Each problem starts with separation of variables.'}
+  - {skill: PDE.SEP.CLASSICAL, requires: TRIG.INV.EQUATIONS, strength: essential, weight: 0.5, rationale: 'Zero end values force sin pL = 0, so p = nπ/L.'}
+  - {skill: PDE.SEP.CLASSICAL, requires: TRIG.ID.HYPERBOLIC, strength: helpful, weight: 0.4, rationale: 'The Laplace problem on a rectangle uses sinh in one direction.'}

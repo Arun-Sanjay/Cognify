@@ -1,0 +1,909 @@
+# Curriculum mapping: VTU-2025, VTU's 2025-scheme first-year mathematics (graph/README.md "Mappings").
+#
+# The goal framework of the lateral-entry route. Each stream takes its own semester-1 and semester-2 course
+# (S = CSE, E = EEE/ECE, M = ME, C = CV), and lateral entrants, who join in semester 3, must pass Additional
+# Mathematics I and II (1BMATDIP310, 1BMATDIP410), a compressed first year examined online by MCQ.
+# Course list, page numbers and open questions: graph/sources/VTU-2025.md. Re-read from vtu.ac.in on
+# 2026-11-13 (syllabi stamped 15092025, and the "blow-up" syllabi with their depth remarks); nothing below
+# is syllabus text. Textbook references in section_ref are the syllabus's own (Grewal = B. S. Grewal,
+# Higher Engineering Mathematics, 44th ed.). hours = theory hours (each first-year module also has 4
+# tutorial hours).
+#
+# Depth (plan §4.3; route priors come from it):
+#   core   taught and examined in the SEE (or, for Additional Mathematics, in its CIE and online MCQ exam).
+#   intro  taught but not examined, as the blow-up rules out SEE problems on it (linear first-order ODEs,
+#          which VTU treats as known from PUC; Taylor series in one variable in the 101 courses; constructing
+#          integration limits from a region in 1BMATE201; polar curves in 1BMATS101), a lab-list-only
+#          method, a tool used without being taught, or a partial case.
+#   No skill is mapped at "extended".
+#
+# Semesters double as route bounds (graph/README.md "Routes"): VTU-2025@1-2 is the four streams'
+# first-year courses, and its goal skills are their union (one stream alone would need its own framework
+# id); VTU-2025@3-4 is Additional Mathematics I and II alone; VTU-2025 unbounded is both.
+#
+# Where the prior rule under-states a gap: ODE.BASIC.LINEAR is intro in every unit that names it (VTU
+# assumes it from PUC) and LA.SYS.HOMOGENEOUS is intro (inside "consistency", never named), so both sit in
+# a route's scope as ancestors at the neutral 0.50 rather than as 0.30 gaps, although a diploma student has
+# met neither. The same holds for ODE.BASIC.FORM and INT.DEF.IMPROPER, which no unit names. What rests on
+# them is core: Bernoulli's equation and the first-order models, eigenvectors, orthogonal trajectories and
+# Clairaut's equation, the gamma function and the definition of the Laplace transform.
+#
+# Document slips (see VTU-2025.md): the Additional Mathematics syllabi also call themselves
+# 1BMATDIP301/401 once (we use 310/410); three blow-ups carry another course's header; 1BMATDIP310's
+# module 1 is titled "Polar Curves and Curvature" but lists no curvature topic, so none is mapped. Its
+# indeterminate forms, lost from the PDF's text layer, read ∞/∞, ∞ − ∞, 0⁰ and 1^∞ on the printed page.
+
+framework: VTU-2025
+units:
+
+  # ── 1BMATS101 Calculus and Linear Algebra (CSE stream, semester 1); blow-up bs1BMATS101.pdf pp. 1-2 ───
+  - id: 1BMATS101.M1
+    course_code: 1BMATS101
+    semester: 1
+    unit: "1"
+    title: Calculus of several variables
+    section_ref: {doc: 'VTU 1BMATS101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATS101.pdf)', section: 'Module 1 (Grewal 5.1-5.11)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: PD.DERIV.FIRST, depth: core, order: 1}
+      - {skill: PD.DERIV.HIGHER, depth: core, order: 2}
+      - {skill: PD.DERIV.TOTAL, depth: core, order: 3}
+      - {skill: PD.DERIV.CHAIN, depth: core, order: 4}
+      - {skill: PD.APPLY.JACOBIAN, depth: core, order: 5}   # no verification of JJ′ = 1 (blow-up)
+      - {skill: PD.APPLY.TAYLOR-2VAR, depth: core, order: 6}   # the SEE asks Maclaurin expansions only, not Taylor (blow-up)
+      - {skill: PD.APPLY.EXTREMA, depth: core, order: 7}
+
+  # The syllabus's textbook line for module 2 is garbled in the PDF, so none is cited.
+  - id: 1BMATS101.M2
+    course_code: 1BMATS101
+    semester: 1
+    unit: "2"
+    title: Vector differentiation and curvilinear coordinates
+    section_ref: {doc: 'VTU 1BMATS101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATS101.pdf)', section: 'Module 2', page: "1"}
+    hours: 8
+    covers:
+      - {skill: VCAL.GRAD.FIELDS, depth: core, order: 1}
+      - {skill: VCAL.GRAD.GRADIENT, depth: core, order: 2}
+      - {skill: VCAL.GRAD.DIRECTIONAL, depth: core, order: 3}
+      - {skill: VCAL.DIVCURL.DIVERGENCE, depth: core, order: 4}   # solenoidal fields
+      - {skill: VCAL.DIVCURL.CURL, depth: core, order: 5}   # irrotational fields
+      - {skill: VCAL.DIVCURL.MEANING, depth: core, order: 6}   # physical interpretation
+      - {skill: VCAL.DIVCURL.POTENTIAL, depth: core, order: 7}
+      - {skill: POL.COORD.CONVERT, depth: intro, order: 8}   # introduction only; no problems (blow-up)
+      - {skill: POL.COORD.CURVES, depth: intro, order: 9}   # introduction only; no problems (blow-up)
+      - {skill: VCAL.CURVILINEAR.TRANSFORM, depth: core, order: 10}   # cylindrical and spherical; orthogonality
+      - {skill: VCAL.CURVILINEAR.SCALE-FACTORS, depth: core, order: 11}   # scale factors and base vectors
+
+  - id: 1BMATS101.M3
+    course_code: 1BMATS101
+    semester: 1
+    unit: "3"
+    title: Linear systems, eigenvalues and eigenvectors
+    section_ref: {doc: 'VTU 1BMATS101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATS101.pdf)', section: 'Module 3 (Grewal 2.7-2.16, 28.6-28.7)', page: "1-2"}
+    hours: 8
+    covers:
+      - {skill: LA.ROW.OPERATIONS, depth: core, order: 1}
+      - {skill: LA.ROW.ECHELON-RANK, depth: core, order: 2}
+      - {skill: LA.SYS.CONSISTENCY, depth: core, order: 3}
+      - {skill: LA.SYS.HOMOGENEOUS, depth: intro, order: 4}   # part of solving systems by rank; not named
+      - {skill: LA.SOLVE.GAUSS, depth: core, order: 5}
+      - {skill: LA.SOLVE.GAUSS-JORDAN, depth: core, order: 6}
+      - {skill: LA.SYS.NETWORK-FLOW, depth: core, order: 7}   # traffic flow
+      - {skill: LA.EIGEN.CHARACTERISTIC, depth: core, order: 8}
+      - {skill: LA.EIGEN.VALUES-VECTORS, depth: core, order: 9}
+      - {skill: LA.EIGEN.DIAGONALISE, depth: core, order: 10}   # with the modal matrix; 2 × 2 only (blow-up)
+      - {skill: LA.SOLVE.GAUSS-SEIDEL, depth: intro, order: 11}   # in the lab-activity list (p. 4) only
+
+  - id: 1BMATS101.M4
+    course_code: 1BMATS101
+    semester: 1
+    unit: "4"
+    title: Vector spaces
+    section_ref: {doc: 'VTU 1BMATS101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATS101.pdf)', section: 'Module 4 (Lipschutz, Linear Algebra, 4.1-4.9 and 4.11)', page: "2"}
+    hours: 8
+    covers:
+      # The blow-up restricts the module to ℝⁿ.
+      - {skill: LA.SPACE.SUBSPACE, depth: core, order: 1}
+      - {skill: LA.SPACE.SPAN, depth: core, order: 2}
+      - {skill: LA.SPACE.INDEPENDENCE, depth: core, order: 3}
+      - {skill: LA.SPACE.BASIS, depth: core, order: 4}
+      - {skill: LA.SPACE.ROW-COLUMN, depth: core, order: 5}
+      - {skill: LA.SPACE.INNER-PRODUCT, depth: core, order: 6}
+
+  - id: 1BMATS101.M5
+    course_code: 1BMATS101
+    semester: 1
+    unit: "5"
+    title: Linear transformations
+    section_ref: {doc: 'VTU 1BMATS101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATS101.pdf)', section: 'Module 5 (Lipschutz 5.3-5.7, 6.1-6.2)', page: "2"}
+    hours: 8
+    covers:
+      - {skill: LA.MAP.LINEARITY, depth: core, order: 1}
+      - {skill: LA.MAP.ALGEBRA, depth: core, order: 2}   # including singular, non-singular and invertible maps
+      - {skill: LA.MAP.MATRIX, depth: core, order: 3}
+      - {skill: LA.MAP.RANK-NULLITY, depth: core, order: 4}
+
+  # ── 1BMATE101 Differential Calculus and Linear Algebra (EEE/ECE stream, semester 1); blow-up pp. 1-2 ───
+  - id: 1BMATE101.M1
+    course_code: 1BMATE101
+    semester: 1
+    unit: "1"
+    title: Polar curves and curvature
+    section_ref: {doc: 'VTU 1BMATE101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATE101.pdf)', section: 'Module 1 (Grewal 4.7-4.11)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: POL.COORD.CONVERT, depth: core, order: 1}
+      - {skill: POL.COORD.CURVES, depth: core, order: 2}
+      - {skill: POL.TANGENT.ANGLE, depth: core, order: 3}
+      - {skill: POL.TANGENT.INTERSECTION, depth: core, order: 4}
+      - {skill: POL.TANGENT.PEDAL, depth: core, order: 5}
+      - {skill: POL.CURVATURE.CARTESIAN, depth: core, order: 6}   # no derivations of the curvature formulae (blow-up)
+      - {skill: POL.CURVATURE.PARAMETRIC, depth: core, order: 7}
+      - {skill: POL.CURVATURE.POLAR, depth: core, order: 8}
+      - {skill: POL.CURVATURE.PEDAL, depth: core, order: 9}
+
+  - id: 1BMATE101.M2
+    course_code: 1BMATE101
+    semester: 1
+    unit: "2"
+    title: Series, indeterminate forms and partial differentiation
+    section_ref: {doc: 'VTU 1BMATE101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATE101.pdf)', section: 'Module 2 (Grewal 4.4-4.5, 5.1-5.11)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: SER.EXPAND.TAYLOR, depth: intro, order: 1}   # stated; no Taylor-series problems in the SEE (blow-up)
+      - {skill: SER.EXPAND.MACLAURIN, depth: core, order: 2}
+      - {skill: SER.INDET.LHOPITAL, depth: core, order: 3}
+      - {skill: SER.INDET.OTHER-FORMS, depth: core, order: 4}   # SEE problems are restricted to ∞ − ∞, 1^∞, 0·∞ and ∞⁰ (blow-up)
+      - {skill: PD.DERIV.FIRST, depth: core, order: 5}
+      - {skill: PD.DERIV.HIGHER, depth: core, order: 6}
+      - {skill: PD.DERIV.TOTAL, depth: core, order: 7}
+      - {skill: PD.DERIV.CHAIN, depth: core, order: 8}
+      - {skill: PD.APPLY.JACOBIAN, depth: core, order: 9}   # no verification of JJ′ = 1 (blow-up)
+      - {skill: PD.APPLY.EXTREMA, depth: core, order: 10}
+
+  - id: 1BMATE101.M3
+    course_code: 1BMATE101
+    semester: 1
+    unit: "3"
+    title: First-order and non-linear differential equations
+    section_ref: {doc: 'VTU 1BMATE101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATE101.pdf)', section: 'Module 3 (Grewal 11.9-11.14, 12.3, 12.5)', page: "1-2"}
+    hours: 8
+    covers:
+      - {skill: ODE.BASIC.ORDER-DEGREE, depth: intro, order: 1}   # general and singular solutions are introduced
+      - {skill: ODE.EXACT.TEST-SOLVE, depth: core, order: 2}
+      - {skill: ODE.EXACT.INTEGRATING-FACTOR, depth: core, order: 3}   # the two standard integrating factors only
+      - {skill: ODE.BASIC.LINEAR, depth: intro, order: 4}   # no SEE problems on linear equations (blow-up)
+      - {skill: ODE.BASIC.BERNOULLI, depth: core, order: 5}
+      - {skill: ODE.EXACT.ORTHOGONAL, depth: core, order: 6}
+      - {skill: ODE.EXACT.MODELS, depth: core, order: 7}   # L-R and C-R circuits
+      - {skill: ODE.NONLINEAR.SOLVABLE-P, depth: core, order: 8}
+      - {skill: ODE.NONLINEAR.CLAIRAUT, depth: core, order: 9}   # and equations reducible to it
+
+  - id: 1BMATE101.M4
+    course_code: 1BMATE101
+    semester: 1
+    unit: "4"
+    title: Higher-order linear differential equations
+    section_ref: {doc: 'VTU 1BMATE101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATE101.pdf)', section: 'Module 4 (Grewal 13.1-13.9, 14.5)', page: "2"}
+    hours: 8
+    covers:
+      - {skill: ODE.CONST.CF-REAL, depth: core, order: 1}
+      - {skill: ODE.CONST.CF-COMPLEX, depth: core, order: 2}
+      - {skill: ODE.CONST.PI-EXPONENTIAL, depth: core, order: 3}   # inputs e^(ax), sin(ax + b), cos(ax + b) and xⁿ only
+      - {skill: ODE.CONST.PI-TRIG, depth: core, order: 4}
+      - {skill: ODE.CONST.PI-POLYNOMIAL, depth: core, order: 5}
+      - {skill: ODE.VARIABLE.PARAMETERS, depth: core, order: 6}
+      - {skill: ODE.VARIABLE.CAUCHY, depth: core, order: 7}
+      - {skill: ODE.VARIABLE.LEGENDRE, depth: core, order: 8}
+      - {skill: ODE.VARIABLE.OSCILLATIONS, depth: core, order: 9}   # L-C-R circuits; the SEE gives the governing equation (blow-up)
+
+  - id: 1BMATE101.M5
+    course_code: 1BMATE101
+    semester: 1
+    unit: "5"
+    title: Linear algebra
+    section_ref: {doc: 'VTU 1BMATE101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATE101.pdf)', section: 'Module 5 (Grewal 2.7-2.13, 28.5-28.9)', page: "2"}
+    hours: 8
+    covers:
+      - {skill: LA.ROW.OPERATIONS, depth: core, order: 1}
+      - {skill: LA.ROW.ECHELON-RANK, depth: core, order: 2}
+      - {skill: LA.SYS.CONSISTENCY, depth: core, order: 3}
+      - {skill: LA.SYS.HOMOGENEOUS, depth: intro, order: 4}   # inside "consistency"; not named
+      - {skill: LA.SOLVE.GAUSS, depth: core, order: 5}
+      - {skill: LA.SOLVE.GAUSS-SEIDEL, depth: core, order: 6}
+      - {skill: LA.EIGEN.CHARACTERISTIC, depth: core, order: 7}
+      - {skill: LA.EIGEN.VALUES-VECTORS, depth: core, order: 8}
+      - {skill: LA.NUMERIC.POWER-METHOD, depth: core, order: 9}   # Rayleigh's power method
+      - {skill: LA.SYS.NETWORK-FLOW, depth: core, order: 10}   # traffic flow
+
+  # ── 1BMATM101 Differential Calculus and Linear Algebra (ME stream, semester 1); blow-up pp. 1-2 ─────
+  - id: 1BMATM101.M1
+    course_code: 1BMATM101
+    semester: 1
+    unit: "1"
+    title: Polar curves and curvature
+    section_ref: {doc: 'VTU 1BMATM101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATM101.pdf)', section: 'Module 1 (Grewal 4.7-4.11)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: POL.COORD.CONVERT, depth: core, order: 1}
+      - {skill: POL.COORD.CURVES, depth: core, order: 2}
+      - {skill: POL.TANGENT.ANGLE, depth: core, order: 3}
+      - {skill: POL.TANGENT.INTERSECTION, depth: core, order: 4}
+      - {skill: POL.TANGENT.PEDAL, depth: core, order: 5}
+      - {skill: POL.CURVATURE.CARTESIAN, depth: core, order: 6}   # no derivations of the curvature formulae (blow-up)
+      - {skill: POL.CURVATURE.PARAMETRIC, depth: core, order: 7}
+      - {skill: POL.CURVATURE.POLAR, depth: core, order: 8}
+      - {skill: POL.CURVATURE.PEDAL, depth: core, order: 9}
+
+  - id: 1BMATM101.M2
+    course_code: 1BMATM101
+    semester: 1
+    unit: "2"
+    title: Series, indeterminate forms and partial differentiation
+    section_ref: {doc: 'VTU 1BMATM101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATM101.pdf)', section: 'Module 2 (Grewal 4.4-4.5, 5.1-5.7)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: SER.EXPAND.TAYLOR, depth: intro, order: 1}   # stated; no Taylor-series problems in the SEE (blow-up)
+      - {skill: SER.EXPAND.MACLAURIN, depth: core, order: 2}
+      - {skill: SER.INDET.LHOPITAL, depth: core, order: 3}
+      - {skill: SER.INDET.OTHER-FORMS, depth: core, order: 4}   # SEE problems are restricted to ∞ − ∞, 1^∞, 0·∞ and ∞⁰ (blow-up)
+      - {skill: PD.DERIV.FIRST, depth: core, order: 5}
+      - {skill: PD.DERIV.HIGHER, depth: core, order: 6}
+      - {skill: PD.DERIV.TOTAL, depth: core, order: 7}
+      - {skill: PD.DERIV.CHAIN, depth: core, order: 8}
+      - {skill: PD.APPLY.JACOBIAN, depth: core, order: 9}   # no verification of JJ′ = 1 (blow-up)
+      - {skill: PD.APPLY.EXTREMA, depth: core, order: 10}
+
+  - id: 1BMATM101.M3
+    course_code: 1BMATM101
+    semester: 1
+    unit: "3"
+    title: First-order differential equations
+    section_ref: {doc: 'VTU 1BMATM101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATM101.pdf)', section: 'Module 3 (Grewal 11.9-11.12, 12.3-12.8)', page: "1-2"}
+    hours: 8
+    covers:
+      - {skill: ODE.BASIC.LINEAR, depth: intro, order: 1}   # no SEE problems on linear equations (blow-up)
+      - {skill: ODE.BASIC.BERNOULLI, depth: core, order: 2}
+      - {skill: ODE.EXACT.TEST-SOLVE, depth: intro, order: 3}   # no SEE problems on exact equations for CV and ME (blow-up); used inside the reducible case
+      - {skill: ODE.EXACT.INTEGRATING-FACTOR, depth: core, order: 4}   # the two standard integrating factors
+      - {skill: ODE.EXACT.ORTHOGONAL, depth: core, order: 5}
+      - {skill: ODE.EXACT.MODELS, depth: core, order: 6}   # natural growth and decay
+
+  - id: 1BMATM101.M4
+    course_code: 1BMATM101
+    semester: 1
+    unit: "4"
+    title: Rank, linear systems and the Gauss-Jordan inverse
+    section_ref: {doc: 'VTU 1BMATM101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATM101.pdf)', section: 'Module 4 (Grewal 2.7, 2.10, 28.6-28.7)', page: "2"}
+    hours: 8
+    covers:
+      - {skill: LA.ROW.OPERATIONS, depth: core, order: 1}
+      - {skill: LA.ROW.ECHELON-RANK, depth: core, order: 2}
+      - {skill: LA.SOLVE.GAUSS-JORDAN, depth: core, order: 3}   # the inverse by the Jordan method
+      - {skill: LA.SYS.CONSISTENCY, depth: core, order: 4}
+      - {skill: LA.SYS.HOMOGENEOUS, depth: intro, order: 5}   # part of solving systems by rank; not named
+      - {skill: LA.SOLVE.GAUSS, depth: core, order: 6}
+      - {skill: LA.SOLVE.LU, depth: core, order: 7}
+      - {skill: LA.SOLVE.GAUSS-SEIDEL, depth: core, order: 8}
+      - {skill: LA.SYS.NETWORK-FLOW, depth: core, order: 9}   # traffic flow
+
+  - id: 1BMATM101.M5
+    course_code: 1BMATM101
+    semester: 1
+    unit: "5"
+    title: Eigenvalues, diagonalisation and matrix polynomials
+    section_ref: {doc: 'VTU 1BMATM101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATM101.pdf)', section: 'Module 5 (Strang; Grewal 2.15-2.16, 28.7)', page: "2"}
+    hours: 8
+    covers:
+      - {skill: LA.EIGEN.CHARACTERISTIC, depth: core, order: 1}
+      - {skill: LA.EIGEN.VALUES-VECTORS, depth: core, order: 2}
+      - {skill: LA.NUMERIC.POWER-METHOD, depth: core, order: 3}
+      - {skill: LA.EIGEN.DIAGONALISE, depth: core, order: 4}   # with the modal matrix
+      - {skill: LA.ADVANCED.CAYLEY-HAMILTON, depth: core, order: 5}   # the inverse by Cayley-Hamilton
+      - {skill: LA.ADVANCED.MINIMAL-POLYNOMIAL, depth: core, order: 6}   # block matrices
+      - {skill: LA.ADVANCED.PSEUDOINVERSE, depth: core, order: 7}
+
+  # ── 1BMATC101 Differential Calculus and Linear Algebra (CV stream, semester 1); blow-up pp. 1-2 ─────
+  - id: 1BMATC101.M1
+    course_code: 1BMATC101
+    semester: 1
+    unit: "1"
+    title: Polar curves and curvature
+    section_ref: {doc: 'VTU 1BMATC101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATC101.pdf)', section: 'Module 1 (Grewal 4.7-4.11)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: POL.COORD.CONVERT, depth: core, order: 1}
+      - {skill: POL.COORD.CURVES, depth: core, order: 2}
+      - {skill: POL.TANGENT.ANGLE, depth: core, order: 3}
+      - {skill: POL.TANGENT.INTERSECTION, depth: core, order: 4}
+      - {skill: POL.TANGENT.PEDAL, depth: core, order: 5}
+      - {skill: POL.CURVATURE.CARTESIAN, depth: core, order: 6}   # no derivations of the curvature formulae (blow-up)
+      - {skill: POL.CURVATURE.PARAMETRIC, depth: core, order: 7}
+      - {skill: POL.CURVATURE.POLAR, depth: core, order: 8}
+      - {skill: POL.CURVATURE.PEDAL, depth: core, order: 9}
+
+  - id: 1BMATC101.M2
+    course_code: 1BMATC101
+    semester: 1
+    unit: "2"
+    title: Series, indeterminate forms and partial differentiation
+    section_ref: {doc: 'VTU 1BMATC101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATC101.pdf)', section: 'Module 2 (Grewal 4.4-5.11)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: SER.EXPAND.TAYLOR, depth: intro, order: 1}   # stated; no Taylor-series problems in the SEE (blow-up)
+      - {skill: SER.EXPAND.MACLAURIN, depth: core, order: 2}
+      - {skill: SER.INDET.LHOPITAL, depth: core, order: 3}
+      - {skill: SER.INDET.OTHER-FORMS, depth: core, order: 4}   # SEE problems are restricted to ∞ − ∞, 1^∞, 0·∞ and ∞⁰ (blow-up)
+      - {skill: PD.DERIV.FIRST, depth: core, order: 5}
+      - {skill: PD.DERIV.HIGHER, depth: core, order: 6}
+      - {skill: PD.DERIV.TOTAL, depth: core, order: 7}
+      - {skill: PD.DERIV.CHAIN, depth: core, order: 8}
+      - {skill: PD.APPLY.JACOBIAN, depth: core, order: 9}   # no verification of JJ′ = 1 (blow-up)
+      - {skill: PD.APPLY.EXTREMA, depth: core, order: 10}
+
+  - id: 1BMATC101.M3
+    course_code: 1BMATC101
+    semester: 1
+    unit: "3"
+    title: First-order differential equations
+    section_ref: {doc: 'VTU 1BMATC101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATC101.pdf)', section: 'Module 3 (Grewal 11.9-11.12)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: ODE.BASIC.LINEAR, depth: intro, order: 1}   # no SEE problems on linear equations (blow-up)
+      - {skill: ODE.BASIC.BERNOULLI, depth: core, order: 2}
+      - {skill: ODE.EXACT.TEST-SOLVE, depth: intro, order: 3}   # no SEE problems on exact equations for CV and ME (blow-up); used inside the reducible case
+      - {skill: ODE.EXACT.INTEGRATING-FACTOR, depth: core, order: 4}   # the two standard integrating factors
+      - {skill: ODE.EXACT.ORTHOGONAL, depth: core, order: 5}
+      - {skill: ODE.EXACT.MODELS, depth: core, order: 6}   # natural growth and decay
+
+  - id: 1BMATC101.M4
+    course_code: 1BMATC101
+    semester: 1
+    unit: "4"
+    title: Higher-order linear differential equations
+    section_ref: {doc: 'VTU 1BMATC101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATC101.pdf)', section: 'Module 4 (Grewal 13.1-13.8)', page: "1-2"}
+    hours: 8
+    covers:
+      - {skill: ODE.CONST.CF-REAL, depth: core, order: 1}
+      - {skill: ODE.CONST.CF-COMPLEX, depth: core, order: 2}
+      - {skill: ODE.CONST.PI-EXPONENTIAL, depth: core, order: 3}   # inputs e^(ax), sin(ax + b), cos(ax + b) and xⁿ only
+      - {skill: ODE.CONST.PI-TRIG, depth: core, order: 4}
+      - {skill: ODE.CONST.PI-POLYNOMIAL, depth: core, order: 5}
+      - {skill: ODE.VARIABLE.PARAMETERS, depth: core, order: 6}
+      - {skill: ODE.VARIABLE.CAUCHY, depth: core, order: 7}
+      - {skill: ODE.VARIABLE.LEGENDRE, depth: core, order: 8}
+      - {skill: ODE.VARIABLE.OSCILLATIONS, depth: core, order: 9}   # mass-spring systems; the SEE gives the governing equation (blow-up)
+
+  - id: 1BMATC101.M5
+    course_code: 1BMATC101
+    semester: 1
+    unit: "5"
+    title: Linear algebra
+    section_ref: {doc: 'VTU 1BMATC101 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATC101.pdf)', section: 'Module 5 (Grewal 2.7-2.13, 28.6-28.9)', page: "2"}
+    hours: 8
+    covers:
+      - {skill: LA.ROW.OPERATIONS, depth: core, order: 1}
+      - {skill: LA.ROW.ECHELON-RANK, depth: core, order: 2}
+      - {skill: LA.SYS.CONSISTENCY, depth: core, order: 3}
+      - {skill: LA.SYS.HOMOGENEOUS, depth: intro, order: 4}   # inside "consistency"; not named
+      - {skill: LA.SOLVE.GAUSS, depth: core, order: 5}
+      - {skill: LA.SOLVE.GAUSS-SEIDEL, depth: core, order: 6}
+      - {skill: LA.EIGEN.CHARACTERISTIC, depth: core, order: 7}
+      - {skill: LA.EIGEN.VALUES-VECTORS, depth: core, order: 8}
+      - {skill: LA.NUMERIC.POWER-METHOD, depth: core, order: 9}   # Rayleigh's power method
+      - {skill: LA.SYS.NETWORK-FLOW, depth: core, order: 10}   # traffic flow
+
+  # ── 1BMATS201 Numerical Methods (CSE stream, semester 2); blow-up pp. 1-2 ───────────────────────────
+  # Textbook 1 here is Jain, Iyengar and Jain, Numerical Methods for Scientific and Engineering Computation; textbook 3 is Grewal.
+  - id: 1BMATS201.M1
+    course_code: 1BMATS201
+    semester: 2
+    unit: "1"
+    title: Errors and roots of equations
+    section_ref: {doc: 'VTU 1BMATS201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATS201.pdf)', section: 'Module 1 (Jain-Iyengar-Jain 1.3, 2.1-2.3)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: NM.ROOT.ERRORS, depth: core, order: 1}   # round-off, truncation, absolute, relative and percentage errors
+      - {skill: NUM.DEC.ROUND, depth: intro, order: 2}   # rounding to decimal places and significant digits, used throughout
+      - {skill: NUM.POW.SCIENTIFIC, depth: intro, order: 3}   # error sizes in powers of ten, used without being taught
+      - {skill: NM.ROOT.BISECTION, depth: core, order: 4}
+      - {skill: NM.ROOT.REGULA-FALSI, depth: core, order: 5}
+      - {skill: NM.ROOT.SECANT, depth: core, order: 6}
+      - {skill: NM.ROOT.NEWTON-RAPHSON, depth: core, order: 7}
+      # The blow-up rules out questions on the convergence of the root methods.
+
+  - id: 1BMATS201.M2
+    course_code: 1BMATS201
+    semester: 2
+    unit: "2"
+    title: Numerical linear algebra
+    section_ref: {doc: 'VTU 1BMATS201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATS201.pdf)', section: 'Module 2 (Jain-Iyengar-Jain 3.3-3.4, 3.7, 3.11)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: LA.NUMERIC.NORMS, depth: core, order: 1}   # L1, L2 and L∞ vector and matrix norms
+      - {skill: LA.NUMERIC.CONDITION, depth: core, order: 2}   # ill-conditioning; no error-analysis questions (blow-up)
+      - {skill: LA.SOLVE.GAUSS-SEIDEL, depth: core, order: 3}
+      - {skill: LA.SOLVE.LU, depth: core, order: 4}
+      - {skill: LA.NUMERIC.POWER-METHOD, depth: core, order: 5}
+      - {skill: LA.NUMERIC.JACOBI, depth: core, order: 6}
+
+  - id: 1BMATS201.M3
+    course_code: 1BMATS201
+    semester: 2
+    unit: "3"
+    title: Interpolation
+    section_ref: {doc: 'VTU 1BMATS201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATS201.pdf)', section: 'Module 3 (Jain-Iyengar-Jain 4.1-4.4, 4.6)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: NM.DIFF.TABLES, depth: core, order: 1}
+      - {skill: NM.DIFF.NEWTON-FORWARD, depth: core, order: 2}
+      - {skill: NM.DIFF.NEWTON-BACKWARD, depth: core, order: 3}
+      - {skill: NM.INTERP.DIVIDED, depth: core, order: 4}
+      - {skill: NM.INTERP.LAGRANGE, depth: core, order: 5}   # no inverse Lagrange interpolation (blow-up)
+      - {skill: NM.INTERP.PIECEWISE, depth: core, order: 6}   # linear and quadratic pieces
+
+  - id: 1BMATS201.M4
+    course_code: 1BMATS201
+    semester: 2
+    unit: "4"
+    title: First- and higher-order differential equations
+    section_ref: {doc: 'VTU 1BMATS201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATS201.pdf)', section: 'Module 4 (Grewal 11.9-11.12, 13.1-13.7)', page: "2"}
+    hours: 8
+    covers:
+      - {skill: ODE.BASIC.LINEAR, depth: intro, order: 1}   # not examined: the blow-up treats it as known from PUC
+      - {skill: ODE.BASIC.BERNOULLI, depth: core, order: 2}
+      - {skill: ODE.EXACT.TEST-SOLVE, depth: core, order: 3}
+      - {skill: ODE.EXACT.INTEGRATING-FACTOR, depth: core, order: 4}
+      - {skill: ODE.CONST.CF-REAL, depth: core, order: 5}
+      - {skill: ODE.CONST.CF-COMPLEX, depth: core, order: 6}
+      - {skill: ODE.CONST.PI-EXPONENTIAL, depth: core, order: 7}   # inverse operators for e^(ax), sin(ax + b), cos(ax + b) and xⁿ
+      - {skill: ODE.CONST.PI-TRIG, depth: core, order: 8}
+      - {skill: ODE.CONST.PI-POLYNOMIAL, depth: core, order: 9}
+
+  - id: 1BMATS201.M5
+    course_code: 1BMATS201
+    semester: 2
+    unit: "5"
+    title: Numerical integration and numerical solution of ODEs
+    section_ref: {doc: 'VTU 1BMATS201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATS201.pdf)', section: 'Module 5 (Jain-Iyengar-Jain 5.6-5.7, 6.3-6.7; Grewal 30.4-30.10, 32.3-32.9)', page: "2"}
+    hours: 8
+    covers:
+      - {skill: NM.QUAD.TRAPEZOIDAL, depth: core, order: 1}
+      - {skill: NM.QUAD.SIMPSON-THIRD, depth: core, order: 2}
+      - {skill: NM.QUAD.SIMPSON-EIGHTH, depth: core, order: 3}
+      - {skill: NM.QUAD.WEDDLE, depth: core, order: 4}
+      - {skill: NM.ODE.TAYLOR, depth: core, order: 5}
+      - {skill: NM.ODE.EULER, depth: intro, order: 6}   # the predictor inside modified Euler; not named
+      - {skill: NM.ODE.MODIFIED-EULER, depth: core, order: 7}   # two steps (blow-up)
+      - {skill: NM.ODE.RUNGE-KUTTA, depth: core, order: 8}   # one step (blow-up)
+      - {skill: NM.ODE.MILNE, depth: core, order: 9}
+
+  # ── 1BMATE201 Calculus, Laplace Transforms and Numerical Techniques (EEE/ECE stream, semester 2); blow-up pp. 1-2 ───
+  - id: 1BMATE201.M1
+    course_code: 1BMATE201
+    semester: 2
+    unit: "1"
+    title: Multiple integrals, beta and gamma functions
+    section_ref: {doc: 'VTU 1BMATE201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATE201.pdf)', section: 'Module 1 (Grewal 7.1-7.16)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: MI.ITERATED.DOUBLE, depth: core, order: 1}
+      - {skill: MI.ITERATED.TRIPLE, depth: core, order: 2}
+      - {skill: MI.ITERATED.LIMITS, depth: intro, order: 3}   # no SEE questions on constructing limits from a description of the region (blow-up)
+      - {skill: MI.ITERATED.CHANGE-ORDER, depth: core, order: 4}
+      - {skill: MI.ITERATED.POLAR, depth: core, order: 5}
+      - {skill: MI.APPLY.AREA, depth: core, order: 6}
+      - {skill: MI.APPLY.VOLUME, depth: core, order: 7}   # by double integration
+      - {skill: INT.SPECIAL.GAMMA, depth: core, order: 8}
+      - {skill: INT.SPECIAL.BETA, depth: core, order: 9}   # with the beta-gamma relation
+
+  - id: 1BMATE201.M2
+    course_code: 1BMATE201
+    semester: 2
+    unit: "2"
+    title: Vector calculus
+    section_ref: {doc: 'VTU 1BMATE201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATE201.pdf)', section: 'Module 2 (Grewal 8.4-8.14)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: VCAL.GRAD.FIELDS, depth: core, order: 1}
+      - {skill: VCAL.GRAD.GRADIENT, depth: core, order: 2}
+      - {skill: VCAL.GRAD.DIRECTIONAL, depth: core, order: 3}
+      - {skill: VCAL.DIVCURL.DIVERGENCE, depth: core, order: 4}   # solenoidal fields
+      - {skill: VCAL.DIVCURL.CURL, depth: core, order: 5}   # irrotational fields
+      - {skill: VCAL.DIVCURL.MEANING, depth: core, order: 6}   # physical interpretation
+      - {skill: VCAL.DIVCURL.POTENTIAL, depth: core, order: 7}
+      - {skill: VCAL.INT.LINE, depth: core, order: 8}
+      - {skill: VCAL.INT.GREEN, depth: core, order: 9}   # statement and problems; no verification problems (blow-up)
+      - {skill: VCAL.INT.STOKES, depth: core, order: 10}   # statement and problems; no verification problems (blow-up)
+
+  - id: 1BMATE201.M3
+    course_code: 1BMATE201
+    semester: 2
+    unit: "3"
+    title: Numerical methods for roots, interpolation and quadrature
+    section_ref: {doc: 'VTU 1BMATE201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATE201.pdf)', section: 'Module 3 (Grewal 28.1-28.2, 29.1-29.12, 30.4-30.8)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: NM.ROOT.REGULA-FALSI, depth: core, order: 1}
+      - {skill: NM.ROOT.NEWTON-RAPHSON, depth: core, order: 2}
+      - {skill: NM.DIFF.TABLES, depth: core, order: 3}
+      - {skill: NM.DIFF.NEWTON-FORWARD, depth: core, order: 4}
+      - {skill: NM.DIFF.NEWTON-BACKWARD, depth: core, order: 5}
+      - {skill: NM.INTERP.DIVIDED, depth: core, order: 6}
+      - {skill: NM.INTERP.LAGRANGE, depth: core, order: 7}   # no inverse Lagrange interpolation
+      - {skill: NM.QUAD.TRAPEZOIDAL, depth: core, order: 8}
+      - {skill: NM.QUAD.SIMPSON-THIRD, depth: core, order: 9}
+      - {skill: NM.QUAD.SIMPSON-EIGHTH, depth: core, order: 10}
+
+  - id: 1BMATE201.M4
+    course_code: 1BMATE201
+    semester: 2
+    unit: "4"
+    title: Numerical solution of initial-value problems
+    section_ref: {doc: 'VTU 1BMATE201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATE201.pdf)', section: 'Module 4 (Grewal 32.1-32.10)', page: "1-2"}
+    hours: 8
+    covers:
+      - {skill: NM.ODE.TAYLOR, depth: core, order: 1}
+      - {skill: NM.ODE.EULER, depth: intro, order: 2}   # the predictor inside modified Euler; not named
+      - {skill: NM.ODE.MODIFIED-EULER, depth: core, order: 3}
+      - {skill: NM.ODE.RUNGE-KUTTA, depth: core, order: 4}   # fourth order, one stage only in the SEE (blow-up)
+      - {skill: NM.ODE.MILNE, depth: core, order: 5}
+      - {skill: NM.ODE.ADAMS-BASHFORTH, depth: core, order: 6}
+
+  - id: 1BMATE201.M5
+    course_code: 1BMATE201
+    semester: 2
+    unit: "5"
+    title: Laplace transforms
+    section_ref: {doc: 'VTU 1BMATE201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATE201.pdf)', section: 'Module 5 (Grewal 21.1-21.17)', page: "2"}
+    hours: 8
+    covers:
+      - {skill: LAP.BASIC.DEFINITION, depth: core, order: 1}
+      - {skill: LAP.BASIC.TABLE, depth: core, order: 2}   # no derivations of the elementary transforms (blow-up)
+      - {skill: LAP.BASIC.LINEARITY-SCALING, depth: core, order: 3}
+      - {skill: LAP.PROP.FIRST-SHIFT, depth: core, order: 4}
+      - {skill: LAP.PROP.MULTIPLY-T, depth: core, order: 5}   # differentiation in s
+      - {skill: LAP.PROP.DIVIDE-T, depth: core, order: 6}
+      - {skill: LAP.SPECIAL.PERIODIC, depth: core, order: 7}   # square, saw-tooth, triangular, half- and full-wave rectified; no derivation (blow-up)
+      - {skill: LAP.SPECIAL.UNIT-STEP, depth: core, order: 8}   # Heaviside unit step
+      - {skill: LAP.INVERSE.TABLE, depth: core, order: 9}
+      - {skill: LAP.INVERSE.PARTIAL-FRACTIONS, depth: core, order: 10}
+      - {skill: LAP.INVERSE.LOG-ARCTAN, depth: core, order: 11}   # one of the methods of inversion the module names in general
+      - {skill: LAP.INVERSE.CONVOLUTION, depth: intro, order: 12}   # may be among the unnamed methods of inversion; not named
+      - {skill: LAP.PROP.DERIVATIVE-INTEGRAL, depth: core, order: 13}   # not in the list of properties, but solving ODEs rests on it
+      - {skill: LAP.INVERSE.SOLVE-ODE, depth: core, order: 14}
+
+  # ── 1BMATM201 Multivariable Calculus and Numerical Methods (ME stream, semester 2); blow-up p. 1 ────
+  - id: 1BMATM201.M1
+    course_code: 1BMATM201
+    semester: 2
+    unit: "1"
+    title: Multiple integrals, beta and gamma functions
+    section_ref: {doc: 'VTU 1BMATM201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATM201.pdf)', section: 'Module 1 (Grewal 7.1-7.16)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: MI.ITERATED.DOUBLE, depth: core, order: 1}
+      - {skill: MI.ITERATED.TRIPLE, depth: core, order: 2}
+      - {skill: MI.ITERATED.LIMITS, depth: core, order: 3}   # no restriction in this blow-up, and changing the order of integration needs it
+      - {skill: MI.ITERATED.CHANGE-ORDER, depth: core, order: 4}
+      - {skill: MI.ITERATED.POLAR, depth: core, order: 5}
+      - {skill: MI.APPLY.AREA, depth: core, order: 6}
+      - {skill: MI.APPLY.VOLUME, depth: core, order: 7}   # by double integration
+      - {skill: INT.SPECIAL.GAMMA, depth: core, order: 8}
+      - {skill: INT.SPECIAL.BETA, depth: core, order: 9}   # with the beta-gamma relation
+
+  - id: 1BMATM201.M2
+    course_code: 1BMATM201
+    semester: 2
+    unit: "2"
+    title: Higher-order linear differential equations
+    section_ref: {doc: 'VTU 1BMATM201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATM201.pdf)', section: 'Module 2 (Grewal 13.4-13.9, 14.2; Kreyszig 9.13)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: ODE.CONST.CF-REAL, depth: core, order: 1}
+      - {skill: ODE.CONST.CF-COMPLEX, depth: core, order: 2}
+      - {skill: ODE.CONST.PI-EXPONENTIAL, depth: core, order: 3}   # inputs e^(ax), sin(ax + b), cos(ax + b) and xⁿ only
+      - {skill: ODE.CONST.PI-TRIG, depth: core, order: 4}
+      - {skill: ODE.CONST.PI-POLYNOMIAL, depth: core, order: 5}
+      - {skill: ODE.VARIABLE.PARAMETERS, depth: core, order: 6}
+      - {skill: ODE.VARIABLE.CAUCHY, depth: core, order: 7}
+      - {skill: ODE.VARIABLE.LEGENDRE, depth: core, order: 8}
+      - {skill: ODE.VARIABLE.OSCILLATIONS, depth: core, order: 9}   # mass-spring systems; the SEE gives the governing equation (blow-up)
+
+  - id: 1BMATM201.M3
+    course_code: 1BMATM201
+    semester: 2
+    unit: "3"
+    title: Vector calculus
+    section_ref: {doc: 'VTU 1BMATM201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATM201.pdf)', section: 'Module 3 (Grewal 8.4-8.17)', page: "1-2"}
+    hours: 8
+    covers:
+      - {skill: VCAL.GRAD.FIELDS, depth: core, order: 1}
+      - {skill: VCAL.GRAD.GRADIENT, depth: core, order: 2}
+      - {skill: VCAL.GRAD.DIRECTIONAL, depth: core, order: 3}
+      - {skill: VCAL.DIVCURL.DIVERGENCE, depth: core, order: 4}   # solenoidal fields
+      - {skill: VCAL.DIVCURL.CURL, depth: core, order: 5}   # irrotational fields
+      - {skill: VCAL.DIVCURL.MEANING, depth: core, order: 6}   # physical interpretation
+      - {skill: VCAL.DIVCURL.POTENTIAL, depth: core, order: 7}
+      - {skill: VCAL.INT.LINE, depth: core, order: 8}   # including work done by a force
+      - {skill: VCAL.INT.SURFACE, depth: core, order: 9}   # flux
+      - {skill: VCAL.INT.GREEN, depth: core, order: 10}   # statement and problems, without verification
+      - {skill: VCAL.INT.STOKES, depth: core, order: 11}   # statement and problems, without verification
+
+  - id: 1BMATM201.M4
+    course_code: 1BMATM201
+    semester: 2
+    unit: "4"
+    title: Numerical methods for roots, interpolation and quadrature
+    section_ref: {doc: 'VTU 1BMATM201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATM201.pdf)', section: 'Module 4 (Grewal ch. 28-30)', page: "2"}
+    hours: 8
+    covers:
+      - {skill: NM.ROOT.REGULA-FALSI, depth: core, order: 1}
+      - {skill: NM.ROOT.NEWTON-RAPHSON, depth: core, order: 2}
+      - {skill: NM.DIFF.TABLES, depth: core, order: 3}
+      - {skill: NM.DIFF.NEWTON-FORWARD, depth: core, order: 4}
+      - {skill: NM.DIFF.NEWTON-BACKWARD, depth: core, order: 5}
+      - {skill: NM.INTERP.DIVIDED, depth: core, order: 6}
+      - {skill: NM.INTERP.LAGRANGE, depth: core, order: 7}   # no inverse Lagrange interpolation
+      - {skill: NM.QUAD.TRAPEZOIDAL, depth: core, order: 8}
+      - {skill: NM.QUAD.SIMPSON-THIRD, depth: core, order: 9}
+      - {skill: NM.QUAD.SIMPSON-EIGHTH, depth: core, order: 10}
+
+  - id: 1BMATM201.M5
+    course_code: 1BMATM201
+    semester: 2
+    unit: "5"
+    title: Numerical solution of initial-value problems
+    section_ref: {doc: 'VTU 1BMATM201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATM201.pdf)', section: 'Module 5 (Grewal 32.3-32.10)', page: "2"}
+    hours: 8
+    covers:
+      - {skill: NM.ODE.TAYLOR, depth: core, order: 1}
+      - {skill: NM.ODE.EULER, depth: intro, order: 2}   # the predictor inside modified Euler; not named
+      - {skill: NM.ODE.MODIFIED-EULER, depth: core, order: 3}
+      - {skill: NM.ODE.RUNGE-KUTTA, depth: core, order: 4}
+      - {skill: NM.ODE.MILNE, depth: core, order: 5}
+      - {skill: NM.ODE.ADAMS-BASHFORTH, depth: core, order: 6}
+
+  # ── 1BMATC201 Differential Calculus and Numerical Methods (CV stream, semester 2); blow-up p. 1 ─────
+  - id: 1BMATC201.M1
+    course_code: 1BMATC201
+    semester: 2
+    unit: "1"
+    title: Multiple integrals, beta and gamma functions
+    section_ref: {doc: 'VTU 1BMATC201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATC201.pdf)', section: 'Module 1 (Grewal 7.1-7.16)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: MI.ITERATED.DOUBLE, depth: core, order: 1}
+      - {skill: MI.ITERATED.TRIPLE, depth: core, order: 2}
+      - {skill: MI.ITERATED.LIMITS, depth: core, order: 3}   # no restriction in this blow-up, and changing the order of integration needs it
+      - {skill: MI.ITERATED.CHANGE-ORDER, depth: core, order: 4}
+      - {skill: MI.ITERATED.POLAR, depth: core, order: 5}
+      - {skill: MI.APPLY.AREA, depth: core, order: 6}
+      - {skill: MI.APPLY.VOLUME, depth: core, order: 7}   # by double integration
+      - {skill: INT.SPECIAL.GAMMA, depth: core, order: 8}
+      - {skill: INT.SPECIAL.BETA, depth: core, order: 9}   # with the beta-gamma relation
+
+  - id: 1BMATC201.M2
+    course_code: 1BMATC201
+    semester: 2
+    unit: "2"
+    title: Partial differential equations
+    section_ref: {doc: 'VTU 1BMATC201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATC201.pdf)', section: 'Module 2 (Grewal ch. 17-18)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: PDE.FORM.CONSTANTS, depth: core, order: 1}
+      - {skill: PDE.FORM.FUNCTIONS, depth: core, order: 2}
+      - {skill: PDE.FORM.DIRECT, depth: core, order: 3}   # non-homogeneous by direct integration; derivatives in one variable only
+      - {skill: PDE.SEP.METHOD, depth: core, order: 4}
+      - {skill: PDE.SEP.DERIVE, depth: core, order: 5}   # one-dimensional heat and wave equations
+
+  - id: 1BMATC201.M3
+    course_code: 1BMATC201
+    semester: 2
+    unit: "3"
+    title: Vector calculus
+    section_ref: {doc: 'VTU 1BMATC201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATC201.pdf)', section: 'Module 3 (Grewal 8.4-8.14)', page: "1"}
+    hours: 8
+    covers:
+      - {skill: VCAL.GRAD.FIELDS, depth: core, order: 1}
+      - {skill: VCAL.GRAD.GRADIENT, depth: core, order: 2}
+      - {skill: VCAL.GRAD.DIRECTIONAL, depth: core, order: 3}
+      - {skill: VCAL.DIVCURL.DIVERGENCE, depth: core, order: 4}   # solenoidal fields
+      - {skill: VCAL.DIVCURL.CURL, depth: core, order: 5}   # irrotational fields
+      - {skill: VCAL.DIVCURL.MEANING, depth: core, order: 6}   # physical interpretation
+      - {skill: VCAL.DIVCURL.POTENTIAL, depth: core, order: 7}
+      - {skill: VCAL.INT.LINE, depth: core, order: 8}   # including work done by a force
+      - {skill: VCAL.INT.SURFACE, depth: core, order: 9}   # flux
+      - {skill: VCAL.INT.GREEN, depth: core, order: 10}   # statement and problems, without verification
+      - {skill: VCAL.INT.STOKES, depth: core, order: 11}   # statement and problems, without verification
+
+  - id: 1BMATC201.M4
+    course_code: 1BMATC201
+    semester: 2
+    unit: "4"
+    title: Numerical methods for roots, interpolation and quadrature
+    section_ref: {doc: 'VTU 1BMATC201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATC201.pdf)', section: 'Module 4 (Grewal 28.1-30.8)', page: "2"}
+    hours: 8
+    covers:
+      - {skill: NM.ROOT.REGULA-FALSI, depth: core, order: 1}
+      - {skill: NM.ROOT.NEWTON-RAPHSON, depth: core, order: 2}
+      - {skill: NM.DIFF.TABLES, depth: core, order: 3}
+      - {skill: NM.DIFF.NEWTON-FORWARD, depth: core, order: 4}
+      - {skill: NM.DIFF.NEWTON-BACKWARD, depth: core, order: 5}
+      - {skill: NM.INTERP.DIVIDED, depth: core, order: 6}
+      - {skill: NM.INTERP.LAGRANGE, depth: core, order: 7}   # no inverse Lagrange interpolation
+      - {skill: NM.QUAD.TRAPEZOIDAL, depth: core, order: 8}
+      - {skill: NM.QUAD.SIMPSON-THIRD, depth: core, order: 9}
+      - {skill: NM.QUAD.SIMPSON-EIGHTH, depth: core, order: 10}
+
+  # The syllabus's textbook line for module 5 repeats module 4's (28.1-30.8), so none is cited.
+  - id: 1BMATC201.M5
+    course_code: 1BMATC201
+    semester: 2
+    unit: "5"
+    title: Numerical solution of initial-value problems
+    section_ref: {doc: 'VTU 1BMATC201 syllabus, 2025 scheme (vtu.ac.in/pdf/UG2024/1BMATC201.pdf)', section: 'Module 5', page: "2"}
+    hours: 8
+    covers:
+      - {skill: NM.ODE.TAYLOR, depth: core, order: 1}
+      - {skill: NM.ODE.EULER, depth: intro, order: 2}   # the predictor inside modified Euler; not named
+      - {skill: NM.ODE.MODIFIED-EULER, depth: core, order: 3}
+      - {skill: NM.ODE.RUNGE-KUTTA, depth: core, order: 4}
+      - {skill: NM.ODE.MILNE, depth: core, order: 5}
+      - {skill: NM.ODE.ADAMS-BASHFORTH, depth: core, order: 6}
+
+  # ── 1BMATDIP310 Additional Mathematics-I (lateral entrants, semester 3; non-credit, CIE and online MCQ exam) ───
+  # Formulae are often stated without proof and examined by MCQ, so core here means recognition-level items as much as long problems.
+  - id: 1BMATDIP310.M1
+    course_code: 1BMATDIP310
+    semester: 3
+    unit: "1"
+    title: Polar curves and indeterminate forms
+    section_ref: {doc: 'VTU 1BMATDIP310 syllabus, 2025 scheme (vtu.ac.in/pdf/2025commsyll3to8/1BMATDIP310.pdf)', section: 'Module 1', page: "1"}
+    hours: 8
+    covers:
+      - {skill: POL.COORD.CONVERT, depth: core, order: 1}
+      - {skill: POL.COORD.CURVES, depth: core, order: 2}
+      - {skill: POL.TANGENT.ANGLE, depth: core, order: 3}
+      - {skill: POL.TANGENT.INTERSECTION, depth: core, order: 4}
+      - {skill: POL.TANGENT.PEDAL, depth: core, order: 5}
+      - {skill: SER.INDET.LHOPITAL, depth: core, order: 6}   # ∞/∞ by L'Hôpital's rule
+      - {skill: SER.INDET.OTHER-FORMS, depth: core, order: 7}   # ∞ − ∞, 0⁰ and 1^∞ (read from the printed page)
+
+  - id: 1BMATDIP310.M2
+    course_code: 1BMATDIP310
+    semester: 3
+    unit: "2"
+    title: Partial differentiation and power series
+    section_ref: {doc: 'VTU 1BMATDIP310 syllabus, 2025 scheme (vtu.ac.in/pdf/2025commsyll3to8/1BMATDIP310.pdf)', section: 'Module 2', page: "1"}
+    hours: 9
+    covers:
+      - {skill: PD.DERIV.FIRST, depth: core, order: 1}
+      - {skill: PD.DERIV.HIGHER, depth: intro, order: 2}   # not named; partial derivatives are introduced from scratch here
+      - {skill: PD.DERIV.TOTAL, depth: core, order: 3}
+      - {skill: PD.DERIV.CHAIN, depth: core, order: 4}
+      - {skill: PD.APPLY.JACOBIAN, depth: core, order: 5}
+      - {skill: SER.EXPAND.TAYLOR, depth: core, order: 6}   # one variable, statement only, with problems
+      - {skill: SER.EXPAND.MACLAURIN, depth: core, order: 7}
+
+  - id: 1BMATDIP310.M3
+    course_code: 1BMATDIP310
+    semester: 3
+    unit: "3"
+    title: Reduction formulae and multiple integrals
+    section_ref: {doc: 'VTU 1BMATDIP310 syllabus, 2025 scheme (vtu.ac.in/pdf/2025commsyll3to8/1BMATDIP310.pdf)', section: 'Module 3', page: "1"}
+    hours: 9
+    covers:
+      - {skill: INT.SPECIAL.REDUCTION, depth: core, order: 1}   # sinⁿx, cosⁿx and sinᵐx cosⁿx, stated
+      - {skill: MI.ITERATED.DOUBLE, depth: core, order: 2}   # simple examples
+      - {skill: MI.ITERATED.TRIPLE, depth: core, order: 3}   # simple examples
+      - {skill: MI.APPLY.AREA, depth: core, order: 4}
+
+  - id: 1BMATDIP310.M4
+    course_code: 1BMATDIP310
+    semester: 3
+    unit: "4"
+    title: Vector differentiation
+    section_ref: {doc: 'VTU 1BMATDIP310 syllabus, 2025 scheme (vtu.ac.in/pdf/2025commsyll3to8/1BMATDIP310.pdf)', section: 'Module 4', page: "1"}
+    hours: 8
+    covers:
+      - {skill: VCAL.CURVE.DERIVATIVE, depth: core, order: 1}
+      - {skill: VCAL.CURVE.MOTION, depth: core, order: 2}   # velocity and acceleration on a space curve
+      - {skill: VCAL.GRAD.FIELDS, depth: core, order: 3}
+      - {skill: VCAL.GRAD.GRADIENT, depth: core, order: 4}
+      - {skill: VCAL.DIVCURL.DIVERGENCE, depth: core, order: 5}   # solenoidal fields
+      - {skill: VCAL.DIVCURL.CURL, depth: core, order: 6}   # irrotational fields
+
+  - id: 1BMATDIP310.M5
+    course_code: 1BMATDIP310
+    semester: 3
+    unit: "5"
+    title: Linear algebra
+    section_ref: {doc: 'VTU 1BMATDIP310 syllabus, 2025 scheme (vtu.ac.in/pdf/2025commsyll3to8/1BMATDIP310.pdf)', section: 'Module 5', page: "1-2"}
+    hours: 8
+    covers:
+      - {skill: LA.ROW.OPERATIONS, depth: core, order: 1}
+      - {skill: LA.ROW.ECHELON-RANK, depth: core, order: 2}
+      - {skill: LA.SYS.CONSISTENCY, depth: core, order: 3}
+      - {skill: LA.SOLVE.GAUSS, depth: core, order: 4}
+      - {skill: LA.SOLVE.GAUSS-SEIDEL, depth: core, order: 5}
+      - {skill: LA.EIGEN.CHARACTERISTIC, depth: core, order: 6}   # 2 × 2
+      - {skill: LA.EIGEN.VALUES-VECTORS, depth: core, order: 7}   # 2 × 2
+
+  # ── 1BMATDIP410 Additional Mathematics-II (lateral entrants, semester 4; non-credit, CIE and online MCQ exam) ───
+  - id: 1BMATDIP410.M1
+    course_code: 1BMATDIP410
+    semester: 4
+    unit: "1"
+    title: Higher-order linear differential equations
+    section_ref: {doc: 'VTU 1BMATDIP410 syllabus, 2025 scheme (vtu.ac.in/pdf/2025commsyll3to8/1BMATDIP410.pdf)', section: 'Module 1', page: "1"}
+    hours: 9
+    covers:
+      - {skill: ODE.CONST.CF-REAL, depth: core, order: 1}
+      - {skill: ODE.CONST.CF-COMPLEX, depth: core, order: 2}
+      - {skill: ODE.CONST.PI-EXPONENTIAL, depth: core, order: 3}   # inverse operators for e^(ax), sin(bx + c), cos(bx + c) and polynomials
+      - {skill: ODE.CONST.PI-TRIG, depth: core, order: 4}
+      - {skill: ODE.CONST.PI-POLYNOMIAL, depth: core, order: 5}
+      - {skill: ODE.CONST.INITIAL-VALUES, depth: core, order: 6}
+
+  - id: 1BMATDIP410.M2
+    course_code: 1BMATDIP410
+    semester: 4
+    unit: "2"
+    title: Non-linear differential equations
+    section_ref: {doc: 'VTU 1BMATDIP410 syllabus, 2025 scheme (vtu.ac.in/pdf/2025commsyll3to8/1BMATDIP410.pdf)', section: 'Module 2', page: "1"}
+    hours: 8
+    covers:
+      - {skill: ODE.BASIC.ORDER-DEGREE, depth: intro, order: 1}   # general and singular solutions are introduced
+      - {skill: ODE.NONLINEAR.SOLVABLE-P, depth: core, order: 2}
+      - {skill: ODE.NONLINEAR.CLAIRAUT, depth: core, order: 3}   # and equations reducible to it
+
+  - id: 1BMATDIP410.M3
+    course_code: 1BMATDIP410
+    semester: 4
+    unit: "3"
+    title: Interpolation and numerical integration
+    section_ref: {doc: 'VTU 1BMATDIP410 syllabus, 2025 scheme (vtu.ac.in/pdf/2025commsyll3to8/1BMATDIP410.pdf)', section: 'Module 3', page: "1"}
+    hours: 9
+    covers:
+      # All formulae without proof.
+      - {skill: NM.DIFF.TABLES, depth: core, order: 1}
+      - {skill: NM.DIFF.NEWTON-FORWARD, depth: core, order: 2}
+      - {skill: NM.DIFF.NEWTON-BACKWARD, depth: core, order: 3}
+      - {skill: NM.INTERP.DIVIDED, depth: core, order: 4}
+      - {skill: NM.INTERP.LAGRANGE, depth: core, order: 5}
+      - {skill: NM.QUAD.TRAPEZOIDAL, depth: core, order: 6}
+      - {skill: NM.QUAD.SIMPSON-THIRD, depth: core, order: 7}
+      - {skill: NM.QUAD.SIMPSON-EIGHTH, depth: core, order: 8}
+
+  - id: 1BMATDIP410.M4
+    course_code: 1BMATDIP410
+    semester: 4
+    unit: "4"
+    title: Roots of equations and numerical solution of ODEs
+    section_ref: {doc: 'VTU 1BMATDIP410 syllabus, 2025 scheme (vtu.ac.in/pdf/2025commsyll3to8/1BMATDIP410.pdf)', section: 'Module 4', page: "1"}
+    hours: 8
+    covers:
+      - {skill: NM.ROOT.REGULA-FALSI, depth: core, order: 1}   # formulae only
+      - {skill: NM.ROOT.NEWTON-RAPHSON, depth: core, order: 2}   # formulae only
+      - {skill: NM.ODE.TAYLOR, depth: core, order: 3}
+      - {skill: NM.ODE.EULER, depth: intro, order: 4}   # the predictor inside modified Euler; not named
+      - {skill: NM.ODE.MODIFIED-EULER, depth: core, order: 5}
+      - {skill: NM.ODE.RUNGE-KUTTA, depth: core, order: 6}   # no derivations
+
+  - id: 1BMATDIP410.M5
+    course_code: 1BMATDIP410
+    semester: 4
+    unit: "5"
+    title: Probability
+    section_ref: {doc: 'VTU 1BMATDIP410 syllabus, 2025 scheme (vtu.ac.in/pdf/2025commsyll3to8/1BMATDIP410.pdf)', section: 'Module 5', page: "2"}
+    hours: 8
+    covers:
+      - {skill: PROB.BASIC.SAMPLE-SPACE, depth: core, order: 1}
+      - {skill: PROB.BASIC.EVENTS, depth: core, order: 2}
+      - {skill: PROB.BASIC.CLASSICAL, depth: intro, order: 3}   # equally likely outcomes, used in the examples
+      - {skill: PROB.BASIC.ADDITION, depth: core, order: 4}   # axioms and the addition theorem
+      - {skill: PROB.COND.CONDITIONAL, depth: core, order: 5}
+      - {skill: PROB.COND.MULTIPLICATION, depth: core, order: 6}
+      - {skill: PROB.COND.TOTAL, depth: core, order: 7}   # the denominator of every Bayes' theorem example
+      - {skill: PROB.COND.BAYES, depth: core, order: 8}

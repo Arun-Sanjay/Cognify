@@ -1,0 +1,194 @@
+# Pass b of the prerequisite edges into the trigonometry file's skills (plan §4.4 step 4).
+# Written blind to pass a, from the skill descriptions and mastery checks alone, with
+# syllabus order (graph/sources) as the only outside evidence. Direct prerequisites only.
+file: trigonometry
+pass: b
+edges:
+  # ── TRIG.RATIO: ratios of acute angles (class 10) ──
+  - {skill: TRIG.RATIO.DEFINE, requires: GEOM.SHAPE.SIMILAR, strength: essential, weight: 0.5, rationale: 'A ratio belongs to the angle only because every right triangle with that angle is similar to every other; the enlargement question in the mastery check is a similarity argument.'}
+
+  - {skill: TRIG.RATIO.STANDARD-ANGLES, requires: TRIG.RATIO.DEFINE, strength: essential, weight: 0.9, rationale: 'The exact values are the six ratios read off two particular right triangles.'}
+  - {skill: TRIG.RATIO.STANDARD-ANGLES, requires: NUM.REAL.SURDS, strength: essential, weight: 0.6, rationale: 'Values such as 1/√2 and √3/2 have to be combined, simplified and rationalised to give exact answers.'}
+  - {skill: TRIG.RATIO.STANDARD-ANGLES, requires: GEOM.SHAPE.PYTHAGORAS, strength: helpful, weight: 0.4, rationale: 'Rebuilding the table means finding the altitude of the half equilateral triangle and the hypotenuse of the isosceles right triangle by Pythagoras.'}
+
+  - {skill: TRIG.RATIO.FROM-ONE, requires: TRIG.RATIO.DEFINE, strength: essential, weight: 0.9, rationale: 'The given ratio is turned into two labelled sides and the other five ratios are read from the same triangle.'}
+  - {skill: TRIG.RATIO.FROM-ONE, requires: GEOM.SHAPE.PYTHAGORAS, strength: essential, weight: 0.8, rationale: 'The missing third side always comes from Pythagoras.'}
+  - {skill: TRIG.RATIO.FROM-ONE, requires: NUM.REAL.SURDS, strength: helpful, weight: 0.4, rationale: 'When the third side is irrational the other ratios carry surds that need simplifying.'}
+
+  - {skill: TRIG.RATIO.HEIGHTS, requires: TRIG.RATIO.STANDARD-ANGLES, strength: essential, weight: 0.8, rationale: 'Almost every problem uses tan, sin or cos of 30°, 45° or 60° exactly.'}
+  - {skill: TRIG.RATIO.HEIGHTS, requires: EALG.LINEQ.SOLVE, strength: essential, weight: 0.4, rationale: 'Two-observation problems end in a linear equation in the unknown distance, with surd coefficients.'}
+  - {skill: TRIG.RATIO.HEIGHTS, requires: GEOM.ANGLE.PAIRS, strength: helpful, weight: 0.5, rationale: 'Placing an angle of depression correctly uses alternate angles between parallel horizontal lines, where many students go wrong.'}
+
+  # ── TRIG.CIRCLE: functions of any angle (class 11) ──
+  - {skill: TRIG.CIRCLE.RADIAN, requires: MENS.AREA.SECTOR, strength: essential, weight: 0.6, rationale: 'Arc length and sector area as a fraction of the whole circle become s = rθ and ½r²θ once the angle is in radians.'}
+  - {skill: TRIG.CIRCLE.RADIAN, requires: NUM.RATIO.PROPORTION, strength: essential, weight: 0.4, rationale: 'Converting with π rad = 180° is a direct proportion between the two units.'}
+
+  - {skill: TRIG.CIRCLE.UNIT, requires: TRIG.RATIO.DEFINE, strength: essential, weight: 0.7, rationale: 'In the first quadrant the coordinates of the point are the right-triangle cosine and sine with hypotenuse 1; the unit-circle definition extends that.'}
+  - {skill: TRIG.CIRCLE.UNIT, requires: CG.PLANE.PLOT, strength: essential, weight: 0.6, rationale: 'cos θ and sin θ are read as signed coordinates of a point in any quadrant.'}
+  - {skill: TRIG.CIRCLE.UNIT, requires: TRIG.CIRCLE.RADIAN, strength: essential, weight: 0.5, rationale: 'Angles of any size, negative and beyond one turn, and the period 2π are stated in radians.'}
+
+  - {skill: TRIG.CIRCLE.SIGNS, requires: TRIG.CIRCLE.UNIT, strength: essential, weight: 0.8, rationale: 'The sign of each ratio is the sign of the coordinates (or their quotient) of the point on the unit circle.'}
+
+  - {skill: TRIG.CIRCLE.ALLIED, requires: TRIG.CIRCLE.SIGNS, strength: essential, weight: 0.8, rationale: 'The sign in each reduction is the sign of the original ratio in the quadrant where the allied angle lies.'}
+  - {skill: TRIG.CIRCLE.ALLIED, requires: TRIG.RATIO.STANDARD-ANGLES, strength: essential, weight: 0.6, rationale: 'After reducing, the exact value comes from the ratio of a standard acute angle.'}
+
+  - {skill: TRIG.CIRCLE.GRAPHS, requires: TRIG.CIRCLE.UNIT, strength: essential, weight: 0.8, rationale: 'The graphs trace how the coordinates of the point vary as it goes round, which gives the range, period, zeros and asymptotes.'}
+  - {skill: TRIG.CIRCLE.GRAPHS, requires: TRIG.RATIO.STANDARD-ANGLES, strength: helpful, weight: 0.4, rationale: 'Plotting values at π/6, π/4 and π/3 gives the curve its right shape.'}
+  - {skill: TRIG.CIRCLE.GRAPHS, requires: FUN.REL.FUNCTION, strength: helpful, weight: 0.3, rationale: 'Reading off domain and range assumes the vocabulary of a function.'}
+
+  # ── TRIG.ID: identities ──
+  - {skill: TRIG.ID.PYTHAGOREAN, requires: TRIG.RATIO.DEFINE, strength: essential, weight: 0.7, rationale: 'Working with the identities needs tan = sin/cos and the reciprocal ratios to rewrite one ratio in terms of another.'}
+  - {skill: TRIG.ID.PYTHAGOREAN, requires: EALG.FACTOR.SQUARE-IDENTITIES, strength: essential, weight: 0.6, rationale: 'Simplifications and proofs keep using (a ± b)² and a² − b² = (a − b)(a + b) with ratios in place of a and b.'}
+  - {skill: TRIG.ID.PYTHAGOREAN, requires: EALG.EXPR.RATIONAL, strength: essential, weight: 0.5, rationale: 'Expressions such as 1/(1 − sin θ) + 1/(1 + sin θ) must be combined over a common denominator.'}
+  - {skill: TRIG.ID.PYTHAGOREAN, requires: GEOM.SHAPE.PYTHAGORAS, strength: helpful, weight: 0.4, rationale: 'sin² θ + cos² θ = 1 is Pythagoras on a triangle with hypotenuse 1, which is how the identity is first justified.'}
+
+  - {skill: TRIG.ID.COMPOUND, requires: TRIG.RATIO.STANDARD-ANGLES, strength: essential, weight: 0.7, rationale: 'sin 15°, cos 75° and tan 105° are built from the exact ratios of 30°, 45° and 60°.'}
+  - {skill: TRIG.ID.COMPOUND, requires: TRIG.ID.PYTHAGOREAN, strength: essential, weight: 0.6, rationale: 'Combining two given ratios needs the missing cosines, found from sin² + cos² = 1.'}
+  - {skill: TRIG.ID.COMPOUND, requires: TRIG.CIRCLE.SIGNS, strength: essential, weight: 0.5, rationale: 'With A and B in stated quadrants the sign of each missing ratio must be chosen by quadrant.'}
+
+  - {skill: TRIG.ID.DOUBLE, requires: TRIG.ID.COMPOUND, strength: essential, weight: 0.9, rationale: 'Every double-angle formula is a compound-angle formula with B = A.'}
+
+  - {skill: TRIG.ID.TRIPLE, requires: TRIG.ID.DOUBLE, strength: essential, weight: 0.8, rationale: 'The triple-angle formulas come from writing 3A = 2A + A and using the double-angle forms.'}
+
+  - {skill: TRIG.ID.SUM-PRODUCT, requires: TRIG.ID.COMPOUND, strength: essential, weight: 0.9, rationale: 'The conversions are the sum and difference of the expansions of sin(A ± B) and cos(A ± B).'}
+
+  - {skill: TRIG.ID.HYPERBOLIC, requires: DIF.IDEA.EXP-LOG, strength: essential, weight: 0.6, rationale: 'sinh and cosh are built from eˣ and e⁻ˣ, and their derivatives come straight from the derivative of the exponential.'}
+  - {skill: TRIG.ID.HYPERBOLIC, requires: EALG.FACTOR.SQUARE-IDENTITIES, strength: essential, weight: 0.5, rationale: 'Proving cosh² x − sinh² x = 1 means squaring (eˣ ± e⁻ˣ)/2 correctly.'}
+  - {skill: TRIG.ID.HYPERBOLIC, requires: DIF.RULE.CHAIN, strength: helpful, weight: 0.4, rationale: 'Differentiating e⁻ˣ and cosh 2x uses the chain rule.'}
+  - {skill: TRIG.ID.HYPERBOLIC, requires: DIF.RULE.PRODUCT, strength: helpful, weight: 0.3, rationale: 'The mastery check differentiates a product such as x cosh 2x.'}
+
+  # ── TRIG.INV: equations and inverse functions ──
+  - {skill: TRIG.INV.EQUATIONS, requires: TRIG.CIRCLE.ALLIED, strength: essential, weight: 0.7, rationale: 'All solutions in [0, 2π) come from the reference angle placed in each quadrant where the ratio has the right sign.'}
+  - {skill: TRIG.INV.EQUATIONS, requires: ALG.QUAD.FACTOR, strength: essential, weight: 0.6, rationale: 'An equation quadratic in sin x is solved by factorising before each factor is solved.'}
+  - {skill: TRIG.INV.EQUATIONS, requires: TRIG.CIRCLE.GRAPHS, strength: helpful, weight: 0.5, rationale: 'The graph shows how often a value repeats, which is what the general-solution families express.'}
+  - {skill: TRIG.INV.EQUATIONS, requires: TRIG.ID.DOUBLE, strength: helpful, weight: 0.4, rationale: 'Equations such as cos 2x = cos x are often first rewritten with a double-angle identity.'}
+
+  - {skill: TRIG.INV.PRINCIPAL, requires: TRIG.CIRCLE.ALLIED, strength: essential, weight: 0.7, rationale: 'Principal values of negative arguments and compositions like sin⁻¹(sin 2π/3) use the −θ and π − θ reductions.'}
+  - {skill: TRIG.INV.PRINCIPAL, requires: FUN.OPS.INVERSE, strength: essential, weight: 0.5, rationale: 'An inverse needs a one-one function, so sin, cos and tan are restricted to a branch before they are inverted.'}
+
+  - {skill: TRIG.INV.GRAPHS, requires: TRIG.INV.PRINCIPAL, strength: essential, weight: 0.8, rationale: 'The graphs are the principal branches with domain and range swapped.'}
+  - {skill: TRIG.INV.GRAPHS, requires: TRIG.CIRCLE.GRAPHS, strength: essential, weight: 0.7, rationale: 'Each inverse graph is the reflection in y = x of the chosen piece of the sin, cos or tan graph.'}
+  - {skill: TRIG.INV.GRAPHS, requires: ALG.INEQ.LINEAR, strength: essential, weight: 0.4, rationale: 'The domain of sin⁻¹(2x − 1) is found by solving the double inequality −1 ≤ 2x − 1 ≤ 1.'}
+
+  # ── CPX: complex numbers ──
+  - {skill: CPX.ALGEBRA.DEFINE, requires: NUM.POW.ROOTS, strength: essential, weight: 0.4, rationale: 'Writing √−25 as 5i takes the square root of the positive part.'}
+  - {skill: CPX.ALGEBRA.DEFINE, requires: ALG.LINSYS.SOLVE-PAIR, strength: essential, weight: 0.5, rationale: 'Equating real and imaginary parts gives a pair of linear equations in x and y.'}
+
+  - {skill: CPX.ALGEBRA.ARITHMETIC, requires: CPX.ALGEBRA.DEFINE, strength: essential, weight: 0.8, rationale: 'Results are written as real part plus imaginary part, with i² = −1.'}
+  - {skill: CPX.ALGEBRA.ARITHMETIC, requires: EALG.EXPR.EXPAND, strength: essential, weight: 0.7, rationale: 'Multiplying complex numbers is expanding two binomials term by term.'}
+  - {skill: CPX.ALGEBRA.ARITHMETIC, requires: NUM.POW.LAWS, strength: essential, weight: 0.4, rationale: 'Reducing a power such as i³⁷ writes it as (i⁴)⁹ · i.'}
+
+  - {skill: CPX.ALGEBRA.DIVIDE, requires: CPX.ALGEBRA.ARITHMETIC, strength: essential, weight: 0.9, rationale: 'Dividing is multiplying top and bottom by the conjugate and simplifying the product.'}
+  - {skill: CPX.ALGEBRA.DIVIDE, requires: NUM.REAL.SURDS, strength: helpful, weight: 0.4, rationale: 'Multiplying by the conjugate is the same move as rationalising a surd denominator, which students already know.'}
+
+  - {skill: CPX.ALGEBRA.QUADRATIC, requires: ALG.QUAD.FORMULA, strength: essential, weight: 0.8, rationale: 'The roots come from the quadratic formula with a negative discriminant.'}
+  - {skill: CPX.ALGEBRA.QUADRATIC, requires: CPX.ALGEBRA.DEFINE, strength: essential, weight: 0.7, rationale: 'The square root of the negative discriminant is written as i times a real root.'}
+
+  - {skill: CPX.FORM.ARGAND, requires: CPX.ALGEBRA.ARITHMETIC, strength: essential, weight: 0.6, rationale: 'Addition as adding arrows and multiplying by i as a quarter turn are pictures of the arithmetic.'}
+  - {skill: CPX.FORM.ARGAND, requires: CG.PLANE.DISTANCE, strength: essential, weight: 0.5, rationale: 'z is plotted as the point (a, b), and |z₁ − z₂| is the distance between two plotted points.'}
+
+  - {skill: CPX.FORM.MODULUS-ARGUMENT, requires: CPX.FORM.ARGAND, strength: essential, weight: 0.8, rationale: 'The modulus is the length of the arrow and the quadrant of z decides the argument.'}
+  - {skill: CPX.FORM.MODULUS-ARGUMENT, requires: TRIG.CIRCLE.ALLIED, strength: essential, weight: 0.6, rationale: 'The argument is α, π − α, −(π − α) or −α by quadrant, which is allied-angle reasoning in radians.'}
+
+  - {skill: CPX.FORM.POLAR, requires: CPX.FORM.MODULUS-ARGUMENT, strength: essential, weight: 0.9, rationale: 'The polar form is written with r = |z| and θ = arg z, and expanded back with exact ratios of θ.'}
+
+  - {skill: CPX.FORM.EXPONENTIAL, requires: CPX.FORM.POLAR, strength: essential, weight: 0.9, rationale: 'Euler''s formula rewrites the bracket cos θ + i sin θ of the polar form as e^(iθ).'}
+  - {skill: CPX.FORM.EXPONENTIAL, requires: FUN.EXPLOG.EXPONENTIAL, strength: helpful, weight: 0.3, rationale: 'Knowing e as the base of the exponential function makes re^(iθ) less mysterious.'}
+
+  - {skill: CPX.FORM.MULTIPLY-POLAR, requires: CPX.FORM.POLAR, strength: essential, weight: 0.8, rationale: 'Both numbers are put in r(cos θ + i sin θ) form so that moduli multiply and arguments add; powers repeat this.'}
+  - {skill: CPX.FORM.MULTIPLY-POLAR, requires: TRIG.ID.COMPOUND, strength: helpful, weight: 0.4, rationale: 'In polar form the reason arguments add is the compound-angle expansion of the product.'}
+
+  # ── POL: polar coordinates and curvature (BE semester 1) ──
+  - {skill: POL.COORD.CONVERT, requires: TRIG.CIRCLE.ALLIED, strength: essential, weight: 0.6, rationale: 'θ must be placed in the right quadrant when x < 0 or y < 0.'}
+  - {skill: POL.COORD.CONVERT, requires: CG.PLANE.DISTANCE, strength: essential, weight: 0.4, rationale: 'r = √(x² + y²) is the distance of the point from the origin.'}
+  - {skill: POL.COORD.CONVERT, requires: TRIG.ID.DOUBLE, strength: essential, weight: 0.5, rationale: 'Converting curves such as r² = a² cos 2θ uses cos 2θ = cos² θ − sin² θ and r² = x² + y².'}
+
+  - {skill: POL.COORD.CURVES, requires: POL.COORD.CONVERT, strength: essential, weight: 0.7, rationale: 'Sketching needs the meaning of (r, θ) and the plotting of points from their polar coordinates.'}
+  - {skill: POL.COORD.CURVES, requires: TRIG.CIRCLE.GRAPHS, strength: essential, weight: 0.6, rationale: 'Where cos θ or cos nθ is largest, zero or negative decides the size, petals and gaps of the curve.'}
+  - {skill: POL.COORD.CURVES, requires: FUN.GRAPH.EVEN-ODD, strength: helpful, weight: 0.3, rationale: 'The symmetry tests (θ to −θ) are the even-function idea applied to r(θ).'}
+
+  - {skill: POL.TANGENT.ANGLE, requires: POL.COORD.CONVERT, strength: essential, weight: 0.5, rationale: 'The angle φ is measured from the radius vector of a point given in polar coordinates.'}
+  - {skill: POL.TANGENT.ANGLE, requires: DIF.RULE.CHAIN, strength: essential, weight: 0.7, rationale: 'tan φ = r dθ/dr needs dr/dθ of curves like a(1 + cos θ) or ae^(θ cot α), usually through the chain rule.'}
+
+  - {skill: POL.TANGENT.INTERSECTION, requires: POL.TANGENT.ANGLE, strength: essential, weight: 0.9, rationale: 'The angle between the curves is the difference of their two angles φ at the common point.'}
+  - {skill: POL.TANGENT.INTERSECTION, requires: TRIG.INV.EQUATIONS, strength: essential, weight: 0.5, rationale: 'The common point comes from solving a trigonometric equation such as a(1 + cos θ) = b(1 − cos θ).'}
+  - {skill: POL.TANGENT.INTERSECTION, requires: CG.LINE.ANGLE, strength: helpful, weight: 0.4, rationale: 'Taking the difference of two inclinations and the product −1 test for right angles mirror the angle between two lines.'}
+
+  - {skill: POL.TANGENT.PEDAL, requires: POL.TANGENT.ANGLE, strength: essential, weight: 0.9, rationale: 'p = r sin φ needs the angle φ (or dr/dθ) at the point first.'}
+  - {skill: POL.TANGENT.PEDAL, requires: EALG.LINEQ.REARRANGE, strength: helpful, weight: 0.4, rationale: 'Eliminating θ means isolating cos θ (or a half-angle ratio) in one relation and substituting it into the other.'}
+
+  - {skill: POL.CURVATURE.CARTESIAN, requires: DIF.RULE.SECOND, strength: essential, weight: 0.8, rationale: 'The formula needs y′ and y″ at the point.'}
+  - {skill: POL.CURVATURE.CARTESIAN, requires: DIF.FORM.IMPLICIT, strength: essential, weight: 0.6, rationale: 'For curves such as x³ + y³ = 3axy, y′ and y″ come from implicit differentiation.'}
+  - {skill: POL.CURVATURE.CARTESIAN, requires: NUM.POW.RATIONAL, strength: helpful, weight: 0.4, rationale: 'Evaluating (1 + y′²)^(3/2) exactly is a rational power that students often get wrong.'}
+
+  - {skill: POL.CURVATURE.PARAMETRIC, requires: DIF.FORM.PARAMETRIC, strength: essential, weight: 0.7, rationale: 'The first and second derivatives in the parameter are the inputs of the formula.'}
+  - {skill: POL.CURVATURE.PARAMETRIC, requires: POL.CURVATURE.CARTESIAN, strength: helpful, weight: 0.5, rationale: 'The parametric formula is the Cartesian one rewritten, and what ρ means is learnt there.'}
+  - {skill: POL.CURVATURE.PARAMETRIC, requires: TRIG.ID.DOUBLE, strength: helpful, weight: 0.4, rationale: 'For the cycloid, 1 − cos t = 2 sin²(t/2) is what makes the result simplify.'}
+
+  - {skill: POL.CURVATURE.POLAR, requires: POL.CURVATURE.CARTESIAN, strength: essential, weight: 0.5, rationale: 'The polar formula is the Cartesian radius of curvature in polar dress, with the same 3/2 power and second derivatives.'}
+  - {skill: POL.CURVATURE.POLAR, requires: POL.COORD.CONVERT, strength: essential, weight: 0.4, rationale: 'r, dr/dθ and d²r/dθ² are read from a curve given as r = f(θ), and half-angle forms simplify the cardioid result.'}
+
+  - {skill: POL.CURVATURE.PEDAL, requires: POL.TANGENT.PEDAL, strength: essential, weight: 0.8, rationale: 'ρ = r dr/dp works on the pedal equation, which must be found or read first.'}
+  - {skill: POL.CURVATURE.PEDAL, requires: POL.CURVATURE.CARTESIAN, strength: helpful, weight: 0.4, rationale: 'What a radius of curvature is, and implicit differentiation of p against r, are met first in the Cartesian case.'}
+
+  - {skill: POL.CURVATURE.CENTRE, requires: POL.CURVATURE.CARTESIAN, strength: essential, weight: 0.8, rationale: 'The centre is found from y′, y″ and ρ at the point.'}
+  - {skill: POL.CURVATURE.CENTRE, requires: CG.CONIC.CIRCLE, strength: essential, weight: 0.5, rationale: 'The circle of curvature is written in centre–radius form.'}
+
+  # ── LAP: Laplace transforms (BE semester 2) ──
+  - {skill: LAP.BASIC.DEFINITION, requires: INT.DEF.IMPROPER, strength: essential, weight: 0.9, rationale: 'The transform is an improper integral to infinity whose convergence decides the allowed s.'}
+  - {skill: LAP.BASIC.DEFINITION, requires: INT.DEF.PROPERTIES, strength: essential, weight: 0.4, rationale: 'A piecewise f splits the integral at the break points.'}
+  - {skill: LAP.BASIC.DEFINITION, requires: INT.METHOD.PARTS, strength: helpful, weight: 0.4, rationale: 'Transforming t or sin at from the definition is an integration by parts.'}
+
+  - {skill: LAP.BASIC.TABLE, requires: LAP.BASIC.DEFINITION, strength: essential, weight: 0.6, rationale: 'Each table entry and its region of convergence comes from the definition.'}
+  - {skill: LAP.BASIC.TABLE, requires: CMB.COUNT.FACTORIAL, strength: essential, weight: 0.3, rationale: 'The transform of tⁿ is n!/sⁿ⁺¹.'}
+
+  - {skill: LAP.BASIC.LINEARITY-SCALING, requires: LAP.BASIC.TABLE, strength: essential, weight: 0.9, rationale: 'Each term of the combination is transformed from the table.'}
+  - {skill: LAP.BASIC.LINEARITY-SCALING, requires: TRIG.ID.DOUBLE, strength: essential, weight: 0.5, rationale: 'sin² t and cos² t must be lowered with the double-angle formula before transforming.'}
+  - {skill: LAP.BASIC.LINEARITY-SCALING, requires: TRIG.ID.SUM-PRODUCT, strength: essential, weight: 0.5, rationale: 'Products such as sin 3t cos t must be written as sums before transforming.'}
+
+  - {skill: LAP.PROP.FIRST-SHIFT, requires: LAP.BASIC.TABLE, strength: essential, weight: 0.8, rationale: 'The shift is applied to F(s), which comes from the table.'}
+  - {skill: LAP.PROP.FIRST-SHIFT, requires: FUN.OPS.COMPOSE, strength: helpful, weight: 0.4, rationale: 'Replacing s by s − a everywhere in F(s) is substituting an expression for a variable, where brackets are often lost.'}
+
+  - {skill: LAP.PROP.MULTIPLY-T, requires: LAP.BASIC.TABLE, strength: essential, weight: 0.7, rationale: 'F(s) of the base function comes from the table before it is differentiated.'}
+  - {skill: LAP.PROP.MULTIPLY-T, requires: DIF.RULE.QUOTIENT, strength: essential, weight: 0.6, rationale: 'F(s) is usually a fraction such as 3/(s² + 9), differentiated with the quotient rule.'}
+  - {skill: LAP.PROP.MULTIPLY-T, requires: DIF.RULE.SECOND, strength: helpful, weight: 0.4, rationale: 'For t² f(t) the transform is differentiated twice.'}
+
+  - {skill: LAP.PROP.DIVIDE-T, requires: LAP.BASIC.TABLE, strength: essential, weight: 0.7, rationale: 'F(u) comes from the table before it is integrated from s to infinity.'}
+  - {skill: LAP.PROP.DIVIDE-T, requires: INT.FORMS.QUADRATIC, strength: essential, weight: 0.5, rationale: 'Integrating 1/(u² + 1) and similar terms gives the inverse tangents in the answers.'}
+  - {skill: LAP.PROP.DIVIDE-T, requires: FUN.EXPLOG.LAWS, strength: essential, weight: 0.5, rationale: 'Differences of logarithms are combined into one before the limit at infinity is taken.'}
+
+  - {skill: LAP.PROP.DERIVATIVE-INTEGRAL, requires: LAP.BASIC.LINEARITY-SCALING, strength: essential, weight: 0.6, rationale: 'An expression such as y″ + 3y′ + 2y is transformed term by term.'}
+  - {skill: LAP.PROP.DERIVATIVE-INTEGRAL, requires: LAP.PROP.FIRST-SHIFT, strength: helpful, weight: 0.4, rationale: 'Integrands like e⁻ᵘ cos u need the first shift before dividing by s.'}
+
+  - {skill: LAP.SPECIAL.UNIT-STEP, requires: LAP.BASIC.LINEARITY-SCALING, strength: essential, weight: 0.6, rationale: 'The step form of a piecewise input is a combination transformed term by term.'}
+  - {skill: LAP.SPECIAL.UNIT-STEP, requires: FUN.GRAPH.PIECEWISE, strength: essential, weight: 0.6, rationale: 'The input must be read piece by piece, with the right interval for each formula, to write it with steps.'}
+  - {skill: LAP.SPECIAL.UNIT-STEP, requires: EALG.EXPR.EXPAND, strength: helpful, weight: 0.4, rationale: 'Rewriting t² as a polynomial in (t − 1) before shifting is an expansion students often fumble.'}
+
+  - {skill: LAP.SPECIAL.IMPULSE, requires: LAP.SPECIAL.UNIT-STEP, strength: essential, weight: 0.7, rationale: 'The impulse is the limit of a narrow pulse made of two unit steps, and it is used alongside steps.'}
+  - {skill: LAP.SPECIAL.IMPULSE, requires: LIM.EVAL.EXP-LOG, strength: helpful, weight: 0.3, rationale: 'The limit of the pulse transform is the standard limit of (1 − e^(−εs))/(εs).'}
+
+  - {skill: LAP.SPECIAL.PERIODIC, requires: LAP.BASIC.DEFINITION, strength: essential, weight: 0.6, rationale: 'The integral over one period is computed directly from the definition.'}
+  - {skill: LAP.SPECIAL.PERIODIC, requires: INT.METHOD.PARTS-REPEATED, strength: essential, weight: 0.6, rationale: 'Rectified sine waves need ∫ e^(−st) sin t dt, where the integral comes back after two integrations by parts.'}
+  - {skill: LAP.SPECIAL.PERIODIC, requires: SEQ.PROG.GP-INFINITE, strength: helpful, weight: 0.4, rationale: 'The factor 1/(1 − e^(−sT)) is the sum of an infinite geometric series over the periods.'}
+  - {skill: LAP.SPECIAL.PERIODIC, requires: TRIG.ID.HYPERBOLIC, strength: helpful, weight: 0.4, rationale: 'Square-wave answers simplify to tanh or coth forms.'}
+
+  - {skill: LAP.INVERSE.TABLE, requires: LAP.PROP.FIRST-SHIFT, strength: essential, weight: 0.8, rationale: 'Most inverses read a shifted standard form backwards.'}
+  - {skill: LAP.INVERSE.TABLE, requires: ALG.QUAD.COMPLETE-SQUARE, strength: essential, weight: 0.6, rationale: 'A quadratic denominator is completed into (s − a)² ± b² to match a table entry.'}
+  - {skill: LAP.INVERSE.TABLE, requires: LAP.SPECIAL.UNIT-STEP, strength: essential, weight: 0.5, rationale: 'Terms with e^(−as) are inverted with the second shifting theorem and a unit step.'}
+
+  - {skill: LAP.INVERSE.PARTIAL-FRACTIONS, requires: LAP.INVERSE.TABLE, strength: essential, weight: 0.7, rationale: 'Each partial fraction is inverted from the table.'}
+  - {skill: LAP.INVERSE.PARTIAL-FRACTIONS, requires: ALG.PFRAC.REPEATED, strength: essential, weight: 0.5, rationale: 'Repeated linear factors in F(s), alongside distinct ones, need their split.'}
+  - {skill: LAP.INVERSE.PARTIAL-FRACTIONS, requires: ALG.PFRAC.QUADRATIC, strength: essential, weight: 0.5, rationale: 'Irreducible quadratics such as s² + 4 need a linear numerator in the split.'}
+
+  - {skill: LAP.INVERSE.CONVOLUTION, requires: LAP.INVERSE.TABLE, strength: essential, weight: 0.7, rationale: 'Each factor of the product is inverted from the table first.'}
+  - {skill: LAP.INVERSE.CONVOLUTION, requires: INT.DEF.EVALUATE, strength: essential, weight: 0.6, rationale: 'The convolution is a definite integral in u from 0 to t, with t held constant.'}
+
+  - {skill: LAP.INVERSE.LOG-ARCTAN, requires: LAP.INVERSE.TABLE, strength: essential, weight: 0.7, rationale: 'After differentiating, the rational F′(s) is inverted from the table.'}
+  - {skill: LAP.INVERSE.LOG-ARCTAN, requires: LAP.PROP.MULTIPLY-T, strength: essential, weight: 0.6, rationale: 'The method is L{t f(t)} = −F′(s) used backwards.'}
+  - {skill: LAP.INVERSE.LOG-ARCTAN, requires: DIF.FORM.INVERSE-TRIG, strength: essential, weight: 0.5, rationale: 'tan⁻¹(a/s) is differentiated with the inverse-tangent derivative and the chain rule.'}
+  - {skill: LAP.INVERSE.LOG-ARCTAN, requires: DIF.IDEA.EXP-LOG, strength: essential, weight: 0.5, rationale: 'ln((s + a)/(s + b)) is differentiated term by term as logarithms.'}
+
+  - {skill: LAP.INVERSE.SOLVE-ODE, requires: LAP.PROP.DERIVATIVE-INTEGRAL, strength: essential, weight: 0.8, rationale: 'The equation is transformed with the rules for y′ and y″ and the initial values.'}
+  - {skill: LAP.INVERSE.SOLVE-ODE, requires: LAP.INVERSE.PARTIAL-FRACTIONS, strength: essential, weight: 0.8, rationale: 'Y(s) is almost always inverted by partial fractions.'}
+  - {skill: LAP.INVERSE.SOLVE-ODE, requires: EALG.LINEQ.REARRANGE, strength: essential, weight: 0.4, rationale: 'Solving for Y(s) means collecting the Y terms, factoring and dividing.'}
+  - {skill: LAP.INVERSE.SOLVE-ODE, requires: ODE.BASIC.ORDER-DEGREE, strength: helpful, weight: 0.3, rationale: 'Knowing that initial values pick one particular solution out of the general one makes the method and the final check meaningful.'}

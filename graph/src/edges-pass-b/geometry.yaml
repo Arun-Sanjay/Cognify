@@ -1,0 +1,227 @@
+# Pass b of the prerequisite edges into the geometry file's skills (plan §4.4 step 4).
+# Written blind to pass a, from the skill descriptions and mastery checks alone, with
+# syllabus order (graph/sources) as the only outside evidence. Direct prerequisites only.
+file: geometry
+pass: b
+edges:
+  # ── CG.PLANE: the Cartesian plane (classes 9–10) ──
+  - {skill: CG.PLANE.PLOT, requires: NUM.REAL.RATIONAL, strength: essential, weight: 0.6, rationale: 'Each axis is a number line carrying negative and fractional values, placed and compared as on one line.'}
+
+  - {skill: CG.PLANE.DISTANCE, requires: GEOM.SHAPE.PYTHAGORAS, strength: essential, weight: 0.8, rationale: 'The distance formula is Pythagoras on the horizontal and vertical differences, and the converse classifies right triangles.'}
+  - {skill: CG.PLANE.DISTANCE, requires: CG.PLANE.PLOT, strength: essential, weight: 0.6, rationale: 'The differences x₂ − x₁ and y₂ − y₁ are read from the coordinates, signs included.'}
+  - {skill: CG.PLANE.DISTANCE, requires: NUM.REAL.SURDS, strength: helpful, weight: 0.4, rationale: 'Distances like √50 are simplified to 5√2 before lengths are compared.'}
+  - {skill: CG.PLANE.DISTANCE, requires: EALG.FACTOR.TRINOMIAL, strength: helpful, weight: 0.3, rationale: 'An unknown coordinate from a given distance leads to a quadratic with two values, usually factorised.'}
+
+  - {skill: CG.PLANE.SECTION, requires: CG.PLANE.PLOT, strength: essential, weight: 0.6, rationale: 'The formulas work on the coordinates of the two end points.'}
+  - {skill: CG.PLANE.SECTION, requires: NUM.RATIO.PROPORTION, strength: essential, weight: 0.6, rationale: 'Dividing in m:n shares each coordinate difference in that ratio.'}
+  - {skill: CG.PLANE.SECTION, requires: EALG.LINEQ.SOLVE, strength: essential, weight: 0.4, rationale: 'The ratio in which an axis cuts a segment comes from setting one coordinate to zero and solving for k.'}
+
+  - {skill: CG.PLANE.TRIANGLE-AREA, requires: CG.PLANE.PLOT, strength: essential, weight: 0.6, rationale: 'The formula is built from the vertex coordinates in a fixed cyclic order.'}
+  - {skill: CG.PLANE.TRIANGLE-AREA, requires: EALG.EXPR.SUBSTITUTE, strength: essential, weight: 0.6, rationale: 'Six signed coordinates go into a long formula; sign slips in the substitution are the usual error.'}
+  - {skill: CG.PLANE.TRIANGLE-AREA, requires: EALG.LINEQ.SOLVE, strength: essential, weight: 0.4, rationale: 'Setting the area to zero for collinear points gives a linear equation in k.'}
+
+  # ── CG.LINE: straight lines (class 11; diploma) ──
+  - {skill: CG.LINE.SLOPE, requires: TRIG.CIRCLE.ALLIED, strength: essential, weight: 0.5, rationale: 'Slope is tan of an inclination anywhere in [0°, 180°), so 135° or a negative slope needs an allied angle; the two-point form reads the coordinates of the unit-circle work.'}
+  - {skill: CG.LINE.SLOPE, requires: ALG.LINSYS.GRAPH, strength: helpful, weight: 0.4, rationale: 'Students first meet slope as the m in y = mx + c when graphing a linear equation.'}
+
+  - {skill: CG.LINE.INTERCEPTS, requires: ALG.LINSYS.GRAPH, strength: essential, weight: 0.5, rationale: 'A linear equation is a line that meets the axes where one variable is zero, the quickest two points to plot.'}
+  - {skill: CG.LINE.INTERCEPTS, requires: EALG.LINEQ.REARRANGE, strength: essential, weight: 0.5, rationale: 'Finding each intercept and reaching x/a + y/b = 1 means solving and dividing through.'}
+
+  - {skill: CG.LINE.EQUATION, requires: CG.LINE.SLOPE, strength: essential, weight: 0.9, rationale: 'Every form starts from the slope, given or found from two points.'}
+  - {skill: CG.LINE.EQUATION, requires: EALG.LINEQ.REARRANGE, strength: essential, weight: 0.5, rationale: 'Tidying y − y₁ = m(x − x₁) into y = mx + c is making y the subject.'}
+
+  - {skill: CG.LINE.GENERAL-FORM, requires: CG.LINE.EQUATION, strength: essential, weight: 0.7, rationale: 'Moving between ax + by + c = 0 and y = mx + c is rearranging an equation of a line.'}
+  - {skill: CG.LINE.GENERAL-FORM, requires: CG.LINE.INTERCEPTS, strength: essential, weight: 0.6, rationale: 'The intercepts −c/a and −c/b and the intercept form are read from the general form.'}
+  - {skill: CG.LINE.GENERAL-FORM, requires: NUM.FACT.HCF-LCM, strength: helpful, weight: 0.3, rationale: 'Clearing fractional coefficients to integers multiplies through by the LCM of the denominators.'}
+
+  - {skill: CG.LINE.PARALLEL-PERPENDICULAR, requires: CG.LINE.GENERAL-FORM, strength: essential, weight: 0.8, rationale: 'The slopes are read from lines given in general form, and the new line is written through a point.'}
+
+  - {skill: CG.LINE.ANGLE, requires: CG.LINE.GENERAL-FORM, strength: essential, weight: 0.6, rationale: 'The lines are usually given in general form, so both slopes are read as −a/b before the formula is used.'}
+  - {skill: CG.LINE.ANGLE, requires: NUM.INT.ABSOLUTE, strength: essential, weight: 0.4, rationale: 'The modulus gives the acute angle, and |X| = 1 splits into two equations for the two slopes at 45°.'}
+  - {skill: CG.LINE.ANGLE, requires: TRIG.ID.COMPOUND, strength: helpful, weight: 0.5, rationale: 'The formula is tan(θ₁ − θ₂) for the two inclinations, which is why it has that shape.'}
+
+  - {skill: CG.LINE.POINT-DISTANCE, requires: CG.LINE.PARALLEL-PERPENDICULAR, strength: essential, weight: 0.6, rationale: 'The line goes into general form, the distance is along the perpendicular, and parallel lines share a and b.'}
+  - {skill: CG.LINE.POINT-DISTANCE, requires: NUM.INT.ABSOLUTE, strength: essential, weight: 0.4, rationale: 'The numerator is an absolute value, since a distance is never negative.'}
+
+  # ── CG.CONIC: circles and conics (classes 11–12) ──
+  - {skill: CG.CONIC.CIRCLE, requires: CG.PLANE.DISTANCE, strength: essential, weight: 0.7, rationale: 'A circle is every point at distance r from the centre; the radius through a given point is a distance.'}
+  - {skill: CG.CONIC.CIRCLE, requires: ALG.QUAD.COMPLETE-SQUARE, strength: essential, weight: 0.7, rationale: 'The centre and radius of x² + y² + 2gx + 2fy + c = 0 come from completing the square in x and in y.'}
+
+  - {skill: CG.CONIC.SECTIONS, requires: CG.LINE.POINT-DISTANCE, strength: essential, weight: 0.6, rationale: 'The eccentricity compares the distance to the focus with the perpendicular distance to the directrix.'}
+  - {skill: CG.CONIC.SECTIONS, requires: CG.CONIC.CIRCLE, strength: essential, weight: 0.4, rationale: 'Telling conics apart from their squared terms starts from the circle with equal coefficients.'}
+
+  - {skill: CG.CONIC.PARABOLA, requires: CG.CONIC.SECTIONS, strength: essential, weight: 0.7, rationale: 'The standard parabola is the focus–directrix definition with e = 1.'}
+
+  - {skill: CG.CONIC.ELLIPSE, requires: CG.CONIC.SECTIONS, strength: essential, weight: 0.7, rationale: 'Foci, eccentricity below 1 and the latus rectum all come from the focus–directrix description.'}
+
+  - {skill: CG.CONIC.HYPERBOLA, requires: CG.CONIC.SECTIONS, strength: essential, weight: 0.7, rationale: 'Foci, eccentricity above 1 and the latus rectum all come from the focus–directrix description.'}
+
+  - {skill: CG.CONIC.REGIONS, requires: CG.CONIC.PARABOLA, strength: essential, weight: 0.6, rationale: 'Most regions are bounded by a parabola and a line, so both must be sketched in the right place.'}
+  - {skill: CG.CONIC.REGIONS, requires: ALG.QUAD.FACTOR, strength: essential, weight: 0.6, rationale: 'Where a parabola meets a line is the root pair of a quadratic.'}
+  - {skill: CG.CONIC.REGIONS, requires: CG.CONIC.ELLIPSE, strength: helpful, weight: 0.4, rationale: 'Some regions are cut from an ellipse in standard form.'}
+  - {skill: CG.CONIC.REGIONS, requires: ALG.LINSYS.SOLVE-PAIR, strength: helpful, weight: 0.4, rationale: 'The intersection points are found by substituting one equation into the other.'}
+
+  # ── S3: three dimensions ──
+  - {skill: S3.SPACE.COORDINATES, requires: CG.PLANE.PLOT, strength: essential, weight: 0.8, rationale: 'Space coordinates add a third perpendicular axis to the plane.'}
+  - {skill: S3.SPACE.COORDINATES, requires: MENS.SOLID.PRISMS, strength: helpful, weight: 0.3, rationale: 'Picturing the point as the far corner of a cuboid on the axes makes octants and feet of perpendiculars easier.'}
+
+  - {skill: S3.SPACE.DISTANCE, requires: S3.SPACE.COORDINATES, strength: essential, weight: 0.6, rationale: 'The three differences are read from points in space.'}
+  - {skill: S3.SPACE.DISTANCE, requires: CG.PLANE.DISTANCE, strength: essential, weight: 0.7, rationale: 'The formula is the plane distance formula with a third squared difference.'}
+
+  - {skill: S3.SPACE.SECTION, requires: S3.SPACE.COORDINATES, strength: essential, weight: 0.5, rationale: 'The ratio by which a coordinate plane divides a segment uses which coordinate is zero on that plane.'}
+  - {skill: S3.SPACE.SECTION, requires: CG.PLANE.SECTION, strength: essential, weight: 0.8, rationale: 'The space section formula is the plane one applied to three coordinates.'}
+
+  - {skill: S3.SPACE.SURFACES, requires: S3.SPACE.DISTANCE, strength: essential, weight: 0.6, rationale: 'A sphere is every point at a fixed distance from its centre.'}
+  - {skill: S3.SPACE.SURFACES, requires: CG.CONIC.CIRCLE, strength: essential, weight: 0.6, rationale: 'The sphere''s centre and radius come from completing squares as for a circle, and cylinders and horizontal slices of paraboloids are circles.'}
+
+  - {skill: S3.LINE.DIRECTION, requires: VEC.ALGEBRA.UNIT-VECTOR, strength: essential, weight: 0.6, rationale: 'Direction cosines are the components of a unit vector along the line, found by dividing the direction ratios by their magnitude.'}
+  - {skill: S3.LINE.DIRECTION, requires: TRIG.CIRCLE.ALLIED, strength: essential, weight: 0.4, rationale: 'The angles with the axes run up to 180°, so cos 120° or an obtuse angle from a negative cosine is needed.'}
+
+  - {skill: S3.LINE.EQUATION, requires: S3.LINE.DIRECTION, strength: essential, weight: 0.7, rationale: 'Both forms are built from a point and the direction ratios of the line.'}
+  - {skill: S3.LINE.EQUATION, requires: CG.LINE.EQUATION, strength: helpful, weight: 0.3, rationale: 'The symmetric form copies the idea of a plane line through a point with a given direction.'}
+
+  - {skill: S3.LINE.ANGLE, requires: VEC.PRODUCT.DOT, strength: essential, weight: 0.8, rationale: 'The angle is the angle between the direction vectors, and perpendicular means a zero dot product.'}
+  - {skill: S3.LINE.ANGLE, requires: S3.LINE.EQUATION, strength: essential, weight: 0.6, rationale: 'The direction vectors are read from the lines in Cartesian form.'}
+
+  - {skill: S3.LINE.SHORTEST-DISTANCE, requires: VEC.PRODUCT.CROSS, strength: essential, weight: 0.8, rationale: 'The common perpendicular of skew lines is b₁ × b₂.'}
+  - {skill: S3.LINE.SHORTEST-DISTANCE, requires: S3.LINE.EQUATION, strength: essential, weight: 0.7, rationale: 'The points a₁, a₂ and directions b₁, b₂ are read from the vector equations.'}
+  - {skill: S3.LINE.SHORTEST-DISTANCE, requires: VEC.PRODUCT.PROJECTION, strength: essential, weight: 0.6, rationale: 'The shortest distance is the projection of a₂ − a₁ on the unit common normal.'}
+
+  # ── VEC: vectors (class 12; diploma C-25) ──
+  - {skill: VEC.ALGEBRA.DEFINE, requires: S3.SPACE.COORDINATES, strength: essential, weight: 0.4, rationale: 'The position vector of a point is read from its coordinates in space.'}
+  - {skill: VEC.ALGEBRA.DEFINE, requires: NUM.RATIO.PROPORTION, strength: essential, weight: 0.4, rationale: 'Collinear vectors have proportional components, so finding the unknowns is solving a proportion.'}
+
+  - {skill: VEC.ALGEBRA.COMPONENTS, requires: VEC.ALGEBRA.DEFINE, strength: essential, weight: 0.7, rationale: 'AB = OB − OA is written from position vectors.'}
+  - {skill: VEC.ALGEBRA.COMPONENTS, requires: S3.SPACE.DISTANCE, strength: essential, weight: 0.6, rationale: 'The magnitude √(x² + y² + z²) is the space distance formula.'}
+
+  - {skill: VEC.ALGEBRA.ADD-SCALE, requires: VEC.ALGEBRA.COMPONENTS, strength: essential, weight: 0.8, rationale: 'Adding and scaling are done component by component, and |a + b| needs the magnitude.'}
+  - {skill: VEC.ALGEBRA.ADD-SCALE, requires: ALG.LINSYS.SOLVE-PAIR, strength: essential, weight: 0.4, rationale: 'Finding the scalars that make a combination equal a given vector means equating components and solving the equations together.'}
+
+  - {skill: VEC.ALGEBRA.UNIT-VECTOR, requires: VEC.ALGEBRA.ADD-SCALE, strength: essential, weight: 0.7, rationale: 'â = a/|a| is a scalar multiple, and the unit vector along a + b needs the sum first.'}
+
+  - {skill: VEC.ALGEBRA.SECTION, requires: VEC.ALGEBRA.ADD-SCALE, strength: essential, weight: 0.7, rationale: '(mb + na)/(m + n) is a scaled sum of position vectors.'}
+  - {skill: VEC.ALGEBRA.SECTION, requires: CG.PLANE.SECTION, strength: helpful, weight: 0.5, rationale: 'It is the coordinate section formula written with position vectors.'}
+
+  - {skill: VEC.PRODUCT.DOT, requires: VEC.ALGEBRA.COMPONENTS, strength: essential, weight: 0.8, rationale: 'The product is computed from components and the angle needs both magnitudes.'}
+  - {skill: VEC.PRODUCT.DOT, requires: TRIG.CIRCLE.ALLIED, strength: essential, weight: 0.5, rationale: 'A negative cosine means an obtuse angle, found as 180° minus the acute one.'}
+
+  - {skill: VEC.PRODUCT.PROJECTION, requires: VEC.PRODUCT.DOT, strength: essential, weight: 0.8, rationale: 'Perpendicularity is a zero dot product and the projection is a dot product.'}
+  - {skill: VEC.PRODUCT.PROJECTION, requires: VEC.ALGEBRA.UNIT-VECTOR, strength: essential, weight: 0.6, rationale: 'The projection is taken on the unit vector b̂.'}
+
+  - {skill: VEC.PRODUCT.WORK, requires: VEC.PRODUCT.DOT, strength: essential, weight: 0.8, rationale: 'Work done is the dot product of force and displacement.'}
+  - {skill: VEC.PRODUCT.WORK, requires: VEC.ALGEBRA.ADD-SCALE, strength: essential, weight: 0.5, rationale: 'Several forces are added into a resultant, and the displacement is OB − OA.'}
+
+  - {skill: VEC.PRODUCT.CROSS, requires: MAT.DET.ORDER-3, strength: essential, weight: 0.6, rationale: 'a × b is expanded like a 3 × 3 determinant along the row î ĵ k̂, with the cofactor signs.'}
+  - {skill: VEC.PRODUCT.CROSS, requires: VEC.ALGEBRA.UNIT-VECTOR, strength: essential, weight: 0.6, rationale: 'The vectors are written in components (AB, AC for a triangle), and the perpendicular unit vector is (a × b)/|a × b|.'}
+
+  # ── MI: multiple integrals (BE semester 2) ──
+  - {skill: MI.ITERATED.DOUBLE, requires: INT.DEF.EVALUATE, strength: essential, weight: 0.8, rationale: 'Each stage is a definite integral evaluated as F(upper) − F(lower), with function limits on the inside.'}
+  - {skill: MI.ITERATED.DOUBLE, requires: PD.DERIV.FIRST, strength: helpful, weight: 0.4, rationale: 'Holding the other variable constant is the same move as in partial differentiation.'}
+
+  - {skill: MI.ITERATED.LIMITS, requires: CG.CONIC.REGIONS, strength: essential, weight: 0.8, rationale: 'The limits are read from a sketch of the region, its intersection points and which curve bounds it on each side.'}
+  - {skill: MI.ITERATED.LIMITS, requires: MI.ITERATED.DOUBLE, strength: essential, weight: 0.6, rationale: 'The limits fill in an iterated integral, which is then evaluated.'}
+
+  - {skill: MI.ITERATED.CHANGE-ORDER, requires: MI.ITERATED.LIMITS, strength: essential, weight: 0.9, rationale: 'The region is sketched from the given limits and its limits are written again in the other order.'}
+  - {skill: MI.ITERATED.CHANGE-ORDER, requires: FUN.OPS.INVERSE, strength: helpful, weight: 0.4, rationale: 'Describing the region the other way round turns each boundary y = f(x) into x as a function of y.'}
+
+  - {skill: MI.ITERATED.POLAR, requires: MI.ITERATED.DOUBLE, strength: essential, weight: 0.7, rationale: 'The converted integral is still evaluated as an iterated integral.'}
+  - {skill: MI.ITERATED.POLAR, requires: POL.COORD.CONVERT, strength: essential, weight: 0.7, rationale: 'The integrand and the boundary circles are rewritten with x = r cos θ, y = r sin θ to get the r and θ limits.'}
+
+  - {skill: MI.ITERATED.TRIPLE, requires: MI.ITERATED.DOUBLE, strength: essential, weight: 0.9, rationale: 'A triple integral is one more stage of the same iterated method, innermost first.'}
+
+  - {skill: MI.APPLY.AREA, requires: MI.ITERATED.LIMITS, strength: essential, weight: 0.8, rationale: 'The area is ∬ dx dy with limits set from a sketch of the region.'}
+  - {skill: MI.APPLY.AREA, requires: MI.ITERATED.POLAR, strength: essential, weight: 0.6, rationale: 'Areas such as the inside of a cardioid are found as ∬ r dr dθ.'}
+  - {skill: MI.APPLY.AREA, requires: POL.COORD.CURVES, strength: helpful, weight: 0.5, rationale: 'A sketch of the cardioid or rose gives the θ-range and the r-limits.'}
+  - {skill: MI.APPLY.AREA, requires: INT.AREA.BETWEEN-CURVES, strength: helpful, weight: 0.4, rationale: 'After the inner integral the work is the single-integral area between two curves.'}
+
+  - {skill: MI.APPLY.VOLUME, requires: MI.ITERATED.LIMITS, strength: essential, weight: 0.7, rationale: 'The base region, such as a triangle, sets the limits of the double integral.'}
+  - {skill: MI.APPLY.VOLUME, requires: MI.ITERATED.POLAR, strength: essential, weight: 0.6, rationale: 'Volumes over a disc, such as under a paraboloid, are done in polar coordinates.'}
+  - {skill: MI.APPLY.VOLUME, requires: S3.SPACE.SURFACES, strength: helpful, weight: 0.4, rationale: 'Seeing the surface z = f(x, y) as a plane or paraboloid over the base keeps the set-up right.'}
+
+  - {skill: MI.APPLY.SOLID-VOLUME, requires: MI.ITERATED.TRIPLE, strength: essential, weight: 0.8, rationale: 'The volume is ∭ dV evaluated in three stages.'}
+  - {skill: MI.APPLY.SOLID-VOLUME, requires: S3.SPACE.SURFACES, strength: essential, weight: 0.7, rationale: 'The z-limits are the lower and upper bounding surfaces, which must be recognised from their equations.'}
+  - {skill: MI.APPLY.SOLID-VOLUME, requires: MI.ITERATED.LIMITS, strength: essential, weight: 0.6, rationale: 'The outer limits come from the solid''s shadow on the xy-plane, a plane region.'}
+
+  - {skill: MI.APPLY.CENTROID, requires: MI.APPLY.AREA, strength: essential, weight: 0.7, rationale: 'The centroid divides ∬ x dA and ∬ y dA by the area, all over the same region and limits.'}
+  - {skill: MI.APPLY.CENTROID, requires: INT.DEF.PROPERTIES, strength: helpful, weight: 0.4, rationale: 'Symmetry kills one coordinate because an odd integrand over a symmetric interval integrates to zero.'}
+  - {skill: MI.APPLY.CENTROID, requires: MI.ITERATED.TRIPLE, strength: helpful, weight: 0.4, rationale: 'The centroid of a solid uses triple integrals.'}
+
+  # ── VCAL: vector calculus (BE semesters 1–2) ──
+  - {skill: VCAL.CURVE.DERIVATIVE, requires: DIF.RULE.PRODUCT, strength: essential, weight: 0.6, rationale: 'Derivatives of r · s and r × s follow the product rule, and components are often products too.'}
+  - {skill: VCAL.CURVE.DERIVATIVE, requires: VEC.PRODUCT.DOT, strength: essential, weight: 0.4, rationale: 'The rules include d/dt(r · s), so the dot product must be computed.'}
+  - {skill: VCAL.CURVE.DERIVATIVE, requires: DIF.RULE.CHAIN, strength: helpful, weight: 0.4, rationale: 'Components such as cos 2t or e^(−t) need the chain rule.'}
+  - {skill: VCAL.CURVE.DERIVATIVE, requires: VEC.PRODUCT.CROSS, strength: helpful, weight: 0.3, rationale: 'The derivative of a cross product keeps the order of the factors, and the unit tangent normalises r′(t).'}
+
+  - {skill: VCAL.CURVE.MOTION, requires: VCAL.CURVE.DERIVATIVE, strength: essential, weight: 0.8, rationale: 'Velocity and acceleration are the first and second derivatives of r(t).'}
+  - {skill: VCAL.CURVE.MOTION, requires: VEC.PRODUCT.PROJECTION, strength: essential, weight: 0.5, rationale: 'The component of velocity along a vector is its projection on that unit vector.'}
+  - {skill: VCAL.CURVE.MOTION, requires: DIF.APPLY.MOTION, strength: helpful, weight: 0.5, rationale: 'It is the straight-line idea v = ds/dt, a = d²s/dt², done in each component.'}
+
+  - {skill: VCAL.GRAD.FIELDS, requires: VEC.ALGEBRA.COMPONENTS, strength: essential, weight: 0.5, rationale: 'A vector field gives a vector in î, ĵ, k̂ components at each point.'}
+  - {skill: VCAL.GRAD.FIELDS, requires: S3.SPACE.SURFACES, strength: helpful, weight: 0.5, rationale: 'Level surfaces of a scalar field are planes, spheres and the like.'}
+  - {skill: VCAL.GRAD.FIELDS, requires: FUN.REL.FUNCTION, strength: helpful, weight: 0.3, rationale: 'A point function is a function of (x, y, z) evaluated like any f(x).'}
+
+  - {skill: VCAL.GRAD.GRADIENT, requires: PD.DERIV.FIRST, strength: essential, weight: 0.9, rationale: 'Each component of ∇φ is a first partial derivative.'}
+  - {skill: VCAL.GRAD.GRADIENT, requires: VCAL.GRAD.FIELDS, strength: essential, weight: 0.5, rationale: 'The gradient turns a scalar field into a vector field, evaluated at a point.'}
+
+  - {skill: VCAL.GRAD.NORMAL, requires: VCAL.GRAD.GRADIENT, strength: essential, weight: 0.9, rationale: 'The normal to φ = c is ∇φ at the point.'}
+  - {skill: VCAL.GRAD.NORMAL, requires: VEC.ALGEBRA.UNIT-VECTOR, strength: essential, weight: 0.6, rationale: 'The unit normal divides ∇φ by its magnitude.'}
+  - {skill: VCAL.GRAD.NORMAL, requires: VEC.PRODUCT.DOT, strength: essential, weight: 0.5, rationale: 'The angle between two surfaces is the angle between their normals, from a dot product.'}
+
+  - {skill: VCAL.GRAD.DIRECTIONAL, requires: VCAL.GRAD.GRADIENT, strength: essential, weight: 0.9, rationale: 'The directional derivative is built from ∇φ at the point.'}
+  - {skill: VCAL.GRAD.DIRECTIONAL, requires: VEC.PRODUCT.PROJECTION, strength: essential, weight: 0.7, rationale: '∇φ · â is the scalar projection of the gradient on the unit direction, often towards another point.'}
+
+  - {skill: VCAL.DIVCURL.DIVERGENCE, requires: PD.DERIV.FIRST, strength: essential, weight: 0.8, rationale: 'The divergence adds three first partial derivatives.'}
+  - {skill: VCAL.DIVCURL.DIVERGENCE, requires: VCAL.GRAD.FIELDS, strength: essential, weight: 0.5, rationale: 'It acts on a vector field F₁î + F₂ĵ + F₃k̂.'}
+  - {skill: VCAL.DIVCURL.DIVERGENCE, requires: VEC.PRODUCT.DOT, strength: helpful, weight: 0.4, rationale: 'The notation ∇ · F is read as a dot product of the operator with the field.'}
+
+  - {skill: VCAL.DIVCURL.CURL, requires: PD.DERIV.FIRST, strength: essential, weight: 0.8, rationale: 'Each entry of the curl is a difference of first partial derivatives.'}
+  - {skill: VCAL.DIVCURL.CURL, requires: VEC.PRODUCT.CROSS, strength: essential, weight: 0.7, rationale: 'The curl is expanded like a cross product determinant with ∂/∂x, ∂/∂y, ∂/∂z in the middle row.'}
+  - {skill: VCAL.DIVCURL.CURL, requires: VCAL.GRAD.FIELDS, strength: essential, weight: 0.4, rationale: 'It acts on a vector field given by its components.'}
+
+  - {skill: VCAL.DIVCURL.POTENTIAL, requires: VCAL.GRAD.GRADIENT, strength: essential, weight: 0.7, rationale: 'A potential is a φ whose gradient is the given field, which is also how the answer is checked.'}
+  - {skill: VCAL.DIVCURL.POTENTIAL, requires: VCAL.DIVCURL.CURL, strength: essential, weight: 0.6, rationale: 'The field is first shown irrotational, which guarantees a potential exists.'}
+  - {skill: VCAL.DIVCURL.POTENTIAL, requires: INT.INDEF.STANDARD, strength: essential, weight: 0.5, rationale: 'Each component is integrated partially with the other variables held constant.'}
+
+  - {skill: VCAL.DIVCURL.LAPLACIAN, requires: PD.DERIV.HIGHER, strength: essential, weight: 0.8, rationale: 'The Laplacian adds three second partial derivatives.'}
+  - {skill: VCAL.DIVCURL.LAPLACIAN, requires: VCAL.DIVCURL.DIVERGENCE, strength: helpful, weight: 0.4, rationale: 'It is the divergence of the gradient.'}
+  - {skill: VCAL.DIVCURL.LAPLACIAN, requires: VCAL.GRAD.GRADIENT, strength: helpful, weight: 0.4, rationale: 'It is the divergence of the gradient, and functions of r are easier done that way.'}
+
+  - {skill: VCAL.DIVCURL.MEANING, requires: VCAL.DIVCURL.DIVERGENCE, strength: essential, weight: 0.6, rationale: 'Deciding whether a flow is incompressible means computing its divergence.'}
+  - {skill: VCAL.DIVCURL.MEANING, requires: VCAL.DIVCURL.CURL, strength: essential, weight: 0.6, rationale: 'Rotation and the angular velocity are read from the curl.'}
+  - {skill: VCAL.DIVCURL.MEANING, requires: VCAL.GRAD.DIRECTIONAL, strength: helpful, weight: 0.4, rationale: 'The gradient as the direction of fastest increase is the maximum directional derivative.'}
+
+  - {skill: VCAL.INT.LINE, requires: INT.DEF.SUBSTITUTION, strength: essential, weight: 0.6, rationale: 'Along a parametrised curve, dx and dy become x′(t) dt and y′(t) dt and the limits become values of t.'}
+  - {skill: VCAL.INT.LINE, requires: DIF.FORM.PARAMETRIC, strength: essential, weight: 0.5, rationale: 'Segments, parabolas and circles are written as parametric curves and differentiated in the parameter.'}
+  - {skill: VCAL.INT.LINE, requires: VEC.PRODUCT.DOT, strength: essential, weight: 0.5, rationale: 'The integrand is the dot product F · dr.'}
+  - {skill: VCAL.INT.LINE, requires: VCAL.GRAD.FIELDS, strength: essential, weight: 0.4, rationale: 'The field is evaluated along the curve by substituting the parametrisation.'}
+  - {skill: VCAL.INT.LINE, requires: S3.LINE.EQUATION, strength: helpful, weight: 0.3, rationale: 'A straight segment is parametrised as r = a + t(b − a).'}
+
+  - {skill: VCAL.INT.SURFACE, requires: VCAL.GRAD.NORMAL, strength: essential, weight: 0.8, rationale: 'The flux needs the unit normal n̂, and dS uses |n̂ · k̂|.'}
+  - {skill: VCAL.INT.SURFACE, requires: MI.ITERATED.LIMITS, strength: essential, weight: 0.6, rationale: 'The integral becomes a double integral over the projection, with limits from that region.'}
+
+  - {skill: VCAL.INT.VOLUME, requires: MI.ITERATED.TRIPLE, strength: essential, weight: 0.9, rationale: 'A volume integral is a triple integral of the field over the solid.'}
+  - {skill: VCAL.INT.VOLUME, requires: VCAL.GRAD.FIELDS, strength: essential, weight: 0.4, rationale: 'Scalar fields are integrated directly, vector fields component by component.'}
+
+  - {skill: VCAL.INT.GREEN, requires: MI.ITERATED.LIMITS, strength: essential, weight: 0.6, rationale: 'The double-integral side is set up over the region the curve encloses.'}
+  - {skill: VCAL.INT.GREEN, requires: VCAL.INT.LINE, strength: essential, weight: 0.5, rationale: 'The theorem converts a closed line integral, taken anticlockwise, so that integral must be understood.'}
+  - {skill: VCAL.INT.GREEN, requires: MI.ITERATED.POLAR, strength: helpful, weight: 0.4, rationale: 'Round a circle the double integral is easiest in polar coordinates.'}
+
+  - {skill: VCAL.INT.STOKES, requires: VCAL.DIVCURL.CURL, strength: essential, weight: 0.7, rationale: 'The surface side integrates the curl of the field.'}
+  - {skill: VCAL.INT.STOKES, requires: VCAL.INT.SURFACE, strength: essential, weight: 0.6, rationale: 'The circulation is found as a flux through a surface the curve bounds.'}
+  - {skill: VCAL.INT.STOKES, requires: VCAL.INT.GREEN, strength: helpful, weight: 0.4, rationale: 'Green''s theorem is the flat case of Stokes'' theorem, with the same orientation idea.'}
+
+  - {skill: VCAL.INT.GAUSS, requires: VCAL.DIVCURL.DIVERGENCE, strength: essential, weight: 0.7, rationale: 'The volume side integrates the divergence.'}
+  - {skill: VCAL.INT.GAUSS, requires: VCAL.INT.VOLUME, strength: essential, weight: 0.7, rationale: 'The flux becomes a volume integral over a cube or a sphere.'}
+  - {skill: VCAL.INT.GAUSS, requires: VCAL.INT.SURFACE, strength: helpful, weight: 0.4, rationale: 'Knowing what an outward flux through a surface is makes the theorem meaningful.'}
+  - {skill: VCAL.INT.GAUSS, requires: MENS.SOLID.ROUND, strength: helpful, weight: 0.3, rationale: 'With a constant divergence the answer is that constant times the volume of the sphere.'}
+
+  - {skill: VCAL.CURVILINEAR.TRANSFORM, requires: POL.COORD.CONVERT, strength: essential, weight: 0.8, rationale: 'Cylindrical coordinates are polar coordinates plus z, and the spherical angles are found the same quadrant-aware way.'}
+  - {skill: VCAL.CURVILINEAR.TRANSFORM, requires: S3.SPACE.SURFACES, strength: essential, weight: 0.5, rationale: 'Spheres and cylinders are the equations rewritten between the systems.'}
+
+  - {skill: VCAL.CURVILINEAR.SCALE-FACTORS, requires: VCAL.CURVILINEAR.TRANSFORM, strength: essential, weight: 0.8, rationale: 'The scale factors are computed from the transformation equations.'}
+  - {skill: VCAL.CURVILINEAR.SCALE-FACTORS, requires: PD.DERIV.FIRST, strength: essential, weight: 0.7, rationale: 'Each ∂r/∂uᵢ is a vector of first partial derivatives.'}
+  - {skill: VCAL.CURVILINEAR.SCALE-FACTORS, requires: VEC.PRODUCT.PROJECTION, strength: essential, weight: 0.6, rationale: 'The magnitudes give the scale factors, dividing by them gives unit vectors, and orthogonality is a zero dot product.'}
+
+  - {skill: VCAL.CURVILINEAR.OPERATORS, requires: VCAL.CURVILINEAR.SCALE-FACTORS, strength: essential, weight: 0.8, rationale: 'Every operator formula is built from the scale factors.'}
+  - {skill: VCAL.CURVILINEAR.OPERATORS, requires: VCAL.DIVCURL.LAPLACIAN, strength: essential, weight: 0.6, rationale: 'The Cartesian gradient, divergence and Laplacian must be known before they are rewritten in other coordinates.'}
+  - {skill: VCAL.CURVILINEAR.OPERATORS, requires: VCAL.DIVCURL.CURL, strength: helpful, weight: 0.3, rationale: 'The curl formula in curvilinear coordinates follows the Cartesian one.'}

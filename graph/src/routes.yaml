@@ -1,0 +1,106 @@
+# Student routes (graph/README.md "Routes"; plan §4.2, §4.3, §6.2).
+#
+# A route's origin is what the student has been taught; its destination is what the class they join
+# already assumes. A skill the destination covers at core, which the origin never taught (or only met
+# at intro), starts at the 0.30 prior: a gap. Bounds (FRAMEWORK@9, FRAMEWORK@6-8) keep each side to
+# the classes or semesters that belong to it.
+#
+# What a destination bound means here: the classes or semesters the student's new classmates have
+# ALREADY done when the student joins. For a board switch that ends at the class before joining
+# (a class 11 joiner's destination is class 10); for lateral entry into BE semester 3 it is the first
+# year, plus the Additional Mathematics bridge course the lateral entrant takes in semesters 3-4.
+# Content that nobody in the class has been taught yet is not a gap, so it isn't in the destination.
+#
+# Not written yet (they can't be computed correctly until NCERT-2022, the old NCERT books for
+# classes 6-8, has a mapping in src/mappings/; frameworks.yaml already lists it):
+#   - board-switch-kseab9-cbse10-2027: without NCERT-2022@6-8, five skills Karnataka students did
+#     learn in classes 6-8 (mean of raw data, triangle angle sum, circle and polygon areas, prisms)
+#     come out as false gaps.
+#   - catch-up-cbse10-2026-27 (origin NCERT-2022@6-9) and catch-up-ka8-2026-27 (origin
+#     KA-STATE-2026-27@5 plus NCERT-2022@6-7): without NCERT-2022, every goal, or four extra ones,
+#     would be a false gap.
+# graph/sources/board-switch/routes-proposal.yaml has all three, ready to copy once the mapping lands.
+
+routes:
+  # ── Lateral entry (v1, plan §4.2) ──────────────────────────────────────────────────────────────
+  # Karnataka diploma holders join BE semester 3 (DCET). Their school maths: classes 8-10 on the old
+  # NCERT books, whether they were at a Karnataka SSLC school or a CBSE one. Every lateral entrant
+  # up to about 2031 did class 9 before CBSE's 2026-27 change, so:
+  #   - KSEAB-2026-27@9-10 is the old NCERT class 9 book and the NCERT class 10 book (the same units
+  #     as CBSE-2026-27's class X), so it stands for both boards;
+  #   - CBSE-MID-2026-27@8 (Ganita Prakash 8) stands in for the old NCERT class 8 book until
+  #     NCERT-2022 is mapped. Then replace it with NCERT-2022@8: in a trial with the draft mapping
+  #     this credits linear equations and common factors instead of Pythagoras and decimal
+  #     conversion (both met elsewhere in school anyway) and changes no gap.
+  # The diploma is unbounded: semesters 1-2 hold its maths courses, and DTE-C20's semester 6 holds
+  # the DCET entrance syllabus, which adds no skill of its own. DTE-C20's priors follow the original
+  # 2020-21 20SC01T (see the header of src/mappings/DTE-C20.yaml).
+  # The goals are the first-year maths the classmates did (semesters 1-2) and Additional
+  # Mathematics I/II, the bridge course (VTU 1BMATDIP310/410 in semesters 3-4; RVCE's provisional
+  # MAT149AT in semester 4).
+  - id: lateral-c20-vtu
+    name: Karnataka diploma (C-20) to VTU engineering, lateral entry into semester 3
+    track: lateral
+    origin: [CBSE-MID-2026-27@8, KSEAB-2026-27@9-10, DTE-C20]
+    destination: [VTU-2025@1-2, VTU-2025@3-4]
+
+  - id: lateral-c20-rvce
+    name: Karnataka diploma (C-20) to RVCE engineering, lateral entry into semester 3
+    track: lateral
+    origin: [CBSE-MID-2026-27@8, KSEAB-2026-27@9-10, DTE-C20]
+    destination: [RVCE-2025@1-2, RVCE-2025@4]
+
+  # C-25 is in force from 2025-26, so its students reach BE around 2028. Their DCET syllabus isn't
+  # published yet.
+  - id: lateral-c25-vtu
+    name: Karnataka diploma (C-25) to VTU engineering, lateral entry into semester 3
+    track: lateral
+    origin: [CBSE-MID-2026-27@8, KSEAB-2026-27@9-10, DTE-C25]
+    destination: [VTU-2025@1-2, VTU-2025@3-4]
+
+  - id: lateral-c25-rvce
+    name: Karnataka diploma (C-25) to RVCE engineering, lateral entry into semester 3
+    track: lateral
+    origin: [CBSE-MID-2026-27@8, KSEAB-2026-27@9-10, DTE-C25]
+    destination: [RVCE-2025@1-2, RVCE-2025@4]
+
+  # ── Board switch (v1.1): graph/sources/board-switch/deltas.md ──────────────────────────────────
+  # Switch 1. Both sides' class 10 is the same NCERT book, so no gap is expected, and there is none.
+  # Add NCERT-2022@6-8 to the origin once it is mapped (it changes no gap, only lifts class 6-8
+  # ancestors from 0.5 to 0.75).
+  - id: board-switch-kseab10-cbse11-2027
+    name: Karnataka SSLC 2027 to CBSE class 11 (2027-28)
+    track: board-switch
+    origin: [KSEAB-2026-27@9-10]
+    destination: [CBSE-2026-27@10]
+
+  # Switch 2: the grouped-data formulas, sectors, zeros and coefficients, consistency of a pair of
+  # equations, and the fundamental theorem of arithmetic.
+  - id: board-switch-icse10-cbse11-2027
+    name: ICSE 2027 (class 10) to CBSE class 11 (2027-28)
+    track: board-switch
+    origin: [CISCE-ICSE-2026-27@9-10]
+    destination: [CBSE-2026-27@10]
+
+  # Switch 4a. The student did class 8 in 2025-26 on Ganita Prakash 8. Add NCERT-2022@6-7 once it is
+  # mapped (no gap changes). Destination ICSE class 9: what the ICSE class 10 classmates have done.
+  - id: board-switch-cbse9-icse10-2027
+    name: CBSE class 9 (2026-27) to ICSE class 10 (2027-28)
+    track: board-switch
+    origin: [CBSE-MID-2026-27@8, CBSE-2026-27@9]
+    destination: [CISCE-ICSE-2026-27@9]
+
+  # The same switch for a student who took CBSE's optional Advanced Level in class 9 (logarithms
+  # stop being a gap).
+  - id: board-switch-cbse9adv-icse10-2027
+    name: CBSE class 9 with Advanced Level (2026-27) to ICSE class 10 (2027-28)
+    track: board-switch
+    origin: [CBSE-MID-2026-27@8, CBSE-2026-27@9, CBSE-ADV-2026-27@9]
+    destination: [CISCE-ICSE-2026-27@9]
+
+  # Switch 4b. ICSE middle school isn't mapped, so the origin starts at class 9.
+  - id: board-switch-icse9-cbse10-2027
+    name: ICSE class 9 (2026-27) to CBSE class 10 (2027-28)
+    track: board-switch
+    origin: [CISCE-ICSE-2026-27@9]
+    destination: [CBSE-2026-27@9]

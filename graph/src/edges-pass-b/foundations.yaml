@@ -1,0 +1,147 @@
+# Pass b of the prerequisite edges into the foundations skills (plan §4.4 step 4; graph/README.md "Passes and conf").
+# Written blind to pass a: from the skills' names, grades, descriptions and mastery checks only, plus the
+# syllabus order in graph/sources/. Direct prerequisites only; a prerequisite may be a skill in any file.
+# Skills tagged foundation-root have no prerequisites here by design.
+file: foundations
+pass: b
+edges:
+  # NUM.INT: Integers and the number line
+  - {skill: NUM.INT.ORDER-OPS, requires: NUM.INT.OPS, strength: essential, weight: 0.6, rationale: 'Every step of the evaluation is a signed calculation, so slips with negatives spoil the order work.'}
+  - {skill: NUM.INT.ABSOLUTE, requires: NUM.INT.OPS, strength: essential, weight: 0.6, rationale: 'Finding |a − b| for two negative numbers means subtracting a negative first.'}
+  # NUM.FRAC: Fractions
+  - {skill: NUM.FRAC.ADD, requires: NUM.FRAC.EQUIVALENT, strength: essential, weight: 0.9, rationale: 'Each fraction is rewritten as an equal fraction over the common denominator, and the answer is reduced.'}
+  - {skill: NUM.FRAC.ADD, requires: NUM.FACT.HCF-LCM, strength: helpful, weight: 0.5, rationale: 'The LCM of the denominators gives the smallest common denominator and keeps the numbers small.'}
+  - {skill: NUM.FRAC.MULTIPLY-DIVIDE, requires: NUM.FRAC.EQUIVALENT, strength: essential, weight: 0.7, rationale: 'Cross-cancelling before multiplying and reducing the product are the equal-fractions idea.'}
+  - {skill: NUM.FRAC.COMPOUND, requires: NUM.FRAC.ADD, strength: essential, weight: 0.8, rationale: 'The top and the bottom are usually sums of fractions that have to be combined first.'}
+  - {skill: NUM.FRAC.COMPOUND, requires: NUM.FRAC.MULTIPLY-DIVIDE, strength: essential, weight: 0.8, rationale: 'The last step divides one fraction by another, or multiplies top and bottom through by the LCM.'}
+  # NUM.DEC: Decimals and rounding
+  - {skill: NUM.DEC.CONVERT, requires: NUM.FRAC.EQUIVALENT, strength: essential, weight: 0.7, rationale: 'A decimal read as tenths or hundredths becomes a fraction to reduce, and a percentage is an equal fraction over 100.'}
+  - {skill: NUM.DEC.OPERATIONS, requires: NUM.DEC.CONVERT, strength: essential, weight: 0.5, rationale: 'Lining up the points and counting decimal places rest on reading a decimal by its place values.'}
+  - {skill: NUM.DEC.ROUND, requires: NUM.DEC.CONVERT, strength: essential, weight: 0.5, rationale: 'Rounding to a number of places needs the place value of each digit after the point.'}
+  # NUM.RATIO: Ratio, proportion and percentage
+  - {skill: NUM.RATIO.PROPORTION, requires: NUM.FRAC.MULTIPLY-DIVIDE, strength: essential, weight: 0.7, rationale: 'Sharing in a ratio and the unitary method take a fraction of a quantity and divide by a quantity; simplifying a ratio is cancelling.'}
+  - {skill: NUM.RATIO.PERCENT, requires: NUM.DEC.CONVERT, strength: essential, weight: 0.7, rationale: 'Per cent means hundredths, so every percentage moves between fraction, decimal and per cent forms.'}
+  - {skill: NUM.RATIO.PERCENT, requires: NUM.RATIO.PROPORTION, strength: essential, weight: 0.6, rationale: 'A percentage of a quantity and undoing a discount are proportion problems solved by the unitary method.'}
+  # NUM.FACT: Factors, multiples and primes
+  - {skill: NUM.FACT.HCF-LCM, requires: NUM.FACT.PRIME, strength: essential, weight: 0.9, rationale: 'The HCF and LCM are read off the two prime factorisations, the lowest and the highest powers.'}
+  - {skill: NUM.FACT.FTA, requires: NUM.FACT.HCF-LCM, strength: essential, weight: 0.8, rationale: 'The theorem is used through HCF and LCM by prime powers and the rule HCF × LCM = a × b.'}
+  - {skill: NUM.FACT.FTA, requires: NUM.POW.LAWS, strength: helpful, weight: 0.3, rationale: 'Arguments such as 6ⁿ = 2ⁿ·3ⁿ having no factor 5 use the power of a product.'}
+  # NUM.REAL: Rational and real numbers
+  - {skill: NUM.REAL.RATIONAL, requires: NUM.FRAC.ADD, strength: essential, weight: 0.6, rationale: 'Comparing fractions over a common denominator and averaging two of them are fraction sums.'}
+  - {skill: NUM.REAL.RATIONAL, requires: NUM.INT.OPS, strength: essential, weight: 0.5, rationale: 'Placing and ordering negative fractions uses the signed number line from integers.'}
+  - {skill: NUM.REAL.DECIMAL-EXPANSION, requires: NUM.DEC.CONVERT, strength: essential, weight: 0.6, rationale: 'Dividing p by q to get a decimal shows whether the expansion ends or repeats.'}
+  - {skill: NUM.REAL.DECIMAL-EXPANSION, requires: EALG.LINEQ.SOLVE, strength: essential, weight: 0.6, rationale: 'A recurring decimal is set equal to x, a shifted copy is subtracted, and the linear equation is solved for x.'}
+  - {skill: NUM.REAL.DECIMAL-EXPANSION, requires: NUM.REAL.RATIONAL, strength: helpful, weight: 0.3, rationale: 'The skill sorts rational numbers p/q, so knowing what a rational number is and where it sits helps.'}
+  - {skill: NUM.REAL.IRRATIONAL, requires: NUM.REAL.DECIMAL-EXPANSION, strength: essential, weight: 0.6, rationale: 'An irrational number is defined by a decimal that neither ends nor repeats, the opposite of the rational case.'}
+  - {skill: NUM.REAL.IRRATIONAL, requires: NUM.POW.ROOTS, strength: essential, weight: 0.5, rationale: 'Placing √n between two integers and knowing which roots are exact uses squares and square roots.'}
+  - {skill: NUM.REAL.SURDS, requires: NUM.POW.ROOTS, strength: essential, weight: 0.7, rationale: 'Simplifying √(a²b) means spotting the largest perfect-square factor and taking its root.'}
+  - {skill: NUM.REAL.SURDS, requires: EALG.FACTOR.SQUARE-IDENTITIES, strength: essential, weight: 0.7, rationale: 'Rationalising with the conjugate a − √b works because (a + √b)(a − √b) = a² − b.'}
+  # NUM.POW: Powers and roots
+  - {skill: NUM.POW.ROOTS, requires: NUM.FACT.PRIME, strength: essential, weight: 0.7, rationale: 'Exact square and cube roots are found by pairing or tripling the prime factors.'}
+  - {skill: NUM.POW.ROOTS, requires: NUM.INT.OPS, strength: helpful, weight: 0.4, rationale: 'Squares and cubes of negatives and the cube root of a negative cube need the sign rules.'}
+  - {skill: NUM.POW.LAWS, requires: NUM.INT.OPS, strength: essential, weight: 0.6, rationale: 'The laws add and subtract exponents, often negative ones, and a⁻ⁿ needs signed arithmetic.'}
+  - {skill: NUM.POW.LAWS, requires: NUM.FRAC.MULTIPLY-DIVIDE, strength: helpful, weight: 0.4, rationale: 'a⁻ⁿ = 1/aⁿ and powers of fractions turn into fraction products.'}
+  - {skill: NUM.POW.LAWS, requires: NUM.FACT.PRIME, strength: helpful, weight: 0.3, rationale: 'Simplifying something like 8² × 4³ starts by writing each base as a power of a prime.'}
+  - {skill: NUM.POW.SCIENTIFIC, requires: NUM.POW.LAWS, strength: essential, weight: 0.6, rationale: 'Multiplying and dividing in a × 10ⁿ form adds and subtracts the powers of 10, including negative ones.'}
+  - {skill: NUM.POW.SCIENTIFIC, requires: NUM.DEC.OPERATIONS, strength: essential, weight: 0.5, rationale: 'Moving the decimal point and multiplying the front numbers are decimal calculations.'}
+  - {skill: NUM.POW.RATIONAL, requires: NUM.POW.LAWS, strength: essential, weight: 0.8, rationale: 'Fractional and negative exponents follow the same laws as integer ones.'}
+  - {skill: NUM.POW.RATIONAL, requires: NUM.POW.ROOTS, strength: essential, weight: 0.7, rationale: 'a^(m/n) is evaluated by taking the nth root first, so exact roots must be known.'}
+  # EALG.EXPR: Algebraic expressions
+  - {skill: EALG.EXPR.TERMS, requires: NUM.INT.OPS, strength: essential, weight: 0.6, rationale: 'Combining like terms adds and subtracts signed coefficients.'}
+  - {skill: EALG.EXPR.SUBSTITUTE, requires: NUM.INT.ORDER-OPS, strength: essential, weight: 0.8, rationale: 'After substituting, the numerical expression is evaluated in the right order, often with negative values.'}
+  - {skill: EALG.EXPR.EXPAND, requires: EALG.EXPR.TERMS, strength: essential, weight: 0.8, rationale: 'Every product of terms is collected into like terms at the end.'}
+  - {skill: EALG.EXPR.EXPAND, requires: NUM.POW.LAWS, strength: essential, weight: 0.5, rationale: 'Multiplying terms such as 3x · 2x² adds the exponents of the same variable.'}
+  - {skill: EALG.EXPR.POWERS, requires: NUM.POW.RATIONAL, strength: essential, weight: 0.8, rationale: 'Rewriting √x as x^(1/2) and 1/x³ as x⁻³ is the meaning of fractional and negative exponents.'}
+  - {skill: EALG.EXPR.POWERS, requires: NUM.FRAC.ADD, strength: helpful, weight: 0.4, rationale: 'Combining x² · √x into x^(5/2) adds fractional exponents such as 2 + 1/2.'}
+  - {skill: EALG.EXPR.RATIONAL, requires: EALG.FACTOR.TRINOMIAL, strength: essential, weight: 0.8, rationale: 'Cancelling and finding the lowest common denominator need the quadratics factorised.'}
+  - {skill: EALG.EXPR.RATIONAL, requires: NUM.FRAC.ADD, strength: essential, weight: 0.7, rationale: 'Adding algebraic fractions follows the same common-denominator steps as adding numerical fractions.'}
+  # EALG.FACTOR: Identities and factorisation
+  - {skill: EALG.FACTOR.SQUARE-IDENTITIES, requires: EALG.EXPR.EXPAND, strength: essential, weight: 0.8, rationale: 'The identities are binomial products expanded once and remembered, and are checked by expanding.'}
+  - {skill: EALG.FACTOR.CUBE-IDENTITIES, requires: EALG.FACTOR.SQUARE-IDENTITIES, strength: essential, weight: 0.7, rationale: '(a + b)³ is (a + b)² times (a + b), and the sum-of-cubes factorisation is used like the difference of squares.'}
+  - {skill: EALG.FACTOR.COMMON, requires: EALG.EXPR.EXPAND, strength: essential, weight: 0.7, rationale: 'Taking out a common factor undoes the distributive law, and the answer is checked by expanding.'}
+  - {skill: EALG.FACTOR.COMMON, requires: NUM.FACT.HCF-LCM, strength: essential, weight: 0.6, rationale: 'The factor taken out is the HCF of the coefficients and of the powers of each variable.'}
+  - {skill: EALG.FACTOR.TRINOMIAL, requires: EALG.FACTOR.COMMON, strength: essential, weight: 0.8, rationale: 'Splitting the middle term leaves four terms that are factorised by grouping, after any common factor is taken out.'}
+  # EALG.LINEQ: Linear equations in one variable
+  - {skill: EALG.LINEQ.SOLVE, requires: EALG.EXPR.TERMS, strength: essential, weight: 0.8, rationale: 'Solving collects the x terms and the constants on each side and removes brackets with their signs.'}
+  - {skill: EALG.LINEQ.SOLVE, requires: NUM.FACT.HCF-LCM, strength: helpful, weight: 0.4, rationale: 'Equations with fractions are cleared by multiplying through by the LCM of the denominators.'}
+  - {skill: EALG.LINEQ.WORD, requires: EALG.LINEQ.SOLVE, strength: essential, weight: 0.9, rationale: 'Once the story is turned into an equation, it has to be solved.'}
+  - {skill: EALG.LINEQ.REARRANGE, requires: EALG.LINEQ.SOLVE, strength: essential, weight: 0.8, rationale: 'Making a variable the subject uses the same inverse operations as solving, with letters in place of numbers.'}
+  - {skill: EALG.LINEQ.REARRANGE, requires: NUM.POW.ROOTS, strength: helpful, weight: 0.4, rationale: 'Formulas with a square are undone by taking a square root.'}
+  # GEOM.ANGLE: Angles and parallel lines
+  - {skill: GEOM.ANGLE.TRIANGLE-SUM, requires: GEOM.ANGLE.PAIRS, strength: essential, weight: 0.5, rationale: 'The exterior angle forms a linear pair with an interior angle, and the angle-sum argument uses alternate angles.'}
+  # GEOM.SHAPE: Triangles and circles
+  - {skill: GEOM.SHAPE.PYTHAGORAS, requires: NUM.POW.ROOTS, strength: essential, weight: 0.8, rationale: 'The theorem squares two sides and takes a square root, exact or estimated, to find the third.'}
+  - {skill: GEOM.SHAPE.SIMILAR, requires: NUM.RATIO.PROPORTION, strength: essential, weight: 0.8, rationale: 'Corresponding sides are set in equal ratios and the proportion is solved for the missing side.'}
+  - {skill: GEOM.SHAPE.SIMILAR, requires: GEOM.ANGLE.TRIANGLE-SUM, strength: essential, weight: 0.6, rationale: 'The AA criterion matches angles, and the third angle follows from the angle sum.'}
+  - {skill: GEOM.SHAPE.CIRCLE-PARTS, requires: GEOM.SHAPE.PYTHAGORAS, strength: essential, weight: 0.7, rationale: 'The radius, the tangent and the line to the centre form a right triangle, solved with Pythagoras.'}
+  - {skill: GEOM.SHAPE.CIRCLE-PARTS, requires: GEOM.ANGLE.TRIANGLE-SUM, strength: essential, weight: 0.5, rationale: 'The angle between two tangents comes from the angle sums of the triangles or the quadrilateral they form.'}
+  # MENS.AREA: Perimeter and area
+  - {skill: MENS.AREA.HERON, requires: MENS.AREA.POLYGONS, strength: essential, weight: 0.5, rationale: 'The quadrilateral case is split into triangles along a diagonal, and the result is an area in square units.'}
+  - {skill: MENS.AREA.HERON, requires: NUM.REAL.SURDS, strength: essential, weight: 0.6, rationale: 'The formula ends in a square root that is usually left as a simplified surd.'}
+  - {skill: MENS.AREA.HERON, requires: EALG.EXPR.SUBSTITUTE, strength: helpful, weight: 0.4, rationale: 'The semi-perimeter and the four factors are substituted into the formula in order.'}
+  - {skill: MENS.AREA.CIRCLE, requires: NUM.FRAC.MULTIPLY-DIVIDE, strength: essential, weight: 0.5, rationale: 'Working with π as 22/7 and finding r from C = 2πr are fraction products and divisions.'}
+  - {skill: MENS.AREA.CIRCLE, requires: EALG.EXPR.SUBSTITUTE, strength: helpful, weight: 0.4, rationale: 'C = 2πr and A = πr² are formulas used by substitution.'}
+  - {skill: MENS.AREA.SECTOR, requires: MENS.AREA.CIRCLE, strength: essential, weight: 0.9, rationale: 'An arc and a sector are fractions of the full circumference and the full area.'}
+  - {skill: MENS.AREA.SECTOR, requires: NUM.RATIO.PROPORTION, strength: essential, weight: 0.5, rationale: 'The central angle as θ/360 of the full turn is a proportion of the whole circle.'}
+  - {skill: MENS.AREA.SECTOR, requires: GEOM.SHAPE.CIRCLE-PARTS, strength: helpful, weight: 0.4, rationale: 'Sector, segment, arc and chord must be told apart, and the segment needs the triangle on the chord.'}
+  # MENS.SOLID: Surface area and volume
+  - {skill: MENS.SOLID.PRISMS, requires: MENS.AREA.POLYGONS, strength: essential, weight: 0.6, rationale: 'A cuboid''s surface is six rectangles, and a prism''s volume is its base area times its height.'}
+  - {skill: MENS.SOLID.PRISMS, requires: MENS.AREA.CIRCLE, strength: essential, weight: 0.6, rationale: 'A cylinder''s base is a circle, and its curved surface unrolls to a rectangle of width 2πr.'}
+  - {skill: MENS.SOLID.ROUND, requires: MENS.SOLID.PRISMS, strength: essential, weight: 0.5, rationale: 'The cone is a third of the cylinder on the same base, and the surface-area ideas carry over.'}
+  - {skill: MENS.SOLID.ROUND, requires: GEOM.SHAPE.PYTHAGORAS, strength: essential, weight: 0.6, rationale: 'The slant height of a cone is √(r² + h²).'}
+  - {skill: MENS.SOLID.COMBINED, requires: MENS.SOLID.ROUND, strength: essential, weight: 0.8, rationale: 'Combined solids are built from cones, hemispheres and cylinders whose formulas must be known.'}
+  - {skill: MENS.SOLID.COMBINED, requires: EALG.LINEQ.REARRANGE, strength: helpful, weight: 0.4, rationale: 'Recasting problems equate volumes and solve for an unknown radius, height or count.'}
+  # DATA.REP: Organising and displaying data
+  - {skill: DATA.REP.FREQUENCY, requires: NUM.DEC.CONVERT, strength: helpful, weight: 0.3, rationale: 'Relative frequencies are fractions of the total written as decimals that sum to 1.'}
+  - {skill: DATA.REP.GRAPHS, requires: DATA.REP.FREQUENCY, strength: essential, weight: 0.7, rationale: 'Histograms and frequency polygons are drawn from a grouped frequency table and its class marks.'}
+  - {skill: DATA.REP.GRAPHS, requires: NUM.RATIO.PROPORTION, strength: essential, weight: 0.5, rationale: 'A pie-chart sector angle is the category''s share of 360°.'}
+  - {skill: DATA.REP.STEM-LEAF, requires: DATA.CENT.RAW, strength: essential, weight: 0.5, rationale: 'The median and range are read off the ordered plot, so their meaning must be known.'}
+  - {skill: DATA.REP.STEM-LEAF, requires: DATA.REP.FREQUENCY, strength: helpful, weight: 0.3, rationale: 'A stem-and-leaf plot is a frequency display that keeps the raw values.'}
+  - {skill: DATA.REP.BOXPLOT, requires: DATA.DISP.QUARTILE, strength: essential, weight: 0.8, rationale: 'The box is drawn from the five-number summary, which needs the quartiles and the median.'}
+  # DATA.CENT: Measures of central tendency
+  - {skill: DATA.CENT.RAW, requires: NUM.DEC.OPERATIONS, strength: essential, weight: 0.4, rationale: 'A mean, and a median of an even-sized set, usually come out as decimals.'}
+  - {skill: DATA.CENT.GROUPED-MEAN, requires: DATA.REP.FREQUENCY, strength: essential, weight: 0.7, rationale: 'The method runs on a frequency table with class marks.'}
+  - {skill: DATA.CENT.GROUPED-MEAN, requires: DATA.CENT.RAW, strength: essential, weight: 0.6, rationale: 'Σfx/Σf is the raw mean with each value counted f times.'}
+  - {skill: DATA.CENT.GROUPED-MEAN, requires: EALG.EXPR.SUBSTITUTE, strength: helpful, weight: 0.4, rationale: 'The step-deviation method substitutes into u = (x − A)/h and back into x̄ = A + h·ū.'}
+  - {skill: DATA.CENT.GROUPED-MEDIAN-MODE, requires: DATA.REP.FREQUENCY, strength: essential, weight: 0.8, rationale: 'The median class is found from the cumulative-frequency column.'}
+  - {skill: DATA.CENT.GROUPED-MEDIAN-MODE, requires: DATA.CENT.RAW, strength: essential, weight: 0.5, rationale: 'The formulas estimate the same median and mode that raw data gives directly.'}
+  - {skill: DATA.CENT.GROUPED-MEDIAN-MODE, requires: EALG.EXPR.SUBSTITUTE, strength: essential, weight: 0.5, rationale: 'l, cf, f, f₀, f₁, f₂ and h are substituted into the formulas and evaluated in order.'}
+  # DATA.DISP: Measures of dispersion
+  - {skill: DATA.DISP.QUARTILE, requires: DATA.CENT.GROUPED-MEDIAN-MODE, strength: essential, weight: 0.8, rationale: 'Quartiles of grouped data use the median formula with n/4 and 3n/4 in place of n/2.'}
+  - {skill: DATA.DISP.MEAN-DEVIATION, requires: NUM.INT.ABSOLUTE, strength: essential, weight: 0.7, rationale: 'Every deviation is taken as a distance |x − a|.'}
+  - {skill: DATA.DISP.MEAN-DEVIATION, requires: DATA.CENT.GROUPED-MEAN, strength: essential, weight: 0.7, rationale: 'Deviations are measured about the mean of a frequency distribution.'}
+  - {skill: DATA.DISP.MEAN-DEVIATION, requires: DATA.CENT.GROUPED-MEDIAN-MODE, strength: essential, weight: 0.5, rationale: 'The grouped case about the median needs the median of grouped data first.'}
+  - {skill: DATA.DISP.VARIANCE, requires: DATA.CENT.GROUPED-MEAN, strength: essential, weight: 0.8, rationale: 'The variance squares deviations from the grouped mean, and the shortcut uses the same step deviations.'}
+  - {skill: DATA.DISP.VARIANCE, requires: NUM.POW.ROOTS, strength: essential, weight: 0.5, rationale: 'The standard deviation is the square root of the variance.'}
+  # DATA.MOMENT: Moments, skewness and kurtosis
+  - {skill: DATA.MOMENT.CENTRAL, requires: DATA.DISP.VARIANCE, strength: essential, weight: 0.8, rationale: 'μ₂ is the variance, and moments about an arbitrary point extend the step-deviation shortcut.'}
+  - {skill: DATA.MOMENT.CENTRAL, requires: CMB.COUNT.BINOMIAL, strength: helpful, weight: 0.4, rationale: 'The formulas for μ₃ and μ₄ come from expanding (d − μ′₁)ʳ binomially.'}
+  - {skill: DATA.MOMENT.CENTRAL, requires: SEQ.PATTERN.SIGMA, strength: helpful, weight: 0.3, rationale: 'The moments are Σ expressions, split and simplified term by term.'}
+  - {skill: DATA.MOMENT.SKEW-KURTOSIS, requires: DATA.MOMENT.CENTRAL, strength: essential, weight: 0.9, rationale: 'β₁ and β₂ are ratios of the central moments.'}
+  # DATA.FIT: Curve fitting by least squares
+  - {skill: DATA.FIT.LINE, requires: ALG.LINSYS.SOLVE-PAIR, strength: essential, weight: 0.8, rationale: 'The two normal equations are a pair of linear equations in a and b.'}
+  - {skill: DATA.FIT.LINE, requires: SEQ.PATTERN.SIGMA, strength: essential, weight: 0.5, rationale: 'The normal equations are written with Σx, Σy, Σxy and Σx², read and computed from a table.'}
+  - {skill: DATA.FIT.LINE, requires: CG.LINE.EQUATION, strength: helpful, weight: 0.3, rationale: 'The fitted y = a + bx is read as a line with slope b to estimate y.'}
+  - {skill: DATA.FIT.PARABOLA, requires: DATA.FIT.LINE, strength: essential, weight: 0.7, rationale: 'The same least-squares table and normal-equation method is extended by one power.'}
+  - {skill: DATA.FIT.PARABOLA, requires: ALG.LINSYS.THREE-VARIABLES, strength: essential, weight: 0.8, rationale: 'The three normal equations are a 3 × 3 linear system in a, b and c.'}
+  - {skill: DATA.FIT.EXP-POWER, requires: DATA.FIT.LINE, strength: essential, weight: 0.8, rationale: 'After taking logarithms, a straight line is fitted to the transformed data.'}
+  - {skill: DATA.FIT.EXP-POWER, requires: FUN.EXPLOG.NATURAL, strength: essential, weight: 0.7, rationale: 'Linearising uses the log laws and ln, and the constants are recovered with e or antilogs.'}
+  # DATA.CORR: Correlation and regression
+  - {skill: DATA.CORR.PEARSON, requires: DATA.DISP.VARIANCE, strength: essential, weight: 0.8, rationale: 'r is built from deviations from the means and the two standard deviations.'}
+  - {skill: DATA.CORR.PEARSON, requires: SEQ.PATTERN.SIGMA, strength: helpful, weight: 0.4, rationale: 'The raw-sums form of r is a manipulation of Σ expressions.'}
+  - {skill: DATA.CORR.REGRESSION, requires: DATA.CORR.PEARSON, strength: essential, weight: 0.8, rationale: 'The regression coefficients are r·σy/σx and r·σx/σy, and r is recovered from them.'}
+  - {skill: DATA.CORR.REGRESSION, requires: CG.LINE.EQUATION, strength: essential, weight: 0.6, rationale: 'Each regression line is the point-slope form through (x̄, ȳ).'}
+  - {skill: DATA.CORR.REGRESSION, requires: ALG.LINSYS.SOLVE-PAIR, strength: essential, weight: 0.5, rationale: 'The means are found by solving the two regression equations together.'}
+  # PROB.BASIC: Probability of events
+  - {skill: PROB.BASIC.EMPIRICAL, requires: DATA.REP.FREQUENCY, strength: essential, weight: 0.7, rationale: 'The estimate is the relative frequency of the event in the recorded trials.'}
+  - {skill: PROB.BASIC.CLASSICAL, requires: PROB.BASIC.SAMPLE-SPACE, strength: essential, weight: 0.9, rationale: 'Favourable and total outcomes are counted from the listed sample space.'}
+  - {skill: PROB.BASIC.EVENTS, requires: PROB.BASIC.CLASSICAL, strength: essential, weight: 0.7, rationale: 'Each combined event''s probability is still found by counting equally likely outcomes.'}
+  - {skill: PROB.BASIC.EVENTS, requires: FUN.SET.OPERATIONS, strength: essential, weight: 0.6, rationale: 'not, and, or are the complement, intersection and union of sets of outcomes.'}
+  - {skill: PROB.BASIC.ADDITION, requires: PROB.BASIC.EVENTS, strength: essential, weight: 0.8, rationale: 'The addition theorem and the axioms are stated for unions, intersections and complements of events.'}
+  - {skill: PROB.BASIC.COUNTING, requires: PROB.BASIC.CLASSICAL, strength: essential, weight: 0.7, rationale: 'The answer is still favourable over total equally likely outcomes.'}
+  - {skill: PROB.BASIC.COUNTING, requires: CMB.COUNT.COMBINATIONS, strength: essential, weight: 0.9, rationale: 'The favourable and total outcomes are counted with nCr.'}
+  # PROB.COND: Conditional probability and Bayes' theorem
+  - {skill: PROB.COND.CONDITIONAL, requires: PROB.BASIC.ADDITION, strength: essential, weight: 0.6, rationale: 'P(A | B) is worked from given probabilities of intersections and unions, not only from counts.'}
+  - {skill: PROB.COND.MULTIPLICATION, requires: PROB.COND.CONDITIONAL, strength: essential, weight: 0.9, rationale: 'The multiplication theorem rearranges the definition of P(B | A).'}
+  - {skill: PROB.COND.TOTAL, requires: PROB.COND.MULTIPLICATION, strength: essential, weight: 0.9, rationale: 'Each branch of the tree is P(Eᵢ)·P(A | Eᵢ), and the branches are added.'}
+  - {skill: PROB.COND.BAYES, requires: PROB.COND.TOTAL, strength: essential, weight: 0.9, rationale: 'The denominator of Bayes'' formula is the total probability of the effect.'}

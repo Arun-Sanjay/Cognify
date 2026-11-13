@@ -1,0 +1,409 @@
+# CISCE-ISC-2026-27: ISC mathematics (860), classes 11-12, session 2026-27.
+# Written 2026-11-13 from graph/sources/board-switch/CISCE-2026-27.md. Class 11 follows the ISC 2028
+# syllabus, class 12 the ISC 2027 syllabus (read in summary only). Units cite the syllabus unit,
+# because the mirror's sections and pages weren't reliable. Read from AglaSem mirrors: re-check them
+# against cisce.org.
+#
+# Depth (plan §4.3): core = taught and examined; intro = met but not examined, or recalled from an
+# earlier class; extended = beyond the core (an optional or harder course). order = teaching order.
+# A unit with covers: [] has no skill in the graph yet; its comment names the skills it needs, which
+# graph/sources/board-switch/missing-skills.md describes.
+# References only (plan §4.5): titles are chapter names, never syllabus text.
+
+framework: CISCE-ISC-2026-27
+units:
+  - id: XI.01
+    course_code: "860"
+    class: 11
+    unit: "I"
+    title: "Sets"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit I: Sets"}
+    covers:
+      - {skill: FUN.SET.NOTATION, depth: core, order: 1}
+      - {skill: FUN.SET.OPERATIONS, depth: core, order: 2}
+
+  - id: XI.02
+    course_code: "860"
+    class: 11
+    unit: "I"
+    title: "Relations and functions"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit I: Relations and functions"}
+    covers:
+      - {skill: FUN.REL.CARTESIAN, depth: core, order: 1}
+      - {skill: FUN.REL.FUNCTION, depth: core, order: 2}
+      - {skill: FUN.REL.DOMAIN-RANGE, depth: core, order: 3}
+      - {skill: FUN.GRAPH.STANDARD, depth: core, order: 4}
+      - {skill: FUN.GRAPH.PIECEWISE, depth: intro, order: 5}
+      - {skill: FUN.EXPLOG.EXPONENTIAL, depth: intro, order: 6}
+      - {skill: FUN.EXPLOG.DEFINITION, depth: intro, order: 7}
+      - {skill: FUN.OPS.ARITHMETIC, depth: core, order: 8}
+
+  - id: XI.03
+    course_code: "860"
+    class: 11
+    unit: "I"
+    title: "Trigonometry"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit I: Trigonometry"}
+    covers:
+      # including arc length s = rθ and sector area
+      - {skill: TRIG.CIRCLE.RADIAN, depth: core, order: 1}
+      - {skill: TRIG.CIRCLE.UNIT, depth: core, order: 2}
+      - {skill: TRIG.CIRCLE.SIGNS, depth: core, order: 3}
+      - {skill: TRIG.CIRCLE.GRAPHS, depth: core, order: 4}
+      - {skill: TRIG.CIRCLE.ALLIED, depth: core, order: 5}
+      - {skill: TRIG.ID.COMPOUND, depth: core, order: 6}
+      # with half angles
+      - {skill: TRIG.ID.DOUBLE, depth: core, order: 7}
+      # with one-third angles
+      - {skill: TRIG.ID.TRIPLE, depth: core, order: 8}
+      - {skill: TRIG.ID.SUM-PRODUCT, depth: core, order: 9}
+      # TRIG.CIRCLE.GRAPHS covers sin, cos and tan; ISC also wants the graphs of all six functions
+
+  - id: XI.04
+    course_code: "860"
+    class: 11
+    unit: "II"
+    title: "Complex numbers"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit II: Complex numbers"}
+    covers:
+      - {skill: CPX.ALGEBRA.DEFINE, depth: core, order: 1}
+      - {skill: CPX.ALGEBRA.ARITHMETIC, depth: core, order: 2}
+      - {skill: CPX.ALGEBRA.DIVIDE, depth: core, order: 3}
+      - {skill: CPX.FORM.ARGAND, depth: core, order: 4}
+      - {skill: CPX.FORM.MODULUS-ARGUMENT, depth: core, order: 5}
+      - {skill: CPX.FORM.POLAR, depth: core, order: 6}
+      # not mapped yet (no skill): CPX.ALGEBRA.SQUARE-ROOT, CPX.FORM.CUBE-ROOTS-OF-UNITY
+
+  - id: XI.05
+    course_code: "860"
+    class: 11
+    unit: "II"
+    title: "Quadratic equations"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit II: Quadratic equations"}
+    covers:
+      - {skill: ALG.QUAD.FORMULA, depth: intro, order: 1}
+      - {skill: CPX.ALGEBRA.QUADRATIC, depth: core, order: 2}
+      - {skill: ALG.POLY.ZEROS, depth: core, order: 3}
+      # not mapped yet (no skill): ALG.QUAD.REDUCIBLE, ALG.QUAD.COMMON-ROOTS
+
+  - id: XI.06
+    course_code: "860"
+    class: 11
+    unit: "II"
+    title: "Quadratic functions"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit II: Quadratic functions"}
+    covers:
+      - {skill: ALG.QUAD.COMPLETE-SQUARE, depth: core, order: 1}
+      - {skill: ALG.QUAD.DISCRIMINANT, depth: intro, order: 2}
+      # not mapped yet (no skill): ALG.QUAD.FUNCTION
+
+  - id: XI.07
+    course_code: "860"
+    class: 11
+    unit: "II"
+    title: "Inequalities"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit II: Inequalities"}
+    covers:
+      - {skill: ALG.INEQ.LINEAR, depth: core, order: 1}
+      - {skill: ALG.INEQ.SIGN-CHART, depth: core, order: 2}
+
+  - id: XI.08
+    course_code: "860"
+    class: 11
+    unit: "II"
+    title: "Permutations and combinations"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit II: Permutations and combinations"}
+    covers:
+      - {skill: CMB.COUNT.PRINCIPLE, depth: core, order: 1}
+      - {skill: CMB.COUNT.FACTORIAL, depth: core, order: 2}
+      - {skill: CMB.COUNT.PERMUTATIONS, depth: core, order: 3}
+      - {skill: CMB.COUNT.COMBINATIONS, depth: core, order: 4}
+      # not mapped yet (no skill): CMB.COUNT.CIRCULAR
+
+  - id: XI.09
+    course_code: "860"
+    class: 11
+    unit: "II"
+    title: "Binomial theorem"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit II: Binomial theorem"}
+    covers:
+      - {skill: CMB.COUNT.BINOMIAL, depth: core, order: 1}
+
+  - id: XI.10
+    course_code: "860"
+    class: 11
+    unit: "II"
+    title: "Sequences and series"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit II: Sequences and series"}
+    covers:
+      - {skill: SEQ.PATTERN.RULES, depth: intro, order: 1}
+      - {skill: SEQ.PROG.AP-TERM, depth: core, order: 2}
+      - {skill: SEQ.PROG.AP-SUM, depth: core, order: 3}
+      - {skill: SEQ.PROG.GP-TERM, depth: core, order: 4}
+      - {skill: SEQ.PROG.GP-SUM, depth: core, order: 5}
+      - {skill: SEQ.PROG.GP-INFINITE, depth: core, order: 6}
+      - {skill: SEQ.PATTERN.SIGMA, depth: core, order: 7}
+      # not mapped yet (no skill): SEQ.PROG.MEANS, SEQ.PATTERN.DIFFERENCES
+
+  - id: XI.11
+    course_code: "860"
+    class: 11
+    unit: "III"
+    title: "Straight lines"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit III: Straight lines"}
+    covers:
+      - {skill: CG.PLANE.SECTION, depth: core, order: 1}
+      - {skill: CG.PLANE.TRIANGLE-AREA, depth: core, order: 2}
+      - {skill: CG.LINE.SLOPE, depth: core, order: 3}
+      - {skill: CG.LINE.PARALLEL-PERPENDICULAR, depth: core, order: 4}
+      - {skill: CG.LINE.ANGLE, depth: core, order: 5}
+      - {skill: CG.LINE.EQUATION, depth: core, order: 6}
+      - {skill: CG.LINE.INTERCEPTS, depth: core, order: 7}
+      - {skill: CG.LINE.GENERAL-FORM, depth: core, order: 8}
+      - {skill: CG.LINE.POINT-DISTANCE, depth: core, order: 9}
+      # not mapped yet (no skill): CG.LINE.FAMILIES (shifting the origin, families of lines, angle bisectors, loci)
+
+  - id: XI.12
+    course_code: "860"
+    class: 11
+    unit: "III"
+    title: "Circles"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit III: Circles"}
+    covers:
+      - {skill: CG.CONIC.CIRCLE, depth: core, order: 1}
+      # not mapped yet (no skill): CG.CONIC.CIRCLE-POSITIONS (tangency, touching and intersecting circles)
+
+  - id: XI.13
+    course_code: "860"
+    class: 11
+    unit: "III"
+    title: "Conic sections"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit III: Conic sections"}
+    covers:
+      - {skill: CG.CONIC.SECTIONS, depth: core, order: 1}
+      - {skill: CG.CONIC.PARABOLA, depth: core, order: 2}
+      - {skill: CG.CONIC.ELLIPSE, depth: core, order: 3}
+      - {skill: CG.CONIC.HYPERBOLA, depth: core, order: 4}
+
+  - id: XI.14
+    course_code: "860"
+    class: 11
+    unit: "III"
+    title: "Introduction to three-dimensional geometry"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit III: Introduction to three-dimensional geometry"}
+    covers:
+      - {skill: S3.SPACE.COORDINATES, depth: core, order: 1}
+      - {skill: S3.SPACE.DISTANCE, depth: core, order: 2}
+      - {skill: S3.SPACE.SECTION, depth: core, order: 3}
+
+  - id: XI.15
+    course_code: "860"
+    class: 11
+    unit: "IV"
+    title: "Limits and derivatives"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit IV: Limits and derivatives"}
+    covers:
+      - {skill: DIF.IDEA.MEANING, depth: intro, order: 1}
+      - {skill: LIM.IDEA.INTUITIVE, depth: core, order: 2}
+      - {skill: LIM.IDEA.LAWS, depth: core, order: 3}
+      - {skill: LIM.EVAL.FACTORISE, depth: core, order: 4}
+      - {skill: LIM.EVAL.RATIONALISE, depth: core, order: 5}
+      - {skill: LIM.EVAL.POWER-RULE, depth: core, order: 6}
+      - {skill: LIM.EVAL.TRIG, depth: core, order: 7}
+      - {skill: LIM.EVAL.EXP-LOG, depth: core, order: 8}
+      - {skill: DIF.IDEA.FIRST-PRINCIPLES, depth: core, order: 9}
+      - {skill: DIF.IDEA.STANDARD, depth: core, order: 10}
+      - {skill: DIF.RULE.LINEARITY, depth: core, order: 11}
+      - {skill: DIF.RULE.PRODUCT, depth: core, order: 12}
+      - {skill: DIF.RULE.QUOTIENT, depth: core, order: 13}
+
+  - id: XI.16
+    course_code: "860"
+    class: 11
+    unit: "V"
+    title: "Statistics"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit V: Statistics"}
+    covers:
+      - {skill: DATA.CENT.GROUPED-MEAN, depth: intro, order: 1}
+      - {skill: DATA.DISP.MEAN-DEVIATION, depth: core, order: 2}
+      - {skill: DATA.DISP.VARIANCE, depth: core, order: 3}
+      # not mapped yet (no skill): DATA.DISP.COMBINED (combined mean and SD)
+
+  - id: XI.17
+    course_code: "860"
+    class: 11
+    unit: "V"
+    title: "Probability"
+    section_ref: {doc: "ISC 2028 Mathematics (860), class XI syllabus (CISCE, January 2026; read from the AglaSem Docs mirror)", section: "Unit V: Probability"}
+    covers:
+      - {skill: PROB.BASIC.SAMPLE-SPACE, depth: core, order: 1}
+      - {skill: PROB.BASIC.EVENTS, depth: core, order: 2}
+      - {skill: PROB.BASIC.ADDITION, depth: core, order: 3}
+
+  - id: XII.01
+    course_code: "860"
+    class: 12
+    unit: "I"
+    title: "Relations and functions"
+    section_ref: {doc: "ISC 2027 Mathematics (860), class XII syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "Unit I: Relations and functions"}
+    covers:
+      - {skill: FUN.REL.ONE-ONE-ONTO, depth: core, order: 1}
+      - {skill: FUN.OPS.COMPOSE, depth: core, order: 2}
+      - {skill: FUN.OPS.INVERSE, depth: core, order: 3}
+      # not mapped yet (no skill): FUN.REL.TYPES
+
+  - id: XII.02
+    course_code: "860"
+    class: 12
+    unit: "I"
+    title: "Inverse trigonometric functions"
+    section_ref: {doc: "ISC 2027 Mathematics (860), class XII syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "Unit I: Inverse trigonometric functions"}
+    covers:
+      - {skill: TRIG.INV.PRINCIPAL, depth: core, order: 1}
+      - {skill: TRIG.INV.GRAPHS, depth: core, order: 2}
+
+  - id: XII.03
+    course_code: "860"
+    class: 12
+    unit: "II"
+    title: "Matrices and determinants"
+    section_ref: {doc: "ISC 2027 Mathematics (860), class XII syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "Unit II: Matrices and determinants"}
+    covers:
+      - {skill: MAT.BASIC.TYPES, depth: core, order: 1}
+      - {skill: MAT.BASIC.ADD-SCALE, depth: core, order: 2}
+      - {skill: MAT.BASIC.MULTIPLY, depth: core, order: 3}
+      - {skill: MAT.BASIC.TRANSPOSE, depth: core, order: 4}
+      - {skill: MAT.DET.ORDER-2, depth: core, order: 5}
+      - {skill: MAT.DET.ORDER-3, depth: core, order: 6}
+      - {skill: MAT.DET.COFACTORS, depth: core, order: 7}
+      - {skill: MAT.INV.ADJOINT, depth: core, order: 8}
+      - {skill: MAT.INV.INVERSE, depth: core, order: 9}
+      - {skill: MAT.INV.SOLVE, depth: core, order: 10}
+
+  - id: XII.04
+    course_code: "860"
+    class: 12
+    unit: "III"
+    title: "Continuity and differentiability"
+    section_ref: {doc: "ISC 2027 Mathematics (860), class XII syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "Unit III: Continuity and differentiability"}
+    covers:
+      - {skill: LIM.CONT.POINT, depth: core, order: 1}
+      - {skill: LIM.CONT.DIFFERENTIABLE, depth: core, order: 2}
+      - {skill: DIF.RULE.CHAIN, depth: core, order: 3}
+      - {skill: DIF.FORM.IMPLICIT, depth: core, order: 4}
+      - {skill: DIF.FORM.INVERSE-TRIG, depth: core, order: 5}
+      - {skill: DIF.IDEA.EXP-LOG, depth: core, order: 6}
+      - {skill: DIF.FORM.LOGARITHMIC, depth: core, order: 7}
+      - {skill: DIF.FORM.PARAMETRIC, depth: core, order: 8}
+      - {skill: DIF.RULE.SECOND, depth: core, order: 9}
+
+  - id: XII.05
+    course_code: "860"
+    class: 12
+    unit: "III"
+    title: "Applications of derivatives"
+    section_ref: {doc: "ISC 2027 Mathematics (860), class XII syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "Unit III: Applications of derivatives"}
+    covers:
+      - {skill: DIF.APPLY.TANGENT-NORMAL, depth: core, order: 1}
+      - {skill: DIF.APPLY.MONOTONIC, depth: core, order: 2}
+      - {skill: DIF.APPLY.EXTREMA, depth: core, order: 3}
+      - {skill: DIF.APPLY.OPTIMISE, depth: core, order: 4}
+
+  - id: XII.06
+    course_code: "860"
+    class: 12
+    unit: "III"
+    title: "Integrals"
+    section_ref: {doc: "ISC 2027 Mathematics (860), class XII syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "Unit III: Integrals"}
+    covers:
+      - {skill: INT.INDEF.ANTIDERIVATIVE, depth: core, order: 1}
+      - {skill: INT.INDEF.STANDARD, depth: core, order: 2}
+      - {skill: INT.INDEF.REWRITE, depth: core, order: 3}
+      - {skill: INT.METHOD.SUBSTITUTION, depth: core, order: 4}
+      - {skill: INT.INDEF.TRIG-IDENTITIES, depth: core, order: 5}
+      - {skill: INT.FORMS.QUADRATIC, depth: core, order: 6}
+      - {skill: INT.FORMS.LINEAR-OVER-QUADRATIC, depth: core, order: 7}
+      - {skill: ALG.PFRAC.LINEAR, depth: core, order: 8}
+      - {skill: ALG.PFRAC.REPEATED, depth: core, order: 9}
+      - {skill: ALG.PFRAC.QUADRATIC, depth: core, order: 10}
+      - {skill: ALG.PFRAC.IMPROPER, depth: intro, order: 11}
+      - {skill: INT.METHOD.PARTIAL-FRACTIONS, depth: core, order: 12}
+      - {skill: INT.METHOD.PARTS, depth: core, order: 13}
+      - {skill: INT.METHOD.PARTS-REPEATED, depth: core, order: 14}
+      - {skill: INT.FORMS.ROOTS, depth: core, order: 15}
+      - {skill: INT.DEF.EVALUATE, depth: core, order: 16}
+      - {skill: INT.DEF.SUBSTITUTION, depth: core, order: 17}
+      - {skill: INT.DEF.PROPERTIES, depth: core, order: 18}
+
+  - id: XII.07
+    course_code: "860"
+    class: 12
+    unit: "III"
+    title: "Application of integrals"
+    section_ref: {doc: "ISC 2027 Mathematics (860), class XII syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "Unit III: Application of integrals"}
+    covers:
+      - {skill: INT.AREA.UNDER-CURVE, depth: core, order: 1}
+      - {skill: INT.AREA.BETWEEN-CURVES, depth: core, order: 2}
+      - {skill: CG.CONIC.REGIONS, depth: core, order: 3}
+
+  - id: XII.08
+    course_code: "860"
+    class: 12
+    unit: "III"
+    title: "Differential equations"
+    section_ref: {doc: "ISC 2027 Mathematics (860), class XII syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "Unit III: Differential equations"}
+    covers:
+      - {skill: ODE.BASIC.ORDER-DEGREE, depth: core, order: 1}
+      - {skill: ODE.BASIC.SEPARABLE, depth: core, order: 2}
+      - {skill: ODE.BASIC.HOMOGENEOUS, depth: core, order: 3}
+      - {skill: ODE.BASIC.LINEAR, depth: core, order: 4}
+
+  - id: XII.09
+    course_code: "860"
+    class: 12
+    unit: "IV"
+    title: "Vectors"
+    section_ref: {doc: "ISC 2027 Mathematics (860), class XII syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "Unit IV: Vectors"}
+    covers:
+      - {skill: VEC.ALGEBRA.DEFINE, depth: core, order: 1}
+      - {skill: VEC.ALGEBRA.COMPONENTS, depth: core, order: 2}
+      - {skill: VEC.ALGEBRA.ADD-SCALE, depth: core, order: 3}
+      - {skill: VEC.ALGEBRA.UNIT-VECTOR, depth: core, order: 4}
+      - {skill: VEC.ALGEBRA.SECTION, depth: core, order: 5}
+      - {skill: VEC.PRODUCT.DOT, depth: core, order: 6}
+      - {skill: VEC.PRODUCT.PROJECTION, depth: core, order: 7}
+      - {skill: VEC.PRODUCT.CROSS, depth: core, order: 8}
+
+  - id: XII.10
+    course_code: "860"
+    class: 12
+    unit: "V"
+    title: "Three-dimensional geometry"
+    section_ref: {doc: "ISC 2027 Mathematics (860), class XII syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "Unit V: Three-dimensional geometry"}
+    covers:
+      - {skill: S3.LINE.DIRECTION, depth: core, order: 1}
+      - {skill: S3.LINE.EQUATION, depth: core, order: 2}
+      - {skill: S3.LINE.ANGLE, depth: core, order: 3}
+      - {skill: S3.LINE.SHORTEST-DISTANCE, depth: core, order: 4}
+      # not mapped yet (no skill): S3.PLANE.EQUATION, S3.PLANE.ANGLE-DISTANCE
+
+  - id: XII.11
+    course_code: "860"
+    class: 12
+    unit: "VI"
+    title: "Linear programming"
+    section_ref: {doc: "ISC 2027 Mathematics (860), class XII syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "Unit VI: Linear programming"}
+    covers: []   # needs: LP.GRAPH.FEASIBLE-REGION, LP.GRAPH.OPTIMISE (both on ALG.INEQ.TWO-VARIABLE)
+
+  - id: XII.12
+    course_code: "860"
+    class: 12
+    unit: "VII"
+    title: "Probability"
+    section_ref: {doc: "ISC 2027 Mathematics (860), class XII syllabus (CISCE, February 2025; read from the AglaSem Docs mirror)", section: "Unit VII: Probability"}
+    covers:
+      - {skill: PROB.COND.CONDITIONAL, depth: core, order: 1}
+      - {skill: PROB.COND.MULTIPLICATION, depth: core, order: 2}
+      - {skill: PROB.COND.TOTAL, depth: core, order: 3}
+      - {skill: PROB.COND.BAYES, depth: core, order: 4}
+      # not mapped yet (no skill): PROB.RV.MEAN (random variables and their mean)

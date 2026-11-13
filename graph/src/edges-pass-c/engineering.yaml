@@ -1,0 +1,36 @@
+# Pass c, third independent pass on prerequisite edges proposed by only one earlier pass (plan §4.4 step 4).
+# Written blind by pass-c-judge-2, 2026-11-13: only the candidates judged to be DIRECT prerequisites are listed.
+file: engineering
+pass: c
+edges:
+  - {skill: LA.ADVANCED.CAYLEY-HAMILTON, requires: ALG.POLY.DIVISION, strength: helpful, weight: 0.3, rationale: 'A high power or a polynomial in A is reduced by dividing by the characteristic polynomial and keeping the remainder.'}
+  - {skill: LA.ADVANCED.CAYLEY-HAMILTON, requires: MAT.INV.INVERSE, strength: helpful, weight: 0.4, rationale: 'Getting A⁻¹ from the identity needs what an inverse is and when it exists (|A| ≠ 0, a non-zero constant term).'}
+  - {skill: LA.ADVANCED.PSEUDOINVERSE, requires: LA.SYS.CONSISTENCY, strength: helpful, weight: 0.3, rationale: 'Least squares is for systems the rank test shows are inconsistent, and full column rank decides which formula applies.'}
+  - {skill: LA.NUMERIC.CONDITION, requires: LA.SOLVE.GAUSS, strength: helpful, weight: 0.3, rationale: 'Showing the effect of a small change in B means solving the system before and after it.'}
+  - {skill: LA.NUMERIC.NORMS, requires: MAT.BASIC.TYPES, strength: helpful, weight: 0.2, rationale: 'Matrix norms are column and row sums, so the entries are read by row and by column.'}
+  - {skill: LA.NUMERIC.POWER-METHOD, requires: LA.EIGEN.PROPERTIES, strength: helpful, weight: 0.3, rationale: 'The smallest eigenvalue of A is the reciprocal of the dominant eigenvalue of A⁻¹.'}
+  - {skill: LA.NUMERIC.POWER-METHOD, requires: MAT.INV.INVERSE, strength: helpful, weight: 0.3, rationale: 'The smallest eigenvalue comes from running the method on A⁻¹, which has to be found first.'}
+  - {skill: LA.ROW.OPERATIONS, requires: ALG.LINSYS.THREE-VARIABLES, strength: helpful, weight: 0.4, rationale: 'Row operations are elimination steps on the equations written as rows, which is why they keep the solutions.'}
+  - {skill: LA.SOLVE.GAUSS-SEIDEL, requires: NUM.INT.ABSOLUTE, strength: helpful, weight: 0.2, rationale: 'Diagonal dominance compares sizes: |aᵢᵢ| against the sum of the other |aᵢⱼ| in its row.'}
+  - {skill: LA.SPACE.SPAN, requires: LA.SOLVE.GAUSS, strength: helpful, weight: 0.4, rationale: 'Finding the coefficients of a linear combination is solving a linear system by elimination.'}
+  - {skill: LA.SYS.NETWORK-FLOW, requires: ALG.INEQ.LINEAR, strength: helpful, weight: 0.3, rationale: 'Requiring every flow, written in the parameter, to be non-negative gives linear inequalities that bound it.'}
+  - {skill: LA.SYS.NETWORK-FLOW, requires: LA.SOLVE.GAUSS, strength: helpful, weight: 0.4, rationale: 'The junction equations are solved by elimination and back substitution, leaving a free parameter.'}
+  - {skill: NM.DIFF.NEWTON-BACKWARD, requires: NM.DIFF.NEWTON-FORWARD, strength: helpful, weight: 0.4, rationale: 'The backward formula is the forward one run from the end of the table, with ∇ and p(p + 1).'}
+  - {skill: NM.INTERP.DIVIDED, requires: NM.DIFF.NEWTON-FORWARD, strength: helpful, weight: 0.3, rationale: 'The divided-difference formula has the nested-product shape of Newton''s forward formula, generalised to unequal spacing.'}
+  - {skill: NM.INTERP.PIECEWISE, requires: CG.LINE.EQUATION, strength: helpful, weight: 0.5, rationale: 'Linear interpolation evaluates the line through two neighbouring points, the two-point form.'}
+  - {skill: NM.ODE.EULER, requires: DIF.APPLY.TANGENT-NORMAL, strength: helpful, weight: 0.4, rationale: 'Each Euler step moves along the tangent line at the current point.'}
+  - {skill: NM.ROOT.BISECTION, requires: LIM.CONT.POINT, strength: helpful, weight: 0.3, rationale: 'A sign change traps a root only when f is continuous on the interval.'}
+  - {skill: NM.ROOT.NEWTON-RAPHSON, requires: DIF.IDEA.EXP-LOG, strength: helpful, weight: 0.3, rationale: 'Most equations solved this way involve eˣ or log x, so f′ needs their derivatives.'}
+  - {skill: NM.ROOT.NEWTON-RAPHSON, requires: DIF.RULE.PRODUCT, strength: helpful, weight: 0.2, rationale: 'Newton–Raphson is mostly run on transcendental equations such as x eˣ = 2 or x log x = 1.2, whose f′ needs the product rule.'}
+  - {skill: NM.ROOT.REGULA-FALSI, requires: CG.LINE.EQUATION, strength: helpful, weight: 0.4, rationale: 'The chord through (a, f(a)) and (b, f(b)) is the line through two points.'}
+  - {skill: NM.ROOT.SECANT, requires: NM.ROOT.REGULA-FALSI, strength: helpful, weight: 0.5, rationale: 'The secant step is the regula falsi chord formula applied to the two latest points, without keeping a bracket.'}
+  - {skill: ODE.BASIC.ORDER-DEGREE, requires: INT.INDEF.ANTIDERIVATIVE, strength: helpful, weight: 0.3, rationale: 'Arbitrary constants in a general solution, fixed by a condition, generalise the constant of integration.'}
+  - {skill: ODE.BASIC.SEPARABLE, requires: ODE.BASIC.ORDER-DEGREE, strength: helpful, weight: 0.4, rationale: 'The answer is a general solution with one arbitrary constant, made particular by an initial condition.'}
+  - {skill: ODE.CONST.CF-REAL, requires: DIF.IDEA.EXP-LOG, strength: helpful, weight: 0.4, rationale: 'e^(mx) is tried because D e^(mx) = m e^(mx), which turns the equation into the auxiliary equation.'}
+  - {skill: ODE.CONST.PI-POLYNOMIAL, requires: INT.INDEF.STANDARD, strength: helpful, weight: 0.3, rationale: 'A factor 1/D is applied by integrating the polynomial term by term.'}
+  - {skill: ODE.CONST.PI-POLYNOMIAL, requires: ODE.CONST.PI-EXPONENTIAL, strength: helpful, weight: 0.3, rationale: 'The exponential case is where the inverse operator 1/φ(D) and the CF + PI structure are first used.'}
+  - {skill: ODE.CONST.PI-POLYNOMIAL, requires: SER.EXPAND.MACLAURIN, strength: helpful, weight: 0.4, rationale: 'The method expands (1 ± z)⁻¹, or another power of it, as a series: the (1 + x)ⁿ expansion.'}
+  - {skill: ODE.EXACT.INTEGRATING-FACTOR, requires: ODE.BASIC.LINEAR, strength: helpful, weight: 0.3, rationale: 'The linear equation is where an integrating factor of the form e^(∫f dx) is first met.'}
+  - {skill: ODE.EXACT.ORTHOGONAL, requires: POL.TANGENT.INTERSECTION, strength: helpful, weight: 0.3, rationale: 'The polar replacement of dr/dθ by −r² dθ/dr comes from tan φ₁ tan φ₂ = −1 for curves cutting at right angles.'}
+  - {skill: ODE.NONLINEAR.CLAIRAUT, requires: ODE.BASIC.FORM, strength: helpful, weight: 0.3, rationale: 'y = cx + f(c) is a family whose differential equation is Clairaut''s, and the singular solution eliminates p the way constants are eliminated.'}
+  - {skill: ODE.VARIABLE.OSCILLATIONS, requires: ALG.QUAD.DISCRIMINANT, strength: helpful, weight: 0.5, rationale: 'Over-, critical and under-damping are the sign of the discriminant of the auxiliary quadratic.'}

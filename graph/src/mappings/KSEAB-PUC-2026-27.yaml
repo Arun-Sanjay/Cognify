@@ -1,0 +1,403 @@
+# KSEAB-PUC-2026-27: Karnataka I and II PUC mathematics (subject code 35), classes 11-12, 2026-27.
+# Generated 2026-11-13 from the shared NCERT revised-2022 unit list (the same list as CBSE-2026-27's
+# classes XI-XII). Source: graph/sources/board-switch/KSEAB-2026-27.md. section = the sections the
+# 2026-27 lesson-based assessment plan assesses; hours = the I PUC blueprint's teaching hours.
+#
+# Deltas from CBSE-2026-27 (also in graph/sources/board-switch/deltas.md, "Mapping notes"):
+# - CBSE's formative-only class XI topics and the curriculum-only exponential and logarithmic topics
+#   are not here: the NCERT book has no sections for them, and PUC follows the book.
+# - The assessment plan stops at 14.1.3 in Probability, so the axiomatic approach and the addition
+#   theorem (PROB.BASIC.ADDITION) are intro. Statistics 13.4-13.5.4 is the whole substance of the
+#   chapter, so it is unchanged.
+# - No II PUC blueprint for 2026-27 was found; every II PUC chapter is taken as examined.
+#
+# Depth (plan §4.3): core = taught and examined; intro = met but not examined, or recalled from an
+# earlier class; extended = beyond the core (an optional or harder course). order = teaching order.
+# A unit with covers: [] has no skill in the graph yet; its comment names the skills it needs, which
+# graph/sources/board-switch/missing-skills.md describes.
+# References only (plan §4.5): titles are chapter names, never syllabus text.
+
+framework: KSEAB-PUC-2026-27
+units:
+  - id: XI.01
+    course_code: "35 (I PUC)"
+    class: 11
+    unit: "1"
+    title: "Sets"
+    section_ref: {doc: "I PUC Mathematics (35): NCERT class XI textbook (revised November 2022), lesson-based assessment plan and blueprint 2026-27", chapter: "1", section: "1.1-1.10", page: "pp. 1-23"}
+    hours: 7
+    covers:
+      - {skill: FUN.SET.NOTATION, depth: core, order: 1}
+      - {skill: FUN.SET.OPERATIONS, depth: core, order: 2}
+
+  - id: XI.02
+    course_code: "35 (I PUC)"
+    class: 11
+    unit: "2"
+    title: "Relations and functions"
+    section_ref: {doc: "I PUC Mathematics (35): NCERT class XI textbook (revised November 2022), lesson-based assessment plan and blueprint 2026-27", chapter: "2", section: "2.1-2.4.2", page: "pp. 24-42"}
+    hours: 9
+    covers:
+      - {skill: FUN.REL.CARTESIAN, depth: core, order: 1}
+      - {skill: FUN.REL.FUNCTION, depth: core, order: 2}
+      - {skill: FUN.REL.DOMAIN-RANGE, depth: core, order: 3}
+      - {skill: FUN.GRAPH.STANDARD, depth: core, order: 4}
+      # modulus, signum and greatest-integer functions are piecewise; no section of their own
+      - {skill: FUN.GRAPH.PIECEWISE, depth: intro, order: 5}
+      - {skill: FUN.OPS.ARITHMETIC, depth: core, order: 6}
+
+  - id: XI.03
+    course_code: "35 (I PUC)"
+    class: 11
+    unit: "3"
+    title: "Trigonometric functions"
+    section_ref: {doc: "I PUC Mathematics (35): NCERT class XI textbook (revised November 2022), lesson-based assessment plan and blueprint 2026-27", chapter: "3", section: "3.1-3.4", page: "pp. 43-75"}
+    hours: 21
+    covers:
+      - {skill: TRIG.RATIO.STANDARD-ANGLES, depth: intro, order: 1}
+      - {skill: TRIG.CIRCLE.RADIAN, depth: core, order: 2}
+      - {skill: TRIG.CIRCLE.UNIT, depth: core, order: 3}
+      - {skill: TRIG.ID.PYTHAGOREAN, depth: intro, order: 4}
+      - {skill: TRIG.CIRCLE.SIGNS, depth: core, order: 5}
+      - {skill: TRIG.CIRCLE.GRAPHS, depth: core, order: 6}
+      - {skill: TRIG.ID.COMPOUND, depth: core, order: 7}
+      - {skill: TRIG.CIRCLE.ALLIED, depth: core, order: 8}
+      - {skill: TRIG.ID.SUM-PRODUCT, depth: core, order: 9}
+      - {skill: TRIG.ID.DOUBLE, depth: core, order: 10}
+      - {skill: TRIG.ID.TRIPLE, depth: core, order: 11}
+
+  - id: XI.04
+    course_code: "35 (I PUC)"
+    class: 11
+    unit: "4"
+    title: "Complex numbers and quadratic equations"
+    section_ref: {doc: "I PUC Mathematics (35): NCERT class XI textbook (revised November 2022), lesson-based assessment plan and blueprint 2026-27", chapter: "4", section: "4.1-4.5", page: "pp. 76-88"}
+    hours: 6
+    covers:
+      - {skill: CPX.ALGEBRA.DEFINE, depth: core, order: 1}
+      - {skill: CPX.ALGEBRA.ARITHMETIC, depth: core, order: 2}
+      - {skill: CPX.ALGEBRA.DIVIDE, depth: core, order: 3}
+      - {skill: CPX.FORM.ARGAND, depth: core, order: 4}
+      # the modulus is in the book; the argument comes only with the polar form
+      - {skill: CPX.FORM.MODULUS-ARGUMENT, depth: intro, order: 5}
+
+  - id: XI.05
+    course_code: "35 (I PUC)"
+    class: 11
+    unit: "5"
+    title: "Linear inequalities"
+    section_ref: {doc: "I PUC Mathematics (35): NCERT class XI textbook (revised November 2022), lesson-based assessment plan and blueprint 2026-27", chapter: "5", section: "5.1-5.3", page: "pp. 89-99"}
+    hours: 5
+    covers:
+      - {skill: ALG.INEQ.LINEAR, depth: core, order: 1}
+
+  - id: XI.06
+    course_code: "35 (I PUC)"
+    class: 11
+    unit: "6"
+    title: "Permutations and combinations"
+    section_ref: {doc: "I PUC Mathematics (35): NCERT class XI textbook (revised November 2022), lesson-based assessment plan and blueprint 2026-27", chapter: "6", section: "6.1-6.4", page: "pp. 100-125"}
+    hours: 9
+    covers:
+      - {skill: CMB.COUNT.PRINCIPLE, depth: core, order: 1}
+      - {skill: CMB.COUNT.FACTORIAL, depth: core, order: 2}
+      - {skill: CMB.COUNT.PERMUTATIONS, depth: core, order: 3}
+      - {skill: CMB.COUNT.COMBINATIONS, depth: core, order: 4}
+
+  - id: XI.07
+    course_code: "35 (I PUC)"
+    class: 11
+    unit: "7"
+    title: "Binomial theorem"
+    section_ref: {doc: "I PUC Mathematics (35): NCERT class XI textbook (revised November 2022), lesson-based assessment plan and blueprint 2026-27", chapter: "7", section: "7.1-7.2", page: "pp. 126-134"}
+    hours: 6
+    covers:
+      - {skill: CMB.COUNT.BINOMIAL, depth: core, order: 1}
+
+  - id: XI.08
+    course_code: "35 (I PUC)"
+    class: 11
+    unit: "8"
+    title: "Sequences and series"
+    section_ref: {doc: "I PUC Mathematics (35): NCERT class XI textbook (revised November 2022), lesson-based assessment plan and blueprint 2026-27", chapter: "8", section: "8.1-8.5", page: "pp. 135-150"}
+    hours: 7
+    covers:
+      - {skill: SEQ.PATTERN.RULES, depth: intro, order: 1}
+      - {skill: SEQ.PROG.AP-TERM, depth: intro, order: 2}
+      - {skill: SEQ.PATTERN.SIGMA, depth: intro, order: 3}
+      - {skill: SEQ.PROG.GP-TERM, depth: core, order: 4}
+      - {skill: SEQ.PROG.GP-SUM, depth: core, order: 5}
+      - {skill: SEQ.PROG.GP-INFINITE, depth: core, order: 6}
+      # not mapped yet (no skill): SEQ.PROG.MEANS (arithmetic and geometric means, AM-GM)
+
+  - id: XI.09
+    course_code: "35 (I PUC)"
+    class: 11
+    unit: "9"
+    title: "Straight lines"
+    section_ref: {doc: "I PUC Mathematics (35): NCERT class XI textbook (revised November 2022), lesson-based assessment plan and blueprint 2026-27", chapter: "9", section: "9.1-9.4.1", page: "pp. 151-175"}
+    hours: 10
+    covers:
+      - {skill: CG.PLANE.DISTANCE, depth: intro, order: 1}
+      - {skill: CG.PLANE.SECTION, depth: intro, order: 2}
+      - {skill: CG.LINE.SLOPE, depth: core, order: 3}
+      - {skill: CG.LINE.PARALLEL-PERPENDICULAR, depth: core, order: 4}
+      - {skill: CG.LINE.ANGLE, depth: core, order: 5}
+      - {skill: CG.LINE.EQUATION, depth: core, order: 6}
+      - {skill: CG.LINE.INTERCEPTS, depth: core, order: 7}
+      # the general form is formative-only in CBSE (XI p.6) and has no section in the book, but the distance formula uses it
+      - {skill: CG.LINE.GENERAL-FORM, depth: intro, order: 8}
+      - {skill: CG.LINE.POINT-DISTANCE, depth: core, order: 9}
+
+  - id: XI.10
+    course_code: "35 (I PUC)"
+    class: 11
+    unit: "10"
+    title: "Conic sections"
+    section_ref: {doc: "I PUC Mathematics (35): NCERT class XI textbook (revised November 2022), lesson-based assessment plan and blueprint 2026-27", chapter: "10", section: "10.1-10.6.3", page: "pp. 176-207"}
+    hours: 10
+    covers:
+      - {skill: CG.CONIC.SECTIONS, depth: core, order: 1}
+      - {skill: CG.CONIC.CIRCLE, depth: core, order: 2}
+      - {skill: CG.CONIC.PARABOLA, depth: core, order: 3}
+      - {skill: CG.CONIC.ELLIPSE, depth: core, order: 4}
+      - {skill: CG.CONIC.HYPERBOLA, depth: core, order: 5}
+
+  - id: XI.11
+    course_code: "35 (I PUC)"
+    class: 11
+    unit: "11"
+    title: "Introduction to three-dimensional geometry"
+    section_ref: {doc: "I PUC Mathematics (35): NCERT class XI textbook (revised November 2022), lesson-based assessment plan and blueprint 2026-27", chapter: "11", section: "11.1-11.4", page: "pp. 208-216"}
+    hours: 4
+    covers:
+      - {skill: S3.SPACE.COORDINATES, depth: core, order: 1}
+      - {skill: S3.SPACE.DISTANCE, depth: core, order: 2}
+
+  - id: XI.12
+    course_code: "35 (I PUC)"
+    class: 11
+    unit: "12"
+    title: "Limits and derivatives"
+    section_ref: {doc: "I PUC Mathematics (35): NCERT class XI textbook (revised November 2022), lesson-based assessment plan and blueprint 2026-27", chapter: "12", section: "12.1-12.5", page: "pp. 217-256"}
+    hours: 16
+    covers:
+      - {skill: DIF.IDEA.MEANING, depth: core, order: 1}
+      - {skill: LIM.IDEA.INTUITIVE, depth: core, order: 2}
+      - {skill: LIM.IDEA.LAWS, depth: core, order: 3}
+      - {skill: LIM.EVAL.FACTORISE, depth: core, order: 4}
+      - {skill: LIM.EVAL.RATIONALISE, depth: core, order: 5}
+      - {skill: LIM.EVAL.POWER-RULE, depth: core, order: 6}
+      - {skill: LIM.EVAL.TRIG, depth: core, order: 7}
+      - {skill: DIF.IDEA.FIRST-PRINCIPLES, depth: core, order: 8}
+      - {skill: DIF.IDEA.STANDARD, depth: core, order: 9}
+      - {skill: DIF.RULE.LINEARITY, depth: core, order: 10}
+      - {skill: DIF.RULE.PRODUCT, depth: core, order: 11}
+      - {skill: DIF.RULE.QUOTIENT, depth: core, order: 12}
+
+  - id: XI.13
+    course_code: "35 (I PUC)"
+    class: 11
+    unit: "13"
+    title: "Statistics"
+    section_ref: {doc: "I PUC Mathematics (35): NCERT class XI textbook (revised November 2022), lesson-based assessment plan and blueprint 2026-27", chapter: "13", section: "13.4-13.5.4", page: "pp. 257-288"}
+    hours: 6
+    covers:
+      - {skill: DATA.CENT.RAW, depth: intro, order: 1}
+      - {skill: DATA.CENT.GROUPED-MEAN, depth: intro, order: 2}
+      - {skill: DATA.CENT.GROUPED-MEDIAN-MODE, depth: intro, order: 3}
+      - {skill: DATA.DISP.MEAN-DEVIATION, depth: core, order: 4}
+      - {skill: DATA.DISP.VARIANCE, depth: core, order: 5}
+
+  - id: XI.14
+    course_code: "35 (I PUC)"
+    class: 11
+    unit: "14"
+    title: "Probability"
+    section_ref: {doc: "I PUC Mathematics (35): NCERT class XI textbook (revised November 2022), lesson-based assessment plan and blueprint 2026-27", chapter: "14", section: "14.1-14.1.3", page: "pp. 289-313"}
+    hours: 8
+    covers:
+      # the book starts at events
+      - {skill: PROB.BASIC.SAMPLE-SPACE, depth: intro, order: 1}
+      - {skill: PROB.BASIC.EVENTS, depth: core, order: 2}
+      # the I PUC assessment plan stops at 14.1.3, before the axiomatic approach
+      - {skill: PROB.BASIC.ADDITION, depth: intro, order: 3}
+
+  - id: XII.01
+    course_code: "35 (II PUC)"
+    class: 12
+    unit: "1"
+    title: "Relations and functions"
+    section_ref: {doc: "II PUC Mathematics (35): NCERT class XII textbook Parts I-II (revised 2022) and lesson-based assessment plan 2026-27", chapter: "1", page: "Part I"}
+    covers:
+      - {skill: FUN.REL.FUNCTION, depth: intro, order: 1}
+      - {skill: FUN.REL.ONE-ONE-ONTO, depth: core, order: 2}
+      # not mapped yet (no skill): FUN.REL.TYPES (reflexive, symmetric, transitive, equivalence relations)
+
+  - id: XII.02
+    course_code: "35 (II PUC)"
+    class: 12
+    unit: "2"
+    title: "Inverse trigonometric functions"
+    section_ref: {doc: "II PUC Mathematics (35): NCERT class XII textbook Parts I-II (revised 2022) and lesson-based assessment plan 2026-27", chapter: "2", page: "Part I"}
+    covers:
+      - {skill: TRIG.INV.PRINCIPAL, depth: core, order: 1}
+      - {skill: TRIG.INV.GRAPHS, depth: core, order: 2}
+
+  - id: XII.03
+    course_code: "35 (II PUC)"
+    class: 12
+    unit: "3"
+    title: "Matrices"
+    section_ref: {doc: "II PUC Mathematics (35): NCERT class XII textbook Parts I-II (revised 2022) and lesson-based assessment plan 2026-27", chapter: "3", page: "Part I"}
+    covers:
+      - {skill: MAT.BASIC.TYPES, depth: core, order: 1}
+      - {skill: MAT.BASIC.ADD-SCALE, depth: core, order: 2}
+      - {skill: MAT.BASIC.MULTIPLY, depth: core, order: 3}
+      - {skill: MAT.BASIC.TRANSPOSE, depth: core, order: 4}
+
+  - id: XII.04
+    course_code: "35 (II PUC)"
+    class: 12
+    unit: "4"
+    title: "Determinants"
+    section_ref: {doc: "II PUC Mathematics (35): NCERT class XII textbook Parts I-II (revised 2022) and lesson-based assessment plan 2026-27", chapter: "4", page: "Part I"}
+    covers:
+      - {skill: MAT.DET.ORDER-2, depth: core, order: 1}
+      - {skill: MAT.DET.ORDER-3, depth: core, order: 2}
+      - {skill: CG.PLANE.TRIANGLE-AREA, depth: core, order: 3}
+      - {skill: MAT.DET.COFACTORS, depth: core, order: 4}
+      - {skill: MAT.INV.ADJOINT, depth: core, order: 5}
+      - {skill: MAT.INV.INVERSE, depth: core, order: 6}
+      - {skill: MAT.INV.SOLVE, depth: core, order: 7}
+
+  - id: XII.05
+    course_code: "35 (II PUC)"
+    class: 12
+    unit: "5"
+    title: "Continuity and differentiability"
+    section_ref: {doc: "II PUC Mathematics (35): NCERT class XII textbook Parts I-II (revised 2022) and lesson-based assessment plan 2026-27", chapter: "5", page: "Part I"}
+    covers:
+      - {skill: LIM.CONT.POINT, depth: core, order: 1}
+      - {skill: LIM.CONT.DIFFERENTIABLE, depth: core, order: 2}
+      - {skill: DIF.RULE.CHAIN, depth: core, order: 3}
+      - {skill: DIF.FORM.IMPLICIT, depth: core, order: 4}
+      - {skill: DIF.FORM.INVERSE-TRIG, depth: core, order: 5}
+      # e, ln and the log laws are recalled before differentiating; log x means ln x in this chapter
+      - {skill: FUN.EXPLOG.NATURAL, depth: intro, order: 6}
+      - {skill: FUN.EXPLOG.LAWS, depth: intro, order: 7}
+      - {skill: DIF.IDEA.EXP-LOG, depth: core, order: 8}
+      - {skill: DIF.FORM.LOGARITHMIC, depth: core, order: 9}
+      - {skill: DIF.FORM.PARAMETRIC, depth: core, order: 10}
+      - {skill: DIF.RULE.SECOND, depth: core, order: 11}
+
+  - id: XII.06
+    course_code: "35 (II PUC)"
+    class: 12
+    unit: "6"
+    title: "Application of derivatives"
+    section_ref: {doc: "II PUC Mathematics (35): NCERT class XII textbook Parts I-II (revised 2022) and lesson-based assessment plan 2026-27", chapter: "6", page: "Part I"}
+    covers:
+      - {skill: DIF.APPLY.RATES, depth: core, order: 1}
+      - {skill: DIF.APPLY.MONOTONIC, depth: core, order: 2}
+      - {skill: DIF.APPLY.EXTREMA, depth: core, order: 3}
+      - {skill: DIF.APPLY.OPTIMISE, depth: core, order: 4}
+      # tangents and normals (DIF.APPLY.TANGENT-NORMAL) left the book in 2022
+
+  - id: XII.07
+    course_code: "35 (II PUC)"
+    class: 12
+    unit: "7"
+    title: "Integrals"
+    section_ref: {doc: "II PUC Mathematics (35): NCERT class XII textbook Parts I-II (revised 2022) and lesson-based assessment plan 2026-27", chapter: "7", page: "Part II"}
+    covers:
+      - {skill: INT.INDEF.ANTIDERIVATIVE, depth: core, order: 1}
+      - {skill: INT.INDEF.STANDARD, depth: core, order: 2}
+      - {skill: INT.INDEF.REWRITE, depth: core, order: 3}
+      - {skill: INT.METHOD.SUBSTITUTION, depth: core, order: 4}
+      - {skill: INT.INDEF.TRIG-IDENTITIES, depth: core, order: 5}
+      - {skill: INT.FORMS.QUADRATIC, depth: core, order: 6}
+      - {skill: INT.FORMS.LINEAR-OVER-QUADRATIC, depth: core, order: 7}
+      - {skill: ALG.PFRAC.LINEAR, depth: core, order: 8}
+      - {skill: ALG.PFRAC.REPEATED, depth: core, order: 9}
+      - {skill: ALG.PFRAC.QUADRATIC, depth: core, order: 10}
+      - {skill: ALG.PFRAC.IMPROPER, depth: intro, order: 11}
+      - {skill: INT.METHOD.PARTIAL-FRACTIONS, depth: core, order: 12}
+      - {skill: INT.METHOD.PARTS, depth: core, order: 13}
+      - {skill: INT.METHOD.PARTS-REPEATED, depth: core, order: 14}
+      - {skill: INT.FORMS.ROOTS, depth: core, order: 15}
+      - {skill: INT.DEF.EVALUATE, depth: core, order: 16}
+      - {skill: INT.DEF.SUBSTITUTION, depth: core, order: 17}
+      - {skill: INT.DEF.PROPERTIES, depth: core, order: 18}
+
+  - id: XII.08
+    course_code: "35 (II PUC)"
+    class: 12
+    unit: "8"
+    title: "Application of integrals"
+    section_ref: {doc: "II PUC Mathematics (35): NCERT class XII textbook Parts I-II (revised 2022) and lesson-based assessment plan 2026-27", chapter: "8", page: "Part II"}
+    covers:
+      - {skill: INT.AREA.UNDER-CURVE, depth: core, order: 1}
+      - {skill: CG.CONIC.REGIONS, depth: core, order: 2}
+      # the area between two curves (INT.AREA.BETWEEN-CURVES) left the book in 2022
+
+  - id: XII.09
+    course_code: "35 (II PUC)"
+    class: 12
+    unit: "9"
+    title: "Differential equations"
+    section_ref: {doc: "II PUC Mathematics (35): NCERT class XII textbook Parts I-II (revised 2022) and lesson-based assessment plan 2026-27", chapter: "9", page: "Part II"}
+    covers:
+      - {skill: ODE.BASIC.ORDER-DEGREE, depth: core, order: 1}
+      - {skill: ODE.BASIC.SEPARABLE, depth: core, order: 2}
+      - {skill: ODE.BASIC.HOMOGENEOUS, depth: core, order: 3}
+      - {skill: ODE.BASIC.LINEAR, depth: core, order: 4}
+
+  - id: XII.10
+    course_code: "35 (II PUC)"
+    class: 12
+    unit: "10"
+    title: "Vector algebra"
+    section_ref: {doc: "II PUC Mathematics (35): NCERT class XII textbook Parts I-II (revised 2022) and lesson-based assessment plan 2026-27", chapter: "10", page: "Part II"}
+    covers:
+      - {skill: VEC.ALGEBRA.DEFINE, depth: core, order: 1}
+      - {skill: VEC.ALGEBRA.COMPONENTS, depth: core, order: 2}
+      - {skill: S3.LINE.DIRECTION, depth: intro, order: 3}
+      - {skill: VEC.ALGEBRA.ADD-SCALE, depth: core, order: 4}
+      - {skill: VEC.ALGEBRA.UNIT-VECTOR, depth: core, order: 5}
+      - {skill: VEC.ALGEBRA.SECTION, depth: core, order: 6}
+      - {skill: VEC.PRODUCT.DOT, depth: core, order: 7}
+      - {skill: VEC.PRODUCT.PROJECTION, depth: core, order: 8}
+      - {skill: VEC.PRODUCT.CROSS, depth: core, order: 9}
+
+  - id: XII.11
+    course_code: "35 (II PUC)"
+    class: 12
+    unit: "11"
+    title: "Three dimensional geometry"
+    section_ref: {doc: "II PUC Mathematics (35): NCERT class XII textbook Parts I-II (revised 2022) and lesson-based assessment plan 2026-27", chapter: "11", page: "Part II"}
+    covers:
+      - {skill: S3.LINE.DIRECTION, depth: core, order: 1}
+      - {skill: S3.LINE.EQUATION, depth: core, order: 2}
+      - {skill: S3.LINE.ANGLE, depth: core, order: 3}
+      - {skill: S3.LINE.SHORTEST-DISTANCE, depth: core, order: 4}
+
+  - id: XII.12
+    course_code: "35 (II PUC)"
+    class: 12
+    unit: "12"
+    title: "Linear programming"
+    section_ref: {doc: "II PUC Mathematics (35): NCERT class XII textbook Parts I-II (revised 2022) and lesson-based assessment plan 2026-27", chapter: "12", page: "Part II"}
+    covers: []   # needs: LP.GRAPH.FEASIBLE-REGION, LP.GRAPH.OPTIMISE (both on ALG.INEQ.TWO-VARIABLE)
+
+  - id: XII.13
+    course_code: "35 (II PUC)"
+    class: 12
+    unit: "13"
+    title: "Probability"
+    section_ref: {doc: "II PUC Mathematics (35): NCERT class XII textbook Parts I-II (revised 2022) and lesson-based assessment plan 2026-27", chapter: "13", page: "Part II"}
+    covers:
+      - {skill: PROB.COND.CONDITIONAL, depth: core, order: 1}
+      - {skill: PROB.COND.MULTIPLICATION, depth: core, order: 2}
+      - {skill: PROB.COND.TOTAL, depth: core, order: 3}
+      - {skill: PROB.COND.BAYES, depth: core, order: 4}

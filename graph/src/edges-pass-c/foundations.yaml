@@ -1,0 +1,22 @@
+# Pass c (plan §4.4 step 4): a blind third judgement on edges that exactly one earlier pass proposed.
+# Only the candidates judged to be DIRECT prerequisites are listed; a candidate missing here was judged
+# indirect, backwards or merely related. Judge: pass-c-judge-1, 2026-11-13 (candidate set 1).
+file: foundations
+pass: c
+edges:
+  - {skill: EALG.FACTOR.CUBE-IDENTITIES, requires: NUM.POW.ROOTS, strength: helpful, weight: 0.3, rationale: 'Spotting 8x³ as (2x)³ or 27 as 3³ before using a³ ± b³ needs the perfect cubes and cube roots.'}
+  - {skill: MENS.AREA.CIRCLE, requires: NUM.DEC.OPERATIONS, strength: helpful, weight: 0.3, rationale: 'Working with π ≈ 3.14 means multiplying and dividing decimals, for example to find r from a given area.'}
+  - {skill: NUM.POW.LAWS, requires: NUM.FACT.PRIME, strength: helpful, weight: 0.3, rationale: 'Simplifying numerical powers usually starts by writing bases such as 81 or 6 as prime powers so the laws can combine them.'}
+  - {skill: EALG.EXPR.SUBSTITUTE, requires: NUM.FRAC.MULTIPLY-DIVIDE, strength: helpful, weight: 0.3, rationale: 'Substituting a fractional value such as x = 1/2 into 3x² − 2x means multiplying fractions.'}
+  - {skill: EALG.LINEQ.REARRANGE, requires: EALG.EXPR.RATIONAL, strength: helpful, weight: 0.4, rationale: 'Making v the subject of 1/f = 1/u + 1/v needs algebraic fractions combined over a common denominator.'}
+  - {skill: EALG.LINEQ.SOLVE, requires: NUM.FRAC.ADD, strength: helpful, weight: 0.4, rationale: 'Clearing fractions uses the LCM of the denominators, and terms such as x/2 + x/3 combine as fractions do.'}
+  - {skill: EALG.LINEQ.SOLVE, requires: EALG.EXPR.EXPAND, strength: helpful, weight: 0.5, rationale: 'Equations with brackets such as 3(x − 2) = 2(x + 1) are solved by expanding with the distributive law first.'}
+  - {skill: NUM.RATIO.PROPORTION, requires: NUM.FRAC.MULTIPLY-DIVIDE, strength: helpful, weight: 0.3, rationale: 'Sharing in a ratio takes a fraction of a quantity (3/8 of 120), and solving a/b = c/d for the unknown multiplies by a fraction.'}
+  - {skill: DATA.REP.FREQUENCY, requires: NUM.DEC.CONVERT, strength: helpful, weight: 0.3, rationale: 'The relative-frequency column turns each f/N into a decimal or a percentage.'}
+  - {skill: NUM.REAL.DECIMAL-EXPANSION, requires: EALG.LINEQ.SOLVE, strength: helpful, weight: 0.3, rationale: 'Converting a recurring decimal sets x equal to it, subtracts two equations and solves 99x = 47 for x.'}
+  - {skill: DATA.DISP.VARIANCE, requires: SEQ.PATTERN.SIGMA, strength: helpful, weight: 0.3, rationale: 'The definition, the shortcut Σfx²/N − x̄² and step deviations are all read and rearranged in Σ notation.'}
+  - {skill: GEOM.SHAPE.PYTHAGORAS, requires: EALG.EXPR.SUBSTITUTE, strength: helpful, weight: 0.3, rationale: 'Finding a missing side means putting the known lengths into a² + b² = c² and evaluating.'}
+  - {skill: PROB.COND.CONDITIONAL, requires: NUM.FRAC.MULTIPLY-DIVIDE, strength: helpful, weight: 0.3, rationale: 'P(A ∩ B)/P(B) is almost always one fraction divided by another.'}
+  - {skill: PROB.BASIC.CLASSICAL, requires: NUM.FRAC.EQUIVALENT, strength: helpful, weight: 0.3, rationale: 'Each answer is favourable over total reduced to lowest terms, and 1 − P(E) needs 1 rewritten over the same denominator.'}
+  - {skill: MENS.AREA.HERON, requires: NUM.REAL.SURDS, strength: helpful, weight: 0.4, rationale: 'Heron''s formula usually ends in a root such as √216, simplified to 6√6 for an exact area.'}
+  - {skill: EALG.EXPR.POWERS, requires: NUM.FRAC.ADD, strength: helpful, weight: 0.3, rationale: 'Multiplying x^(1/2) by x^(1/3) adds fractional exponents with unlike denominators.'}

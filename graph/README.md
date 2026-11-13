@@ -33,7 +33,7 @@ npm run graph:build                                  # check, then write build/ 
 ```
 
 - Both scripts compile only `bridge/src/graph` and `bridge/src/grading`, into `bridge/.build-graph/` (gitignored). They never touch `bridge/dist`, which the app runs.
-- They take about a second for the whole graph, CAS checks included. An item whose check takes over a second gets a warning.
+- They take a few seconds for the whole graph, CAS checks included (most of it nested integrals). An item whose check takes over a second gets a warning.
 - `graph:check` exits with 1 when there are errors. With `--file`, only errors in the matching files count.
 - `--graph <folder>` checks another graph folder; the tests use this for their fixtures.
 - `npm test` includes a test that fails while the real graph has errors, or while `build/` is out of date with `src/` and `items/`. Run `npm run graph:build` and commit `build/` with your change.
@@ -200,17 +200,41 @@ routes:
   - id: lateral-c20
     name: Karnataka diploma (C-20) to VTU engineering, lateral entry
     track: lateral                 # lateral | board-switch | catch-up
-    origin: [DTE-C20]
-    destination: [VTU-2025]
+    origin: [KSEAB-2026-27@9-10, DTE-C20]  # SSLC classes 9 and 10, then the whole diploma
+    destination: [VTU-2025@1-2]            # the first-year BE courses
+  - id: board-switch-kseab9-cbse10-2027
+    name: Karnataka class 9 (2026-27) to CBSE class 10 (2027-28)
+    track: board-switch
+    origin: [NCERT-2022@6-8, KSEAB-2026-27@9]
+    destination: [CBSE-2026-27@9]
 ```
 
-The compiler gives every route a prior table (plan §4.3, §6.2). It covers the destination's skills and all their ancestors:
+**Origins and destinations are lists**: a route may start from several frameworks (school classes plus a diploma), and the deepest coverage among them counts.
+
+**Class and semester bounds.** A framework is one board's syllabus across several classes, but a student's history stops somewhere in it. Without a bound, a student who left KSEAB after class 9 would be credited with its class 10 units. So any framework on a route may carry a bound:
+
+| Written | Counts |
+|---|---|
+| `KSEAB-2026-27` | every unit of the framework |
+| `KSEAB-2026-27@9` | only the units in class 9 |
+| `NCERT-2022@6-8` | only the units in classes 6, 7 and 8 (`6–8` with an en dash works too) |
+
+- The bound is a **class** for a school framework (1–12) and a **semester** for a diploma or BE one (1–8): it's compared with each unit's `class:` or `semester:`.
+- The framework id before the `@` must be in frameworks.yaml, as always (`[dangling-reference]`).
+- A bound that can't be read (`@nine`) or runs backwards (`@10-8`) is an error (`[bad-value]`); one outside the framework's classes or semesters is an error too (`[out-of-range]`).
+- A bound that contains none of the framework's mapped units gets a warning (`[empty-bound]`): it counts for nothing, so it's probably a typo.
+- The same framework may sit on both sides of a route when the bounds keep them apart (`KA-STATE-2026-27@5` → `KA-STATE-2026-27@8`). If the bounds overlap, the shared units count on both sides and are never a gap, so graph:check warns (`[route-overlap]`).
+- An origin or destination framework with no mapping yet gets a warning (`[no-mapping]`): an unmapped origin makes every goal skill a gap.
+
+The compiler gives every route a prior table (plan §4.3, §6.2), counting only the units inside the bounds. It covers the destination's skills and all their ancestors:
 
 | The skill is… | Prior |
 |---|---|
 | covered by the destination at core or extended, and by the origin not at all or only at intro | **0.30** (a gap) |
 | covered by the origin at any depth | **0.75** (0.60 on the catch-up track) |
 | anything else (an ancestor neither syllabus names) | **0.50** |
+
+In `build/graph.json` a route keeps `origin` and `destination` as plain framework ids, each once and without bounds, so older readers still work. The bounds are in `originScopes` and `destinationScopes` (`{framework, from, to}`, with no `from`/`to` when unbounded), and the units they let in are listed in `originUnits` and `destinationUnits` (`"<framework>/<unit id>"`). Code that works out coverage itself should count only those units; the `priors` table already does.
 
 ## Items: items/&lt;file&gt;.yaml
 
@@ -257,7 +281,28 @@ What MathLive and most people type is read correctly:
 - `\pm`, which is expanded into both signs;
 - `\hat{i}`, `\hat{j}`, `\hat{k}`;
 - complex numbers with `i`;
-- `\text{DNE}` and `\text{no solution}`.
+- `\text{DNE}` and `\text{no solution}`;
+- `\cosec` and `\operatorname{cosec}` (read as csc), and `\operatorname{cosech}`;
+- a number times a matrix, `\frac{1}{10}\begin{pmatrix} 4 & 2 \\ 3 & 4 \end{pmatrix}`, read as the matrix with each entry multiplied;
+- `\frac{d}{dt}(…)`, `\frac{d^2}{dt^2}(…)` and `\frac{\partial^2}{\partial t^2}(…)` in verify expressions, worked out before `at` is substituted (also inside `\left. … \right|_{t=2}`).
+
+**A function's argument without brackets** ends where it does in a textbook: at `\cdot`, `\times`, `\div`, `+`, `-`, `=`, a comparison, a comma, a unit vector or another function. Compute Engine on its own reads further, so the checker brackets the argument first. Students' answers from MathLive come this way all the time, because typing `sin x` gives `\sin x` with no brackets:
+
+| Written | Read as | Compute Engine alone |
+|---|---|---|
+| `\ln 2 \cdot \ln 12`, `\ln2\ln12` | (ln 2)(ln 12) | ln(2 ln 12) |
+| `\cos t \cdot 2`, `\cos t \times 2` | 2 cos t | cos 2t |
+| `\sin x \div 2` | (sin x)/2 | sin(x/2) |
+| `\sin 30^\circ \cdot 2` | 2 sin 30° = 1 | sin 60° |
+| `e^{x}\sin x \cdot 2` | 2eˣ sin x | eˣ sin 2x |
+| `\sin t\hat{i} + \cos t\hat{j}` | (sin t) î + (cos t) ĵ | sin(t î) + cos(t ĵ) |
+| `\cos\theta \cdot (1 + \sin\theta)` | cos θ (1 + sin θ) | cos(θ(1 + sin θ)) |
+
+Juxtaposition stays inside the argument, as in every textbook: `\sin 2x` is sin(2x), `\sin x^2` is sin(x²) and `\sin\pi x` is sin(πx). That rule can't safely be changed, so these stay as Compute Engine reads them. Write them unambiguously:
+
+- `\sin x y` is sin(xy). For (sin x)·y write `y\sin x` or `\sin x \cdot y`.
+- `\sin x (1 + x)` is sin(x(1 + x)), `\sin x e^{x}` is sin(x eˣ) and `\sin x \sqrt{2}` is sin(√2 x). Put the factor first (`e^{x}\sin x`, `\sqrt{2}\sin x`) or use `\cdot`.
+- In a PDE family, arbitrary functions must be `f` or `g`: `\phi(x)` is φ times x.
 
 A few conventions:
 
@@ -415,6 +460,8 @@ Each type checks the answer against the question, independently of the answer. E
 
 The answer is the value of `expression`, with `at` substituted. `angle: degrees` means a bare number in the answer is in degrees (`30^\circ` always is).
 
+`expression` may hold definite integrals, nested ones included, with limits that depend on the outer variables: `\int_0^1 \int_{\sqrt{x}}^1 e^{y^3} \, dy \, dx`. The innermost `dy` goes with the innermost `\int`. They're computed by the bridge's own adaptive Gauss–Kronrod quadrature (Compute Engine's numeric integration gets nested integrals with variable limits wrong), so the expected value is numerical and an exact answer such as `\frac{e - 1}{3}` is compared with it to about 6 significant digits. Infinite limits and integrable endpoint singularities (`\frac{1}{\sqrt{x}}` at 0) work.
+
 ```yaml
 - id: TRIG.RATIO.STANDARD-ANGLES.I1
   skill: TRIG.RATIO.STANDARD-ANGLES
@@ -424,6 +471,28 @@ The answer is the value of `expression`, with `at` substituted. `angle: degrees`
   answer: '45'
   solution: ['$\tan\theta = 1$', '$\theta = 45^\circ$']
   verify: {type: evaluate, expression: '\tan^{-1} 1', angle: degrees}
+  provenance: llm
+```
+
+**Complex numbers in a given form.** The value alone doesn't say how a complex number is written, so `1 + i` would pass a question that asks for polar form. Add `form:` to `evaluate` (or `equivalent`) and the answer must also be written that way:
+
+| `form` | The answer must be | Rejected although the value is right |
+|---|---|---|
+| `cartesian` | a + ib: a real number, a real number times i, or one of each | `\frac{1}{2 + i}`, `\sqrt{-49}`, `i^{43}`, `\frac{2 - i}{5}`, `e^{i\pi}` |
+| `polar` | r(cos θ + i sin θ) with r > 0 and the same θ in both | `1 + i`, `\sqrt{2}e^{i\pi/4}`, `-2(\cos\frac{\pi}{3} + i\sin\frac{\pi}{3})`, `\cos\theta - i\sin\theta` |
+| `exponential` | re^{iθ} (or r\exp(iθ)) with r > 0 | `-2`, `2(\cos\pi + i\sin\pi)`, `-3e^{i\pi/4}` |
+
+With `polar` or `exponential`, `argument_range: '(-\pi, \pi]'` also requires θ to lie in that interval (the principal argument), so `\sqrt{2}(\cos\frac{9\pi}{4} + i\sin\frac{9\pi}{4})` fails. Use `cartesian` on "write in the form a + ib" and "simplify" questions too: without it, typing the question back (`(3 - 2i)(1 + i)`) has the right value and passes.
+
+```yaml
+- id: CPX.FORM.POLAR.I1
+  skill: CPX.FORM.POLAR
+  kind: expression
+  difficulty: 2
+  prompt: 'Write $-1 + i$ in polar form $r(\cos\theta + i\sin\theta)$, with $-\pi < \theta \le \pi$.'
+  answer: '\sqrt{2}\left(\cos\frac{3\pi}{4} + i\sin\frac{3\pi}{4}\right)'
+  solution: ['$r = \sqrt{1 + 1} = \sqrt{2}$', 'The point $(-1, 1)$ is in the second quadrant, so $\theta = \pi - \frac{\pi}{4} = \frac{3\pi}{4}$.']
+  verify: {type: evaluate, expression: '-1 + i', form: polar, argument_range: '(-\pi, \pi]'}
   provenance: llm
 ```
 
@@ -576,6 +645,8 @@ The answer is ∫ from `lower` to `upper` of `integrand`, computed by adaptive S
 
 The answer is the limit. It's found numerically by evaluating ever closer to `to` from both sides, or from one with `side: left` or `side: right`. The answer may be a number, `\infty`, `-\infty` or `\text{DNE}`. Add `sequence: true` for a sequence as n → ∞.
 
+A 0/0 form that approaches its limit linearly, such as (eˣ − 1 − x)/x² = ½ + x/6 + …, settles slowly from each side. When the two sides agree to 4 digits but not 6, the check averages them, f(a + h) and f(a − h), which cancels the linear term, and takes the limit from that average. A jump, however small, still has no limit. A one-sided limit (`side: left` or `right`) of such a form is found only to about 6 digits, so give it `tolerance: 1e-5`.
+
 ```yaml
 - id: LIM.EVAL.TRIG.I1
   skill: LIM.EVAL.TRIG
@@ -670,6 +741,8 @@ Entries may contain variables. The check is then repeated at random values of th
 ### interval
 
 The answer is a set of real numbers. At sample points, including every endpoint, both sides of every boundary and each excluded point, a point lies in the answer exactly when `predicate` holds. With `defined_for`, it's exactly when that expression is defined, so the answer is its domain.
+
+Double and triple roots are boundaries too: (x − 2)²(x + 1) > 0 leaves out x = 2, though the sign is the same on both sides of it, so `(-1, \infty)` fails and `(-1, 2) \cup (2, \infty)` passes. A point just beside such a root, where the predicate is within rounding of 0, proves nothing either way, so it's skipped. Points further out are tested instead.
 
 ```yaml
 - id: FUN.REL.DOMAIN-RANGE.I1
@@ -773,6 +846,72 @@ The answer is the Taylor polynomial of `of` about `at`, up to and including degr
   provenance: llm
 ```
 
+### pde
+
+A partial differential equation, checked by substitution at sample points, in one of two directions:
+
+- **`equation`**: the answer is a solution of it. Its partial derivatives are worked out and substituted into the PDE, and every condition is checked along its line or curve.
+  - `variables` lists the independent variables in order (`[x, t]`); `function` is the unknown (default `u`).
+  - Each condition is `{at: {x: '0'}, value: '0'}` for u(0, t) = 0, with `derivative: t` for u_t(x, 0) = …, and `at` may follow a curve: `{at: {y: '2x'}, value: '0'}` is "z = 0 on y = 2x". The value may use the other variables (`'5\sin 3x'`).
+  - The answer may be `u = …` (or `u(x, t) = …`), or, for a first-order PDE, an implicit relation such as `z - x = x - y`.
+  - A general solution may use the arbitrary functions `f` and `g` (`u = f(x - 2t)`). They're replaced by three different test functions in turn.
+  - `constants` is how many arbitrary constants the answer may have (default 0). Constants of the PDE itself, like `c` in `u_{tt} = c^2 u_{xx}`, don't count.
+- **`family`**: the answer is the PDE you get by eliminating the family's arbitrary constants (`parameters`, by default every letter that isn't a variable) or arbitrary functions (`f`, `g`). Every member of the family must satisfy the answer. The answer must contain a derivative and none of the constants, and it must not hold for every surface (`0 = 0`). `order: 2` also requires a second-order answer. `function` defaults to `z`.
+
+Write derivatives as `u_x`, `u_{xx}`, `u_{xt}` or `\frac{\partial^2 u}{\partial x^2}`. With variables `[x, y]`, `p`, `q`, `r`, `s` and `t` mean z_x, z_y, z_xx, z_xy and z_yy (the textbook notation). Name arbitrary functions `f` and `g`: other letters are read as variables, so `\phi(x)` is φ times x. `domain` restricts the sampling, as for `equivalent`.
+
+```yaml
+- id: PDE.SEP.CLASSICAL.I1
+  skill: PDE.SEP.CLASSICAL
+  kind: expression
+  difficulty: 2
+  prompt: 'Solve $u_t = 9u_{xx}$ for $0 < x < \pi$, $t > 0$, with $u(0, t) = u(\pi, t) = 0$ and $u(x, 0) = 2\sin 2x$.'
+  answer: 'u = 2e^{-36t}\sin 2x'
+  solution: ['The modes are $\sin nx\,e^{-9n^2t}$, and the start uses only $n = 2$, with coefficient 2.']
+  verify:
+    type: pde
+    equation: 'u_t = 9u_{xx}'
+    variables: [x, t]
+    conditions:
+      - {at: {x: '0'}, value: '0'}
+      - {at: {x: '\pi'}, value: '0'}
+      - {at: {t: '0'}, value: '2\sin 2x'}
+  provenance: llm
+- id: PDE.SEP.CLASSICAL.I2
+  skill: PDE.SEP.CLASSICAL
+  kind: expression
+  difficulty: 2
+  prompt: 'A string fixed at both ends satisfies $u_{tt} = 4u_{xx}$. It starts from rest in the shape $u(x, 0) = \sin 3x$. Find $u(x, t)$.'
+  answer: 'u = \sin 3x \cos 6t'
+  solution: ['Each mode $\sin nx$ oscillates as $\cos 2nt$ or $\sin 2nt$; starting from rest leaves only $\cos 6t$.']
+  verify:
+    type: pde
+    equation: 'u_{tt} = 4u_{xx}'
+    variables: [x, t]
+    conditions:
+      - {at: {t: '0'}, value: '\sin 3x'}
+      - {at: {t: '0'}, derivative: t, value: '0'}
+  provenance: llm
+- id: PDE.FORM.CONSTANTS.I1
+  skill: PDE.FORM.CONSTANTS
+  kind: expression
+  difficulty: 2
+  prompt: 'Form the partial differential equation by eliminating $a$ and $b$ from $z = ax + by + a^2 + b^2$ ($p = z_x$, $q = z_y$).'
+  answer: 'z = px + qy + p^2 + q^2'
+  solution: ['$p = a$ and $q = b$.', 'Substitute back: $z = px + qy + p^2 + q^2$.']
+  verify: {type: pde, family: 'z = ax + by + a^2 + b^2', parameters: [a, b]}
+  provenance: llm
+- id: PDE.FORM.FUNCTIONS.I1
+  skill: PDE.FORM.FUNCTIONS
+  kind: expression
+  difficulty: 2
+  prompt: 'Form the partial differential equation by eliminating the arbitrary function $f$ from $z = f(x^2 - y^2)$.'
+  answer: 'yp + xq = 0'
+  solution: ['$p = 2xf''(x^2 - y^2)$ and $q = -2yf''(x^2 - y^2)$.', 'So $yp = -xq$.']
+  verify: {type: pde, family: 'z = f(x^2 - y^2)'}
+  provenance: llm
+```
+
 ### mcq
 
 `{type: mcq, check: {…any other type…}}`. There must be exactly one `correct: true` choice. The check must pass on it and fail on every other choice. See the mcq example above.
@@ -822,6 +961,7 @@ A conceptual mcq whose choices are words ("Which of these is a function?") can't
 | `distractor-without-misconception`, `misconception-not-listed`, `few-choices`, `many-choices`, `correct-choice-misconception`, `answer-not-correct-choice` | mcq quality |
 | `too-many-manual-items`, `bare-log`, `no-constant`, `duplicate-prompt`, `kind-mismatch`, `slow-item`, `latex-dollars` | item quality |
 | `no-frameworks`, `no-mapping`, `level-mismatch`, `long-title`, `duplicate-coverage`, `ignored-file`, `empty-file`, `unexpected-file-name` | frameworks, mappings and files |
+| `empty-bound`, `route-overlap` | a route's class bound contains none of the framework's units; origin and destination share units |
 
 ## The build: build/
 
@@ -832,7 +972,7 @@ A conceptual mcq whose choices are words ("Which of these is a function?") can't
   - `counts`, `strands`, and `clusters`, each cluster with a summary: its skills, stub count, grade range, gateway skills, item count, and the other clusters its skills require. Placement tests the clusters first (plan §6.2).
   - `skills`, and `edges` after merging and transitive reduction, each with `strength`, `weight`, `conf`, `passes` and `rationales`.
   - `relatesTo`, `frameworks` and `units` (the mappings).
-  - `routes`, each with its prior table: one row per skill in scope, with the prior and the origin and destination depths.
+  - `routes`, each with its prior table: one row per skill in scope, with the prior and the origin and destination depths. `originScopes`/`destinationScopes` hold the class or semester bounds and `originUnits`/`destinationUnits` the units inside them (see "Routes").
   - `items`, with their verify blocks, so Phase 3 grading can run the same checks on students' answers; manual items have `needsReview: true`.
 - **`nodes.jsonl`** and **`relationships.jsonl`** hold the whole graph, one record per line, in the record shape of the [Learning Commons Knowledge Graph](https://docs.learningcommons.org/knowledge-graph/) JSONL export (CZI, CC BY 4.0). See its [local files](https://docs.learningcommons.org/knowledge-graph/using-knowledge-graph/local-files) and [common relationship properties](https://docs.learningcommons.org/knowledge-graph/schema-reference/common-relationship-properties) pages. That way the two graphs can be loaded side by side:
   - a node is `{"type":"node","identifier","labels","properties"}`;

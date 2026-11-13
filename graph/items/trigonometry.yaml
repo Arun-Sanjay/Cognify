@@ -1315,7 +1315,7 @@ items:
     solution:
       - '$\sqrt{-49} = \sqrt{49}\,\sqrt{-1} = 7i$ and $\sqrt{-16} = 4i$.'
       - '$7i + 4i = 11i$, that is $0 + 11i$.'
-    verify: {type: evaluate, expression: '\sqrt{-49} + \sqrt{-16}'}
+    verify: {type: evaluate, expression: '\sqrt{-49} + \sqrt{-16}', form: cartesian}
     misconceptions: []
     provenance: llm
 
@@ -1331,9 +1331,7 @@ items:
     solution:
       - 'Write each root with $i$ first: $\sqrt{-4} = 2i$ and $\sqrt{-9} = 3i$.'
       - '$(2i)(3i) = 6i^2 = -6$. Multiplying under one root first ($\sqrt{36}$) is not allowed for negative numbers.'
-    verify:
-      type: mcq
-      check: {type: evaluate, expression: '\sqrt{-4} \cdot \sqrt{-9}'}
+    verify: {type: mcq, check: {type: evaluate, expression: '\sqrt{-4} \cdot \sqrt{-9}', form: cartesian}}
     misconceptions: [MIS.CPX.ALGEBRA.DEFINE.ROOT-PRODUCT, MIS.CPX.ALGEBRA.DEFINE.I-SQUARED]
     provenance: llm
 
@@ -1386,7 +1384,7 @@ items:
     solution:
       - 'Real parts: $3 - 5 - 1 = -3$. Imaginary parts: $-2 + 7 - 1 = 4$.'
       - 'The result is $-3 + 4i$.'
-    verify: {type: evaluate, expression: '(3 - 2i) + (-5 + 7i) - (1 + i)'}
+    verify: {type: evaluate, expression: '(3 - 2i) + (-5 + 7i) - (1 + i)', form: cartesian}
     misconceptions: []
     provenance: llm
 
@@ -1402,9 +1400,7 @@ items:
     solution:
       - 'Expand all four terms: $2 + 2i + 3i + 3i^2$.'
       - '$3i^2 = -3$, so the product is $-1 + 5i$.'
-    verify:
-      type: mcq
-      check: {type: evaluate, expression: '(2 + 3i)(1 + i)'}
+    verify: {type: mcq, check: {type: evaluate, expression: '(2 + 3i)(1 + i)', form: cartesian}}
     misconceptions: [MIS.CPX.ALGEBRA.ARITHMETIC.I2-PLUS, MIS.CPX.ALGEBRA.ARITHMETIC.PARTS-ONLY]
     provenance: llm
 
@@ -1417,7 +1413,7 @@ items:
     solution:
       - '$(2 - 3i)^2 = 4 - 12i + 9i^2$'
       - '$= 4 - 12i - 9 = -5 - 12i$'
-    verify: {type: evaluate, expression: '(2 - 3i)^2'}
+    verify: {type: evaluate, expression: '(2 - 3i)^2', form: cartesian}
     misconceptions: [MIS.CPX.ALGEBRA.ARITHMETIC.I2-PLUS]
     provenance: llm
 
@@ -1430,7 +1426,7 @@ items:
     solution:
       - 'The powers of $i$ repeat every 4. $43 = 4 \times 10 + 3$, so $i^{43} = i^3 = -i$.'
       - '$20 = 4 \times 5$, so $i^{20} = 1$. The sum is $1 - i$.'
-    verify: {type: evaluate, expression: 'i^{43} + i^{20}'}
+    verify: {type: evaluate, expression: 'i^{43} + i^{20}', form: cartesian}
     misconceptions: [MIS.CPX.ALGEBRA.ARITHMETIC.POWER-REMAINDER]
     provenance: llm
 
@@ -1443,7 +1439,7 @@ items:
     solution:
       - '$(1 + i)^2 = 1 + 2i + i^2 = 2i$, so $(1 + i)^4 = (2i)^2 = -4$.'
       - '$(1 - i)^2 = -2i$, so $(1 - i)^4 = (-2i)^2 = -4$. The sum is $-8$.'
-    verify: {type: evaluate, expression: '(1 + i)^4 + (1 - i)^4'}
+    verify: {type: evaluate, expression: '(1 + i)^4 + (1 - i)^4', form: cartesian}
     misconceptions: [MIS.CPX.ALGEBRA.ARITHMETIC.I2-PLUS]
     provenance: llm
 
@@ -1457,7 +1453,7 @@ items:
     solution:
       - 'Multiply top and bottom by the conjugate $2 - i$: $\frac{2 - i}{(2 + i)(2 - i)} = \frac{2 - i}{4 + 1}$.'
       - '$= \frac{2}{5} - \frac{1}{5}i$'
-    verify: {type: evaluate, expression: '\frac{1}{2 + i}'}
+    verify: {type: evaluate, expression: '\frac{1}{2 + i}', form: cartesian}
     misconceptions: [MIS.CPX.ALGEBRA.DIVIDE.DENOMINATOR-MINUS]
     provenance: llm
 
@@ -1473,9 +1469,7 @@ items:
     solution:
       - 'Multiply top and bottom by $1 + i$: $\frac{(3 + 2i)(1 + i)}{(1 - i)(1 + i)} = \frac{3 + 3i + 2i + 2i^2}{2}$.'
       - '$= \frac{1 + 5i}{2} = \frac{1}{2} + \frac{5}{2}i$'
-    verify:
-      type: mcq
-      check: {type: evaluate, expression: '\frac{3 + 2i}{1 - i}'}
+    verify: {type: mcq, check: {type: evaluate, expression: '\frac{3 + 2i}{1 - i}', form: cartesian}}
     misconceptions: [MIS.CPX.ALGEBRA.DIVIDE.PART-BY-PART, MIS.CPX.ALGEBRA.DIVIDE.ONE-SIDE]
     provenance: llm
 
@@ -1488,7 +1482,7 @@ items:
     solution:
       - 'The conjugate of $i$ is $-i$, and $i \cdot (-i) = 1$.'
       - '$(4 + 3i)(-i) = -4i - 3i^2 = 3 - 4i$'
-    verify: {type: evaluate, expression: '\frac{4 + 3i}{i}'}
+    verify: {type: evaluate, expression: '\frac{4 + 3i}{i}', form: cartesian}
     misconceptions: [MIS.CPX.ALGEBRA.DIVIDE.PART-BY-PART]
     provenance: llm
 
@@ -1501,7 +1495,7 @@ items:
     solution:
       - '$\frac{1 + i}{1 - i} = \frac{(1 + i)^2}{2} = \frac{2i}{2} = i$, and in the same way $\frac{1 - i}{1 + i} = -i$.'
       - '$i - (-i) = 2i$'
-    verify: {type: evaluate, expression: '\frac{1 + i}{1 - i} - \frac{1 - i}{1 + i}'}
+    verify: {type: evaluate, expression: '\frac{1 + i}{1 - i} - \frac{1 - i}{1 + i}', form: cartesian}
     misconceptions: [MIS.CPX.ALGEBRA.DIVIDE.DENOMINATOR-MINUS]
     provenance: llm
 
@@ -1514,7 +1508,7 @@ items:
     solution:
       - '$\frac{(2 - 3i)(1 - 2i)}{(1 + 2i)(1 - 2i)} = \frac{2 - 4i - 3i + 6i^2}{5} = \frac{-4 - 7i}{5}$.'
       - 'The conjugate changes the sign of the imaginary part: $-\frac{4}{5} + \frac{7}{5}i$.'
-    verify: {type: evaluate, expression: '\overline{\frac{2 - 3i}{1 + 2i}}'}
+    verify: {type: evaluate, expression: '\overline{\frac{2 - 3i}{1 + 2i}}', form: cartesian}
     misconceptions: [MIS.CPX.ALGEBRA.DIVIDE.DENOMINATOR-MINUS]
     provenance: llm
 
@@ -1600,7 +1594,7 @@ items:
     solution:
       - 'In parallelogram $OACB$, $\vec{OC} = \vec{OA} + \vec{OB}$: adding complex numbers adds their arrows.'
       - '$(2 + i) + (1 + 3i) = 3 + 4i$'
-    verify: {type: evaluate, expression: '(2 + i) + (1 + 3i)'}
+    verify: {type: evaluate, expression: '(2 + i) + (1 + 3i)', form: cartesian}
     misconceptions: []
     provenance: llm
 
@@ -1647,9 +1641,7 @@ items:
     solution:
       - 'A quarter turn anticlockwise is multiplication by $i$.'
       - '$i(3 + 2i) = 3i + 2i^2 = -2 + 3i$'
-    verify:
-      type: mcq
-      check: {type: evaluate, expression: 'i(3 + 2i)'}
+    verify: {type: mcq, check: {type: evaluate, expression: 'i(3 + 2i)', form: cartesian}}
     misconceptions: [MIS.CPX.FORM.ARGAND.ROTATION-DIRECTION, MIS.CPX.FORM.ARGAND.SWAP-AXES]
     provenance: llm
 
@@ -1662,7 +1654,7 @@ items:
     solution:
       - 'The midpoint is the average of the two numbers.'
       - '$\frac{(5 - i) + (-1 + 7i)}{2} = \frac{4 + 6i}{2} = 2 + 3i$'
-    verify: {type: evaluate, expression: '\frac{(5 - i) + (-1 + 7i)}{2}'}
+    verify: {type: evaluate, expression: '\frac{(5 - i) + (-1 + 7i)}{2}', form: cartesian}
     misconceptions: []
     provenance: llm
 
@@ -1747,7 +1739,7 @@ items:
     solution:
       - '$r = \sqrt{1 + 1} = \sqrt{2}$, and $1 + i$ is in the first quadrant with $\theta = \frac{\pi}{4}$.'
       - '$1 + i = \sqrt{2}\left(\cos\frac{\pi}{4} + i\sin\frac{\pi}{4}\right)$'
-    verify: {type: evaluate, expression: '1 + i'}
+    verify: {type: evaluate, expression: '1 + i', form: polar, argument_range: '(-\pi, \pi]'}
     misconceptions: [MIS.CPX.FORM.POLAR.SIN-COS-SWAP]
     provenance: llm
 
@@ -1763,9 +1755,7 @@ items:
     solution:
       - '$r = \sqrt{1 + 3} = 2$; the point is in the third quadrant with $\alpha = \frac{\pi}{3}$.'
       - '$\theta = -\left(\pi - \frac{\pi}{3}\right) = -\frac{2\pi}{3}$, so $z = 2\left(\cos\left(-\frac{2\pi}{3}\right) + i\sin\left(-\frac{2\pi}{3}\right)\right)$.'
-    verify:
-      type: mcq
-      check: {type: evaluate, expression: '-1 - \sqrt{3}i'}
+    verify: {type: mcq, check: {type: evaluate, expression: '-1 - \sqrt{3}i', form: polar}}
     misconceptions: [MIS.CPX.FORM.POLAR.SIN-COS-SWAP, MIS.CPX.FORM.MODULUS-ARGUMENT.NO-QUADRANT]
     provenance: llm
 
@@ -1778,7 +1768,7 @@ items:
     solution:
       - '$\cos\frac{5\pi}{6} = -\frac{\sqrt{3}}{2}$ and $\sin\frac{5\pi}{6} = \frac{1}{2}$.'
       - '$4\left(-\frac{\sqrt{3}}{2} + \frac{1}{2}i\right) = -2\sqrt{3} + 2i$'
-    verify: {type: evaluate, expression: '4\left(\cos\frac{5\pi}{6} + i\sin\frac{5\pi}{6}\right)'}
+    verify: {type: evaluate, expression: '4\left(\cos\frac{5\pi}{6} + i\sin\frac{5\pi}{6}\right)', form: cartesian}
     misconceptions: [MIS.CPX.FORM.POLAR.SIN-COS-SWAP]
     provenance: llm
 
@@ -1791,7 +1781,7 @@ items:
     solution:
       - '$\cos\left(-\frac{\pi}{4}\right) = \frac{1}{\sqrt{2}}$ and $\sin\left(-\frac{\pi}{4}\right) = -\frac{1}{\sqrt{2}}$.'
       - '$\frac{6}{\sqrt{2}} - \frac{6}{\sqrt{2}}i = 3\sqrt{2} - 3\sqrt{2}i$'
-    verify: {type: evaluate, expression: '6\left(\cos\left(-\frac{\pi}{4}\right) + i\sin\left(-\frac{\pi}{4}\right)\right)'}
+    verify: {type: evaluate, expression: '6\left(\cos\left(-\frac{\pi}{4}\right) + i\sin\left(-\frac{\pi}{4}\right)\right)', form: cartesian}
     misconceptions: []
     provenance: llm
 
@@ -1804,7 +1794,7 @@ items:
     solution:
       - '$r = 3$ (always positive), and $-3i$ points straight down, so $\theta = -\frac{\pi}{2}$.'
       - '$-3i = 3\left(\cos\left(-\frac{\pi}{2}\right) + i\sin\left(-\frac{\pi}{2}\right)\right)$'
-    verify: {type: evaluate, expression: '-3i'}
+    verify: {type: evaluate, expression: '-3i', form: polar, argument_range: '(-\pi, \pi]'}
     misconceptions: [MIS.CPX.FORM.POLAR.NEGATIVE-R]
     provenance: llm
 
@@ -1818,7 +1808,7 @@ items:
     solution:
       - '$r = 2$, and $-2$ lies on the negative real axis, so $\theta = \pi$.'
       - '$-2 = 2e^{i\pi}$, since $e^{i\pi} = \cos\pi + i\sin\pi = -1$.'
-    verify: {type: evaluate, expression: '-2'}
+    verify: {type: evaluate, expression: '-2', form: exponential, argument_range: '(-\pi, \pi]'}
     misconceptions: [MIS.CPX.FORM.EXPONENTIAL.EIPI-ONE]
     provenance: llm
 
@@ -1862,7 +1852,7 @@ items:
     solution:
       - '$e^{-i\pi/6} = \cos\frac{\pi}{6} - i\sin\frac{\pi}{6} = \frac{\sqrt{3}}{2} - \frac{1}{2}i$.'
       - '$4\left(\frac{\sqrt{3}}{2} - \frac{1}{2}i\right) = 2\sqrt{3} - 2i$'
-    verify: {type: evaluate, expression: '4e^{-i\pi/6}'}
+    verify: {type: evaluate, expression: '4e^{-i\pi/6}', form: cartesian}
     misconceptions: [MIS.CPX.FORM.EXPONENTIAL.MODULUS-IN-EXPONENT]
     provenance: llm
 
@@ -1878,9 +1868,7 @@ items:
     solution:
       - '$r = \sqrt{2}$; $-1 + i$ is in the second quadrant, so $\theta = \pi - \frac{\pi}{4} = \frac{3\pi}{4}$.'
       - '$-1 + i = \sqrt{2}e^{3i\pi/4}$, with the modulus outside the exponential.'
-    verify:
-      type: mcq
-      check: {type: evaluate, expression: '-1 + i'}
+    verify: {type: mcq, check: {type: evaluate, expression: '-1 + i', form: exponential}}
     misconceptions: [MIS.CPX.FORM.EXPONENTIAL.MODULUS-IN-EXPONENT, MIS.CPX.FORM.MODULUS-ARGUMENT.NO-QUADRANT]
     provenance: llm
 
@@ -1894,7 +1882,7 @@ items:
     solution:
       - 'Multiply the moduli and add the arguments: $z_1 z_2 = 6\left(\cos\frac{\pi}{2} + i\sin\frac{\pi}{2}\right)$.'
       - '$= 6(0 + i) = 6i$'
-    verify: {type: evaluate, expression: '2\left(\cos\frac{\pi}{6} + i\sin\frac{\pi}{6}\right) \cdot 3\left(\cos\frac{\pi}{3} + i\sin\frac{\pi}{3}\right)'}
+    verify: {type: evaluate, expression: '2\left(\cos\frac{\pi}{6} + i\sin\frac{\pi}{6}\right) \cdot 3\left(\cos\frac{\pi}{3} + i\sin\frac{\pi}{3}\right)', form: cartesian}
     misconceptions: [MIS.CPX.FORM.MULTIPLY-POLAR.MULTIPLY-ARGUMENTS]
     provenance: llm
 
@@ -1925,7 +1913,7 @@ items:
     solution:
       - '$1 + i = \sqrt{2}\,e^{i\pi/4}$.'
       - '$(1 + i)^8 = (\sqrt{2})^8 e^{8i\pi/4} = 16e^{2\pi i} = 16$'
-    verify: {type: evaluate, expression: '(1 + i)^8'}
+    verify: {type: evaluate, expression: '(1 + i)^8', form: cartesian}
     misconceptions: [MIS.CPX.FORM.MULTIPLY-POLAR.POWER-ARGUMENT]
     provenance: llm
 
@@ -1938,7 +1926,7 @@ items:
     solution:
       - '$1 + \sqrt{3}i = 2e^{i\pi/3}$, so $(1 + \sqrt{3}i)^5 = 32e^{5i\pi/3}$.'
       - '$32\left(\cos\frac{5\pi}{3} + i\sin\frac{5\pi}{3}\right) = 32\left(\frac{1}{2} - \frac{\sqrt{3}}{2}i\right) = 16 - 16\sqrt{3}i$'
-    verify: {type: evaluate, expression: '(1 + \sqrt{3}i)^5'}
+    verify: {type: evaluate, expression: '(1 + \sqrt{3}i)^5', form: cartesian}
     misconceptions: [MIS.CPX.FORM.MULTIPLY-POLAR.POWER-ARGUMENT]
     provenance: llm
 
@@ -1951,7 +1939,7 @@ items:
     solution:
       - 'Divide the moduli and subtract the arguments: $3e^{i(5\pi/6 - \pi/3)} = 3e^{i\pi/2}$.'
       - '$3e^{i\pi/2} = 3i$'
-    verify: {type: evaluate, expression: '\frac{6e^{5i\pi/6}}{2e^{i\pi/3}}'}
+    verify: {type: evaluate, expression: '\frac{6e^{5i\pi/6}}{2e^{i\pi/3}}', form: cartesian}
     misconceptions: [MIS.CPX.FORM.MULTIPLY-POLAR.ADD-MODULI]
     provenance: llm
 

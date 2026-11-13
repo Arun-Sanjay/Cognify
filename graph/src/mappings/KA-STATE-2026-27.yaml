@@ -1,0 +1,545 @@
+# KA-STATE-2026-27: Karnataka state-syllabus mathematics, classes 5-8, session 2026-27.
+# Written 2026-11-13 from graph/sources/catch-up/KA-STATE-2026-27.md and CBSE-MID-2026-27.md.
+# - Class 5 (K5.*) is KTBS's own 20-unit book. Most of it is primary arithmetic and measurement that
+#   the graph has no skills for yet (Catch-up, v1.2).
+# - Classes 6-8 (GP*) are KTBS reprints of NCERT Ganita Prakash, generated from the same unit list as
+#   CBSE-MID-2026-27: keep the two in step. In 2025-26, Karnataka classes 7-8 used the old NCERT books
+#   (NCERT-2022), which is what today's class 9 and above studied.
+#
+# Depth (plan §4.3): core = taught and examined; intro = met but not examined, or recalled from an
+# earlier class; extended = beyond the core (an optional or harder course). order = teaching order.
+# A unit with covers: [] has no skill in the graph yet; its comment names the skills it needs, which
+# graph/sources/board-switch/missing-skills.md describes.
+# References only (plan §4.5): titles are chapter names, never syllabus text.
+
+framework: KA-STATE-2026-27
+units:
+  - id: K5.1.01
+    course_code: "KTBS-5"
+    class: 5
+    unit: "1.1"
+    title: "5-digit numbers"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 1", chapter: "1", page: "pp. 1-15"}
+    covers: []   # needs: NUM.WHOLE.PLACE-VALUE
+
+  - id: K5.1.02
+    course_code: "KTBS-5"
+    class: 5
+    unit: "1.2"
+    title: "Addition"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 1", chapter: "2", page: "pp. 16-24"}
+    covers: []   # needs: NUM.WHOLE.ADD-SUBTRACT
+
+  - id: K5.1.03
+    course_code: "KTBS-5"
+    class: 5
+    unit: "1.3"
+    title: "Subtraction"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 1", chapter: "3", page: "pp. 25-37"}
+    covers: []   # needs: NUM.WHOLE.ADD-SUBTRACT
+
+  - id: K5.1.04
+    course_code: "KTBS-5"
+    class: 5
+    unit: "1.4"
+    title: "Factors and multiples"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 1", chapter: "4", page: "pp. 38-47"}
+    covers:
+      - {skill: NUM.FACT.PRIME, depth: intro, order: 1}
+
+  - id: K5.1.05
+    course_code: "KTBS-5"
+    class: 5
+    unit: "1.5"
+    title: "Fractions"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 1", chapter: "5", page: "pp. 48-68"}
+    covers:
+      - {skill: NUM.FRAC.EQUIVALENT, depth: core, order: 1}
+      - {skill: NUM.FRAC.ADD, depth: intro, order: 2}
+      # not mapped yet (no skill): NUM.FRAC.MEANING, NUM.FRAC.COMPARE
+
+  - id: K5.1.06
+    course_code: "KTBS-5"
+    class: 5
+    unit: "1.6"
+    title: "Angles"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 1", chapter: "6", page: "pp. 69-85"}
+    covers: []   # needs: GEOM.ANGLE.MEASURE
+
+  - id: K5.1.07
+    course_code: "KTBS-5"
+    class: 5
+    unit: "1.7"
+    title: "Circles"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 1", chapter: "7", page: "pp. 86-94"}
+    covers: []   # needs: GEOM.CIRCLE.VOCABULARY
+
+  - id: K5.1.08
+    course_code: "KTBS-5"
+    class: 5
+    unit: "1.8"
+    title: "Length"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 1", chapter: "8", page: "pp. 95-103"}
+    covers: []   # needs: MENS.UNITS.CONVERT
+
+  - id: K5.1.09
+    course_code: "KTBS-5"
+    class: 5
+    unit: "1.9"
+    title: "Perimeter and area"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 1", chapter: "9", page: "pp. 104-125"}
+    covers:
+      # rectangles and squares only
+      - {skill: MENS.AREA.POLYGONS, depth: intro, order: 1}
+
+  - id: K5.1.10
+    course_code: "KTBS-5"
+    class: 5
+    unit: "1.10"
+    title: "Data handling"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 1", chapter: "10", page: "pp. 126-143"}
+    covers:
+      - {skill: DATA.REP.FREQUENCY, depth: intro, order: 1}
+      - {skill: DATA.REP.GRAPHS, depth: intro, order: 2}
+
+  - id: K5.2.01
+    course_code: "KTBS-5"
+    class: 5
+    unit: "2.1"
+    title: "Multiplication"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 2", chapter: "1", page: "pp. 1-7"}
+    covers: []   # needs: NUM.WHOLE.MULTIPLY
+
+  - id: K5.2.02
+    course_code: "KTBS-5"
+    class: 5
+    unit: "2.2"
+    title: "Division"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 2", chapter: "2", page: "pp. 8-20"}
+    covers: []   # needs: NUM.WHOLE.LONG-DIVISION
+
+  - id: K5.2.03
+    course_code: "KTBS-5"
+    class: 5
+    unit: "2.3"
+    title: "Mental arithmetic"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 2", chapter: "3", page: "pp. 21-34"}
+    covers: []   # needs: NUM.WHOLE.MENTAL
+
+  - id: K5.2.04
+    course_code: "KTBS-5"
+    class: 5
+    unit: "2.4"
+    title: "Decimal fractions"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 2", chapter: "4", page: "pp. 35-50"}
+    covers:
+      - {skill: NUM.DEC.CONVERT, depth: intro, order: 1}
+      # not mapped yet (no skill): NUM.DEC.COMPARE
+
+  - id: K5.2.05
+    course_code: "KTBS-5"
+    class: 5
+    unit: "2.5"
+    title: "Money"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 2", chapter: "5", page: "pp. 51-65"}
+    covers: []   # needs: MENS.UNITS.MONEY
+
+  - id: K5.2.06
+    course_code: "KTBS-5"
+    class: 5
+    unit: "2.6"
+    title: "Weight and volume"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 2", chapter: "6", page: "pp. 66-81"}
+    covers: []   # needs: MENS.UNITS.CONVERT
+
+  - id: K5.2.07
+    course_code: "KTBS-5"
+    class: 5
+    unit: "2.7"
+    title: "Time"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 2", chapter: "7", page: "pp. 82-93"}
+    covers: []   # needs: MENS.UNITS.TIME
+
+  - id: K5.2.08
+    course_code: "KTBS-5"
+    class: 5
+    unit: "2.8"
+    title: "Symmetrical figures"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 2", chapter: "8", page: "pp. 94-104"}
+    covers: []   # needs: GEOM.SYM.LINE
+
+  - id: K5.2.09
+    course_code: "KTBS-5"
+    class: 5
+    unit: "2.9"
+    title: "Three dimensional figures"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 2", chapter: "9", page: "pp. 105-111"}
+    covers: []   # needs: MENS.SOLID.NETS
+
+  - id: K5.2.10
+    course_code: "KTBS-5"
+    class: 5
+    unit: "2.10"
+    title: "Patterns"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 5 (state book), English medium, Part 2", chapter: "10", page: "pp. 112-129"}
+    covers: []   # needs: SEQ.PATTERN.EXTEND
+
+  - id: GP6.01
+    course_code: "GP6"
+    class: 6
+    unit: "1"
+    title: "Patterns in mathematics"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 6, English medium (reprint of NCERT Ganita Prakash 6)", chapter: "1", page: "starts p. 1"}
+    covers:
+      - {skill: SEQ.PATTERN.RULES, depth: intro, order: 1}
+      # not mapped yet (no skill): SEQ.PATTERN.EXTEND
+
+  - id: GP6.02
+    course_code: "GP6"
+    class: 6
+    unit: "2"
+    title: "Lines and angles"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 6, English medium (reprint of NCERT Ganita Prakash 6)", chapter: "2", page: "starts p. 13"}
+    covers: []   # needs: GEOM.ANGLE.MEASURE
+
+  - id: GP6.03
+    course_code: "GP6"
+    class: 6
+    unit: "3"
+    title: "Number play"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 6, English medium (reprint of NCERT Ganita Prakash 6)", chapter: "3", page: "starts p. 56"}
+    covers: []   # needs: NUM.WHOLE.PLACE-VALUE, NUM.WHOLE.ESTIMATE
+
+  - id: GP6.04
+    course_code: "GP6"
+    class: 6
+    unit: "4"
+    title: "Data handling and presentation"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 6, English medium (reprint of NCERT Ganita Prakash 6)", chapter: "4", page: "starts p. 75"}
+    covers:
+      - {skill: DATA.REP.FREQUENCY, depth: intro, order: 1}
+      - {skill: DATA.REP.GRAPHS, depth: intro, order: 2}
+      # not mapped yet (no skill): DATA.REP.PICTOGRAPH
+
+  - id: GP6.05
+    course_code: "GP6"
+    class: 6
+    unit: "5"
+    title: "Prime time"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 6, English medium (reprint of NCERT Ganita Prakash 6)", chapter: "5", page: "starts p. 108"}
+    covers:
+      - {skill: NUM.FACT.PRIME, depth: core, order: 1}
+      - {skill: NUM.FACT.HCF-LCM, depth: intro, order: 2}
+      # not mapped yet (no skill): NUM.FACT.DIVISIBILITY
+
+  - id: GP6.06
+    course_code: "GP6"
+    class: 6
+    unit: "6"
+    title: "Perimeter and area"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 6, English medium (reprint of NCERT Ganita Prakash 6)", chapter: "6", page: "starts p. 128"}
+    covers:
+      - {skill: MENS.AREA.POLYGONS, depth: intro, order: 1}
+
+  - id: GP6.07
+    course_code: "GP6"
+    class: 6
+    unit: "7"
+    title: "Fractions"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 6, English medium (reprint of NCERT Ganita Prakash 6)", chapter: "7", page: "starts p. 151"}
+    covers:
+      - {skill: NUM.FRAC.EQUIVALENT, depth: core, order: 1}
+      - {skill: NUM.FRAC.ADD, depth: core, order: 2}
+      # not mapped yet (no skill): NUM.FRAC.MEANING, NUM.FRAC.COMPARE
+
+  - id: GP6.08
+    course_code: "GP6"
+    class: 6
+    unit: "8"
+    title: "Playing with constructions"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 6, English medium (reprint of NCERT Ganita Prakash 6)", chapter: "8", page: "starts p. 186"}
+    covers: []   # needs: GEOM.CONSTRUCT.BASIC
+
+  - id: GP6.09
+    course_code: "GP6"
+    class: 6
+    unit: "9"
+    title: "Symmetry"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 6, English medium (reprint of NCERT Ganita Prakash 6)", chapter: "9", page: "starts p. 217"}
+    covers: []   # needs: GEOM.SYM.LINE
+
+  - id: GP6.10
+    course_code: "GP6"
+    class: 6
+    unit: "10"
+    title: "The other side of zero"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 6, English medium (reprint of NCERT Ganita Prakash 6)", chapter: "10", page: "starts p. 244"}
+    covers:
+      # adding and subtracting integers; multiplying and dividing come in GP7 II ch 2
+      - {skill: NUM.INT.OPS, depth: intro, order: 1}
+      # not mapped yet (no skill): NUM.INT.ORDER
+
+  - id: GP7.I.01
+    course_code: "GP7"
+    class: 7
+    unit: "I.1"
+    title: "Large numbers around us"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 7 Part 1, English medium (reprint of NCERT Ganita Prakash 7 Part I)", chapter: "1", page: "starts p. 1"}
+    covers: []   # needs: NUM.WHOLE.LARGE
+
+  - id: GP7.I.02
+    course_code: "GP7"
+    class: 7
+    unit: "I.2"
+    title: "Arithmetic expressions"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 7 Part 1, English medium (reprint of NCERT Ganita Prakash 7 Part I)", chapter: "2", page: "starts p. 24"}
+    covers:
+      - {skill: NUM.INT.ORDER-OPS, depth: core, order: 1}
+
+  - id: GP7.I.03
+    course_code: "GP7"
+    class: 7
+    unit: "I.3"
+    title: "A peek beyond the point"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 7 Part 1, English medium (reprint of NCERT Ganita Prakash 7 Part I)", chapter: "3", page: "starts p. 46"}
+    covers:
+      - {skill: NUM.DEC.CONVERT, depth: core, order: 1}
+      # not mapped yet (no skill): NUM.DEC.COMPARE
+
+  - id: GP7.I.04
+    course_code: "GP7"
+    class: 7
+    unit: "I.4"
+    title: "Expressions using letter-numbers"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 7 Part 1, English medium (reprint of NCERT Ganita Prakash 7 Part I)", chapter: "4", page: "starts p. 81"}
+    covers:
+      - {skill: EALG.EXPR.TERMS, depth: core, order: 1}
+      - {skill: EALG.EXPR.SUBSTITUTE, depth: core, order: 2}
+
+  - id: GP7.I.05
+    course_code: "GP7"
+    class: 7
+    unit: "I.5"
+    title: "Parallel and intersecting lines"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 7 Part 1, English medium (reprint of NCERT Ganita Prakash 7 Part I)", chapter: "5", page: "starts p. 106"}
+    covers:
+      - {skill: GEOM.ANGLE.PAIRS, depth: core, order: 1}
+
+  - id: GP7.I.06
+    course_code: "GP7"
+    class: 7
+    unit: "I.6"
+    title: "Number play"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 7 Part 1, English medium (reprint of NCERT Ganita Prakash 7 Part I)", chapter: "6", page: "starts p. 127"}
+    covers: []   # puzzles; no skill needed
+
+  - id: GP7.I.07
+    course_code: "GP7"
+    class: 7
+    unit: "I.7"
+    title: "A tale of three intersecting lines"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 7 Part 1, English medium (reprint of NCERT Ganita Prakash 7 Part I)", chapter: "7", page: "starts p. 146"}
+    covers:
+      - {skill: GEOM.ANGLE.TRIANGLE-SUM, depth: core, order: 1}
+      # not mapped yet (no skill): GEOM.TRI.INEQUALITY, GEOM.CONSTRUCT.BASIC
+
+  - id: GP7.I.08
+    course_code: "GP7"
+    class: 7
+    unit: "I.8"
+    title: "Working with fractions"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 7 Part 1, English medium (reprint of NCERT Ganita Prakash 7 Part I)", chapter: "8", page: "starts p. 173"}
+    covers:
+      - {skill: NUM.FRAC.MULTIPLY-DIVIDE, depth: core, order: 1}
+
+  - id: GP7.II.01
+    course_code: "GP7"
+    class: 7
+    unit: "II.1"
+    title: "Geometric twins"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 7 Part 2, English medium (reprint of NCERT Ganita Prakash 7 Part II)", chapter: "1", page: "starts p. 1"}
+    covers: []   # needs: GEOM.TRI.CONGRUENCE
+
+  - id: GP7.II.02
+    course_code: "GP7"
+    class: 7
+    unit: "II.2"
+    title: "Operations with integers"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 7 Part 2, English medium (reprint of NCERT Ganita Prakash 7 Part II)", chapter: "2", page: "starts p. 24"}
+    covers:
+      - {skill: NUM.INT.OPS, depth: core, order: 1}
+
+  - id: GP7.II.03
+    course_code: "GP7"
+    class: 7
+    unit: "II.3"
+    title: "Finding common ground"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 7 Part 2, English medium (reprint of NCERT Ganita Prakash 7 Part II)", chapter: "3", page: "starts p. 47"}
+    covers:
+      - {skill: NUM.FACT.HCF-LCM, depth: core, order: 1}
+
+  - id: GP7.II.04
+    course_code: "GP7"
+    class: 7
+    unit: "II.4"
+    title: "Another peek beyond the point"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 7 Part 2, English medium (reprint of NCERT Ganita Prakash 7 Part II)", chapter: "4", page: "starts p. 67"}
+    covers:
+      - {skill: NUM.DEC.OPERATIONS, depth: core, order: 1}
+      - {skill: NUM.DEC.CONVERT, depth: core, order: 2}
+
+  - id: GP7.II.05
+    course_code: "GP7"
+    class: 7
+    unit: "II.5"
+    title: "Connecting the dots"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 7 Part 2, English medium (reprint of NCERT Ganita Prakash 7 Part II)", chapter: "5", page: "starts p. 97"}
+    covers:
+      - {skill: DATA.CENT.RAW, depth: core, order: 1}
+      - {skill: DATA.REP.GRAPHS, depth: intro, order: 2}
+
+  - id: GP7.II.06
+    course_code: "GP7"
+    class: 7
+    unit: "II.6"
+    title: "Constructions and tilings"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 7 Part 2, English medium (reprint of NCERT Ganita Prakash 7 Part II)", chapter: "6", page: "starts p. 136"}
+    covers: []   # needs: GEOM.CONSTRUCT.BASIC
+
+  - id: GP7.II.07
+    course_code: "GP7"
+    class: 7
+    unit: "II.7"
+    title: "Finding the unknown"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 7 Part 2, English medium (reprint of NCERT Ganita Prakash 7 Part II)", chapter: "7", page: "starts p. 164"}
+    covers:
+      - {skill: EALG.LINEQ.SOLVE, depth: core, order: 1}
+      - {skill: EALG.LINEQ.WORD, depth: core, order: 2}
+
+  - id: GP8.I.01
+    course_code: "GP8"
+    class: 8
+    unit: "I.1"
+    title: "A square and a cube"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 8 Part 1, English medium (reprint of NCERT Ganita Prakash 8 Part I)", chapter: "1", page: "starts p. 1"}
+    covers:
+      - {skill: NUM.POW.ROOTS, depth: core, order: 1}
+
+  - id: GP8.I.02
+    course_code: "GP8"
+    class: 8
+    unit: "I.2"
+    title: "Power play"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 8 Part 1, English medium (reprint of NCERT Ganita Prakash 8 Part I)", chapter: "2", page: "starts p. 19"}
+    covers:
+      - {skill: NUM.POW.LAWS, depth: core, order: 1}
+      - {skill: NUM.POW.SCIENTIFIC, depth: core, order: 2}
+
+  - id: GP8.I.03
+    course_code: "GP8"
+    class: 8
+    unit: "I.3"
+    title: "A story of numbers"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 8 Part 1, English medium (reprint of NCERT Ganita Prakash 8 Part I)", chapter: "3", page: "starts p. 48"}
+    covers: []   # needs: NUM.WHOLE.BASES
+
+  - id: GP8.I.04
+    course_code: "GP8"
+    class: 8
+    unit: "I.4"
+    title: "Quadrilaterals"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 8 Part 1, English medium (reprint of NCERT Ganita Prakash 8 Part I)", chapter: "4", page: "starts p. 82"}
+    covers: []   # needs: GEOM.QUAD.TYPES
+
+  - id: GP8.I.05
+    course_code: "GP8"
+    class: 8
+    unit: "I.5"
+    title: "Number play"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 8 Part 1, English medium (reprint of NCERT Ganita Prakash 8 Part I)", chapter: "5", page: "starts p. 112"}
+    covers: []   # needs: NUM.FACT.DIVISIBILITY
+
+  - id: GP8.I.06
+    course_code: "GP8"
+    class: 8
+    unit: "I.6"
+    title: "We distribute, yet things multiply"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 8 Part 1, English medium (reprint of NCERT Ganita Prakash 8 Part I)", chapter: "6", page: "starts p. 136"}
+    covers:
+      - {skill: EALG.EXPR.EXPAND, depth: core, order: 1}
+      - {skill: EALG.FACTOR.SQUARE-IDENTITIES, depth: core, order: 2}
+
+  - id: GP8.I.07
+    course_code: "GP8"
+    class: 8
+    unit: "I.7"
+    title: "Proportional reasoning-1"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 8 Part 1, English medium (reprint of NCERT Ganita Prakash 8 Part I)", chapter: "7", page: "starts p. 159"}
+    covers:
+      - {skill: NUM.RATIO.PROPORTION, depth: core, order: 1}
+
+  - id: GP8.II.08
+    course_code: "GP8"
+    class: 8
+    unit: "II.8"
+    title: "Fractions in disguise"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 8 Part 2, English medium (reprint of NCERT Ganita Prakash 8 Part II)", chapter: "8", page: "starts p. 1"}
+    covers:
+      - {skill: NUM.DEC.CONVERT, depth: intro, order: 1}
+      # percentages, discount, increase and decrease; no interest
+      - {skill: NUM.RATIO.PERCENT, depth: core, order: 2}
+
+  - id: GP8.II.09
+    course_code: "GP8"
+    class: 8
+    unit: "II.9"
+    title: "The Baudhayana-Pythagoras theorem"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 8 Part 2, English medium (reprint of NCERT Ganita Prakash 8 Part II)", chapter: "9", page: "starts p. 33"}
+    covers:
+      - {skill: GEOM.SHAPE.PYTHAGORAS, depth: core, order: 1}
+
+  - id: GP8.II.10
+    course_code: "GP8"
+    class: 8
+    unit: "II.10"
+    title: "Proportional reasoning-2"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 8 Part 2, English medium (reprint of NCERT Ganita Prakash 8 Part II)", chapter: "10", page: "starts p. 55"}
+    covers:
+      - {skill: NUM.RATIO.PROPORTION, depth: core, order: 1}
+      # pie charts
+      - {skill: DATA.REP.GRAPHS, depth: intro, order: 2}
+
+  - id: GP8.II.11
+    course_code: "GP8"
+    class: 8
+    unit: "II.11"
+    title: "Exploring some geometric themes"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 8 Part 2, English medium (reprint of NCERT Ganita Prakash 8 Part II)", chapter: "11", page: "starts p. 70"}
+    covers: []   # needs: MENS.SOLID.NETS
+
+  - id: GP8.II.12
+    course_code: "GP8"
+    class: 8
+    unit: "II.12"
+    title: "Tales by dots, bars, and lines"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 8 Part 2, English medium (reprint of NCERT Ganita Prakash 8 Part II)", chapter: "12", page: "starts p. 103"}
+    covers:
+      - {skill: DATA.CENT.RAW, depth: core, order: 1}
+      - {skill: DATA.REP.GRAPHS, depth: core, order: 2}
+
+  - id: GP8.II.13
+    course_code: "GP8"
+    class: 8
+    unit: "II.13"
+    title: "Algebra play"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 8 Part 2, English medium (reprint of NCERT Ganita Prakash 8 Part II)", chapter: "13", page: "starts p. 135"}
+    covers: []   # algebra puzzles that apply EALG.EXPR; no new skill
+
+  - id: GP8.II.14
+    course_code: "GP8"
+    class: 8
+    unit: "II.14"
+    title: "Area"
+    section_ref: {doc: "KTBS 2026-27 Mathematics class 8 Part 2, English medium (reprint of NCERT Ganita Prakash 8 Part II)", chapter: "14", page: "starts p. 148"}
+    covers:
+      - {skill: MENS.AREA.POLYGONS, depth: core, order: 1}

@@ -1,0 +1,375 @@
+# Curriculum mapping: DTE-C20, the Karnataka engineering diploma, C-20 curriculum (graph/README.md "Mappings").
+#
+# What today's lateral entrants studied: 20SC01T Engineering Mathematics and 20SC02P Statistics and
+# Analytics, both common to every engineering branch and taken in semester I or II depending on the
+# branch (we record semester 1 for both). Topic lists, page numbers and open questions are in
+# graph/sources/DTE-C20.md. Re-read from the official PDFs on 2026-11-13; nothing below is syllabus text.
+#
+# Depth (plan §4.3; route priors come from it):
+#   core   taught and examined (the topic list and session plan name it, with problems).
+#   intro  met but not examined, used as a tool without being taught, practice-only (spreadsheet work),
+#          or a partial case of the skill (e.g. 2 × 2 only where the graph's skill is n × n).
+#
+# THREE BLOCKS IN ONE FRAMEWORK. Route priors take, per skill, the deepest coverage over every unit of
+# the framework inside the route's semester bound, if any (bridge/src/graph/routePriors.ts), so:
+#   1. 20SC01T.U1-U5, the ORIGINAL 2020-21 course, is what decides DTE-C20's priors. Students who began
+#      the diploma in 2023-24 or earlier (BE semester 3 in 2026-27 or earlier) took it.
+#   2. 20SC01T-2024.U1-U5, the REVISION "from 2024-25", is a subset of the original apart from raising
+#      MAT.BASIC.TRANSPOSE and TRIG.RATIO.STANDARD-ANGLES to core (neither is a BE goal), so it changes no
+#      prior while it shares this framework. It is here so the revision is on record, machine-readable,
+#      for when it gets a framework of its own (a separate id in frameworks.yaml, e.g. DTE-C20-R24,
+#      and these five units moved to that file). Students who began in 2024-25 reach BE in 2027-28.
+#      WHAT THE REVISION DROPPED (skills the original covers that the revision doesn't, or only at intro):
+#        MAT.DET.ORDER-3 (2 × 2 only throughout unit 1; Cramer's rule in 2 unknowns only)
+#        LA.EIGEN.VALUES-VECTORS (characteristic equation kept, eigenvalues no longer named)
+#        LA.EIGEN.CHARACTERISTIC (core → intro: 2 × 2 only, with no 3 × 3 determinants to extend it)
+#        CG.LINE.ANGLE (angle between two lines)
+#        TRIG.ID.SUM-PRODUCT (transformation formulae)
+#        TRIG.ID.DOUBLE, TRIG.ID.TRIPLE (core → intro: proofs shown, "no problems" in CIE/SEE)
+#        DIF.FORM.INVERSE-TRIG, DIF.RULE.CHAIN, DIF.APPLY.EXTREMA (no inverse-trig derivatives, chain rule
+#          or maxima/minima); DIF.APPLY.TANGENT-NORMAL keeps the tangent only
+#        INT.METHOD.SUBSTITUTION, INT.INDEF.TRIG-IDENTITIES, INT.FORMS.QUADRATIC, INT.DEF.SUBSTITUTION,
+#          INT.AREA.BETWEEN-CURVES (integrands are algebraic and exponential only; parts kept for
+#          x eˣ, log x, x log x, x² log x; area and volume for algebraic f only)
+#      It also stops examining matrix types (MAT.BASIC.TYPES core → intro).
+#   3. DCET-2023.*: what the lateral-entry entrance test examines (Engineering Mathematics 20 marks,
+#      4 per unit; Statistics and Analytics 20 marks). It follows the ORIGINAL 20SC01T, so it repeats
+#      the original's core skills and adds nothing new. DCET is written at the end of the diploma, so
+#      these units carry semester 6, and a route bounded to DTE-C20@1-2 leaves them out (they add nothing).
+#      The DCET for C-25 students (from about 2028) is not published.
+# A semester bound can't separate the two 20SC01T versions: both are semester I or II.
+#
+# Not modelled (not mathematics skills, or no goal course needs them): 20SC02P unit 1 (data types,
+# collection and cleaning) and unit 4 (Python); the spreadsheet tool skills.
+
+framework: DTE-C20
+units:
+
+  # ── 20SC01T Engineering Mathematics, original 2020-21 version (in force for current lateral entrants) ───
+  # Topic list pp. 16-17 and session plan pp. 21-23 of the CSE book (the ME book carries the same course).
+  # Unit hours are teaching hours from the specification table, p. 17.
+  - id: 20SC01T.U1
+    course_code: 20SC01T
+    semester: 1
+    unit: "1"
+    title: Matrices and determinants
+    section_ref: {doc: 'C-20 semester 1-2 book, CSE (C_20_CSE_1_2_Sem.pdf), 20SC01T', section: 'Unit 1: topics 1.1-1.6; detailed content', page: "16, 21"}
+    hours: 10
+    covers:
+      - {skill: MAT.BASIC.TYPES, depth: core, order: 1}
+      - {skill: MAT.BASIC.ADD-SCALE, depth: core, order: 2}
+      - {skill: MAT.BASIC.MULTIPLY, depth: core, order: 3}
+      - {skill: MAT.BASIC.TRANSPOSE, depth: intro, order: 4}   # not in the topic list; the model paper uses (AB)^T, and the adjoint is a transposed cofactor matrix
+      - {skill: MAT.DET.ORDER-2, depth: core, order: 5}
+      - {skill: MAT.DET.ORDER-3, depth: core, order: 6}
+      - {skill: MAT.INV.CRAMER, depth: core, order: 7}   # 2 and 3 unknowns
+      - {skill: MAT.DET.COFACTORS, depth: core, order: 8}   # orders 2 and 3
+      - {skill: MAT.INV.ADJOINT, depth: core, order: 9}
+      - {skill: MAT.INV.INVERSE, depth: core, order: 10}   # orders 2 and 3
+      - {skill: LA.EIGEN.CHARACTERISTIC, depth: core, order: 11}   # 2 × 2 only, but 3 × 3 determinants are core here, so the BE case needs only |A − λI| expanded
+      - {skill: LA.EIGEN.VALUES-VECTORS, depth: intro, order: 12}   # eigenvalues of a 2 × 2 only; no eigenvectors
+
+  - id: 20SC01T.U2
+    course_code: 20SC01T
+    semester: 1
+    unit: "2"
+    title: Straight lines
+    section_ref: {doc: 'C-20 semester 1-2 book, CSE (C_20_CSE_1_2_Sem.pdf), 20SC01T', section: 'Unit 2: topics 2.1-2.10; detailed content', page: "17, 21"}
+    hours: 10
+    covers:
+      - {skill: CG.LINE.SLOPE, depth: core, order: 1}   # from the inclination and from two points
+      - {skill: CG.LINE.INTERCEPTS, depth: core, order: 2}
+      - {skill: CG.LINE.EQUATION, depth: core, order: 3}   # intercept, slope-intercept, slope-point and two-point forms
+      - {skill: CG.LINE.GENERAL-FORM, depth: core, order: 4}
+      - {skill: CG.LINE.ANGLE, depth: core, order: 5}
+      - {skill: CG.LINE.PARALLEL-PERPENDICULAR, depth: core, order: 6}   # including the line through a point parallel or perpendicular to a given line
+
+  - id: 20SC01T.U3
+    course_code: 20SC01T
+    semester: 1
+    unit: "3"
+    title: Trigonometry
+    section_ref: {doc: 'C-20 semester 1-2 book, CSE (C_20_CSE_1_2_Sem.pdf), 20SC01T', section: 'Unit 3: topics 3.1-3.6; detailed content', page: "17, 22"}
+    hours: 10
+    covers:
+      - {skill: TRIG.CIRCLE.RADIAN, depth: core, order: 1}
+      - {skill: TRIG.RATIO.STANDARD-ANGLES, depth: intro, order: 2}   # assumed from class 10 and used throughout (allied-angle table, values at 15° and 75°)
+      - {skill: TRIG.CIRCLE.UNIT, depth: intro, order: 3}   # ratios of any angle are used through the ASTC rule, never defined on the unit circle
+      - {skill: TRIG.CIRCLE.SIGNS, depth: core, order: 4}   # the ASTC rule
+      - {skill: TRIG.CIRCLE.ALLIED, depth: core, order: 5}   # 90°, 180°, 270° and 360° ± θ
+      - {skill: TRIG.ID.PYTHAGOREAN, depth: intro, order: 6}   # used in the allied-angle identity problems
+      - {skill: TRIG.ID.COMPOUND, depth: core, order: 7}   # without proof
+      - {skill: TRIG.ID.DOUBLE, depth: core, order: 8}
+      - {skill: TRIG.ID.TRIPLE, depth: core, order: 9}
+      - {skill: TRIG.ID.SUM-PRODUCT, depth: core, order: 10}   # transformation formulae both ways, without proof
+
+  - id: 20SC01T.U4
+    course_code: 20SC01T
+    semester: 1
+    unit: "4"
+    title: Differential calculus and its applications
+    section_ref: {doc: 'C-20 semester 1-2 book, CSE (C_20_CSE_1_2_Sem.pdf), 20SC01T', section: 'Unit 4: topics 4.1-4.4; detailed content', page: "17, 22-23"}
+    hours: 11
+    covers:
+      - {skill: DIF.IDEA.MEANING, depth: intro, order: 1}   # the definition is given and derivatives are used as rates, but there are no limits to build it on
+      - {skill: DIF.IDEA.STANDARD, depth: core, order: 2}   # algebraic and trigonometric standard derivatives from a list
+      - {skill: DIF.IDEA.EXP-LOG, depth: core, order: 3}   # exponential and logarithmic standard derivatives from the same list
+      - {skill: DIF.FORM.INVERSE-TRIG, depth: core, order: 4}   # inverse trigonometric derivatives are in the list
+      - {skill: DIF.RULE.LINEARITY, depth: core, order: 5}
+      - {skill: DIF.RULE.PRODUCT, depth: core, order: 6}
+      - {skill: DIF.RULE.QUOTIENT, depth: core, order: 7}
+      - {skill: DIF.RULE.CHAIN, depth: core, order: 8}   # composite functions, two sessions
+      - {skill: DIF.RULE.SECOND, depth: core, order: 9}   # successive differentiation to second order
+      - {skill: DIF.APPLY.TANGENT-NORMAL, depth: core, order: 10}
+      - {skill: DIF.APPLY.MOTION, depth: core, order: 11}   # "rate measure": velocity and acceleration at an instant; no related rates
+      - {skill: DIF.APPLY.EXTREMA, depth: core, order: 12}   # local maxima and minima
+
+  - id: 20SC01T.U5
+    course_code: 20SC01T
+    semester: 1
+    unit: "5"
+    title: Integral calculus and its applications
+    section_ref: {doc: 'C-20 semester 1-2 book, CSE (C_20_CSE_1_2_Sem.pdf), 20SC01T', section: 'Unit 5: topics 5.1-5.5; detailed content', page: "17, 23"}
+    hours: 11
+    covers:
+      - {skill: INT.INDEF.ANTIDERIVATIVE, depth: core, order: 1}
+      - {skill: INT.INDEF.STANDARD, depth: core, order: 2}   # algebraic, trigonometric, exponential and logarithmic standard integrals
+      - {skill: INT.FORMS.QUADRATIC, depth: intro, order: 3}   # only the a = 1 inverse-trigonometric results in the standard list
+      - {skill: INT.INDEF.REWRITE, depth: core, order: 4}   # simple integrands and their combinations
+      - {skill: INT.INDEF.TRIG-IDENTITIES, depth: intro, order: 5}   # trigonometric integrands appear; identity-driven integration is not named
+      - {skill: INT.METHOD.SUBSTITUTION, depth: core, order: 6}
+      - {skill: INT.METHOD.PARTS, depth: core, order: 7}
+      - {skill: INT.DEF.EVALUATE, depth: core, order: 8}
+      - {skill: INT.DEF.SUBSTITUTION, depth: intro, order: 9}   # definite integrals and substitution are both taught; the combination is not named
+      - {skill: INT.AREA.UNDER-CURVE, depth: core, order: 10}   # area enclosed by curves
+      - {skill: INT.AREA.BETWEEN-CURVES, depth: intro, order: 11}   # the same session; whether two-curve regions are examined is not stated
+      - {skill: INT.AREA.REVOLUTION, depth: core, order: 12}   # volume generated by rotating a curve about an axis
+
+  # ── 20SC01T Engineering Mathematics, revision from 2024-25 (on record; see the header) ──────────────
+  # Topic list pp. 4-5 and session plan pp. 7-10 of the revised document; unit hours from p. 3.
+  - id: 20SC01T-2024.U1
+    course_code: 20SC01T
+    semester: 1
+    unit: "1"
+    title: Matrices and determinants, 2 × 2 only (2024-25 revision)
+    section_ref: {doc: 'Revised C-20 20SC01T Engineering Mathematics, from 2024-25 (RevisedC20EnggMaths.pdf)', section: 'Unit 1: topics 1.1-1.6; detailed content', page: "4, 7"}
+    hours: 10
+    covers:
+      - {skill: MAT.BASIC.TYPES, depth: intro, order: 1}   # the definitions are not examined
+      - {skill: MAT.BASIC.ADD-SCALE, depth: core, order: 2}
+      - {skill: MAT.BASIC.TRANSPOSE, depth: core, order: 3}   # now named
+      - {skill: MAT.BASIC.MULTIPLY, depth: core, order: 4}
+      - {skill: MAT.DET.ORDER-2, depth: core, order: 5}
+      - {skill: MAT.INV.CRAMER, depth: core, order: 6}   # 2 unknowns only
+      - {skill: MAT.DET.COFACTORS, depth: core, order: 7}
+      - {skill: MAT.INV.ADJOINT, depth: core, order: 8}
+      - {skill: MAT.INV.INVERSE, depth: core, order: 9}
+      - {skill: LA.EIGEN.CHARACTERISTIC, depth: intro, order: 10}   # 2 × 2 only, and no 3 × 3 determinants to extend it
+
+  - id: 20SC01T-2024.U2
+    course_code: 20SC01T
+    semester: 1
+    unit: "2"
+    title: Straight lines (2024-25 revision)
+    section_ref: {doc: 'Revised C-20 20SC01T Engineering Mathematics, from 2024-25 (RevisedC20EnggMaths.pdf)', section: 'Unit 2: topics 2.1-2.9; detailed content', page: "4, 7-8"}
+    hours: 12
+    covers:
+      - {skill: CG.LINE.SLOPE, depth: core, order: 1}
+      - {skill: CG.LINE.INTERCEPTS, depth: core, order: 2}
+      - {skill: CG.LINE.EQUATION, depth: core, order: 3}   # intercept, slope-point and two-point forms
+      - {skill: CG.LINE.GENERAL-FORM, depth: core, order: 4}
+      - {skill: CG.LINE.PARALLEL-PERPENDICULAR, depth: core, order: 5}
+
+  - id: 20SC01T-2024.U3
+    course_code: 20SC01T
+    semester: 1
+    unit: "3"
+    title: Trigonometry (2024-25 revision)
+    section_ref: {doc: 'Revised C-20 20SC01T Engineering Mathematics, from 2024-25 (RevisedC20EnggMaths.pdf)', section: 'Unit 3: topics 3.1-3.4; detailed content', page: "4, 8"}
+    hours: 8
+    covers:
+      - {skill: TRIG.CIRCLE.RADIAN, depth: core, order: 1}
+      - {skill: TRIG.CIRCLE.SIGNS, depth: core, order: 2}
+      - {skill: TRIG.RATIO.STANDARD-ANGLES, depth: core, order: 3}   # now a session of its own, with the ASTC rule
+      - {skill: TRIG.CIRCLE.UNIT, depth: intro, order: 4}
+      - {skill: TRIG.CIRCLE.ALLIED, depth: core, order: 5}
+      - {skill: TRIG.ID.PYTHAGOREAN, depth: intro, order: 6}   # used in the double-angle proofs
+      - {skill: TRIG.ID.COMPOUND, depth: core, order: 7}   # values at 15° and 75°, tan(45° + A)
+      - {skill: TRIG.ID.DOUBLE, depth: intro, order: 8}   # proved in class; no problems on them in CIE or SEE
+      - {skill: TRIG.ID.TRIPLE, depth: intro, order: 9}   # sin 3A and cos 3A proved; not examined
+
+  - id: 20SC01T-2024.U4
+    course_code: 20SC01T
+    semester: 1
+    unit: "4"
+    title: Differentiation and its applications (2024-25 revision)
+    section_ref: {doc: 'Revised C-20 20SC01T Engineering Mathematics, from 2024-25 (RevisedC20EnggMaths.pdf)', section: 'Unit 4: topics 4.1-4.4; detailed content', page: "4, 9"}
+    hours: 11
+    covers:
+      - {skill: DIF.IDEA.MEANING, depth: intro, order: 1}
+      - {skill: DIF.IDEA.STANDARD, depth: core, order: 2}   # algebraic and trigonometric; no inverse trigonometric
+      - {skill: DIF.IDEA.EXP-LOG, depth: core, order: 3}
+      - {skill: DIF.RULE.LINEARITY, depth: core, order: 4}
+      - {skill: DIF.RULE.PRODUCT, depth: core, order: 5}   # two and three factors
+      - {skill: DIF.RULE.QUOTIENT, depth: core, order: 6}
+      - {skill: DIF.RULE.SECOND, depth: core, order: 7}
+      - {skill: DIF.APPLY.TANGENT-NORMAL, depth: core, order: 8}   # the tangent only; normals dropped
+      - {skill: DIF.APPLY.MOTION, depth: core, order: 9}
+
+  - id: 20SC01T-2024.U5
+    course_code: 20SC01T
+    semester: 1
+    unit: "5"
+    title: Integration and its applications, algebraic integrands (2024-25 revision)
+    section_ref: {doc: 'Revised C-20 20SC01T Engineering Mathematics, from 2024-25 (RevisedC20EnggMaths.pdf)', section: 'Unit 5: topics 5.1-5.6; detailed content', page: "5, 9-10"}
+    hours: 11
+    covers:
+      - {skill: INT.INDEF.ANTIDERIVATIVE, depth: core, order: 1}
+      - {skill: INT.INDEF.STANDARD, depth: core, order: 2}   # constants, xⁿ, 1/xⁿ and eˣ only
+      - {skill: INT.INDEF.REWRITE, depth: core, order: 3}   # polynomial and simple rational integrands simplified first
+      - {skill: INT.METHOD.PARTS, depth: core, order: 4}   # x eˣ, log x, x log x, x² log x
+      - {skill: INT.DEF.EVALUATE, depth: core, order: 5}   # algebraic integrands
+      - {skill: INT.AREA.UNDER-CURVE, depth: core, order: 6}   # algebraic f between two ordinates
+      - {skill: INT.AREA.REVOLUTION, depth: core, order: 7}   # about the x-axis
+
+  # ── 20SC02P Statistics and Analytics (units 2 and 3; units 1 and 4 are not mathematics skills) ──────
+  # Lecture plus practice in a spreadsheet (L:T:P 1:0:2), CIE 60 + SEE 40; topics pp. 91-92, practice list pp. 93-94.
+  # Measures are computed in a spreadsheet; DCET then examines them (below), so the named measures are core.
+  - id: 20SC02P.U2
+    course_code: 20SC02P
+    semester: 1
+    unit: "2"
+    title: Summarising data
+    section_ref: {doc: 'C-20 semester 1-2 book, CSE (C_20_CSE_1_2_Sem.pdf), 20SC02P', section: 'Unit 2; practice exercises 5-12', page: "91, 93"}
+    hours: 24
+    covers:
+      - {skill: DATA.REP.FREQUENCY, depth: core, order: 1}   # frequency and relative-frequency tables, grouped data
+      - {skill: DATA.REP.GRAPHS, depth: core, order: 2}   # bar, pie and line graphs, frequency polygon and curve, histogram
+      - {skill: DATA.REP.STEM-LEAF, depth: core, order: 3}
+      - {skill: DATA.REP.BOXPLOT, depth: core, order: 4}
+
+  - id: 20SC02P.U3
+    course_code: 20SC02P
+    semester: 1
+    unit: "3"
+    title: Measures of location and dispersion
+    section_ref: {doc: 'C-20 semester 1-2 book, CSE (C_20_CSE_1_2_Sem.pdf), 20SC02P', section: 'Unit 3; practice exercises 13-18', page: "91-92, 94"}
+    hours: 18
+    covers:
+      - {skill: DATA.CENT.RAW, depth: core, order: 1}   # range, mean, median and mode
+      - {skill: DATA.CENT.GROUPED-MEAN, depth: intro, order: 2}   # grouped tables are built in unit 2; the measures are found on raw data
+      - {skill: DATA.DISP.QUARTILE, depth: core, order: 3}   # quartiles and quartile deviation
+      - {skill: DATA.DISP.MEAN-DEVIATION, depth: core, order: 4}
+      - {skill: DATA.DISP.VARIANCE, depth: core, order: 5}   # standard deviation and variance (spreadsheet and Python)
+      - {skill: DATA.MOMENT.SKEW-KURTOSIS, depth: intro, order: 6}   # read from graphs only; no moments
+
+  # ── DCET from 2023: what the lateral-entry entrance test examines (follows the original 20SC01T) ────
+  # Engineering Mathematics p. 3 (4 marks per topic) and Statistics and Analytics pp. 4-5 (3, 6, 5 and 6 marks).
+  # Only what the test names is mapped, all at core; the intro-depth skills of the courses above are left out.
+  - id: DCET-2023.EM1
+    course_code: DCET
+    semester: 6
+    unit: "EM I"
+    title: Matrices and determinants (DCET)
+    section_ref: {doc: 'DCET syllabus from 2023, as per C-20 (DCETSyllabus-2023.pdf)', section: 'Engineering Mathematics, topic I', page: "3"}
+    covers:
+      - {skill: MAT.BASIC.TYPES, depth: core, order: 1}
+      - {skill: MAT.BASIC.ADD-SCALE, depth: core, order: 2}
+      - {skill: MAT.BASIC.MULTIPLY, depth: core, order: 3}
+      - {skill: MAT.DET.ORDER-2, depth: core, order: 4}
+      - {skill: MAT.DET.ORDER-3, depth: core, order: 5}
+      - {skill: MAT.INV.CRAMER, depth: core, order: 6}
+      - {skill: MAT.DET.COFACTORS, depth: core, order: 7}
+      - {skill: MAT.INV.ADJOINT, depth: core, order: 8}
+      - {skill: MAT.INV.INVERSE, depth: core, order: 9}
+      - {skill: LA.EIGEN.CHARACTERISTIC, depth: core, order: 10}   # 2 × 2
+
+  - id: DCET-2023.EM2
+    course_code: DCET
+    semester: 6
+    unit: "EM II"
+    title: Straight lines (DCET)
+    section_ref: {doc: 'DCET syllabus from 2023, as per C-20 (DCETSyllabus-2023.pdf)', section: 'Engineering Mathematics, topic II', page: "3"}
+    covers:
+      - {skill: CG.LINE.SLOPE, depth: core, order: 1}
+      - {skill: CG.LINE.INTERCEPTS, depth: core, order: 2}
+      - {skill: CG.LINE.EQUATION, depth: core, order: 3}
+      - {skill: CG.LINE.GENERAL-FORM, depth: core, order: 4}
+      - {skill: CG.LINE.ANGLE, depth: core, order: 5}
+      - {skill: CG.LINE.PARALLEL-PERPENDICULAR, depth: core, order: 6}
+
+  - id: DCET-2023.EM3
+    course_code: DCET
+    semester: 6
+    unit: "EM III"
+    title: Trigonometry (DCET)
+    section_ref: {doc: 'DCET syllabus from 2023, as per C-20 (DCETSyllabus-2023.pdf)', section: 'Engineering Mathematics, topic III', page: "4"}
+    covers:
+      - {skill: TRIG.CIRCLE.RADIAN, depth: core, order: 1}
+      - {skill: TRIG.CIRCLE.SIGNS, depth: core, order: 2}
+      - {skill: TRIG.CIRCLE.ALLIED, depth: core, order: 3}
+      - {skill: TRIG.ID.COMPOUND, depth: core, order: 4}
+      - {skill: TRIG.ID.DOUBLE, depth: core, order: 5}
+      - {skill: TRIG.ID.TRIPLE, depth: core, order: 6}
+      - {skill: TRIG.ID.SUM-PRODUCT, depth: core, order: 7}
+
+  - id: DCET-2023.EM4
+    course_code: DCET
+    semester: 6
+    unit: "EM IV"
+    title: Differential calculus and its applications (DCET)
+    section_ref: {doc: 'DCET syllabus from 2023, as per C-20 (DCETSyllabus-2023.pdf)', section: 'Engineering Mathematics, topic IV', page: "4"}
+    covers:
+      # DCET names the topic only by headings (standard derivatives, rules, second derivatives, applications); the skills are those of 20SC01T.U4 at core.
+      - {skill: DIF.IDEA.STANDARD, depth: core, order: 1}
+      - {skill: DIF.IDEA.EXP-LOG, depth: core, order: 2}
+      - {skill: DIF.FORM.INVERSE-TRIG, depth: core, order: 3}
+      - {skill: DIF.RULE.LINEARITY, depth: core, order: 4}
+      - {skill: DIF.RULE.PRODUCT, depth: core, order: 5}
+      - {skill: DIF.RULE.QUOTIENT, depth: core, order: 6}
+      - {skill: DIF.RULE.CHAIN, depth: core, order: 7}
+      - {skill: DIF.RULE.SECOND, depth: core, order: 8}
+      - {skill: DIF.APPLY.TANGENT-NORMAL, depth: core, order: 9}
+      - {skill: DIF.APPLY.MOTION, depth: core, order: 10}
+      - {skill: DIF.APPLY.EXTREMA, depth: core, order: 11}
+
+  - id: DCET-2023.EM5
+    course_code: DCET
+    semester: 6
+    unit: "EM V"
+    title: Integral calculus and its applications (DCET)
+    section_ref: {doc: 'DCET syllabus from 2023, as per C-20 (DCETSyllabus-2023.pdf)', section: 'Engineering Mathematics, topic V', page: "4"}
+    covers:
+      - {skill: INT.INDEF.ANTIDERIVATIVE, depth: core, order: 1}
+      - {skill: INT.INDEF.STANDARD, depth: core, order: 2}
+      - {skill: INT.INDEF.REWRITE, depth: core, order: 3}
+      - {skill: INT.METHOD.SUBSTITUTION, depth: core, order: 4}
+      - {skill: INT.METHOD.PARTS, depth: core, order: 5}
+      - {skill: INT.DEF.EVALUATE, depth: core, order: 6}
+      - {skill: INT.AREA.UNDER-CURVE, depth: core, order: 7}
+      - {skill: INT.AREA.REVOLUTION, depth: core, order: 8}
+
+  - id: DCET-2023.SA2
+    course_code: DCET
+    semester: 6
+    unit: "SA II"
+    title: Summarising data (DCET)
+    section_ref: {doc: 'DCET syllabus from 2023, as per C-20 (DCETSyllabus-2023.pdf)', section: 'Statistics and Analytics, topic II', page: "5"}
+    covers:
+      - {skill: DATA.REP.FREQUENCY, depth: core, order: 1}
+      - {skill: DATA.REP.GRAPHS, depth: core, order: 2}
+      - {skill: DATA.REP.BOXPLOT, depth: core, order: 3}
+      - {skill: DATA.REP.STEM-LEAF, depth: core, order: 4}
+
+  - id: DCET-2023.SA3
+    course_code: DCET
+    semester: 6
+    unit: "SA III"
+    title: Measures of location and dispersion (DCET)
+    section_ref: {doc: 'DCET syllabus from 2023, as per C-20 (DCETSyllabus-2023.pdf)', section: 'Statistics and Analytics, topic III', page: "5"}
+    covers:
+      - {skill: DATA.CENT.RAW, depth: core, order: 1}
+      - {skill: DATA.DISP.QUARTILE, depth: core, order: 2}
+      - {skill: DATA.DISP.MEAN-DEVIATION, depth: core, order: 3}
+      - {skill: DATA.DISP.VARIANCE, depth: core, order: 4}
+      - {skill: DATA.MOMENT.SKEW-KURTOSIS, depth: intro, order: 5}   # read from graphs only
