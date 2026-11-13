@@ -13,8 +13,10 @@
 		071A724C4FF2939A3F660957 /* FullWindowScreenParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDFE1BEE5536A7940F6990AA /* FullWindowScreenParts.swift */; };
 		0BC0EB807B8AFA79ABC6A89B /* DesignCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAE115A694448C91D5380F61 /* DesignCards.swift */; };
 		0BC42ECE8B4D2CAB6F2C6ACE /* SpokenReplyTextFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAB0F060116E609B13942309 /* SpokenReplyTextFilter.swift */; };
+		0F4BBC8ED1CBDE7292C2B188 /* MathAnswerField.swift in Sources */ = {isa = PBXBuildFile; fileRef = C45179103B07E32B3FB888C7 /* MathAnswerField.swift */; };
 		13191210BEEFB0A2DE8249EF /* AudioInputDeviceCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 941B49442A3E178E5D88B9A9 /* AudioInputDeviceCatalog.swift */; };
 		1483B53A3CC94791E5667362 /* PushToTalkAudioRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2885EEB9B1A95B74E5ABC1E /* PushToTalkAudioRecorder.swift */; };
+		1E2EED6C49BB985C60997D8A /* MathAnswerFieldProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 101CD8EF2104D2FC5A2B241F /* MathAnswerFieldProtocol.swift */; };
 		22D13CBA205BBF802595C59F /* VoiceTurnLatencyRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51A3BA38D8BF5A6885537E11 /* VoiceTurnLatencyRecorder.swift */; };
 		26A600556074665B7652AA3A /* Markdown in Frameworks */ = {isa = PBXBuildFile; productRef = AC372BA9C85372D3ACB2392A /* Markdown */; };
 		2D8C83580DAE66928364DA0A /* CanvasPaneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58D282A27D0F6D1E19C07BAD /* CanvasPaneView.swift */; };
@@ -29,15 +31,18 @@
 		5D9C64FD4A2997802B0AB774 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 592EF8CA53E7225F464E9AC8 /* SettingsView.swift */; };
 		5E4BF480E4B39C6602710CD8 /* LiveCanvasOverlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 828102C18D8ED4CB04B463E1 /* LiveCanvasOverlayController.swift */; };
 		5E8E6A15675128AD6BE32926 /* CognifyDebugLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4A91E0D8B05E7CBCC2945D1 /* CognifyDebugLog.swift */; };
+		63E4484A12C78F99AA2B38BD /* OnDeviceSpeechTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5CB9D1E70EBBE3431E8F7E /* OnDeviceSpeechTranscriber.swift */; };
 		694CF3699D76F68E79F58024 /* CognifyLocalConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB6B32A046A7C686A803812 /* CognifyLocalConfiguration.swift */; };
 		6C6B3538171C3D993F3C079C /* SpeechInputConditioner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 595F33B231A8E2671CA8FB0A /* SpeechInputConditioner.swift */; };
 		6D337D0CBCE7BE1AE3AF3F08 /* FloatingGuidePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FD0EA013AE98DEC11B6BDB2 /* FloatingGuidePanel.swift */; };
 		6E86F2AA70D54A67891E5A48 /* LessonPlanEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 609F1AC99CA9ADC14E4607F3 /* LessonPlanEditorView.swift */; };
 		7ADA37C3F2E96F7D71EDC216 /* ConversationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AEF472879DBFF6CE081E44F /* ConversationView.swift */; };
+		7B432F613254C6B61A98AFB4 /* OnDeviceSpeechSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3D9FB92D785C434D686247B /* OnDeviceSpeechSupport.swift */; };
 		7B65911515C8D052AA3577AE /* CanvasSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82FD2509E625A9DDB1900F76 /* CanvasSession.swift */; };
 		7D98414ACBC13F7071EB9693 /* ProjectPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61C6BF50BD047F64B8C52EED /* ProjectPageView.swift */; };
 		876DCCEC9E42C76A856CDB80 /* ElevenLabsStreamingSpeechPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD27FE4EA2FEB1383FC4E3CE /* ElevenLabsStreamingSpeechPlayer.swift */; };
 		883857A05981E26DEAAA42D7 /* MarkdownMessageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D46CF6A08EB594BEEDA2DFB /* MarkdownMessageView.swift */; };
+		8E5A645B5F605F9CFF652942 /* PracticeCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B29108D3AE8F63F3A82A954 /* PracticeCardView.swift */; };
 		92427C7A28FA39D00F5BD63D /* CursorOverlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 325743B60BC817EF2830FBA2 /* CursorOverlayController.swift */; };
 		955CE31B6ED517A744A3FFC3 /* AppWindowControllers.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA43722892D86C4133DD5AC4 /* AppWindowControllers.swift */; };
 		9C0907FD7D607A6DF32E8C5C /* LessonControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5027989768BBCE7DC13CD8EE /* LessonControlsView.swift */; };
@@ -69,9 +74,11 @@
 		0920DB4C1561E624BA4B46A1 /* PrepSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrepSheetView.swift; sourceTree = "<group>"; };
 		0B1DDD633A6F90F739886607 /* FullAppView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullAppView.swift; sourceTree = "<group>"; };
 		0C45ACEA80052865CB497C14 /* Cognify.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Cognify.entitlements; sourceTree = "<group>"; };
+		101CD8EF2104D2FC5A2B241F /* MathAnswerFieldProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathAnswerFieldProtocol.swift; sourceTree = "<group>"; };
 		12142122C825D3F0A2532FA3 /* ScreenCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureService.swift; sourceTree = "<group>"; };
 		17225ADEC65BD7BE436AEE51 /* ElevenLabsScribeTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevenLabsScribeTranscriber.swift; sourceTree = "<group>"; };
 		1A84EAF47AE60A787F384DCC /* CompanionPointerStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionPointerStyle.swift; sourceTree = "<group>"; };
+		1B29108D3AE8F63F3A82A954 /* PracticeCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeCardView.swift; sourceTree = "<group>"; };
 		2046D65CAC459D231BC5BB33 /* CompanionIslandController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionIslandController.swift; sourceTree = "<group>"; };
 		2C6B916023E669A2BF9819E0 /* DesignGlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignGlow.swift; sourceTree = "<group>"; };
 		2D46CF6A08EB594BEEDA2DFB /* MarkdownMessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownMessageView.swift; sourceTree = "<group>"; };
@@ -80,6 +87,7 @@
 		325743B60BC817EF2830FBA2 /* CursorOverlayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorOverlayController.swift; sourceTree = "<group>"; };
 		34835F13B4A48BD1D7B24FBE /* QuickStepGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickStepGuideView.swift; sourceTree = "<group>"; };
 		37DB4A5DEB13770C22D617CC /* DesignCharts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignCharts.swift; sourceTree = "<group>"; };
+		3C5CB9D1E70EBBE3431E8F7E /* OnDeviceSpeechTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceSpeechTranscriber.swift; sourceTree = "<group>"; };
 		3DAE31088A667CD146538B60 /* Cognify.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Cognify.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4CB6B32A046A7C686A803812 /* CognifyLocalConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CognifyLocalConfiguration.swift; sourceTree = "<group>"; };
 		4FA771DAACA5A3A9C4C22E1E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -102,6 +110,7 @@
 		941B49442A3E178E5D88B9A9 /* AudioInputDeviceCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioInputDeviceCatalog.swift; sourceTree = "<group>"; };
 		9AEF472879DBFF6CE081E44F /* ConversationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationView.swift; sourceTree = "<group>"; };
 		A1BBF2C9EC7069C9147C5127 /* ClaudeBridgeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeBridgeClient.swift; sourceTree = "<group>"; };
+		A3D9FB92D785C434D686247B /* OnDeviceSpeechSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceSpeechSupport.swift; sourceTree = "<group>"; };
 		A5D15A0F9A147F6F13663188 /* KnowledgeMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeMapView.swift; sourceTree = "<group>"; };
 		AA43722892D86C4133DD5AC4 /* AppWindowControllers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppWindowControllers.swift; sourceTree = "<group>"; };
 		AAE115A694448C91D5380F61 /* DesignCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignCards.swift; sourceTree = "<group>"; };
@@ -110,6 +119,7 @@
 		B271C3514DD6448CCB6BAD37 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 		BDFE1BEE5536A7940F6990AA /* FullWindowScreenParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullWindowScreenParts.swift; sourceTree = "<group>"; };
 		C0222E607356A99E1EA901AE /* LearnView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnView.swift; sourceTree = "<group>"; };
+		C45179103B07E32B3FB888C7 /* MathAnswerField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathAnswerField.swift; sourceTree = "<group>"; };
 		C55DB25944BDC6685286F06C /* EdgeGlowOverlayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EdgeGlowOverlayController.swift; sourceTree = "<group>"; };
 		C5C36D33B7FC8FAB2FB1E7A4 /* StatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemController.swift; sourceTree = "<group>"; };
 		CCE9C9B3154B1AC564E55126 /* CanvasWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasWebView.swift; sourceTree = "<group>"; };
@@ -200,6 +210,11 @@
 				828102C18D8ED4CB04B463E1 /* LiveCanvasOverlayController.swift */,
 				2D46CF6A08EB594BEEDA2DFB /* MarkdownMessageView.swift */,
 				2E56520F1AFDD97B0A2ED4BE /* MaterialViewerWindow.swift */,
+				C45179103B07E32B3FB888C7 /* MathAnswerField.swift */,
+				101CD8EF2104D2FC5A2B241F /* MathAnswerFieldProtocol.swift */,
+				A3D9FB92D785C434D686247B /* OnDeviceSpeechSupport.swift */,
+				3C5CB9D1E70EBBE3431E8F7E /* OnDeviceSpeechTranscriber.swift */,
+				1B29108D3AE8F63F3A82A954 /* PracticeCardView.swift */,
 				B1FDA3E75304BDBA164E9296 /* PracticeView.swift */,
 				0920DB4C1561E624BA4B46A1 /* PrepSheetView.swift */,
 				61C6BF50BD047F64B8C52EED /* ProjectPageView.swift */,
@@ -334,6 +349,11 @@
 				5E4BF480E4B39C6602710CD8 /* LiveCanvasOverlayController.swift in Sources */,
 				883857A05981E26DEAAA42D7 /* MarkdownMessageView.swift in Sources */,
 				EC4FE16CB43D0A3FAAD31EF6 /* MaterialViewerWindow.swift in Sources */,
+				0F4BBC8ED1CBDE7292C2B188 /* MathAnswerField.swift in Sources */,
+				1E2EED6C49BB985C60997D8A /* MathAnswerFieldProtocol.swift in Sources */,
+				7B432F613254C6B61A98AFB4 /* OnDeviceSpeechSupport.swift in Sources */,
+				63E4484A12C78F99AA2B38BD /* OnDeviceSpeechTranscriber.swift in Sources */,
+				8E5A645B5F605F9CFF652942 /* PracticeCardView.swift in Sources */,
 				B3546CDCF59186CE7E4A9708 /* PracticeView.swift in Sources */,
 				06C74AB5DB8863E3AADC55BC /* PrepSheetView.swift in Sources */,
 				7D98414ACBC13F7071EB9693 /* ProjectPageView.swift in Sources */,
@@ -358,6 +378,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Cognify/Cognify.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				COMBINE_HIDPI_IMAGES = YES;
@@ -505,6 +526,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Cognify/Cognify.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				COMBINE_HIDPI_IMAGES = YES;

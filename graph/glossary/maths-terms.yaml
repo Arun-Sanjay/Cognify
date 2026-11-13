@@ -1,0 +1,3583 @@
+# Cognify maths glossary: English key terms with Kannada and Hindi equivalents.
+#
+# Plan rule 22 (docs/cognify-plan.md §5): the student picks English, Kannada,
+# Hindi or a mix; key terms and notation stay in English and are glossed the
+# first time ("denominator = ಛೇದ / हर"). This file is where those glosses come
+# from. How each term was checked: docs/languages/glossary-method.md. How the
+# tutor uses it: docs/languages/explanation-pipeline.md.
+#
+# EVERY ENTRY NEEDS REVIEW by a speaker of each language (plan Phase 7) before
+# a student sees it. `confidence` records what was checked, per language:
+#   high    seen in an official exam paper of that medium (KSEAB SSLC Kannada
+#           medium; CBSE Hindi versions) or as a maths sense in the Alar
+#           dictionary. `sources` names it.
+#   medium  the usual school term as far as we know, sometimes backed by a
+#           supporting source (NCERT chapter titles via third-party lists,
+#           Hindi Wikipedia's term list), but not seen in an official paper.
+#   low     uncertain: competing words, or a topic Karnataka teaches only in
+#           English (PU and engineering maths), where a Kannada word is for
+#           explaining, not a term the student will meet in a book.
+# Prefer high and medium terms when glossing; never present a low one as "the"
+# Kannada or Hindi word without saying so.
+#
+# Transliteration: ISO 15919, generated from the script fields by a fixed rule
+# (not typed by hand). Anusvara is ṁ (say it as the nasal of the next
+# consonant), visarga ḥ, chandrabindu m̐. Kannada keeps every vowel. Hindi
+# drops a word's final inherent "a" as spoken (हर = har, कर्ण = karṇ) but keeps
+# it after a cluster ending in r, y or v (सूत्र = sūtra, सत्य = satya), and keeps
+# medial ones, so read those as written.
+#
+# Licensing (plan §4.5): terms and notation are facts. Glosses are our own
+# words. No textbook or exam text is copied here.
+#
+# Fields: id, strand, english, kannada, kannada_transliteration,
+# kannada_alternatives?, hindi, hindi_transliteration, hindi_alternatives?,
+# gloss (one line, our own English), notation? (LaTeX), confidence
+# {kannada, hindi}, sources? {kannada: [...], hindi: [...]}, note?,
+# needs_review (always true until a reviewer clears it).
+#
+# 311 terms. By strand: number 41, algebra 44, sets 7, functions 11, coordinate-geometry 21, geometry 46, mensuration 15, trigonometry 19, vectors 10, matrices 20, calculus 30, differential-equations 11, probability 15, statistics 12, general 4, linear-programming 5.
+# Kannada confidence: high 88, medium 105, low 118. Hindi confidence: high 97, medium 210, low 4.
+
+kind: glossary
+schema_version: 1
+compiled: '2026-11-13'
+reviewed_by: []
+
+sources:
+  kseab-81k-2023-24: Karnataka School Examination and Assessment Board, SSLC Model Question Paper 2023-24, Mathematics, Kannada medium (81-K), read question by question against the English-medium paper (81-E). Official; terms only, no text copied.
+  cbse-sqp-x-hi-2025-26: CBSE Class X Mathematics (Standard) Sample Question Paper 2025-26, Hindi version (cbseacademic.nic.in). Official; terms only.
+  cbse-sqp-xii-hi-2025-26: CBSE Class XII Mathematics Sample Question Paper 2025-26, Hindi version, read against the English version (cbseacademic.nic.in). Official; terms only.
+  alar-dictionary: 'V. Krishna''s Alar Kannada-English dictionary (alar.ink): the headword has a ''(Math.)'' sense matching the term.'
+  ncert-hi-chapter-titles: NCERT Hindi-medium mathematics chapter titles, classes 10-12, as listed by third-party indexes (not the NCERT site, which refused the connection). Supporting evidence only.
+  hi-wikipedia-glossary: Hindi Wikipedia, 'गणित की पारिभाषिक शब्दावली' (English-Hindi mathematics terms). Supporting evidence only.
+
+terms:
+  - id: TERM.NUM.NUMBER
+    strand: number
+    english: number
+    kannada: ಸಂಖ್ಯೆ
+    kannada_transliteration: saṁkhye
+    hindi: संख्या
+    hindi_transliteration: saṁkhyā
+    gloss: A count or measure written with digits.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.NUM.DIGIT
+    strand: number
+    english: digit
+    kannada: ಅಂಕಿ
+    kannada_transliteration: aṁki
+    hindi: अंक
+    hindi_transliteration: aṁk
+    gloss: One of the ten symbols 0 to 9 that numbers are written with.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    note: Hindi अंक also means marks on a test.
+    needs_review: true
+  - id: TERM.NUM.NATURAL
+    strand: number
+    english: natural number
+    kannada: ಸ್ವಾಭಾವಿಕ ಸಂಖ್ಯೆ
+    kannada_transliteration: svābhāvika saṁkhye
+    hindi: प्राकृतिक संख्या
+    hindi_transliteration: prākr̥tik saṁkhyā
+    hindi_alternatives: [प्राकृत संख्या]
+    gloss: The counting numbers 1, 2, 3, and so on.
+    notation: \mathbb{N}
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.NUM.WHOLE
+    strand: number
+    english: whole number
+    kannada: ಪೂರ್ಣ ಸಂಖ್ಯೆ
+    kannada_transliteration: pūrṇa saṁkhye
+    hindi: पूर्ण संख्या
+    hindi_transliteration: pūrṇ saṁkhyā
+    gloss: The natural numbers together with 0.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.NUM.INTEGER
+    strand: number
+    english: integer
+    kannada: ಪೂರ್ಣಾಂಕ
+    kannada_transliteration: pūrṇāṁka
+    hindi: पूर्णांक
+    hindi_transliteration: pūrṇāṁk
+    gloss: 'A whole number or its negative: ..., -2, -1, 0, 1, 2, ...'
+    notation: \mathbb{Z}
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [hi-wikipedia-glossary]}
+    note: KSEAB writes ಧನ ಪೂರ್ಣಾಂಕ (positive integer) and ಬೆಸ ಪೂರ್ಣಾಂಕ (odd integer).
+    needs_review: true
+  - id: TERM.NUM.EVEN
+    strand: number
+    english: even number
+    kannada: ಸಮ ಸಂಖ್ಯೆ
+    kannada_transliteration: sama saṁkhye
+    hindi: सम संख्या
+    hindi_transliteration: sam saṁkhyā
+    gloss: An integer that 2 divides exactly.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.NUM.ODD
+    strand: number
+    english: odd number
+    kannada: ಬೆಸ ಸಂಖ್ಯೆ
+    kannada_transliteration: besa saṁkhye
+    hindi: विषम संख्या
+    hindi_transliteration: viṣam saṁkhyā
+    gloss: An integer that leaves remainder 1 when divided by 2.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    note: Hindi विषम also means skew, as in विषम सममित (skew-symmetric).
+    needs_review: true
+  - id: TERM.NUM.PRIME
+    strand: number
+    english: prime number
+    kannada: ಅವಿಭಾಜ್ಯ ಸಂಖ್ಯೆ
+    kannada_transliteration: avibhājya saṁkhye
+    hindi: अभाज्य संख्या
+    hindi_transliteration: abhājya saṁkhyā
+    gloss: A whole number above 1 whose only factors are 1 and itself.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.NUM.COMPOSITE
+    strand: number
+    english: composite number
+    kannada: ಸಂಯುಕ್ತ ಸಂಖ್ಯೆ
+    kannada_transliteration: saṁyukta saṁkhye
+    hindi: भाज्य संख्या
+    hindi_transliteration: bhājya saṁkhyā
+    hindi_alternatives: [संयुक्त संख्या]
+    gloss: A whole number above 1 with a factor other than 1 and itself.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.NUM.FACTOR
+    strand: number
+    english: factor
+    kannada: ಅಪವರ್ತನ
+    kannada_transliteration: apavartana
+    hindi: गुणनखंड
+    hindi_transliteration: guṇanakhaṁḍ
+    hindi_alternatives: [गुणक]
+    gloss: 'A number that divides another exactly: 3 is a factor of 12.'
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.NUM.PRIME_FACTORISATION
+    strand: number
+    english: prime factorisation
+    kannada: ಅವಿಭಾಜ್ಯ ಅಪವರ್ತನೀಕರಣ
+    kannada_transliteration: avibhājya apavartanīkaraṇa
+    hindi: अभाज्य गुणनखंडन
+    hindi_transliteration: abhājya guṇanakhaṁḍan
+    gloss: 'Writing a number as a product of primes: 12 = 2 x 2 x 3.'
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.NUM.MULTIPLE
+    strand: number
+    english: multiple
+    kannada: ಅಪವರ್ತ್ಯ
+    kannada_transliteration: apavartya
+    hindi: अपवर्त्य
+    hindi_transliteration: apavartya
+    gloss: 'A number got by multiplying a given number by an integer: 12 is a multiple of 3.'
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.NUM.HCF
+    strand: number
+    english: HCF (highest common factor)
+    kannada: ಮಹತ್ತಮ ಸಾಮಾನ್ಯ ಅಪವರ್ತನ
+    kannada_transliteration: mahattama sāmānya apavartana
+    kannada_alternatives: [ಮ.ಸಾ.ಅ.]
+    hindi: महत्तम समापवर्तक
+    hindi_transliteration: mahattam samāpavartak
+    gloss: The largest number that divides each of the given numbers exactly.
+    notation: \operatorname{HCF}(a, b)
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    note: KSEAB writes the abbreviation ಮ.ಸಾ.ಅ.; the CBSE 2025-26 Hindi paper keeps HCF in English.
+    needs_review: true
+  - id: TERM.NUM.LCM
+    strand: number
+    english: LCM (lowest common multiple)
+    kannada: ಲಘುತಮ ಸಾಮಾನ್ಯ ಅಪವರ್ತ್ಯ
+    kannada_transliteration: laghutama sāmānya apavartya
+    kannada_alternatives: [ಲ.ಸಾ.ಅ.]
+    hindi: लघुत्तम समापवर्त्य
+    hindi_transliteration: laghuttam samāpavartya
+    gloss: The smallest number that each of the given numbers divides exactly.
+    notation: \operatorname{LCM}(a, b)
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    note: KSEAB writes the abbreviation ಲ.ಸಾ.ಅ.
+    needs_review: true
+  - id: TERM.NUM.EUCLID_DIVISION
+    strand: number
+    english: Euclid's division algorithm
+    kannada: ಯುಕ್ಲಿಡ್‌ನ ಭಾಗಾಕಾರ ಕ್ರಮವಿಧಿ
+    kannada_transliteration: yukliḍna bhāgākāra kramavidhi
+    hindi: यूक्लिड विभाजन एल्गोरिथ्म
+    hindi_transliteration: yūkliḍ vibhājan elgorithm
+    gloss: Finding the HCF by dividing with remainder again and again.
+    notation: a = bq + r,\ 0 \le r < b
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.NUM.QUOTIENT
+    strand: number
+    english: quotient
+    kannada: ಭಾಗಲಬ್ಧ
+    kannada_transliteration: bhāgalabdha
+    hindi: भागफल
+    hindi_transliteration: bhāgaphal
+    gloss: The result of a division.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    note: Kannada ಭಾಗಲಬ್ಧ is also the root of ಭಾಗಲಬ್ಧ ಸಂಖ್ಯೆ (rational number).
+    needs_review: true
+  - id: TERM.NUM.REMAINDER
+    strand: number
+    english: remainder
+    kannada: ಶೇಷ
+    kannada_transliteration: śēṣa
+    hindi: शेषफल
+    hindi_transliteration: śeṣaphal
+    gloss: What is left over when one number does not divide another exactly.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.NUM.SUM
+    strand: number
+    english: sum
+    kannada: ಮೊತ್ತ
+    kannada_transliteration: motta
+    hindi: योग
+    hindi_transliteration: yog
+    hindi_alternatives: [योगफल]
+    gloss: The result of adding.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.NUM.DIFFERENCE
+    strand: number
+    english: difference
+    kannada: ವ್ಯತ್ಯಾಸ
+    kannada_transliteration: vyatyāsa
+    hindi: अंतर
+    hindi_transliteration: aṁtar
+    gloss: The result of subtracting one number from another.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.NUM.PRODUCT
+    strand: number
+    english: product
+    kannada: ಗುಣಲಬ್ಧ
+    kannada_transliteration: guṇalabdha
+    hindi: गुणनफल
+    hindi_transliteration: guṇanaphal
+    gloss: The result of multiplying.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.NUM.FRACTION
+    strand: number
+    english: fraction
+    kannada: ಭಿನ್ನರಾಶಿ
+    kannada_transliteration: bhinnarāśi
+    hindi: भिन्न
+    hindi_transliteration: bhinn
+    gloss: A number written as one integer over another; a part of a whole.
+    notation: \frac{a}{b}
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.NUM.NUMERATOR
+    strand: number
+    english: numerator
+    kannada: ಅಂಶ
+    kannada_transliteration: aṁśa
+    hindi: अंश
+    hindi_transliteration: aṁś
+    gloss: 'The top number of a fraction: how many of the equal parts are taken.'
+    notation: a \text{ in } \frac{a}{b}
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [alar-dictionary], hindi: []}
+    note: Hindi अंश also means a degree of angle.
+    needs_review: true
+  - id: TERM.NUM.DENOMINATOR
+    strand: number
+    english: denominator
+    kannada: ಛೇದ
+    kannada_transliteration: chēda
+    hindi: हर
+    hindi_transliteration: har
+    gloss: 'The bottom number of a fraction: how many equal parts the whole is cut into.'
+    notation: b \text{ in } \frac{a}{b}
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [alar-dictionary], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.NUM.EQUIVALENT_FRACTIONS
+    strand: number
+    english: equivalent fractions
+    kannada: ಸಮಾನ ಭಿನ್ನರಾಶಿಗಳು
+    kannada_transliteration: samāna bhinnarāśigaḷu
+    hindi: तुल्य भिन्न
+    hindi_transliteration: tulya bhinn
+    gloss: Fractions that name the same number, such as 1/2 and 2/4.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.NUM.DECIMAL
+    strand: number
+    english: decimal
+    kannada: ದಶಮಾಂಶ
+    kannada_transliteration: daśamāṁśa
+    hindi: दशमलव
+    hindi_transliteration: daśamalav
+    gloss: A number written with a decimal point, in tenths, hundredths and so on.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.NUM.TERMINATING_DECIMAL
+    strand: number
+    english: terminating decimal
+    kannada: ಅಂತ್ಯಗೊಳ್ಳುವ ದಶಮಾಂಶ
+    kannada_transliteration: aṁtyagoḷḷuva daśamāṁśa
+    hindi: सांत दशमलव
+    hindi_transliteration: sāṁt daśamalav
+    gloss: A decimal that stops after finitely many digits, such as 0.375.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.NUM.RECURRING_DECIMAL
+    strand: number
+    english: non-terminating recurring decimal
+    kannada: ಅಂತ್ಯಗೊಳ್ಳದ ಆವರ್ತ ದಶಮಾಂಶ
+    kannada_transliteration: aṁtyagoḷḷada āvarta daśamāṁśa
+    hindi: असांत आवर्ती दशमलव
+    hindi_transliteration: asāṁt āvartī daśamalav
+    gloss: A decimal whose digits repeat in a block forever, such as 0.333...
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.NUM.RATIONAL
+    strand: number
+    english: rational number
+    kannada: ಭಾಗಲಬ್ಧ ಸಂಖ್ಯೆ
+    kannada_transliteration: bhāgalabdha saṁkhye
+    hindi: परिमेय संख्या
+    hindi_transliteration: parimey saṁkhyā
+    gloss: A number that can be written as p/q with integers p and q, and q not 0.
+    notation: \mathbb{Q}
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26, hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.NUM.IRRATIONAL
+    strand: number
+    english: irrational number
+    kannada: ಅಭಾಗಲಬ್ಧ ಸಂಖ್ಯೆ
+    kannada_transliteration: abhāgalabdha saṁkhye
+    hindi: अपरिमेय संख्या
+    hindi_transliteration: aparimey saṁkhyā
+    gloss: A real number that cannot be written as p/q, such as the square root of 2, or pi.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.NUM.REAL
+    strand: number
+    english: real number
+    kannada: ವಾಸ್ತವ ಸಂಖ್ಯೆ
+    kannada_transliteration: vāstava saṁkhye
+    hindi: वास्तविक संख्या
+    hindi_transliteration: vāstavik saṁkhyā
+    gloss: Any number on the number line, rational or irrational.
+    notation: \mathbb{R}
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles, hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.NUM.RATIO
+    strand: number
+    english: ratio
+    kannada: ಅನುಪಾತ
+    kannada_transliteration: anupāta
+    hindi: अनुपात
+    hindi_transliteration: anupāt
+    gloss: A comparison of two quantities by division.
+    notation: 'a : b'
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.NUM.PROPORTION
+    strand: number
+    english: proportion
+    kannada: ಸಮಾನುಪಾತ
+    kannada_transliteration: samānupāta
+    hindi: समानुपात
+    hindi_transliteration: samānupāt
+    gloss: A statement that two ratios are equal.
+    notation: 'a : b = c : d'
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [hi-wikipedia-glossary]}
+    note: KSEAB's ಮೂಲ ಸಮಾನುಪಾತತೆಯ ಪ್ರಮೇಯ (basic proportionality theorem) uses the same root.
+    needs_review: true
+  - id: TERM.NUM.PERCENTAGE
+    strand: number
+    english: percentage
+    kannada: ಶೇಕಡಾ
+    kannada_transliteration: śēkaḍā
+    hindi: प्रतिशत
+    hindi_transliteration: pratiśat
+    gloss: A fraction out of 100.
+    notation: \%
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.NUM.EXPONENT
+    strand: number
+    english: exponent (power)
+    kannada: ಘಾತ
+    kannada_transliteration: ghāta
+    kannada_alternatives: [ಘಾತಾಂಕ]
+    hindi: घातांक
+    hindi_transliteration: ghātāṁk
+    gloss: 'How many times the base is multiplied by itself: the 3 in 2 cubed.'
+    notation: a^{n}
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.NUM.BASE
+    strand: number
+    english: base (of a power)
+    kannada: ಆಧಾರ
+    kannada_transliteration: ādhāra
+    hindi: आधार
+    hindi_transliteration: ādhār
+    gloss: 'The number that is raised to a power: the 2 in 2 cubed.'
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.NUM.SQUARE_ROOT
+    strand: number
+    english: square root
+    kannada: ವರ್ಗಮೂಲ
+    kannada_transliteration: vargamūla
+    hindi: वर्गमूल
+    hindi_transliteration: vargamūl
+    gloss: A number whose square is the given number.
+    notation: \sqrt{a}
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.NUM.SURD
+    strand: number
+    english: surd
+    kannada: ಕರಣಿ
+    kannada_transliteration: karaṇi
+    hindi: करणी
+    hindi_transliteration: karaṇī
+    hindi_alternatives: [कर्णी]
+    gloss: A root that cannot be simplified to a rational number, such as the square root of 3.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.NUM.LOGARITHM
+    strand: number
+    english: logarithm
+    kannada: ಲಘುಗಣಕ
+    kannada_transliteration: laghugaṇaka
+    hindi: लघुगणक
+    hindi_transliteration: laghugaṇak
+    gloss: 'The power a base must be raised to to give a number: log base 2 of 8 is 3.'
+    notation: \log_{b} x
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.NUM.ABSOLUTE_VALUE
+    strand: number
+    english: absolute value (modulus)
+    kannada: ನಿರಪೇಕ್ಷ ಬೆಲೆ
+    kannada_transliteration: nirapēkṣa bele
+    hindi: निरपेक्ष मान
+    hindi_transliteration: nirapekṣ mān
+    hindi_alternatives: [मापांक]
+    gloss: A number's distance from 0, never negative.
+    notation: '|x|'
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.NUM.COMPLEX
+    strand: number
+    english: complex number
+    kannada: ಸಂಕೀರ್ಣ ಸಂಖ್ಯೆ
+    kannada_transliteration: saṁkīrṇa saṁkhye
+    hindi: सम्मिश्र संख्या
+    hindi_transliteration: sammiśra saṁkhyā
+    gloss: A number a + ib with real a and b, where i squared is -1.
+    notation: a + ib,\ i^{2} = -1
+    confidence: {kannada: low, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.NUM.INFINITY
+    strand: number
+    english: infinity
+    kannada: ಅನಂತ
+    kannada_transliteration: anaṁta
+    hindi: अनंत
+    hindi_transliteration: anaṁt
+    gloss: Without bound; the idea of growing past every number, not itself a real number.
+    notation: \infty
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.ALG.VARIABLE
+    strand: algebra
+    english: variable
+    kannada: ಚರಾಕ್ಷರ
+    kannada_transliteration: carākṣara
+    kannada_alternatives: [ಚರ]
+    hindi: चर
+    hindi_transliteration: car
+    gloss: A letter that stands for a number that is unknown or can change.
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [hi-wikipedia-glossary]}
+    note: Kannada-medium books say ಎರಡು ಚರಾಕ್ಷರಗಳುಳ್ಳ for 'in two variables'.
+    needs_review: true
+  - id: TERM.ALG.CONSTANT
+    strand: algebra
+    english: constant
+    kannada: ಸ್ಥಿರಾಂಕ
+    kannada_transliteration: sthirāṁka
+    hindi: अचर
+    hindi_transliteration: acar
+    gloss: A fixed number that does not change in the problem.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.ALG.COEFFICIENT
+    strand: algebra
+    english: coefficient
+    kannada: ಸಹಗುಣಕ
+    kannada_transliteration: sahaguṇaka
+    hindi: गुणांक
+    hindi_transliteration: guṇāṁk
+    gloss: 'The number multiplying a variable in a term: the 5 in 5x.'
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.ALG.TERM
+    strand: algebra
+    english: term
+    kannada: ಪದ
+    kannada_transliteration: pada
+    hindi: पद
+    hindi_transliteration: pad
+    gloss: One part of an expression separated by + or -, or one member of a sequence.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.ALG.EXPRESSION
+    strand: algebra
+    english: algebraic expression
+    kannada: ಬೀಜೋಕ್ತಿ
+    kannada_transliteration: bījōkti
+    hindi: व्यंजक
+    hindi_transliteration: vyaṁjak
+    hindi_alternatives: [बीजीय व्यंजक]
+    gloss: Numbers and letters joined by operations, with no equals sign.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26, hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.ALG.LIKE_TERMS
+    strand: algebra
+    english: like terms
+    kannada: ಸಜಾತೀಯ ಪದಗಳು
+    kannada_transliteration: sajātīya padagaḷu
+    hindi: समान पद
+    hindi_transliteration: samān pad
+    gloss: Terms with the same letters raised to the same powers, such as 3x^2 and -x^2.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.ALG.POLYNOMIAL
+    strand: algebra
+    english: polynomial
+    kannada: ಬಹುಪದೋಕ್ತಿ
+    kannada_transliteration: bahupadōkti
+    hindi: बहुपद
+    hindi_transliteration: bahupad
+    gloss: An expression made of terms with whole-number powers of a variable.
+    notation: p(x) = 3x^{2} - 2x + 1
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26, hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.ALG.DEGREE
+    strand: algebra
+    english: degree (of a polynomial)
+    kannada: ಮಹತ್ತಮ ಘಾತ
+    kannada_transliteration: mahattama ghāta
+    kannada_alternatives: [ಡಿಗ್ರಿ]
+    hindi: घात
+    hindi_transliteration: ghāt
+    gloss: The highest power of the variable in a polynomial.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    note: KSEAB writes ಮಹತ್ತಮ ಘಾತ and adds (ಡಿಗ್ರಿ) in brackets.
+    needs_review: true
+  - id: TERM.ALG.ZERO
+    strand: algebra
+    english: zero (of a polynomial)
+    kannada: ಶೂನ್ಯತೆ
+    kannada_transliteration: śūnyate
+    hindi: शून्यक
+    hindi_transliteration: śūnyak
+    gloss: A value of x that makes p(x) equal 0.
+    notation: p(\alpha) = 0
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.ALG.QUADRATIC_POLYNOMIAL
+    strand: algebra
+    english: quadratic polynomial
+    kannada: ವರ್ಗ ಬಹುಪದೋಕ್ತಿ
+    kannada_transliteration: varga bahupadōkti
+    hindi: द्विघात बहुपद
+    hindi_transliteration: dvighāt bahupad
+    gloss: A polynomial of degree 2.
+    notation: ax^{2} + bx + c,\ a \ne 0
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.ALG.POLYNOMIAL_DIVISION
+    strand: algebra
+    english: division algorithm for polynomials
+    kannada: ಬಹುಪದೋಕ್ತಿಗಳ ಭಾಗಾಕಾರ ಕ್ರಮವಿಧಿ
+    kannada_transliteration: bahupadōktigaḷa bhāgākāra kramavidhi
+    hindi: बहुपदों के लिए विभाजन एल्गोरिथ्म
+    hindi_transliteration: bahupadoṁ ke lie vibhājan elgorithm
+    gloss: Dividend = divisor x quotient + remainder, with the remainder's degree below the divisor's.
+    notation: p(x) = g(x)\,q(x) + r(x)
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.ALG.FACTORISATION
+    strand: algebra
+    english: factorisation
+    kannada: ಅಪವರ್ತಿಸುವಿಕೆ
+    kannada_transliteration: apavartisuvike
+    kannada_alternatives: [ಅಪವರ್ತನೀಕರಣ]
+    hindi: गुणनखंडन
+    hindi_transliteration: guṇanakhaṁḍan
+    gloss: Writing an expression as a product of simpler factors.
+    notation: x^{2} - 1 = (x - 1)(x + 1)
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.ALG.IDENTITY
+    strand: algebra
+    english: identity
+    kannada: ನಿತ್ಯಸಮೀಕರಣ
+    kannada_transliteration: nityasamīkaraṇa
+    hindi: सर्वसमिका
+    hindi_transliteration: sarvasamikā
+    gloss: An equation that is true for every value of its variables.
+    notation: (a + b)^{2} = a^{2} + 2ab + b^{2}
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.ALG.EQUATION
+    strand: algebra
+    english: equation
+    kannada: ಸಮೀಕರಣ
+    kannada_transliteration: samīkaraṇa
+    hindi: समीकरण
+    hindi_transliteration: samīkaraṇ
+    gloss: A statement that two expressions are equal.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26, hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.ALG.LINEAR_EQUATION
+    strand: algebra
+    english: linear equation
+    kannada: ರೇಖಾತ್ಮಕ ಸಮೀಕರಣ
+    kannada_transliteration: rēkhātmaka samīkaraṇa
+    hindi: रैखिक समीकरण
+    hindi_transliteration: raikhik samīkaraṇ
+    gloss: An equation whose variables appear only to the first power; its graph is a straight line.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.ALG.PAIR_OF_LINEAR_EQUATIONS
+    strand: algebra
+    english: pair of linear equations in two variables
+    kannada: ರೇಖಾತ್ಮಕ ಸಮೀಕರಣಗಳ ಜೋಡಿ
+    kannada_transliteration: rēkhātmaka samīkaraṇagaḷa jōḍi
+    hindi: दो चरों वाले रैखिक समीकरण युग्म
+    hindi_transliteration: do caroṁ vāle raikhik samīkaraṇ yugm
+    gloss: Two linear equations in x and y solved together; each one is a line.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.ALG.SYSTEM_OF_EQUATIONS
+    strand: algebra
+    english: system of equations
+    kannada: ಸಮೀಕರಣಗಳ ವ್ಯವಸ್ಥೆ
+    kannada_transliteration: samīkaraṇagaḷa vyavasthe
+    hindi: समीकरण निकाय
+    hindi_transliteration: samīkaraṇ nikāy
+    gloss: Several equations that must all hold at once.
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.ALG.SOLUTION
+    strand: algebra
+    english: solution
+    kannada: ಪರಿಹಾರ
+    kannada_transliteration: parihāra
+    hindi: हल
+    hindi_transliteration: hal
+    gloss: Values of the unknowns that make an equation or a system true.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.ALG.CONSISTENT
+    strand: algebra
+    english: consistent (system)
+    kannada: ಸುಸಂಗತ
+    kannada_transliteration: susaṁgata
+    hindi: संगत
+    hindi_transliteration: saṁgat
+    gloss: Having at least one solution.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.ALG.INCONSISTENT
+    strand: algebra
+    english: inconsistent (system)
+    kannada: ಅಸಂಗತ
+    kannada_transliteration: asaṁgata
+    hindi: असंगत
+    hindi_transliteration: asaṁgat
+    gloss: Having no solution, like two parallel lines.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.ALG.SUBSTITUTION_METHOD
+    strand: algebra
+    english: substitution method
+    kannada: ಆದೇಶ ವಿಧಾನ
+    kannada_transliteration: ādēśa vidhāna
+    hindi: प्रतिस्थापन विधि
+    hindi_transliteration: pratisthāpan vidhi
+    gloss: Solve one equation for a variable, then put that into the other equation.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.ALG.ELIMINATION_METHOD
+    strand: algebra
+    english: elimination method
+    kannada: ವರ್ಜಿಸುವ ವಿಧಾನ
+    kannada_transliteration: varjisuva vidhāna
+    hindi: विलोपन विधि
+    hindi_transliteration: vilopan vidhi
+    gloss: Add or subtract multiples of the equations so that one variable disappears.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.ALG.GRAPHICAL_METHOD
+    strand: algebra
+    english: graphical method
+    kannada: ನಕ್ಷೆಯ ವಿಧಾನ
+    kannada_transliteration: nakṣeya vidhāna
+    hindi: ग्राफ़ीय विधि
+    hindi_transliteration: grāfīy vidhi
+    hindi_alternatives: [आलेखीय विधि]
+    gloss: Draw both lines; the point where they meet is the solution.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.ALG.QUADRATIC_EQUATION
+    strand: algebra
+    english: quadratic equation
+    kannada: ವರ್ಗಸಮೀಕರಣ
+    kannada_transliteration: vargasamīkaraṇa
+    hindi: द्विघात समीकरण
+    hindi_transliteration: dvighāt samīkaraṇ
+    gloss: An equation of degree 2 in one unknown.
+    notation: ax^{2} + bx + c = 0,\ a \ne 0
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.ALG.STANDARD_FORM
+    strand: algebra
+    english: standard form
+    kannada: ಆದರ್ಶರೂಪ
+    kannada_transliteration: ādarśarūpa
+    hindi: मानक रूप
+    hindi_transliteration: mānak rūp
+    gloss: The agreed layout of an equation, with everything on one side in a fixed order.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.ALG.ROOT
+    strand: algebra
+    english: root (of an equation)
+    kannada: ಮೂಲ
+    kannada_transliteration: mūla
+    hindi: मूल
+    hindi_transliteration: mūl
+    gloss: A value that makes the equation true.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    note: ಮೂಲ / मूल also appear in ಮೂಲಬಿಂದು / मूल बिंदु (origin).
+    needs_review: true
+  - id: TERM.ALG.QUADRATIC_FORMULA
+    strand: algebra
+    english: quadratic formula
+    kannada: ವರ್ಗಸಮೀಕರಣ ಸೂತ್ರ
+    kannada_transliteration: vargasamīkaraṇa sūtra
+    hindi: द्विघाती सूत्र
+    hindi_transliteration: dvighātī sūtra
+    gloss: The formula that gives both roots of a quadratic equation.
+    notation: x = \frac{-b \pm \sqrt{b^{2} - 4ac}}{2a}
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.ALG.DISCRIMINANT
+    strand: algebra
+    english: discriminant
+    kannada: ಶೋಧಕ
+    kannada_transliteration: śōdhaka
+    hindi: विविक्तकर
+    hindi_transliteration: viviktakar
+    gloss: b^2 - 4ac; its sign tells whether a quadratic has two, one or no real roots.
+    notation: D = b^{2} - 4ac
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.ALG.COMPLETING_SQUARE
+    strand: algebra
+    english: completing the square
+    kannada: ವರ್ಗ ಪೂರ್ಣಗೊಳಿಸುವ ವಿಧಾನ
+    kannada_transliteration: varga pūrṇagoḷisuva vidhāna
+    hindi: पूर्ण वर्ग बनाने की विधि
+    hindi_transliteration: pūrṇ varg banāne kī vidhi
+    gloss: Rewriting ax^2 + bx + c as a(x + h)^2 + k.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.ALG.INEQUALITY
+    strand: algebra
+    english: inequality
+    kannada: ಅಸಮತೆ
+    kannada_transliteration: asamate
+    hindi: असमिका
+    hindi_transliteration: asamikā
+    hindi_alternatives: [असमीकरण, असमता]
+    gloss: A statement that one quantity is less than or greater than another.
+    notation: <,\ \le,\ >,\ \ge
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    note: The CBSE 2025-26 Hindi paper writes रैखिक असमीकरण; NCERT's chapter is रैखिक असमिकाएँ.
+    needs_review: true
+  - id: TERM.ALG.SEQUENCE
+    strand: algebra
+    english: sequence
+    kannada: ಅನುಕ್ರಮ
+    kannada_transliteration: anukrama
+    hindi: अनुक्रम
+    hindi_transliteration: anukram
+    gloss: An ordered list of numbers.
+    notation: a_{1}, a_{2}, a_{3}, \dots
+    confidence: {kannada: low, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.ALG.SERIES
+    strand: algebra
+    english: series
+    kannada: ಶ್ರೇಣಿ
+    kannada_transliteration: śrēṇi
+    hindi: श्रेणी
+    hindi_transliteration: śreṇī
+    gloss: The sum of the terms of a sequence.
+    confidence: {kannada: low, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    note: Hindi श्रेणी is also used loosely for 'progression'.
+    needs_review: true
+  - id: TERM.ALG.AP
+    strand: algebra
+    english: arithmetic progression (AP)
+    kannada: ಸಮಾಂತರ ಶ್ರೇಢಿ
+    kannada_transliteration: samāṁtara śrēḍhi
+    hindi: समांतर श्रेढ़ी
+    hindi_transliteration: samāṁtar śreṛhī
+    hindi_alternatives: [समान्तर श्रेणी]
+    gloss: A sequence where each term is the previous one plus a fixed number d.
+    notation: a,\ a + d,\ a + 2d,\ \dots
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.ALG.COMMON_DIFFERENCE
+    strand: algebra
+    english: common difference
+    kannada: ಸಾಮಾನ್ಯ ವ್ಯತ್ಯಾಸ
+    kannada_transliteration: sāmānya vyatyāsa
+    hindi: सार्व अंतर
+    hindi_transliteration: sārva aṁtar
+    gloss: The fixed amount added to get from one AP term to the next.
+    notation: d
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.ALG.FIRST_TERM
+    strand: algebra
+    english: first term
+    kannada: ಮೊದಲ ಪದ
+    kannada_transliteration: modala pada
+    hindi: प्रथम पद
+    hindi_transliteration: pratham pad
+    gloss: The starting term of a sequence.
+    notation: a
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.ALG.NTH_TERM
+    strand: algebra
+    english: nth term (general term)
+    kannada: n ನೇ ಪದ
+    kannada_transliteration: n nē pada
+    hindi: n वाँ पद
+    hindi_transliteration: n vām̐ pad
+    gloss: The term in position n, given by a formula in n.
+    notation: a_{n} = a + (n - 1)d
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.ALG.SUM_OF_N_TERMS
+    strand: algebra
+    english: sum of the first n terms
+    kannada: ಮೊದಲ n ಪದಗಳ ಮೊತ್ತ
+    kannada_transliteration: modala n padagaḷa motta
+    hindi: प्रथम n पदों का योग
+    hindi_transliteration: pratham n padoṁ kā yog
+    gloss: The total of the first n terms of a sequence.
+    notation: S_{n} = \frac{n}{2}\left[2a + (n - 1)d\right]
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.ALG.GP
+    strand: algebra
+    english: geometric progression (GP)
+    kannada: ಗುಣೋತ್ತರ ಶ್ರೇಢಿ
+    kannada_transliteration: guṇōttara śrēḍhi
+    hindi: गुणोत्तर श्रेढ़ी
+    hindi_transliteration: guṇottar śreṛhī
+    hindi_alternatives: [गुणोत्तर श्रेणी]
+    gloss: A sequence where each term is the previous one times a fixed number r.
+    notation: a,\ ar,\ ar^{2},\ \dots
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.ALG.COMMON_RATIO
+    strand: algebra
+    english: common ratio
+    kannada: ಸಾಮಾನ್ಯ ಅನುಪಾತ
+    kannada_transliteration: sāmānya anupāta
+    hindi: सार्व अनुपात
+    hindi_transliteration: sārva anupāt
+    gloss: The fixed multiplier between successive GP terms.
+    notation: r
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.ALG.BINOMIAL_THEOREM
+    strand: algebra
+    english: binomial theorem
+    kannada: ದ್ವಿಪದ ಪ್ರಮೇಯ
+    kannada_transliteration: dvipada pramēya
+    hindi: द्विपद प्रमेय
+    hindi_transliteration: dvipad pramey
+    gloss: The rule for expanding (a + b)^n term by term.
+    notation: (a + b)^{n} = \sum_{r=0}^{n} \binom{n}{r} a^{n-r} b^{r}
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.ALG.FACTORIAL
+    strand: algebra
+    english: factorial
+    kannada: ಕ್ರಮಗುಣಿತ
+    kannada_transliteration: kramaguṇita
+    hindi: क्रमगुणित
+    hindi_transliteration: kramaguṇit
+    gloss: The product of all whole numbers from n down to 1; 0! is 1.
+    notation: n! = n(n - 1)\cdots 2 \cdot 1
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.ALG.PERMUTATION
+    strand: algebra
+    english: permutation
+    kannada: ಕ್ರಮಯೋಜನೆ
+    kannada_transliteration: kramayōjane
+    hindi: क्रमचय
+    hindi_transliteration: kramacay
+    gloss: An arrangement of objects in which order matters.
+    notation: '{}^{n}P_{r} = \frac{n!}{(n - r)!}'
+    confidence: {kannada: low, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.ALG.COMBINATION
+    strand: algebra
+    english: combination
+    kannada: ಸಂಯೋಜನೆ
+    kannada_transliteration: saṁyōjane
+    hindi: संचय
+    hindi_transliteration: saṁcay
+    gloss: A selection of objects in which order does not matter.
+    notation: '{}^{n}C_{r} = \binom{n}{r} = \frac{n!}{r!(n - r)!}'
+    confidence: {kannada: low, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles, hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.ALG.PARTIAL_FRACTIONS
+    strand: algebra
+    english: partial fractions
+    kannada: ಆಂಶಿಕ ಭಿನ್ನರಾಶಿಗಳು
+    kannada_transliteration: āṁśika bhinnarāśigaḷu
+    hindi: आंशिक भिन्न
+    hindi_transliteration: āṁśik bhinn
+    gloss: Splitting a rational expression into a sum of simpler fractions, often before integrating.
+    notation: \frac{1}{x^{2} - 1} = \frac{1/2}{x - 1} - \frac{1/2}{x + 1}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.SET.SET
+    strand: sets
+    english: set
+    kannada: ಗಣ
+    kannada_transliteration: gaṇa
+    hindi: समुच्चय
+    hindi_transliteration: samuccay
+    gloss: A well-defined collection of objects.
+    notation: \{1, 2, 3\}
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.SET.ELEMENT
+    strand: sets
+    english: element (of a set)
+    kannada: ಗಣದ ಸದಸ್ಯ
+    kannada_transliteration: gaṇada sadasya
+    hindi: अवयव
+    hindi_transliteration: avayav
+    gloss: An object that belongs to a set.
+    notation: x \in A
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.SET.SUBSET
+    strand: sets
+    english: subset
+    kannada: ಉಪಗಣ
+    kannada_transliteration: upagaṇa
+    hindi: उपसमुच्चय
+    hindi_transliteration: upasamuccay
+    gloss: A set whose elements all belong to another set.
+    notation: A \subseteq B
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.SET.UNION
+    strand: sets
+    english: union
+    kannada: ಸಂಯೋಗ
+    kannada_transliteration: saṁyōga
+    hindi: सम्मिलन
+    hindi_transliteration: sammilan
+    gloss: The set of elements in A or B or both.
+    notation: A \cup B
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.SET.INTERSECTION
+    strand: sets
+    english: intersection (of sets)
+    kannada: ಛೇದನ
+    kannada_transliteration: chēdana
+    hindi: सर्वनिष्ठ
+    hindi_transliteration: sarvaniṣṭh
+    hindi_alternatives: [प्रतिच्छेदन]
+    gloss: The set of elements in both A and B.
+    notation: A \cap B
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.SET.COMPLEMENT
+    strand: sets
+    english: complement (of a set)
+    kannada: ಪೂರಕ ಗಣ
+    kannada_transliteration: pūraka gaṇa
+    hindi: पूरक समुच्चय
+    hindi_transliteration: pūrak samuccay
+    gloss: Everything in the universal set that is not in A.
+    notation: A'
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.SET.INTERVAL
+    strand: sets
+    english: interval
+    kannada: ಅಂತರ
+    kannada_transliteration: aṁtara
+    hindi: अंतराल
+    hindi_transliteration: aṁtarāl
+    gloss: All real numbers between two endpoints, which may or may not be included.
+    notation: '[a, b],\ (a, b)'
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.FUNC.RELATION
+    strand: functions
+    english: relation
+    kannada: ಸಂಬಂಧ
+    kannada_transliteration: saṁbaṁdha
+    hindi: संबंध
+    hindi_transliteration: saṁbaṁdh
+    gloss: A rule that pairs elements of one set with elements of another.
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.FUNC.FUNCTION
+    strand: functions
+    english: function
+    kannada: ಫಲನ
+    kannada_transliteration: phalana
+    kannada_alternatives: [ಉತ್ಪನ್ನ]
+    hindi: फलन
+    hindi_transliteration: phalan
+    gloss: A rule that gives exactly one output for each input.
+    notation: f(x)
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26, hi-wikipedia-glossary]}
+    note: Kannada usage varies (ಫಲನ, ಉತ್ಪನ್ನ); Karnataka teaches functions at PU, in English. Ask a Kannada-medium teacher.
+    needs_review: true
+  - id: TERM.FUNC.DOMAIN
+    strand: functions
+    english: domain
+    kannada: ಪ್ರದೇಶ
+    kannada_transliteration: pradēśa
+    hindi: प्रांत
+    hindi_transliteration: prāṁt
+    gloss: The set of inputs a function accepts.
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.FUNC.RANGE
+    strand: functions
+    english: range (of a function)
+    kannada: ವ್ಯಾಪ್ತಿ
+    kannada_transliteration: vyāpti
+    hindi: परिसर
+    hindi_transliteration: parisar
+    hindi_alternatives: [परास]
+    gloss: The set of outputs a function actually takes.
+    confidence: {kannada: low, hindi: medium}
+    sources: {kannada: [], hindi: [hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.FUNC.INVERSE
+    strand: functions
+    english: inverse function
+    kannada: ವಿಲೋಮ ಫಲನ
+    kannada_transliteration: vilōma phalana
+    hindi: प्रतिलोम फलन
+    hindi_transliteration: pratilom phalan
+    gloss: The function that undoes f.
+    notation: f^{-1}(f(x)) = x
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.FUNC.COMPOSITE
+    strand: functions
+    english: composite function
+    kannada: ಸಂಯುಕ್ತ ಫಲನ
+    kannada_transliteration: saṁyukta phalana
+    hindi: संयुक्त फलन
+    hindi_transliteration: saṁyukt phalan
+    gloss: Applying one function to the output of another.
+    notation: (g \circ f)(x) = g(f(x))
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.FUNC.GRAPH
+    strand: functions
+    english: graph (of a function)
+    kannada: ನಕ್ಷೆ
+    kannada_transliteration: nakṣe
+    hindi: आलेख
+    hindi_transliteration: ālekh
+    hindi_alternatives: [ग्राफ़]
+    gloss: The points (x, f(x)) drawn on a pair of axes.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    note: KSEAB uses ನಕ್ಷೆಯ ವಿಧಾನ for the graphical method.
+    needs_review: true
+  - id: TERM.FUNC.EXPONENTIAL
+    strand: functions
+    english: exponential function
+    kannada: ಘಾತೀಯ ಫಲನ
+    kannada_transliteration: ghātīya phalana
+    hindi: चरघातांकी फलन
+    hindi_transliteration: caraghātāṁkī phalan
+    gloss: A function with the variable in the exponent.
+    notation: e^{x}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.FUNC.LOGARITHMIC
+    strand: functions
+    english: logarithmic function
+    kannada: ಲಘುಗಣಕೀಯ ಫಲನ
+    kannada_transliteration: laghugaṇakīya phalana
+    hindi: लघुगणकीय फलन
+    hindi_transliteration: laghugaṇakīy phalan
+    gloss: The inverse of an exponential function.
+    notation: \log x
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.FUNC.INCREASING
+    strand: functions
+    english: increasing function
+    kannada: ಏರಿಕೆಯ ಫಲನ
+    kannada_transliteration: ērikeya phalana
+    hindi: वर्धमान फलन
+    hindi_transliteration: vardhamān phalan
+    gloss: A function whose value goes up as x goes up.
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.FUNC.DECREASING
+    strand: functions
+    english: decreasing function
+    kannada: ಇಳಿಕೆಯ ಫಲನ
+    kannada_transliteration: iḷikeya phalana
+    hindi: ह्रासमान फलन
+    hindi_transliteration: hrāsamān phalan
+    gloss: A function whose value goes down as x goes up.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.COORD.COORDINATES
+    strand: coordinate-geometry
+    english: coordinates
+    kannada: ನಿರ್ದೇಶಾಂಕಗಳು
+    kannada_transliteration: nirdēśāṁkagaḷu
+    hindi: निर्देशांक
+    hindi_transliteration: nirdeśāṁk
+    gloss: The ordered pair of numbers that fixes a point's position.
+    notation: (x, y)
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.COORD.AXIS
+    strand: coordinate-geometry
+    english: axis
+    kannada: ಅಕ್ಷ
+    kannada_transliteration: akṣa
+    hindi: अक्ष
+    hindi_transliteration: akṣ
+    gloss: One of the reference number lines, the x-axis or the y-axis.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.COORD.ORIGIN
+    strand: coordinate-geometry
+    english: origin
+    kannada: ಮೂಲಬಿಂದು
+    kannada_transliteration: mūlabiṁdu
+    hindi: मूल बिंदु
+    hindi_transliteration: mūl biṁdu
+    gloss: The point where the axes cross.
+    notation: O(0, 0)
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.COORD.QUADRANT
+    strand: coordinate-geometry
+    english: quadrant
+    kannada: ಚತುರ್ಥಕ
+    kannada_transliteration: caturthaka
+    hindi: चतुर्थांश
+    hindi_transliteration: caturthāṁś
+    gloss: One of the four regions the axes divide the plane into.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.COORD.ABSCISSA
+    strand: coordinate-geometry
+    english: x-coordinate (abscissa)
+    kannada: x-ನಿರ್ದೇಶಾಂಕ
+    kannada_transliteration: x-nirdēśāṁka
+    hindi: भुज
+    hindi_transliteration: bhuj
+    hindi_alternatives: [x-निर्देशांक]
+    gloss: 'A point''s first coordinate: its signed distance from the y-axis.'
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.COORD.ORDINATE
+    strand: coordinate-geometry
+    english: y-coordinate (ordinate)
+    kannada: y-ನಿರ್ದೇಶಾಂಕ
+    kannada_transliteration: y-nirdēśāṁka
+    hindi: कोटि
+    hindi_transliteration: koṭi
+    hindi_alternatives: [y-निर्देशांक]
+    gloss: 'A point''s second coordinate: its signed distance from the x-axis.'
+    confidence: {kannada: medium, hindi: medium}
+    note: Hindi कोटि also means the order of a matrix or of a differential equation.
+    needs_review: true
+  - id: TERM.COORD.DISTANCE_FORMULA
+    strand: coordinate-geometry
+    english: distance formula
+    kannada: ದೂರ ಸೂತ್ರ
+    kannada_transliteration: dūra sūtra
+    hindi: दूरी सूत्र
+    hindi_transliteration: dūrī sūtra
+    gloss: The distance between two points from their coordinates.
+    notation: d = \sqrt{(x_{2} - x_{1})^{2} + (y_{2} - y_{1})^{2}}
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.COORD.SECTION_FORMULA
+    strand: coordinate-geometry
+    english: section formula
+    kannada: ವಿಭಾಗ ಸೂತ್ರ
+    kannada_transliteration: vibhāga sūtra
+    hindi: विभाजन सूत्र
+    hindi_transliteration: vibhājan sūtra
+    gloss: 'The point that divides a segment in the ratio m : n.'
+    notation: \left(\frac{mx_{2} + nx_{1}}{m + n}, \frac{my_{2} + ny_{1}}{m + n}\right)
+    confidence: {kannada: medium, hindi: medium}
+    note: KSEAB phrases it as the point that ವಿಭಾಗಿಸುವ (divides) the ರೇಖಾಖಂಡ in a given ಅನುಪಾತ.
+    needs_review: true
+  - id: TERM.COORD.MIDPOINT
+    strand: coordinate-geometry
+    english: midpoint
+    kannada: ಮಧ್ಯಬಿಂದು
+    kannada_transliteration: madhyabiṁdu
+    hindi: मध्य-बिंदु
+    hindi_transliteration: madhya-biṁdu
+    gloss: The point halfway along a segment.
+    notation: \left(\frac{x_{1} + x_{2}}{2}, \frac{y_{1} + y_{2}}{2}\right)
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.COORD.SLOPE
+    strand: coordinate-geometry
+    english: slope (gradient)
+    kannada: ಇಳಿಜಾರು
+    kannada_transliteration: iḷijāru
+    hindi: ढाल
+    hindi_transliteration: ḍhāl
+    hindi_alternatives: [प्रवणता]
+    gloss: 'How steep a line is: rise divided by run.'
+    notation: m = \frac{y_{2} - y_{1}}{x_{2} - x_{1}}
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.COORD.INTERCEPT
+    strand: coordinate-geometry
+    english: intercept
+    kannada: ಅಂತಃಖಂಡ
+    kannada_transliteration: aṁtaḥkhaṁḍa
+    hindi: अंतःखंड
+    hindi_transliteration: aṁtaḥkhaṁḍ
+    gloss: Where a line or curve crosses an axis.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.COORD.STRAIGHT_LINE
+    strand: coordinate-geometry
+    english: straight line
+    kannada: ಸರಳರೇಖೆ
+    kannada_transliteration: saraḷarēkhe
+    hindi: सरल रेखा
+    hindi_transliteration: saral rekhā
+    hindi_alternatives: [सीधी रेखा]
+    gloss: A line with the same slope everywhere.
+    notation: y = mx + c
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    note: The CBSE 2025-26 Hindi paper writes सीधी रेखा.
+    needs_review: true
+  - id: TERM.COORD.CONIC_SECTION
+    strand: coordinate-geometry
+    english: conic section
+    kannada: ಶಂಕುಚ್ಛೇದ
+    kannada_transliteration: śaṁkucchēda
+    hindi: शंकु परिच्छेद
+    hindi_transliteration: śaṁku paricched
+    gloss: 'A curve cut from a double cone by a plane: circle, parabola, ellipse or hyperbola.'
+    confidence: {kannada: low, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.COORD.PARABOLA
+    strand: coordinate-geometry
+    english: parabola
+    kannada: ಪರವಲಯ
+    kannada_transliteration: paravalaya
+    hindi: परवलय
+    hindi_transliteration: paravalay
+    gloss: The curve of points equally far from a fixed point and a fixed line.
+    notation: y^{2} = 4ax
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.COORD.ELLIPSE
+    strand: coordinate-geometry
+    english: ellipse
+    kannada: ದೀರ್ಘವೃತ್ತ
+    kannada_transliteration: dīrghavr̥tta
+    hindi: दीर्घवृत्त
+    hindi_transliteration: dīrghavr̥tt
+    gloss: 'An oval: the points whose distances to two fixed points add to a constant.'
+    notation: \frac{x^{2}}{a^{2}} + \frac{y^{2}}{b^{2}} = 1
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.COORD.HYPERBOLA
+    strand: coordinate-geometry
+    english: hyperbola
+    kannada: ಅತಿಪರವಲಯ
+    kannada_transliteration: atiparavalaya
+    hindi: अतिपरवलय
+    hindi_transliteration: atiparavalay
+    gloss: The points whose distances to two fixed points differ by a constant.
+    notation: \frac{x^{2}}{a^{2}} - \frac{y^{2}}{b^{2}} = 1
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.COORD.LOCUS
+    strand: coordinate-geometry
+    english: locus
+    kannada: ಬಿಂದುಪಥ
+    kannada_transliteration: biṁdupatha
+    hindi: बिंदुपथ
+    hindi_transliteration: biṁdupath
+    gloss: The set of all points that satisfy a condition.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.COORD.PLANE
+    strand: coordinate-geometry
+    english: plane
+    kannada: ಸಮತಲ
+    kannada_transliteration: samatala
+    hindi: समतल
+    hindi_transliteration: samatal
+    gloss: A flat surface that extends without end.
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.COORD.THREE_D
+    strand: coordinate-geometry
+    english: three-dimensional geometry
+    kannada: ತ್ರಿ-ಆಯಾಮದ ರೇಖಾಗಣಿತ
+    kannada_transliteration: tri-āyāmada rēkhāgaṇita
+    hindi: त्रि-विमीय ज्यामिति
+    hindi_transliteration: tri-vimīy jyāmiti
+    gloss: Geometry with three coordinates.
+    notation: (x, y, z)
+    confidence: {kannada: low, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.COORD.DIRECTION_COSINES
+    strand: coordinate-geometry
+    english: direction cosines
+    kannada: ದಿಕ್ ಕೊಸೈನ್‌ಗಳು
+    kannada_transliteration: dik kosaingaḷu
+    hindi: दिक्-कोसाइन
+    hindi_transliteration: dik-kosāin
+    gloss: The cosines of the angles a line makes with the three axes.
+    notation: l^{2} + m^{2} + n^{2} = 1
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.COORD.POLAR
+    strand: coordinate-geometry
+    english: polar coordinates
+    kannada: ಧ್ರುವೀಯ ನಿರ್ದೇಶಾಂಕಗಳು
+    kannada_transliteration: dhruvīya nirdēśāṁkagaḷu
+    hindi: ध्रुवीय निर्देशांक
+    hindi_transliteration: dhruvīy nirdeśāṁk
+    gloss: A point given by its distance from the origin and an angle.
+    notation: (r, \theta)
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.GEO.POINT
+    strand: geometry
+    english: point
+    kannada: ಬಿಂದು
+    kannada_transliteration: biṁdu
+    hindi: बिंदु
+    hindi_transliteration: biṁdu
+    gloss: A position with no size.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.LINE
+    strand: geometry
+    english: line
+    kannada: ರೇಖೆ
+    kannada_transliteration: rēkhe
+    hindi: रेखा
+    hindi_transliteration: rekhā
+    gloss: A straight path that goes on without end in both directions.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.LINE_SEGMENT
+    strand: geometry
+    english: line segment
+    kannada: ರೇಖಾಖಂಡ
+    kannada_transliteration: rēkhākhaṁḍa
+    hindi: रेखाखंड
+    hindi_transliteration: rekhākhaṁḍ
+    gloss: The part of a line between two endpoints.
+    notation: \overline{AB}
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.ANGLE
+    strand: geometry
+    english: angle
+    kannada: ಕೋನ
+    kannada_transliteration: kōna
+    hindi: कोण
+    hindi_transliteration: koṇ
+    gloss: The amount of turn between two rays from a common point.
+    notation: \angle ABC
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.RIGHT_ANGLE
+    strand: geometry
+    english: right angle
+    kannada: ಲಂಬಕೋನ
+    kannada_transliteration: laṁbakōna
+    hindi: समकोण
+    hindi_transliteration: samakoṇ
+    gloss: An angle of 90 degrees.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.COMPLEMENTARY
+    strand: geometry
+    english: complementary angles
+    kannada: ಪೂರಕ ಕೋನಗಳು
+    kannada_transliteration: pūraka kōnagaḷu
+    hindi: पूरक कोण
+    hindi_transliteration: pūrak koṇ
+    gloss: Two angles that add up to 90 degrees.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.GEO.SUPPLEMENTARY
+    strand: geometry
+    english: supplementary angles
+    kannada: ಪರಿಪೂರಕ ಕೋನಗಳು
+    kannada_transliteration: paripūraka kōnagaḷu
+    hindi: संपूरक कोण
+    hindi_transliteration: saṁpūrak koṇ
+    gloss: Two angles that add up to 180 degrees.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.GEO.PARALLEL
+    strand: geometry
+    english: parallel lines
+    kannada: ಸಮಾಂತರ ರೇಖೆಗಳು
+    kannada_transliteration: samāṁtara rēkhegaḷu
+    hindi: समांतर रेखाएँ
+    hindi_transliteration: samāṁtar rekhāem̐
+    gloss: Lines in a plane that never meet.
+    notation: \parallel
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.PERPENDICULAR
+    strand: geometry
+    english: perpendicular
+    kannada: ಲಂಬ
+    kannada_transliteration: laṁba
+    hindi: लम्ब
+    hindi_transliteration: lamb
+    hindi_alternatives: [लम्बवत्]
+    gloss: Meeting at a right angle.
+    notation: \perp
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-xii-hi-2025-26, hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.GEO.INTERSECTING
+    strand: geometry
+    english: intersecting lines
+    kannada: ಛೇದಿಸುವ ರೇಖೆಗಳು
+    kannada_transliteration: chēdisuva rēkhegaḷu
+    hindi: प्रतिच्छेदी रेखाएँ
+    hindi_transliteration: praticchedī rekhāem̐
+    gloss: Lines that cross at one point.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    note: The CBSE Hindi papers say प्रतिच्छेद करती हैं (intersect).
+    needs_review: true
+  - id: TERM.GEO.TRIANGLE
+    strand: geometry
+    english: triangle
+    kannada: ತ್ರಿಭುಜ
+    kannada_transliteration: tribhuja
+    hindi: त्रिभुज
+    hindi_transliteration: tribhuj
+    gloss: A closed shape with three straight sides.
+    notation: \triangle ABC
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.VERTEX
+    strand: geometry
+    english: vertex
+    kannada: ಶೃಂಗ
+    kannada_transliteration: śr̥ṁga
+    kannada_alternatives: [ಶೃಂಗಬಿಂದು]
+    hindi: शीर्ष
+    hindi_transliteration: śīrṣ
+    gloss: A corner point where sides meet.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.SIDE
+    strand: geometry
+    english: side
+    kannada: ಬಾಹು
+    kannada_transliteration: bāhu
+    hindi: भुजा
+    hindi_transliteration: bhujā
+    gloss: One of the straight edges of a shape.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.EQUILATERAL
+    strand: geometry
+    english: equilateral triangle
+    kannada: ಸಮಬಾಹು ತ್ರಿಭುಜ
+    kannada_transliteration: samabāhu tribhuja
+    hindi: समबाहु त्रिभुज
+    hindi_transliteration: samabāhu tribhuj
+    gloss: A triangle with all three sides equal.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.GEO.ISOSCELES
+    strand: geometry
+    english: isosceles triangle
+    kannada: ಸಮದ್ವಿಬಾಹು ತ್ರಿಭುಜ
+    kannada_transliteration: samadvibāhu tribhuja
+    hindi: समद्विबाहु त्रिभुज
+    hindi_transliteration: samadvibāhu tribhuj
+    gloss: A triangle with two equal sides.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.GEO.RIGHT_TRIANGLE
+    strand: geometry
+    english: right-angled triangle
+    kannada: ಲಂಬಕೋನ ತ್ರಿಭುಜ
+    kannada_transliteration: laṁbakōna tribhuja
+    hindi: समकोण त्रिभुज
+    hindi_transliteration: samakoṇ tribhuj
+    gloss: A triangle with one angle of 90 degrees.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.HYPOTENUSE
+    strand: geometry
+    english: hypotenuse
+    kannada: ವಿಕರ್ಣ
+    kannada_transliteration: vikarṇa
+    hindi: कर्ण
+    hindi_transliteration: karṇ
+    gloss: The side opposite the right angle; the longest side of a right triangle.
+    confidence: {kannada: medium, hindi: medium}
+    note: 'False friend: Kannada ಕರ್ಣ means diagonal (KSEAB 2023-24), while Hindi कर्ण means hypotenuse. Never gloss one language''s word with the other''s.'
+    needs_review: true
+  - id: TERM.GEO.DIAGONAL
+    strand: geometry
+    english: diagonal
+    kannada: ಕರ್ಣ
+    kannada_transliteration: karṇa
+    hindi: विकर्ण
+    hindi_transliteration: vikarṇ
+    gloss: A segment joining two corners of a shape that are not next to each other.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    note: 'False friend: see hypotenuse. Kannada ಕರ್ಣ = diagonal; Hindi कर्ण = hypotenuse.'
+    needs_review: true
+  - id: TERM.GEO.MEDIAN
+    strand: geometry
+    english: median (of a triangle)
+    kannada: ಮಧ್ಯರೇಖೆ
+    kannada_transliteration: madhyarēkhe
+    hindi: माध्यिका
+    hindi_transliteration: mādhyikā
+    gloss: The segment from a vertex to the midpoint of the opposite side.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-xii-hi-2025-26]}
+    note: Hindi माध्यिका also names the statistical median.
+    needs_review: true
+  - id: TERM.GEO.ALTITUDE
+    strand: geometry
+    english: altitude (of a triangle)
+    kannada: ಎತ್ತರ
+    kannada_transliteration: ettara
+    kannada_alternatives: [ಲಂಬರೇಖೆ]
+    hindi: शीर्षलम्ब
+    hindi_transliteration: śīrṣalamb
+    gloss: The perpendicular from a vertex to the opposite side.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.GEO.CONGRUENT
+    strand: geometry
+    english: congruent
+    kannada: ಸರ್ವಸಮ
+    kannada_transliteration: sarvasama
+    hindi: सर्वांगसम
+    hindi_transliteration: sarvāṁgasam
+    gloss: Exactly the same shape and size.
+    notation: \cong
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.GEO.SIMILAR
+    strand: geometry
+    english: similar (figures)
+    kannada: ಸಮರೂಪ
+    kannada_transliteration: samarūpa
+    hindi: समरूप
+    hindi_transliteration: samarūp
+    gloss: Same shape, possibly a different size, with corresponding sides in one ratio.
+    notation: \sim
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.CORRESPONDING_SIDES
+    strand: geometry
+    english: corresponding sides
+    kannada: ಅನುರೂಪ ಬಾಹುಗಳು
+    kannada_transliteration: anurūpa bāhugaḷu
+    hindi: संगत भुजाएँ
+    hindi_transliteration: saṁgat bhujāem̐
+    gloss: Sides that match up when two figures are compared.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.GEO.PYTHAGORAS
+    strand: geometry
+    english: Pythagoras theorem
+    kannada: ಪೈಥಾಗರಸ್ ಪ್ರಮೇಯ
+    kannada_transliteration: paithāgaras pramēya
+    hindi: पाइथागोरस प्रमेय
+    hindi_transliteration: pāithāgoras pramey
+    gloss: In a right triangle the square on the hypotenuse equals the sum of the squares on the other two sides.
+    notation: a^{2} + b^{2} = c^{2}
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.GEO.BPT
+    strand: geometry
+    english: basic proportionality theorem (Thales)
+    kannada: ಮೂಲ ಸಮಾನುಪಾತತೆಯ ಪ್ರಮೇಯ
+    kannada_transliteration: mūla samānupātateya pramēya
+    hindi: आधारभूत समानुपातिकता प्रमेय
+    hindi_transliteration: ādhārabhūt samānupātikatā pramey
+    gloss: A line parallel to one side of a triangle cuts the other two sides in the same ratio.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.GEO.THEOREM
+    strand: geometry
+    english: theorem
+    kannada: ಪ್ರಮೇಯ
+    kannada_transliteration: pramēya
+    hindi: प्रमेय
+    hindi_transliteration: pramey
+    gloss: A statement proved from definitions and earlier results.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.GEO.PROOF
+    strand: geometry
+    english: proof
+    kannada: ಸಾಧನೆ
+    kannada_transliteration: sādhane
+    hindi: उपपत्ति
+    hindi_transliteration: upapatti
+    gloss: A step-by-step argument that shows a statement must be true.
+    confidence: {kannada: medium, hindi: medium}
+    note: Exam questions say ಸಾಧಿಸಿ (KSEAB) and सिद्ध कीजिए (CBSE) for 'prove'.
+    needs_review: true
+  - id: TERM.GEO.QUADRILATERAL
+    strand: geometry
+    english: quadrilateral
+    kannada: ಚತುರ್ಭುಜ
+    kannada_transliteration: caturbhuja
+    hindi: चतुर्भुज
+    hindi_transliteration: caturbhuj
+    gloss: A closed shape with four straight sides.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.PARALLELOGRAM
+    strand: geometry
+    english: parallelogram
+    kannada: ಸಮಾಂತರ ಚತುರ್ಭುಜ
+    kannada_transliteration: samāṁtara caturbhuja
+    hindi: समांतर चतुर्भुज
+    hindi_transliteration: samāṁtar caturbhuj
+    gloss: A quadrilateral with both pairs of opposite sides parallel.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26, cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.RECTANGLE
+    strand: geometry
+    english: rectangle
+    kannada: ಆಯತ
+    kannada_transliteration: āyata
+    hindi: आयत
+    hindi_transliteration: āyat
+    gloss: A quadrilateral with four right angles.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.SQUARE
+    strand: geometry
+    english: square (shape)
+    kannada: ಚೌಕ
+    kannada_transliteration: cauka
+    hindi: वर्ग
+    hindi_transliteration: varg
+    gloss: A rectangle with all four sides equal.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    note: Hindi वर्ग also means the square of a number and a class, as in वर्ग अंतराल.
+    needs_review: true
+  - id: TERM.GEO.RHOMBUS
+    strand: geometry
+    english: rhombus
+    kannada: ವಜ್ರಾಕೃತಿ
+    kannada_transliteration: vajrākr̥ti
+    hindi: समचतुर्भुज
+    hindi_transliteration: samacaturbhuj
+    gloss: A quadrilateral with all four sides equal.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.GEO.TRAPEZIUM
+    strand: geometry
+    english: trapezium
+    kannada: ತ್ರಾಪಿಜ್ಯ
+    kannada_transliteration: trāpijya
+    hindi: समलम्ब चतुर्भुज
+    hindi_transliteration: samalamb caturbhuj
+    gloss: A quadrilateral with one pair of parallel sides.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.CIRCLE
+    strand: geometry
+    english: circle
+    kannada: ವೃತ್ತ
+    kannada_transliteration: vr̥tta
+    hindi: वृत्त
+    hindi_transliteration: vr̥tt
+    gloss: All the points at a fixed distance from a centre.
+    notation: x^{2} + y^{2} = r^{2}
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.CENTRE
+    strand: geometry
+    english: centre
+    kannada: ಕೇಂದ್ರ
+    kannada_transliteration: kēṁdra
+    hindi: केंद्र
+    hindi_transliteration: keṁdra
+    gloss: The fixed middle point of a circle or sphere.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.RADIUS
+    strand: geometry
+    english: radius
+    kannada: ತ್ರಿಜ್ಯ
+    kannada_transliteration: trijya
+    hindi: त्रिज्या
+    hindi_transliteration: trijyā
+    gloss: The distance from the centre to the circle.
+    notation: r
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.DIAMETER
+    strand: geometry
+    english: diameter
+    kannada: ವ್ಯಾಸ
+    kannada_transliteration: vyāsa
+    hindi: व्यास
+    hindi_transliteration: vyās
+    gloss: A chord through the centre; twice the radius.
+    notation: d = 2r
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.GEO.CHORD
+    strand: geometry
+    english: chord
+    kannada: ಜ್ಯಾ
+    kannada_transliteration: jyā
+    hindi: जीवा
+    hindi_transliteration: jīvā
+    gloss: A segment joining two points of a circle.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.ARC
+    strand: geometry
+    english: arc
+    kannada: ಕಂಸ
+    kannada_transliteration: kaṁsa
+    hindi: चाप
+    hindi_transliteration: cāp
+    gloss: A part of a circle between two of its points.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.SECTOR
+    strand: geometry
+    english: sector
+    kannada: ತ್ರಿಜ್ಯಾಂತರ ಖಂಡ
+    kannada_transliteration: trijyāṁtara khaṁḍa
+    hindi: त्रिज्यखंड
+    hindi_transliteration: trijyakhaṁḍ
+    gloss: The region between two radii and their arc.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.SEGMENT
+    strand: geometry
+    english: segment (of a circle)
+    kannada: ವೃತ್ತಖಂಡ
+    kannada_transliteration: vr̥ttakhaṁḍa
+    hindi: वृत्तखंड
+    hindi_transliteration: vr̥ttakhaṁḍ
+    gloss: The region between a chord and its arc.
+    confidence: {kannada: medium, hindi: medium}
+    note: The CBSE 2025-26 Class X Hindi paper writes दीर्घ खंड (major segment).
+    needs_review: true
+  - id: TERM.GEO.SEMICIRCLE
+    strand: geometry
+    english: semicircle
+    kannada: ಅರ್ಧವೃತ್ತ
+    kannada_transliteration: ardhavr̥tta
+    hindi: अर्धवृत्त
+    hindi_transliteration: ardhavr̥tt
+    gloss: Half a circle, cut off by a diameter.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.GEO.CIRCUMFERENCE
+    strand: geometry
+    english: circumference
+    kannada: ಪರಿಧಿ
+    kannada_transliteration: paridhi
+    hindi: परिधि
+    hindi_transliteration: paridhi
+    gloss: The distance around a circle.
+    notation: C = 2\pi r
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.GEO.TANGENT
+    strand: geometry
+    english: tangent (to a circle)
+    kannada: ಸ್ಪರ್ಶಕ
+    kannada_transliteration: sparśaka
+    hindi: स्पर्श रेखा
+    hindi_transliteration: sparś rekhā
+    gloss: A line that touches a circle at exactly one point.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.POINT_OF_CONTACT
+    strand: geometry
+    english: point of contact
+    kannada: ಸ್ಪರ್ಶಬಿಂದು
+    kannada_transliteration: sparśabiṁdu
+    hindi: संपर्क बिंदु
+    hindi_transliteration: saṁpark biṁdu
+    gloss: The point where a tangent touches the circle.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEO.EXTERNAL_POINT
+    strand: geometry
+    english: external point
+    kannada: ಬಾಹ್ಯ ಬಿಂದು
+    kannada_transliteration: bāhya biṁdu
+    hindi: बाहरी बिंदु
+    hindi_transliteration: bāharī biṁdu
+    gloss: A point outside the circle.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.MENS.AREA
+    strand: mensuration
+    english: area
+    kannada: ವಿಸ್ತೀರ್ಣ
+    kannada_transliteration: vistīrṇa
+    hindi: क्षेत्रफल
+    hindi_transliteration: kṣetraphal
+    gloss: The amount of surface a flat shape covers, in square units.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.MENS.PERIMETER
+    strand: mensuration
+    english: perimeter
+    kannada: ಸುತ್ತಳತೆ
+    kannada_transliteration: suttaḷate
+    hindi: परिमाप
+    hindi_transliteration: parimāp
+    gloss: The total length around a shape.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.MENS.VOLUME
+    strand: mensuration
+    english: volume
+    kannada: ಘನಫಲ
+    kannada_transliteration: ghanaphala
+    hindi: आयतन
+    hindi_transliteration: āyatan
+    gloss: The space a solid takes up, in cubic units.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.MENS.SURFACE_AREA
+    strand: mensuration
+    english: surface area
+    kannada: ಮೇಲ್ಮೈ ವಿಸ್ತೀರ್ಣ
+    kannada_transliteration: mēlmai vistīrṇa
+    hindi: पृष्ठीय क्षेत्रफल
+    hindi_transliteration: pr̥ṣṭhīy kṣetraphal
+    gloss: The total area of a solid's outer surface.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.MENS.CURVED_SURFACE_AREA
+    strand: mensuration
+    english: curved surface area
+    kannada: ವಕ್ರ ಮೇಲ್ಮೈ ವಿಸ್ತೀರ್ಣ
+    kannada_transliteration: vakra mēlmai vistīrṇa
+    kannada_alternatives: [ಪಾರ್ಶ್ವ ಮೇಲ್ಮೈ ವಿಸ್ತೀರ್ಣ]
+    hindi: वक्र पृष्ठीय क्षेत्रफल
+    hindi_transliteration: vakra pr̥ṣṭhīy kṣetraphal
+    gloss: The area of only the curved part of a solid, without its flat ends.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    note: KSEAB uses ಪಾರ್ಶ್ವ ಮೇಲ್ಮೈ ವಿಸ್ತೀರ್ಣ for the frustum's curved surface.
+    needs_review: true
+  - id: TERM.MENS.TOTAL_SURFACE_AREA
+    strand: mensuration
+    english: total surface area
+    kannada: ಪೂರ್ಣ ಮೇಲ್ಮೈ ವಿಸ್ತೀರ್ಣ
+    kannada_transliteration: pūrṇa mēlmai vistīrṇa
+    hindi: संपूर्ण पृष्ठीय क्षेत्रफल
+    hindi_transliteration: saṁpūrṇ pr̥ṣṭhīy kṣetraphal
+    gloss: The curved surface plus all the flat faces.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.MENS.CUBE
+    strand: mensuration
+    english: cube
+    kannada: ಘನ
+    kannada_transliteration: ghana
+    hindi: घन
+    hindi_transliteration: ghan
+    gloss: A solid with six equal square faces.
+    confidence: {kannada: medium, hindi: medium}
+    note: ಘನ / घन also mean the cube of a number (x cubed).
+    needs_review: true
+  - id: TERM.MENS.CYLINDER
+    strand: mensuration
+    english: cylinder
+    kannada: ಸಿಲಿಂಡರ್
+    kannada_transliteration: siliṁḍar
+    hindi: बेलन
+    hindi_transliteration: belan
+    gloss: A solid with two equal parallel circular ends joined by a curved surface.
+    notation: V = \pi r^{2} h
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    note: KSEAB writes the English word in Kannada script.
+    needs_review: true
+  - id: TERM.MENS.CONE
+    strand: mensuration
+    english: cone
+    kannada: ಶಂಕು
+    kannada_transliteration: śaṁku
+    hindi: शंकु
+    hindi_transliteration: śaṁku
+    gloss: A solid with a circular base that narrows to a point.
+    notation: V = \frac{1}{3}\pi r^{2} h
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.MENS.SPHERE
+    strand: mensuration
+    english: sphere
+    kannada: ಗೋಳ
+    kannada_transliteration: gōḷa
+    hindi: गोला
+    hindi_transliteration: golā
+    gloss: All the points in space at a fixed distance from a centre.
+    notation: V = \frac{4}{3}\pi r^{3}
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.MENS.HEMISPHERE
+    strand: mensuration
+    english: hemisphere
+    kannada: ಅರ್ಧಗೋಳ
+    kannada_transliteration: ardhagōḷa
+    hindi: अर्धगोला
+    hindi_transliteration: ardhagolā
+    gloss: Half of a sphere.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.MENS.FRUSTUM
+    strand: mensuration
+    english: frustum (of a cone)
+    kannada: ಶಂಕುವಿನ ಭಿನ್ನಕ
+    kannada_transliteration: śaṁkuvina bhinnaka
+    hindi: शंकु का छिन्नक
+    hindi_transliteration: śaṁku kā chinnak
+    gloss: What is left of a cone when its top is cut off parallel to the base.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.MENS.HEIGHT
+    strand: mensuration
+    english: height
+    kannada: ಎತ್ತರ
+    kannada_transliteration: ettara
+    hindi: ऊँचाई
+    hindi_transliteration: ūm̐cāī
+    gloss: The perpendicular distance from the base to the top.
+    notation: h
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.MENS.SLANT_HEIGHT
+    strand: mensuration
+    english: slant height
+    kannada: ಓರೆ ಎತ್ತರ
+    kannada_transliteration: ōre ettara
+    hindi: तिर्यक ऊँचाई
+    hindi_transliteration: tiryak ūm̐cāī
+    gloss: The distance from a cone's tip to the edge of its base, along the surface.
+    notation: l = \sqrt{r^{2} + h^{2}}
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.MENS.UNIT
+    strand: mensuration
+    english: unit
+    kannada: ಮಾನ
+    kannada_transliteration: māna
+    hindi: इकाई
+    hindi_transliteration: ikāī
+    gloss: The fixed amount a measurement counts in, such as cm or square metres.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.TRIG.TRIGONOMETRY
+    strand: trigonometry
+    english: trigonometry
+    kannada: ತ್ರಿಕೋನಮಿತಿ
+    kannada_transliteration: trikōnamiti
+    hindi: त्रिकोणमिति
+    hindi_transliteration: trikoṇamiti
+    gloss: The study of how a triangle's angles relate to its sides.
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.TRIG.RATIO
+    strand: trigonometry
+    english: trigonometric ratio
+    kannada: ತ್ರಿಕೋನಮಿತಿಯ ಅನುಪಾತ
+    kannada_transliteration: trikōnamitiya anupāta
+    hindi: त्रिकोणमितीय अनुपात
+    hindi_transliteration: trikoṇamitīy anupāt
+    gloss: A ratio of two sides of a right triangle, fixed by one acute angle.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.TRIG.SINE
+    strand: trigonometry
+    english: sine
+    kannada: ಸೈನ್
+    kannada_transliteration: sain
+    hindi: साइन
+    hindi_transliteration: sāin
+    hindi_alternatives: [ज्या]
+    gloss: In a right triangle, the opposite side divided by the hypotenuse.
+    notation: \sin\theta
+    confidence: {kannada: medium, hindi: medium}
+    note: Both boards' papers write sin, cos and tan in Latin letters inside Kannada and Hindi sentences.
+    needs_review: true
+  - id: TERM.TRIG.COSINE
+    strand: trigonometry
+    english: cosine
+    kannada: ಕೊಸೈನ್
+    kannada_transliteration: kosain
+    hindi: कोसाइन
+    hindi_transliteration: kosāin
+    hindi_alternatives: [कोज्या]
+    gloss: The adjacent side divided by the hypotenuse.
+    notation: \cos\theta
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.TRIG.TANGENT
+    strand: trigonometry
+    english: tangent (ratio)
+    kannada: ಟ್ಯಾಂಜೆಂಟ್
+    kannada_transliteration: ṭyāṁjeṁṭ
+    hindi: टैन्जेंट
+    hindi_transliteration: ṭainjeṁṭ
+    hindi_alternatives: [स्पर्शज्या]
+    gloss: The opposite side divided by the adjacent side; sin over cos.
+    notation: \tan\theta = \frac{\sin\theta}{\cos\theta}
+    confidence: {kannada: medium, hindi: medium}
+    note: Not the tangent line to a circle (ಸ್ಪರ್ಶಕ / स्पर्श रेखा).
+    needs_review: true
+  - id: TERM.TRIG.COSECANT
+    strand: trigonometry
+    english: cosecant
+    kannada: ಕೊಸೆಕ್
+    kannada_transliteration: kosek
+    hindi: कोसेक
+    hindi_transliteration: kosek
+    gloss: One divided by sine.
+    notation: \operatorname{cosec}\theta = \frac{1}{\sin\theta}
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.TRIG.SECANT
+    strand: trigonometry
+    english: secant
+    kannada: ಸೆಕ್
+    kannada_transliteration: sek
+    hindi: सेक
+    hindi_transliteration: sek
+    gloss: One divided by cosine.
+    notation: \sec\theta = \frac{1}{\cos\theta}
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.TRIG.COTANGENT
+    strand: trigonometry
+    english: cotangent
+    kannada: ಕಾಟ್
+    kannada_transliteration: kāṭ
+    hindi: कोट
+    hindi_transliteration: koṭ
+    gloss: One divided by tangent.
+    notation: \cot\theta = \frac{1}{\tan\theta}
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.TRIG.OPPOSITE_SIDE
+    strand: trigonometry
+    english: opposite side
+    kannada: ಅಭಿಮುಖ ಬಾಹು
+    kannada_transliteration: abhimukha bāhu
+    hindi: सम्मुख भुजा
+    hindi_transliteration: sammukh bhujā
+    gloss: The side across from the angle being used.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.TRIG.ADJACENT_SIDE
+    strand: trigonometry
+    english: adjacent side
+    kannada: ಪಾರ್ಶ್ವ ಬಾಹು
+    kannada_transliteration: pārśva bāhu
+    hindi: संलग्न भुजा
+    hindi_transliteration: saṁlagn bhujā
+    hindi_alternatives: [आसन्न भुजा]
+    gloss: The side next to the angle that is not the hypotenuse.
+    confidence: {kannada: medium, hindi: medium}
+    note: The CBSE Class XII Hindi paper writes आसन्न भुजाएँ for adjacent sides.
+    needs_review: true
+  - id: TERM.TRIG.IDENTITY
+    strand: trigonometry
+    english: trigonometric identity
+    kannada: ತ್ರಿಕೋನಮಿತಿಯ ನಿತ್ಯಸಮೀಕರಣ
+    kannada_transliteration: trikōnamitiya nityasamīkaraṇa
+    hindi: त्रिकोणमितीय सर्वसमिका
+    hindi_transliteration: trikoṇamitīy sarvasamikā
+    gloss: A trigonometric equation true for every angle.
+    notation: \sin^{2}\theta + \cos^{2}\theta = 1
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.TRIG.ELEVATION
+    strand: trigonometry
+    english: angle of elevation
+    kannada: ಉನ್ನತ ಕೋನ
+    kannada_transliteration: unnata kōna
+    hindi: उन्नयन कोण
+    hindi_transliteration: unnayan koṇ
+    gloss: The angle you look up through, measured from the horizontal.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.TRIG.DEPRESSION
+    strand: trigonometry
+    english: angle of depression
+    kannada: ಅವನತ ಕೋನ
+    kannada_transliteration: avanata kōna
+    hindi: अवनमन कोण
+    hindi_transliteration: avanaman koṇ
+    gloss: The angle you look down through, measured from the horizontal.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.TRIG.DEGREE
+    strand: trigonometry
+    english: degree (angle measure)
+    kannada: ಡಿಗ್ರಿ
+    kannada_transliteration: ḍigri
+    hindi: अंश
+    hindi_transliteration: aṁś
+    hindi_alternatives: [डिग्री]
+    gloss: One 360th of a full turn.
+    notation: ^{\circ}
+    confidence: {kannada: medium, hindi: medium}
+    note: Hindi अंश also means numerator.
+    needs_review: true
+  - id: TERM.TRIG.RADIAN
+    strand: trigonometry
+    english: radian
+    kannada: ರೇಡಿಯನ್
+    kannada_transliteration: rēḍiyan
+    hindi: रेडियन
+    hindi_transliteration: reḍiyan
+    gloss: The angle that cuts off an arc as long as the radius.
+    notation: \pi \text{ rad} = 180^{\circ}
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.TRIG.UNIT_CIRCLE
+    strand: trigonometry
+    english: unit circle
+    kannada: ಏಕಮಾನ ವೃತ್ತ
+    kannada_transliteration: ēkamāna vr̥tta
+    hindi: इकाई वृत्त
+    hindi_transliteration: ikāī vr̥tt
+    gloss: A circle of radius 1 about the origin, used to define sin and cos for any angle.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.TRIG.COMPOUND_ANGLE
+    strand: trigonometry
+    english: compound angle
+    kannada: ಸಂಯುಕ್ತ ಕೋನ
+    kannada_transliteration: saṁyukta kōna
+    hindi: संयुक्त कोण
+    hindi_transliteration: saṁyukt koṇ
+    gloss: A sum or difference of angles, as in sin(A + B).
+    notation: \sin(A + B) = \sin A\cos B + \cos A\sin B
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.TRIG.INVERSE
+    strand: trigonometry
+    english: inverse trigonometric function
+    kannada: ವಿಲೋಮ ತ್ರಿಕೋನಮಿತೀಯ ಫಲನ
+    kannada_transliteration: vilōma trikōnamitīya phalana
+    hindi: प्रतिलोम त्रिकोणमितीय फलन
+    hindi_transliteration: pratilom trikoṇamitīy phalan
+    gloss: A function that gives the angle for a ratio.
+    notation: \sin^{-1}x
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.TRIG.PRINCIPAL_VALUE
+    strand: trigonometry
+    english: principal value (branch)
+    kannada: ಪ್ರಧಾನ ಬೆಲೆ
+    kannada_transliteration: pradhāna bele
+    hindi: मुख्य मान
+    hindi_transliteration: mukhya mān
+    hindi_alternatives: [मुख्य शाखा]
+    gloss: The one agreed output of an inverse trigonometric function.
+    confidence: {kannada: low, hindi: medium}
+    note: The CBSE Class XII Hindi paper writes मुख्य शाखा (principal branch).
+    needs_review: true
+  - id: TERM.VEC.VECTOR
+    strand: vectors
+    english: vector
+    kannada: ಸದಿಶ
+    kannada_transliteration: sadiśa
+    hindi: सदिश
+    hindi_transliteration: sadiś
+    gloss: A quantity with both size and direction, drawn as an arrow.
+    notation: \vec{a}
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.VEC.SCALAR
+    strand: vectors
+    english: scalar
+    kannada: ಅದಿಶ
+    kannada_transliteration: adiśa
+    hindi: अदिश
+    hindi_transliteration: adiś
+    gloss: A quantity with size only, such as a plain number.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.VEC.MAGNITUDE
+    strand: vectors
+    english: magnitude
+    kannada: ಪರಿಮಾಣ
+    kannada_transliteration: parimāṇa
+    hindi: परिमाण
+    hindi_transliteration: parimāṇ
+    gloss: The length of a vector.
+    notation: '|\vec{a}|'
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.VEC.UNIT_VECTOR
+    strand: vectors
+    english: unit vector
+    kannada: ಏಕಮಾನ ಸದಿಶ
+    kannada_transliteration: ēkamāna sadiśa
+    hindi: मात्रक सदिश
+    hindi_transliteration: mātrak sadiś
+    gloss: A vector of length 1.
+    notation: \hat{a} = \frac{\vec{a}}{|\vec{a}|}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.VEC.POSITION_VECTOR
+    strand: vectors
+    english: position vector
+    kannada: ಸ್ಥಾನ ಸದಿಶ
+    kannada_transliteration: sthāna sadiśa
+    hindi: स्थिति सदिश
+    hindi_transliteration: sthiti sadiś
+    gloss: The vector from the origin to a point.
+    notation: \vec{r} = x\hat{i} + y\hat{j} + z\hat{k}
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.VEC.COMPONENTS
+    strand: vectors
+    english: components (of a vector)
+    kannada: ಘಟಕಗಳು
+    kannada_transliteration: ghaṭakagaḷu
+    hindi: घटक
+    hindi_transliteration: ghaṭak
+    gloss: The parts of a vector along the axes.
+    notation: a_{1}\hat{i} + a_{2}\hat{j} + a_{3}\hat{k}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.VEC.DOT_PRODUCT
+    strand: vectors
+    english: scalar (dot) product
+    kannada: ಅದಿಶ ಗುಣಲಬ್ಧ
+    kannada_transliteration: adiśa guṇalabdha
+    hindi: अदिश गुणनफल
+    hindi_transliteration: adiś guṇanaphal
+    gloss: 'A number made from two vectors: their lengths times the cosine of the angle between them.'
+    notation: \vec{a}\cdot\vec{b} = |\vec{a}||\vec{b}|\cos\theta
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.VEC.CROSS_PRODUCT
+    strand: vectors
+    english: vector (cross) product
+    kannada: ಸದಿಶ ಗುಣಲಬ್ಧ
+    kannada_transliteration: sadiśa guṇalabdha
+    hindi: सदिश गुणनफल
+    hindi_transliteration: sadiś guṇanaphal
+    gloss: A vector perpendicular to both given vectors.
+    notation: '|\vec{a}\times\vec{b}| = |\vec{a}||\vec{b}|\sin\theta'
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.VEC.PROJECTION
+    strand: vectors
+    english: projection
+    kannada: ಪ್ರಕ್ಷೇಪ
+    kannada_transliteration: prakṣēpa
+    hindi: प्रक्षेप
+    hindi_transliteration: prakṣep
+    gloss: The part of one vector that lies along another, like its shadow.
+    notation: \frac{\vec{a}\cdot\vec{b}}{|\vec{b}|}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.VEC.VECTOR_EQUATION_OF_LINE
+    strand: vectors
+    english: vector equation of a line
+    kannada: ರೇಖೆಯ ಸದಿಶ ಸಮೀಕರಣ
+    kannada_transliteration: rēkheya sadiśa samīkaraṇa
+    hindi: रेखा का सदिश समीकरण
+    hindi_transliteration: rekhā kā sadiś samīkaraṇ
+    gloss: A point on the line plus any multiple of the line's direction.
+    notation: \vec{r} = \vec{a} + \lambda\vec{b}
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.MAT.MATRIX
+    strand: matrices
+    english: matrix
+    kannada: ಮಾತೃಕೆ
+    kannada_transliteration: mātr̥ke
+    hindi: आव्यूह
+    hindi_transliteration: āvyūh
+    gloss: A rectangular array of numbers in rows and columns.
+    notation: A = [a_{ij}]
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    note: Alar lists ಮಾತೃಕೆ only for a printing matrix. VTU and PU teach matrices in English; check the Kannada word with a teacher.
+    needs_review: true
+  - id: TERM.MAT.ROW
+    strand: matrices
+    english: row
+    kannada: ಸಾಲು
+    kannada_transliteration: sālu
+    hindi: पंक्ति
+    hindi_transliteration: paṁkti
+    gloss: A horizontal line of entries.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.MAT.COLUMN
+    strand: matrices
+    english: column
+    kannada: ಕಾಲಮ್
+    kannada_transliteration: kālam
+    kannada_alternatives: [ಸ್ತಂಭ]
+    hindi: स्तंभ
+    hindi_transliteration: staṁbh
+    gloss: A vertical line of entries.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.MAT.ENTRY
+    strand: matrices
+    english: element (entry)
+    kannada: ಘಟಕ
+    kannada_transliteration: ghaṭaka
+    hindi: अवयव
+    hindi_transliteration: avayav
+    gloss: One number in a matrix, in row i and column j.
+    notation: a_{ij}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.MAT.ORDER
+    strand: matrices
+    english: order (of a matrix)
+    kannada: ಕ್ರಮ
+    kannada_transliteration: krama
+    hindi: कोटि
+    hindi_transliteration: koṭi
+    gloss: 'Its size: the number of rows by the number of columns.'
+    notation: m \times n
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.MAT.SQUARE_MATRIX
+    strand: matrices
+    english: square matrix
+    kannada: ವರ್ಗ ಮಾತೃಕೆ
+    kannada_transliteration: varga mātr̥ke
+    hindi: वर्ग आव्यूह
+    hindi_transliteration: varg āvyūh
+    gloss: A matrix with as many rows as columns.
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.MAT.IDENTITY
+    strand: matrices
+    english: identity matrix
+    kannada: ಏಕಮಾನ ಮಾತೃಕೆ
+    kannada_transliteration: ēkamāna mātr̥ke
+    hindi: तत्समक आव्यूह
+    hindi_transliteration: tatsamak āvyūh
+    gloss: The square matrix with 1s on the main diagonal and 0s elsewhere.
+    notation: I
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.MAT.TRANSPOSE
+    strand: matrices
+    english: transpose
+    kannada: ಪರಿವರ್ತ
+    kannada_transliteration: parivarta
+    hindi: परिवर्त
+    hindi_transliteration: parivart
+    gloss: The matrix got by turning rows into columns.
+    notation: A^{T}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.MAT.SYMMETRIC
+    strand: matrices
+    english: symmetric matrix
+    kannada: ಸಮಮಿತ ಮಾತೃಕೆ
+    kannada_transliteration: samamita mātr̥ke
+    hindi: सममित आव्यूह
+    hindi_transliteration: samamit āvyūh
+    gloss: A square matrix equal to its transpose.
+    notation: A^{T} = A
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.MAT.SKEW_SYMMETRIC
+    strand: matrices
+    english: skew-symmetric matrix
+    kannada: ವಿಷಮ ಸಮಮಿತ ಮಾತೃಕೆ
+    kannada_transliteration: viṣama samamita mātr̥ke
+    hindi: विषम सममित आव्यूह
+    hindi_transliteration: viṣam samamit āvyūh
+    gloss: A square matrix equal to minus its transpose.
+    notation: A^{T} = -A
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.MAT.DETERMINANT
+    strand: matrices
+    english: determinant
+    kannada: ನಿರ್ಧಾರಕ
+    kannada_transliteration: nirdhāraka
+    hindi: सारणिक
+    hindi_transliteration: sāraṇik
+    gloss: A number computed from a square matrix; it is 0 exactly when there is no inverse.
+    notation: '|A| = \det A'
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.MAT.MINOR
+    strand: matrices
+    english: minor
+    kannada: ಉಪನಿರ್ಧಾರಕ
+    kannada_transliteration: upanirdhāraka
+    hindi: उपसारणिक
+    hindi_transliteration: upasāraṇik
+    gloss: The determinant left after deleting one entry's row and column.
+    notation: M_{ij}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.MAT.COFACTOR
+    strand: matrices
+    english: cofactor
+    kannada: ಸಹಖಂಡ
+    kannada_transliteration: sahakhaṁḍa
+    hindi: सहखंड
+    hindi_transliteration: sahakhaṁḍ
+    gloss: A minor with the sign (-1)^(i+j).
+    notation: A_{ij} = (-1)^{i+j} M_{ij}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.MAT.ADJOINT
+    strand: matrices
+    english: adjoint
+    kannada: ಸಹಖಂಡಜ
+    kannada_transliteration: sahakhaṁḍaja
+    hindi: सहखंडज
+    hindi_transliteration: sahakhaṁḍaj
+    gloss: The transpose of the matrix of cofactors.
+    notation: \operatorname{adj} A
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.MAT.INVERSE
+    strand: matrices
+    english: inverse (of a matrix)
+    kannada: ವಿಲೋಮ ಮಾತೃಕೆ
+    kannada_transliteration: vilōma mātr̥ke
+    hindi: व्युत्क्रम
+    hindi_transliteration: vyutkram
+    gloss: The matrix that multiplies A to give the identity.
+    notation: A^{-1} = \frac{1}{|A|}\operatorname{adj} A
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.MAT.SINGULAR
+    strand: matrices
+    english: singular matrix
+    kannada: ವಿಲೋಮವಿಲ್ಲದ ಮಾತೃಕೆ
+    kannada_transliteration: vilōmavillada mātr̥ke
+    hindi: अव्युत्क्रमणीय आव्यूह
+    hindi_transliteration: avyutkramaṇīy āvyūh
+    gloss: A square matrix with determinant 0, so with no inverse.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.MAT.CRAMER
+    strand: matrices
+    english: Cramer's rule
+    kannada: ಕ್ರೇಮರ್‌ನ ನಿಯಮ
+    kannada_transliteration: krēmarna niyama
+    hindi: क्रेमर का नियम
+    hindi_transliteration: kremar kā niyam
+    gloss: Solving a linear system by ratios of determinants.
+    notation: x = \frac{D_{x}}{D}
+    confidence: {kannada: medium, hindi: medium}
+    note: In the DTE C-25 diploma syllabus (2x2 systems).
+    needs_review: true
+  - id: TERM.MAT.RANK
+    strand: matrices
+    english: rank (of a matrix)
+    kannada: ಶ್ರೇಣಿ
+    kannada_transliteration: śrēṇi
+    hindi: कोटि
+    hindi_transliteration: koṭi
+    hindi_alternatives: [जाति]
+    gloss: The number of independent rows (or columns) of a matrix.
+    notation: \rho(A)
+    confidence: {kannada: low, hindi: low}
+    note: Hindi कोटि also means 'order'; check which word Hindi engineering texts use.
+    needs_review: true
+  - id: TERM.MAT.EIGENVALUE
+    strand: matrices
+    english: eigenvalue
+    kannada: ಐಗನ್ ಮೌಲ್ಯ
+    kannada_transliteration: aigan maulya
+    hindi: आइगेन मान
+    hindi_transliteration: āigen mān
+    hindi_alternatives: [अभिलक्षणिक मान]
+    gloss: A number lambda with A v = lambda v for some non-zero vector v.
+    notation: A\vec{v} = \lambda\vec{v}
+    confidence: {kannada: low, hindi: low}
+    needs_review: true
+  - id: TERM.MAT.EIGENVECTOR
+    strand: matrices
+    english: eigenvector
+    kannada: ಐಗನ್ ಸದಿಶ
+    kannada_transliteration: aigan sadiśa
+    hindi: आइगेन सदिश
+    hindi_transliteration: āigen sadiś
+    hindi_alternatives: [अभिलक्षणिक सदिश]
+    gloss: A non-zero vector that A only stretches or shrinks.
+    confidence: {kannada: low, hindi: low}
+    needs_review: true
+  - id: TERM.CALC.CALCULUS
+    strand: calculus
+    english: calculus
+    kannada: ಕಲನಶಾಸ್ತ್ರ
+    kannada_transliteration: kalanaśāstra
+    hindi: कलन
+    hindi_transliteration: kalan
+    gloss: The mathematics of change (derivatives) and accumulation (integrals).
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.LIMIT
+    strand: calculus
+    english: limit
+    kannada: ಮಿತಿ
+    kannada_transliteration: miti
+    hindi: सीमा
+    hindi_transliteration: sīmā
+    gloss: The value f(x) gets close to as x gets close to a.
+    notation: \lim_{x \to a} f(x)
+    confidence: {kannada: low, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.CALC.CONTINUITY
+    strand: calculus
+    english: continuity (continuous)
+    kannada: ಅವಿಚ್ಛಿನ್ನತೆ
+    kannada_transliteration: avicchinnate
+    hindi: सांतत्य
+    hindi_transliteration: sāṁtatya
+    hindi_alternatives: [संतत]
+    gloss: 'No jump or hole: the limit at a point equals the value there.'
+    notation: \lim_{x \to a} f(x) = f(a)
+    confidence: {kannada: low, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    note: The CBSE Class XII Hindi paper writes संतत for 'continuous'.
+    needs_review: true
+  - id: TERM.CALC.DIFFERENTIABILITY
+    strand: calculus
+    english: differentiability
+    kannada: ಅವಕಲನೀಯತೆ
+    kannada_transliteration: avakalanīyate
+    hindi: अवकलनीयता
+    hindi_transliteration: avakalanīyatā
+    gloss: 'Having a derivative at a point: the graph is smooth there, with no corner.'
+    confidence: {kannada: low, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.CALC.DERIVATIVE
+    strand: calculus
+    english: derivative
+    kannada: ಅವಕಲಜ
+    kannada_transliteration: avakalaja
+    hindi: अवकलज
+    hindi_transliteration: avakalaj
+    gloss: The instantaneous rate of change of a function; the slope of its tangent.
+    notation: f'(x) = \frac{dy}{dx}
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.CALC.DIFFERENTIATION
+    strand: calculus
+    english: differentiation
+    kannada: ಅವಕಲನ
+    kannada_transliteration: avakalana
+    hindi: अवकलन
+    hindi_transliteration: avakalan
+    gloss: Finding a derivative.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [alar-dictionary], hindi: []}
+    note: Alar gives ಅವಕಲನ as differential calculus (and, in another sense, subtraction).
+    needs_review: true
+  - id: TERM.CALC.FIRST_PRINCIPLES
+    strand: calculus
+    english: first principles (definition of the derivative)
+    kannada: ಮೂಲತತ್ವಗಳಿಂದ ಅವಕಲನ
+    kannada_transliteration: mūlatatvagaḷiṁda avakalana
+    hindi: प्रथम सिद्धांत
+    hindi_transliteration: pratham siddhāṁt
+    gloss: Getting the derivative straight from its limit definition.
+    notation: f'(x) = \lim_{h \to 0}\frac{f(x + h) - f(x)}{h}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.CHAIN_RULE
+    strand: calculus
+    english: chain rule
+    kannada: ಸರಪಳಿ ನಿಯಮ
+    kannada_transliteration: sarapaḷi niyama
+    hindi: शृंखला नियम
+    hindi_transliteration: śr̥ṁkhalā niyam
+    gloss: How to differentiate a function of a function.
+    notation: \frac{dy}{dx} = \frac{dy}{du}\cdot\frac{du}{dx}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.PRODUCT_RULE
+    strand: calculus
+    english: product rule
+    kannada: ಗುಣಲಬ್ಧ ನಿಯಮ
+    kannada_transliteration: guṇalabdha niyama
+    hindi: गुणनफल नियम
+    hindi_transliteration: guṇanaphal niyam
+    gloss: How to differentiate a product of two functions.
+    notation: (uv)' = u'v + uv'
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.QUOTIENT_RULE
+    strand: calculus
+    english: quotient rule
+    kannada: ಭಾಗಲಬ್ಧ ನಿಯಮ
+    kannada_transliteration: bhāgalabdha niyama
+    hindi: भागफल नियम
+    hindi_transliteration: bhāgaphal niyam
+    gloss: How to differentiate one function divided by another.
+    notation: \left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^{2}}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.SECOND_DERIVATIVE
+    strand: calculus
+    english: second derivative
+    kannada: ದ್ವಿತೀಯ ಅವಕಲಜ
+    kannada_transliteration: dvitīya avakalaja
+    hindi: द्वितीय कोटि का अवकलज
+    hindi_transliteration: dvitīy koṭi kā avakalaj
+    hindi_alternatives: [द्वितीय अवकलज]
+    gloss: 'The derivative of the derivative: how the slope itself changes.'
+    notation: \frac{d^{2}y}{dx^{2}}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.RATE_OF_CHANGE
+    strand: calculus
+    english: rate of change
+    kannada: ಬದಲಾವಣೆಯ ದರ
+    kannada_transliteration: badalāvaṇeya dara
+    hindi: परिवर्तन की दर
+    hindi_transliteration: parivartan kī dar
+    gloss: How fast one quantity changes compared with another.
+    confidence: {kannada: low, hindi: medium}
+    note: The CBSE Class XII Hindi paper uses दर for rate.
+    needs_review: true
+  - id: TERM.CALC.TANGENT
+    strand: calculus
+    english: tangent (to a curve)
+    kannada: ಸ್ಪರ್ಶಕ
+    kannada_transliteration: sparśaka
+    hindi: स्पर्श रेखा
+    hindi_transliteration: sparś rekhā
+    gloss: The line that touches a curve at a point, with the curve's slope there.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.NORMAL
+    strand: calculus
+    english: normal (to a curve)
+    kannada: ಅಭಿಲಂಬ
+    kannada_transliteration: abhilaṁba
+    hindi: अभिलंब
+    hindi_transliteration: abhilaṁb
+    gloss: The line perpendicular to the tangent at the point of contact.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.MAXIMUM
+    strand: calculus
+    english: maximum
+    kannada: ಗರಿಷ್ಠ
+    kannada_transliteration: gariṣṭha
+    hindi: अधिकतम
+    hindi_transliteration: adhikatam
+    hindi_alternatives: [उच्चिष्ठ]
+    gloss: The largest value a function takes, near a point or overall.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.CALC.MINIMUM
+    strand: calculus
+    english: minimum
+    kannada: ಕನಿಷ್ಠ
+    kannada_transliteration: kaniṣṭha
+    hindi: न्यूनतम
+    hindi_transliteration: nyūnatam
+    hindi_alternatives: [निम्निष्ठ]
+    gloss: The smallest value a function takes, near a point or overall.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.CALC.CRITICAL_POINT
+    strand: calculus
+    english: critical point
+    kannada: ಕ್ರಾಂತಿಕ ಬಿಂದು
+    kannada_transliteration: krāṁtika biṁdu
+    hindi: क्रांतिक बिंदु
+    hindi_transliteration: krāṁtik biṁdu
+    gloss: A point where the derivative is 0 or does not exist.
+    notation: f'(c) = 0
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.CURVE
+    strand: calculus
+    english: curve
+    kannada: ವಕ್ರರೇಖೆ
+    kannada_transliteration: vakrarēkhe
+    hindi: वक्र
+    hindi_transliteration: vakra
+    gloss: A line that bends; the graph of a function or an equation.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.CALC.INTEGRATION
+    strand: calculus
+    english: integration
+    kannada: ಅನುಕಲನ
+    kannada_transliteration: anukalana
+    hindi: समाकलन
+    hindi_transliteration: samākalan
+    gloss: The reverse of differentiation; also how areas and totals are found.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [alar-dictionary], hindi: [cbse-sqp-xii-hi-2025-26, ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.CALC.INTEGRAL
+    strand: calculus
+    english: integral
+    kannada: ಅನುಕಲ
+    kannada_transliteration: anukala
+    hindi: समाकल
+    hindi_transliteration: samākal
+    gloss: The result of integrating.
+    notation: \int f(x)\,dx
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.INDEFINITE_INTEGRAL
+    strand: calculus
+    english: indefinite integral (antiderivative)
+    kannada: ಅನಿರ್ದಿಷ್ಟ ಅನುಕಲ
+    kannada_transliteration: anirdiṣṭa anukala
+    hindi: अनिश्चित समाकल
+    hindi_transliteration: aniścit samākal
+    hindi_alternatives: [प्रतिअवकलज]
+    gloss: Every function whose derivative is f(x), written with + C.
+    notation: \int f(x)\,dx = F(x) + C
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.DEFINITE_INTEGRAL
+    strand: calculus
+    english: definite integral
+    kannada: ನಿರ್ದಿಷ್ಟ ಅನುಕಲ
+    kannada_transliteration: nirdiṣṭa anukala
+    hindi: निश्चित समाकल
+    hindi_transliteration: niścit samākal
+    gloss: The integral between two limits; the signed area under the curve.
+    notation: \int_{a}^{b} f(x)\,dx = F(b) - F(a)
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.CONSTANT_OF_INTEGRATION
+    strand: calculus
+    english: constant of integration
+    kannada: ಅನುಕಲನ ಸ್ಥಿರಾಂಕ
+    kannada_transliteration: anukalana sthirāṁka
+    hindi: समाकलन अचर
+    hindi_transliteration: samākalan acar
+    gloss: The arbitrary constant in an indefinite integral.
+    notation: C
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.SUBSTITUTION
+    strand: calculus
+    english: integration by substitution
+    kannada: ಆದೇಶದ ಮೂಲಕ ಅನುಕಲನ
+    kannada_transliteration: ādēśada mūlaka anukalana
+    hindi: प्रतिस्थापन द्वारा समाकलन
+    hindi_transliteration: pratisthāpan dvārā samākalan
+    gloss: Changing the variable to turn an integral into a simpler one.
+    notation: u = g(x),\ du = g'(x)\,dx
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.BY_PARTS
+    strand: calculus
+    english: integration by parts
+    kannada: ಭಾಗಶಃ ಅನುಕಲನ
+    kannada_transliteration: bhāgaśaḥ anukalana
+    hindi: खंडशः समाकलन
+    hindi_transliteration: khaṁḍaśaḥ samākalan
+    gloss: A rule for integrating a product of two functions.
+    notation: \int u\,dv = uv - \int v\,du
+    confidence: {kannada: low, hindi: medium}
+    note: One of the plan's pilot topics for lateral entrants.
+    needs_review: true
+  - id: TERM.CALC.AREA_UNDER_CURVE
+    strand: calculus
+    english: area under a curve
+    kannada: ವಕ್ರರೇಖೆಯ ಕೆಳಗಿನ ವಿಸ್ತೀರ್ಣ
+    kannada_transliteration: vakrarēkheya keḷagina vistīrṇa
+    hindi: वक्र के अंतर्गत क्षेत्रफल
+    hindi_transliteration: vakra ke aṁtargat kṣetraphal
+    gloss: The area between a graph and the x-axis over an interval, found by a definite integral.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.PARTIAL_DERIVATIVE
+    strand: calculus
+    english: partial derivative
+    kannada: ಆಂಶಿಕ ಅವಕಲಜ
+    kannada_transliteration: āṁśika avakalaja
+    hindi: आंशिक अवकलज
+    hindi_transliteration: āṁśik avakalaj
+    gloss: The derivative with respect to one variable, holding the others fixed.
+    notation: \frac{\partial f}{\partial x}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.MEAN_VALUE_THEOREM
+    strand: calculus
+    english: mean value theorem
+    kannada: ಮಧ್ಯಮೌಲ್ಯ ಪ್ರಮೇಯ
+    kannada_transliteration: madhyamaulya pramēya
+    hindi: माध्यमान प्रमेय
+    hindi_transliteration: mādhyamān pramey
+    gloss: Somewhere between a and b the tangent is parallel to the chord joining the ends.
+    notation: f'(c) = \frac{f(b) - f(a)}{b - a}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.TAYLOR_SERIES
+    strand: calculus
+    english: Taylor series
+    kannada: ಟೇಲರ್ ಶ್ರೇಣಿ
+    kannada_transliteration: ṭēlar śrēṇi
+    hindi: टेलर श्रेणी
+    hindi_transliteration: ṭelar śreṇī
+    gloss: Writing a function as a power series built from its derivatives at one point.
+    notation: f(x) = \sum_{n=0}^{\infty} \frac{f^{(n)}(a)}{n!}(x - a)^{n}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.CALC.CURVATURE
+    strand: calculus
+    english: curvature
+    kannada: ವಕ್ರತೆ
+    kannada_transliteration: vakrate
+    hindi: वक्रता
+    hindi_transliteration: vakratā
+    gloss: How sharply a curve bends at a point; the radius of curvature is its reciprocal.
+    notation: \kappa = \frac{1}{\rho}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.DE.DIFFERENTIAL_EQUATION
+    strand: differential-equations
+    english: differential equation
+    kannada: ಅವಕಲ ಸಮೀಕರಣ
+    kannada_transliteration: avakala samīkaraṇa
+    hindi: अवकल समीकरण
+    hindi_transliteration: avakal samīkaraṇ
+    gloss: An equation that involves an unknown function and its derivatives.
+    notation: \frac{dy}{dx} = f(x, y)
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26, ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.DE.ORDER
+    strand: differential-equations
+    english: order (of a differential equation)
+    kannada: ಕ್ರಮ
+    kannada_transliteration: krama
+    hindi: कोटि
+    hindi_transliteration: koṭi
+    gloss: The highest derivative that appears.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.DE.DEGREE
+    strand: differential-equations
+    english: degree (of a differential equation)
+    kannada: ಘಾತ
+    kannada_transliteration: ghāta
+    hindi: घात
+    hindi_transliteration: ghāt
+    gloss: The power of the highest derivative, once the equation is a polynomial in its derivatives.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.DE.GENERAL_SOLUTION
+    strand: differential-equations
+    english: general solution
+    kannada: ಸಾಮಾನ್ಯ ಪರಿಹಾರ
+    kannada_transliteration: sāmānya parihāra
+    hindi: व्यापक हल
+    hindi_transliteration: vyāpak hal
+    gloss: The solution with arbitrary constants, one for each order.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.DE.PARTICULAR_SOLUTION
+    strand: differential-equations
+    english: particular solution
+    kannada: ವಿಶಿಷ್ಟ ಪರಿಹಾರ
+    kannada_transliteration: viśiṣṭa parihāra
+    hindi: विशिष्ट हल
+    hindi_transliteration: viśiṣṭ hal
+    gloss: The solution picked out by given conditions, with no arbitrary constants.
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.DE.INITIAL_CONDITION
+    strand: differential-equations
+    english: initial condition
+    kannada: ಆರಂಭಿಕ ನಿಬಂಧನೆ
+    kannada_transliteration: āraṁbhika nibaṁdhane
+    hindi: प्रारंभिक प्रतिबंध
+    hindi_transliteration: prāraṁbhik pratibaṁdh
+    gloss: A given value, such as y(0) = 1, that fixes the constants.
+    notation: y(x_{0}) = y_{0}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.DE.VARIABLES_SEPARABLE
+    strand: differential-equations
+    english: variables separable
+    kannada: ಚರಗಳನ್ನು ಬೇರ್ಪಡಿಸಬಹುದಾದ
+    kannada_transliteration: caragaḷannu bērpaḍisabahudāda
+    hindi: चर वियोज्य
+    hindi_transliteration: car viyojya
+    gloss: A form where the y terms go with dy and the x terms with dx, then both sides are integrated.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.DE.HOMOGENEOUS
+    strand: differential-equations
+    english: homogeneous differential equation
+    kannada: ಸಮಘಾತೀಯ ಅವಕಲ ಸಮೀಕರಣ
+    kannada_transliteration: samaghātīya avakala samīkaraṇa
+    hindi: समघातीय अवकल समीकरण
+    hindi_transliteration: samaghātīy avakal samīkaraṇ
+    gloss: A form dy/dx = F(y/x), solved by putting y = vx.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.DE.LINEAR
+    strand: differential-equations
+    english: linear differential equation
+    kannada: ರೇಖಾತ್ಮಕ ಅವಕಲ ಸಮೀಕರಣ
+    kannada_transliteration: rēkhātmaka avakala samīkaraṇa
+    hindi: रैखिक अवकल समीकरण
+    hindi_transliteration: raikhik avakal samīkaraṇ
+    gloss: An equation in which y and its derivatives appear only to the first power.
+    notation: \frac{dy}{dx} + P(x)\,y = Q(x)
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.DE.INTEGRATING_FACTOR
+    strand: differential-equations
+    english: integrating factor
+    kannada: ಅನುಕಲನ ಗುಣಕ
+    kannada_transliteration: anukalana guṇaka
+    hindi: समाकलन गुणक
+    hindi_transliteration: samākalan guṇak
+    gloss: The multiplier that makes a linear differential equation integrable.
+    notation: e^{\int P\,dx}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.DE.EXACT
+    strand: differential-equations
+    english: exact differential equation
+    kannada: ಯಥಾರ್ಥ ಅವಕಲ ಸಮೀಕರಣ
+    kannada_transliteration: yathārtha avakala samīkaraṇa
+    hindi: यथातथ अवकल समीकरण
+    hindi_transliteration: yathātath avakal samīkaraṇ
+    gloss: M dx + N dy = 0 where the left side is the differential of a single function.
+    notation: \frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}
+    confidence: {kannada: low, hindi: low}
+    needs_review: true
+  - id: TERM.PROB.PROBABILITY
+    strand: probability
+    english: probability
+    kannada: ಸಂಭವನೀಯತೆ
+    kannada_transliteration: saṁbhavanīyate
+    hindi: प्रायिकता
+    hindi_transliteration: prāyikatā
+    hindi_alternatives: [संभावना]
+    gloss: How likely an event is, as a number from 0 to 1.
+    notation: P(E)
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26, ncert-hi-chapter-titles]}
+    note: The CBSE Class XII Hindi paper uses संभावना for 'chance' in word problems.
+    needs_review: true
+  - id: TERM.PROB.RANDOM_EXPERIMENT
+    strand: probability
+    english: random experiment
+    kannada: ಯಾದೃಚ್ಛಿಕ ಪ್ರಯೋಗ
+    kannada_transliteration: yādr̥cchika prayōga
+    hindi: यादृच्छिक प्रयोग
+    hindi_transliteration: yādr̥cchik prayog
+    gloss: An action whose result can't be predicted, such as tossing a coin.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.PROB.AT_RANDOM
+    strand: probability
+    english: at random
+    kannada: ಯಾದೃಚ್ಛಿಕವಾಗಿ
+    kannada_transliteration: yādr̥cchikavāgi
+    hindi: यादृच्छिक रूप से
+    hindi_transliteration: yādr̥cchik rūp se
+    gloss: Chosen so that every possibility has the same chance.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.PROB.OUTCOME
+    strand: probability
+    english: outcome
+    kannada: ಫಲಿತ
+    kannada_transliteration: phalita
+    kannada_alternatives: [ಫಲಿತಾಂಶ]
+    hindi: परिणाम
+    hindi_transliteration: pariṇām
+    gloss: One possible result of an experiment.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.PROB.SAMPLE_SPACE
+    strand: probability
+    english: sample space
+    kannada: ಮಾದರಿ ಅವಕಾಶ
+    kannada_transliteration: mādari avakāśa
+    hindi: प्रतिदर्श समष्टि
+    hindi_transliteration: pratidarś samaṣṭi
+    gloss: The set of all possible outcomes.
+    notation: S
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.PROB.EVENT
+    strand: probability
+    english: event
+    kannada: ಘಟನೆ
+    kannada_transliteration: ghaṭane
+    hindi: घटना
+    hindi_transliteration: ghaṭanā
+    gloss: A set of outcomes, such as getting an even number.
+    notation: E
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.PROB.EQUALLY_LIKELY
+    strand: probability
+    english: equally likely outcomes
+    kannada: ಸಮಸಂಭವನೀಯ ಫಲಿತಗಳು
+    kannada_transliteration: samasaṁbhavanīya phalitagaḷu
+    hindi: समप्रायिक परिणाम
+    hindi_transliteration: samaprāyik pariṇām
+    gloss: Outcomes that each have the same chance.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.PROB.COMPLEMENTARY_EVENT
+    strand: probability
+    english: complementary event
+    kannada: ಪೂರಕ ಘಟನೆ
+    kannada_transliteration: pūraka ghaṭane
+    hindi: पूरक घटना
+    hindi_transliteration: pūrak ghaṭanā
+    gloss: The event 'not E'.
+    notation: P(\bar{E}) = 1 - P(E)
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.PROB.IMPOSSIBLE_EVENT
+    strand: probability
+    english: impossible event
+    kannada: ಅಸಾಧ್ಯ ಘಟನೆ
+    kannada_transliteration: asādhya ghaṭane
+    hindi: असंभव घटना
+    hindi_transliteration: asaṁbhav ghaṭanā
+    gloss: An event that can never happen; its probability is 0.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.PROB.SURE_EVENT
+    strand: probability
+    english: sure event
+    kannada: ಖಚಿತ ಘಟನೆ
+    kannada_transliteration: khacita ghaṭane
+    hindi: निश्चित घटना
+    hindi_transliteration: niścit ghaṭanā
+    gloss: An event that always happens; its probability is 1.
+    confidence: {kannada: medium, hindi: medium}
+    needs_review: true
+  - id: TERM.PROB.MUTUALLY_EXCLUSIVE
+    strand: probability
+    english: mutually exclusive events
+    kannada: ಪರಸ್ಪರ ವರ್ಜಿತ ಘಟನೆಗಳು
+    kannada_transliteration: paraspara varjita ghaṭanegaḷu
+    hindi: परस्पर अपवर्जी घटनाएँ
+    hindi_transliteration: paraspar apavarjī ghaṭanāem̐
+    gloss: Events that cannot happen together.
+    notation: A \cap B = \varnothing
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.PROB.INDEPENDENT
+    strand: probability
+    english: independent events
+    kannada: ಸ್ವತಂತ್ರ ಘಟನೆಗಳು
+    kannada_transliteration: svataṁtra ghaṭanegaḷu
+    hindi: स्वतंत्र घटनाएँ
+    hindi_transliteration: svataṁtra ghaṭanāem̐
+    gloss: Events where one happening doesn't change the other's chance.
+    notation: P(A \cap B) = P(A)\,P(B)
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.PROB.CONDITIONAL
+    strand: probability
+    english: conditional probability
+    kannada: ಷರತ್ತುಬದ್ಧ ಸಂಭವನೀಯತೆ
+    kannada_transliteration: ṣarattubaddha saṁbhavanīyate
+    hindi: सप्रतिबंध प्रायिकता
+    hindi_transliteration: sapratibaṁdh prāyikatā
+    gloss: The chance of A given that B has happened.
+    notation: P(A \mid B) = \frac{P(A \cap B)}{P(B)}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.PROB.RANDOM_VARIABLE
+    strand: probability
+    english: random variable
+    kannada: ಯಾದೃಚ್ಛಿಕ ಚರ
+    kannada_transliteration: yādr̥cchika cara
+    hindi: यादृच्छिक चर
+    hindi_transliteration: yādr̥cchik car
+    gloss: A number attached to each outcome of an experiment.
+    notation: X
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.PROB.DISTRIBUTION
+    strand: probability
+    english: probability distribution
+    kannada: ಸಂಭವನೀಯತಾ ವಿತರಣೆ
+    kannada_transliteration: saṁbhavanīyatā vitaraṇe
+    hindi: प्रायिकता बंटन
+    hindi_transliteration: prāyikatā baṁṭan
+    gloss: The list of a random variable's values with their probabilities.
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.STAT.STATISTICS
+    strand: statistics
+    english: statistics
+    kannada: ಸಂಖ್ಯಾಶಾಸ್ತ್ರ
+    kannada_transliteration: saṁkhyāśāstra
+    hindi: सांख्यिकी
+    hindi_transliteration: sāṁkhyikī
+    gloss: Collecting, organising and summarising data.
+    confidence: {kannada: medium, hindi: medium}
+    sources: {kannada: [], hindi: [ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.STAT.DATA
+    strand: statistics
+    english: data
+    kannada: ದತ್ತಾಂಶ
+    kannada_transliteration: dattāṁśa
+    hindi: आँकड़े
+    hindi_transliteration: ām̐kaṛe
+    gloss: Facts or numbers collected for study.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.STAT.OBSERVATION
+    strand: statistics
+    english: observation
+    kannada: ವೀಕ್ಷಣೆ
+    kannada_transliteration: vīkṣaṇe
+    hindi: प्रेक्षण
+    hindi_transliteration: prekṣaṇ
+    gloss: One recorded value in a data set.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.STAT.FREQUENCY
+    strand: statistics
+    english: frequency
+    kannada: ಆವೃತ್ತಿ
+    kannada_transliteration: āvr̥tti
+    hindi: बारंबारता
+    hindi_transliteration: bāraṁbāratā
+    gloss: How many times a value or class occurs.
+    notation: f
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.STAT.CUMULATIVE_FREQUENCY
+    strand: statistics
+    english: cumulative frequency
+    kannada: ಸಂಚಿತ ಆವೃತ್ತಿ
+    kannada_transliteration: saṁcita āvr̥tti
+    hindi: संचयी बारंबारता
+    hindi_transliteration: saṁcayī bāraṁbāratā
+    gloss: A running total of frequencies.
+    notation: cf
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.STAT.CLASS_INTERVAL
+    strand: statistics
+    english: class interval
+    kannada: ವರ್ಗಾಂತರ
+    kannada_transliteration: vargāṁtara
+    hindi: वर्ग अंतराल
+    hindi_transliteration: varg aṁtarāl
+    gloss: A range of values grouped together, such as 10-20.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.STAT.MEAN
+    strand: statistics
+    english: mean (average)
+    kannada: ಸರಾಸರಿ
+    kannada_transliteration: sarāsari
+    hindi: माध्य
+    hindi_transliteration: mādhya
+    gloss: The sum of the values divided by how many there are.
+    notation: \bar{x} = \frac{\sum f_{i}x_{i}}{\sum f_{i}}
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.STAT.MEDIAN
+    strand: statistics
+    english: median
+    kannada: ಮಧ್ಯಾಂಕ
+    kannada_transliteration: madhyāṁka
+    hindi: माध्यिका
+    hindi_transliteration: mādhyikā
+    hindi_alternatives: [माध्यक]
+    gloss: The middle value when the data are in order.
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26, hi-wikipedia-glossary]}
+    note: Hindi माध्यिका also names a triangle's median.
+    needs_review: true
+  - id: TERM.STAT.MODE
+    strand: statistics
+    english: mode
+    kannada: ಬಹುಲಕ
+    kannada_transliteration: bahulaka
+    hindi: बहुलक
+    hindi_transliteration: bahulak
+    gloss: The value or class that occurs most often.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [hi-wikipedia-glossary]}
+    needs_review: true
+  - id: TERM.STAT.OGIVE
+    strand: statistics
+    english: ogive
+    kannada: ಓಜೀವ್
+    kannada_transliteration: ōjīv
+    hindi: तोरण
+    hindi_transliteration: toraṇ
+    gloss: The graph of cumulative frequency against the class limits.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    note: KSEAB writes the English word in Kannada script ('ಅಧಿಕ ವಿಧಾನದ ಓಜೀವ್' for a 'more than' ogive).
+    needs_review: true
+  - id: TERM.STAT.VARIANCE
+    strand: statistics
+    english: variance
+    kannada: ಪ್ರಸರಣ
+    kannada_transliteration: prasaraṇa
+    hindi: प्रसरण
+    hindi_transliteration: prasaraṇ
+    gloss: The mean of the squared distances from the mean.
+    notation: \sigma^{2}
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.STAT.STANDARD_DEVIATION
+    strand: statistics
+    english: standard deviation
+    kannada: ಮಾನಕ ವಿಚಲನೆ
+    kannada_transliteration: mānaka vicalane
+    hindi: मानक विचलन
+    hindi_transliteration: mānak vicalan
+    gloss: The square root of the variance; a typical distance from the mean.
+    notation: \sigma
+    confidence: {kannada: low, hindi: medium}
+    needs_review: true
+  - id: TERM.GEN.FORMULA
+    strand: general
+    english: formula
+    kannada: ಸೂತ್ರ
+    kannada_transliteration: sūtra
+    hindi: सूत्र
+    hindi_transliteration: sūtra
+    gloss: A rule written with symbols, such as A = pi r^2.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.GEN.VALUE
+    strand: general
+    english: value
+    kannada: ಬೆಲೆ
+    kannada_transliteration: bele
+    hindi: मान
+    hindi_transliteration: mān
+    gloss: The number a quantity or expression works out to.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEN.PROVE
+    strand: general
+    english: prove (in a question)
+    kannada: ಸಾಧಿಸಿ
+    kannada_transliteration: sādhisi
+    hindi: सिद्ध कीजिए
+    hindi_transliteration: siddh kījie
+    gloss: Show by a valid argument that a statement is true.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.GEN.SHADED_REGION
+    strand: general
+    english: shaded region
+    kannada: ಛಾಯೀಕೃತ ಭಾಗ
+    kannada_transliteration: chāyīkr̥ta bhāga
+    hindi: छायांकित क्षेत्र
+    hindi_transliteration: chāyāṁkit kṣetra
+    gloss: The marked part of a figure whose area or property is asked for.
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.LP.LINEAR_PROGRAMMING
+    strand: linear-programming
+    english: linear programming
+    kannada: ರೇಖಾತ್ಮಕ ಪ್ರೋಗ್ರಾಮಿಂಗ್
+    kannada_transliteration: rēkhātmaka prōgrāmiṁg
+    hindi: रैखिक प्रोग्रामन
+    hindi_transliteration: raikhik progrāman
+    gloss: Finding the largest or smallest value of a linear expression subject to linear inequalities.
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26, ncert-hi-chapter-titles]}
+    needs_review: true
+  - id: TERM.LP.OBJECTIVE_FUNCTION
+    strand: linear-programming
+    english: objective function
+    kannada: ಉದ್ದೇಶಿತ ಫಲನ
+    kannada_transliteration: uddēśita phalana
+    hindi: उद्देश्य फलन
+    hindi_transliteration: uddeśya phalan
+    gloss: The quantity to be made as large or as small as possible.
+    notation: Z = ax + by
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.LP.CONSTRAINT
+    strand: linear-programming
+    english: constraint
+    kannada: ನಿರ್ಬಂಧ
+    kannada_transliteration: nirbaṁdha
+    hindi: व्यवरोध
+    hindi_transliteration: vyavarodh
+    gloss: An inequality that every allowed solution must satisfy.
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.LP.FEASIBLE_REGION
+    strand: linear-programming
+    english: feasible region
+    kannada: ಸಾಧ್ಯ ಪ್ರದೇಶ
+    kannada_transliteration: sādhya pradēśa
+    hindi: सुसंगत क्षेत्र
+    hindi_transliteration: susaṁgat kṣetra
+    gloss: The region where all the constraints hold.
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true
+  - id: TERM.LP.CORNER_POINT
+    strand: linear-programming
+    english: corner point
+    kannada: ಮೂಲೆ ಬಿಂದು
+    kannada_transliteration: mūle biṁdu
+    hindi: कोनीय बिंदु
+    hindi_transliteration: konīy biṁdu
+    gloss: A vertex of the feasible region; a bounded optimum is always at one.
+    confidence: {kannada: low, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-xii-hi-2025-26]}
+    needs_review: true

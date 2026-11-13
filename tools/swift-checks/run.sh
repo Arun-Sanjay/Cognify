@@ -48,6 +48,16 @@ compile_and_run SpokenReplyTextFilterChecks \
   "$CHECKS_DIRECTORY/SpokenReplyTextFilterChecks.swift" \
   "$REPOSITORY_ROOT/Cognify/SpokenReplyTextFilter.swift"
 
+# The maths answer field's message protocol with its web page.
+compile_and_run MathAnswerFieldChecks \
+  "$CHECKS_DIRECTORY/MathAnswerFieldChecks.swift" \
+  "$REPOSITORY_ROOT/Cognify/MathAnswerFieldProtocol.swift"
+
+# On-device speech: locale matching, asset states, transcript drafts and finals.
+compile_and_run OnDeviceSpeechChecks \
+  "$CHECKS_DIRECTORY/OnDeviceSpeechChecks.swift" \
+  "$REPOSITORY_ROOT/Cognify/OnDeviceSpeechSupport.swift"
+
 echo ""
 if [ -n "$FAILED_CHECK_PROGRAMS" ]; then
   echo "Swift checks FAILED:$FAILED_CHECK_PROGRAMS"
