@@ -1,4 +1,4 @@
 node_modules/
 dist/
-# Pictures from scripts/checkCanvasRendering.mjs
+# Pictures from scripts/checkCanvasRendering.mjs and scripts/checkMathField.mjs
 scripts/output/

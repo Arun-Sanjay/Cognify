@@ -1,0 +1,461 @@
+/* The maths answer field, in Cognify's tokens (DesignSystem.swift, "ink and
+   living light"): ink surfaces, near-white text, Violet the one accent, the
+   meaning colours for feedback. The page is transparent: it sits on the
+   app's card (#1B1B22), and the field is a darker well in it. */
+
+:root {
+  color-scheme: dark;
+  --ink-window: #0b0b0f;
+  --ink-surface-1: #141419;
+  --ink-surface-2: #1b1b22;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #f5f5f7;
+  --text-secondary: rgba(255, 255, 255, 0.64);
+  --text-tertiary: rgba(255, 255, 255, 0.48);
+  --violet: #a56bff;
+  --text-on-accent: #0b0b0f;
+  --meaning-correct: #3fe0b0;
+  --meaning-almost: #ffb15c;
+  --meaning-wrong: #ff6464;
+  /* Room round the content for the focus ring: the web view clips at its edge.
+     MathAnswerField.swift pulls the view out by the same amount. */
+  --page-inset: 4px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", sans-serif;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+.mf-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--page-inset);
+}
+
+/* MARK: The question */
+
+/* Tutor prose: New York 15 on a 22 pt line (ui-serif is New York in WebKit). */
+.mf-prompt {
+  font: 15px/22px ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  color: var(--text-primary);
+  -webkit-user-select: text;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+
+.mf-prompt p,
+.mf-prompt ul,
+.mf-prompt ol {
+  margin: 0 0 8px;
+}
+
+.mf-prompt > :last-child {
+  margin-bottom: 0;
+}
+
+.mf-prompt ul,
+.mf-prompt ol {
+  padding-left: 1.4em;
+}
+
+.mf-prompt strong {
+  font-weight: 600;
+}
+
+.mf-prompt code,
+.mf-feedback code {
+  font: 13.5px ui-monospace, "SF Mono", Menlo, monospace;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+.prompt-display-math {
+  display: block;
+  text-align: center;
+  margin: 6px 0;
+  overflow-x: auto;
+}
+
+.prompt-math-error {
+  color: var(--meaning-almost);
+}
+
+/* MARK: The answer */
+
+.mf-answer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mf-field-well {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px 3px 10px;
+  background: var(--ink-surface-1);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 10px;
+  --well-accent-rgb: 165, 107, 255;
+  transition:
+    border-color 0.12s ease-out,
+    box-shadow 0.12s ease-out,
+    background-color 0.12s ease-out;
+}
+
+/* The well's accent: Violet, or the last check's meaning colour until the
+   answer is edited. The focus ring takes it too, so a checked answer keeps
+   its colour while the field has the focus. */
+.mf-field-well.has-feedback-correct {
+  --well-accent-rgb: 63, 224, 176;
+}
+
+.mf-field-well.has-feedback-almost {
+  --well-accent-rgb: 255, 177, 92;
+}
+
+.mf-field-well.has-feedback-wrong {
+  --well-accent-rgb: 255, 100, 100;
+}
+
+.mf-field-well.has-feedback-correct,
+.mf-field-well.has-feedback-almost,
+.mf-field-well.has-feedback-wrong {
+  border-color: rgba(var(--well-accent-rgb), 0.6);
+  background: color-mix(in srgb, rgb(var(--well-accent-rgb)) 7%, var(--ink-surface-1));
+}
+
+.mf-page.is-focused .mf-field-well {
+  border-color: rgba(var(--well-accent-rgb), 0.65);
+  box-shadow: 0 0 0 3px rgba(var(--well-accent-rgb), 0.18);
+}
+
+/* Read-only (grading, or a final answer): no focus ring inviting typing,
+   even though the field keeps the focus. */
+.mf-page.is-disabled .mf-field-well {
+  box-shadow: none;
+}
+
+.mf-page.is-disabled .mf-field-well:not(.has-feedback-correct, .has-feedback-almost, .has-feedback-wrong) {
+  border-color: var(--hairline-strong);
+}
+
+math-field.mf-field {
+  flex: 1;
+  min-width: 0;
+  font-size: 20px;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 3px 0;
+  cursor: text;
+  --hue: 266;
+  --caret-color: var(--violet);
+  --selection-background-color: rgba(165, 107, 255, 0.38);
+  --selection-color: var(--text-primary);
+  --contains-highlight-background-color: rgba(165, 107, 255, 0.1);
+  --placeholder-color: var(--violet);
+  --placeholder-opacity: 0.6;
+  --smart-fence-color: var(--text-tertiary);
+  --smart-fence-opacity: 1;
+  --latex-color: var(--violet);
+  /* MathLive washes text-mode runs while focused; that would wash the
+     placeholder ("Your answer" is \text{}) as if it were selected.
+     (Its light scheme reads the first name, its dark scheme the second.) */
+  --highlight-text: transparent;
+  --text-highlight-background-color: transparent;
+  --text-font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+math-field.mf-field:focus,
+math-field.mf-field:focus-within {
+  outline: none;
+}
+
+/* MathLive's own keyboard and menu buttons: the page has its own keyboard. */
+math-field.mf-field::part(virtual-keyboard-toggle),
+math-field.mf-field::part(menu-toggle) {
+  display: none;
+}
+
+math-field.mf-field::part(placeholder) {
+  color: var(--text-tertiary);
+  opacity: 1;
+  font-size: 16px;
+}
+
+.mf-page.is-disabled math-field.mf-field {
+  cursor: default;
+}
+
+/* MARK: Buttons */
+
+button {
+  font: inherit;
+  margin: 0;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button:focus-visible {
+  outline: 2px solid rgba(165, 107, 255, 0.8);
+  outline-offset: 2px;
+}
+
+.mf-keyboard-toggle {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-tertiary);
+  transition:
+    background-color 0.12s ease-out,
+    color 0.12s ease-out;
+}
+
+.mf-keyboard-toggle:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+.mf-keyboard-toggle.is-on {
+  background: rgba(165, 107, 255, 0.18);
+  border-color: rgba(165, 107, 255, 0.36);
+  color: var(--violet);
+}
+
+/* The main action: a Violet capsule with ink text (as CognifyProminentCapsuleButtonStyle). */
+.mf-check {
+  flex: none;
+  height: 30px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(165, 107, 255, 0.9);
+  color: var(--text-on-accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition:
+    background-color 0.12s ease-out,
+    border-color 0.12s ease-out,
+    transform 0.08s ease-out;
+}
+
+.mf-check:hover:not(:disabled) {
+  background: var(--violet);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.mf-check:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.mf-check:disabled {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--hairline-strong);
+  color: var(--text-tertiary);
+}
+
+/* A secondary action: solid graphite (as CognifySecondaryCapsuleButtonStyle, small). */
+.mf-dont-know {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.mf-dont-know:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: var(--hairline-strong);
+}
+
+.mf-dont-know:disabled {
+  color: var(--text-tertiary);
+}
+
+.mf-footer {
+  display: flex;
+  gap: 8px;
+}
+
+.mf-page.is-embedded .mf-footer {
+  display: none;
+}
+
+/* MARK: Notes and feedback */
+
+.mf-note {
+  margin: -4px 0 0 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* A tinted, rimmed panel in the meaning's colour (as meaningBackground in DesignCards.swift). */
+.mf-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  line-height: 18px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.mf-feedback p,
+.mf-feedback ul,
+.mf-feedback ol {
+  margin: 0;
+}
+
+.mf-feedback-symbol {
+  flex: none;
+  display: flex;
+  padding-top: 1.5px;
+}
+
+.mf-feedback.is-correct {
+  background: rgba(63, 224, 176, 0.14);
+  border-color: rgba(63, 224, 176, 0.32);
+  color: var(--text-primary);
+}
+
+.mf-feedback.is-correct .mf-feedback-symbol {
+  color: var(--meaning-correct);
+}
+
+.mf-feedback.is-almost {
+  background: rgba(255, 177, 92, 0.14);
+  border-color: rgba(255, 177, 92, 0.32);
+}
+
+.mf-feedback.is-almost .mf-feedback-symbol {
+  color: var(--meaning-almost);
+}
+
+.mf-feedback.is-wrong {
+  background: rgba(255, 100, 100, 0.14);
+  border-color: rgba(255, 100, 100, 0.32);
+}
+
+.mf-feedback.is-wrong .mf-feedback-symbol {
+  color: var(--meaning-wrong);
+}
+
+.mf-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* MARK: The keyboard */
+
+.mf-keyboard {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px;
+  background: var(--ink-surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+}
+
+.mf-keyboard-row {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.mf-key {
+  height: 34px;
+  min-width: 0;
+  padding: 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-size: 13px;
+  transition:
+    background-color 0.1s ease-out,
+    border-color 0.1s ease-out;
+}
+
+.mf-key:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: var(--hairline-strong);
+}
+
+.mf-key:active:not(:disabled) {
+  background: rgba(165, 107, 255, 0.24);
+  border-color: rgba(165, 107, 255, 0.5);
+}
+
+.mf-key:disabled {
+  opacity: 0.45;
+}
+
+.mf-key.is-secondary {
+  color: var(--text-secondary);
+  font-size: clamp(9.5px, 2.8cqw, 12px);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Labels scale with the keyboard's width (cqw), so ten keys fit a card in
+   the island (about 380 pt) as well as the full window. */
+.mf-key-math {
+  font-size: clamp(11.5px, 3.3cqw, 15px);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Matrices are three or four rows tall: drawn small to fit a key. */
+.mf-key.is-small-math .mf-key-math {
+  font-size: clamp(5.5px, 1.6cqw, 8.5px);
+}

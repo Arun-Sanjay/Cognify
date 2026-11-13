@@ -8,8 +8,9 @@
 //
 //      cognify-ui-snapshots <output-dir> [name-filter]
 //
-//  A name filter renders only the cases whose name contains it. Exits 1 if
-//  any case failed to render or two cases share a name.
+//  A name filter renders only the cases whose name starts with it
+//  (`island-`, `window-subject`). Exits 1 if any case failed to render or
+//  two cases share a name.
 //
 
 import AppKit
@@ -25,6 +26,7 @@ enum UISnapshotRegistry {
             + islandSnapshotCases()
             + windowSnapshotCases()
             + surfaceSnapshotCases()
+            + practiceSnapshotCases()
     }
 }
 
@@ -58,7 +60,9 @@ struct UISnapshotRunner {
             printToStandardError("Note: no compiled EdgeGlow shader library (\(UISnapshotShaderLibraries.edgeGlowLibraryEnvironmentKey)); edge-glow cases show a note instead.")
         }
 
-        let selectedCases = allCases.filter { nameFilter == nil || $0.name.contains(nameFilter!) }
+        // A prefix, not a substring: case names start with their area, so
+        // `island-` or `surface-guide` picks a family and nothing else.
+        let selectedCases = allCases.filter { nameFilter == nil || $0.name.hasPrefix(nameFilter!) }
         for snapshotCase in selectedCases {
             let fileURL = outputDirectoryURL.appendingPathComponent("\(snapshotCase.name).png")
             if renderPNG(of: snapshotCase, to: fileURL) {

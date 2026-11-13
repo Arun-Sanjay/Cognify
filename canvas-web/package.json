@@ -2,14 +2,18 @@
   "name": "cognify-canvas-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Cognify's drawing canvas: Excalidraw in a web view, driven by the Swift app (Phase 5).",
+  "description": "Cognify's web pages for its web views: the drawing canvas (Excalidraw, Phase 5) and the maths answer field (MathLive).",
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit -p . && vite build",
-    "check": "node scripts/checkCanvasRendering.mjs"
+    "test": "node --test 'scripts/tests/*.test.mjs'",
+    "check": "npm run check:canvas && npm run check:mathfield",
+    "check:canvas": "node scripts/checkCanvasRendering.mjs",
+    "check:mathfield": "node scripts/checkMathField.mjs"
   },
   "dependencies": {
     "@excalidraw/excalidraw": "0.18.1",
+    "mathlive": "0.111.4",
     "react": "19.2.0",
     "react-dom": "19.2.0"
   },
