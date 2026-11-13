@@ -1,0 +1,79 @@
+# Curricula the graph is mapped to (plan §4.3, CurriculumItem.framework_version).
+# One entry per board and version. Each entry's source is the index page we read;
+# the full list of documents, page references and open questions is in
+# graph/sources/<id>.md. Mappings (graph/src/mappings/<id>.yaml) point at these ids.
+
+frameworks:
+  - id: DTE-C20
+    board: DTE Karnataka
+    name: Karnataka engineering diploma, C-20 curriculum (20SC01T Engineering Mathematics, 20SC02P Statistics and Analytics)
+    version: C-20 (2020-21); 20SC01T revised from 2024-25
+    level: diploma
+    source:
+      title: C-20 syllabus, Department of Technical Education, Government of Karnataka
+      url: https://dtek.karnataka.gov.in/52/c-20-syllabus/kn
+      retrieved: "2026-11-13"
+      notes: >-
+        What current lateral entrants studied. Both courses are common to all engineering branches
+        (semester I or II). Two versions of 20SC01T exist: the original 2020-21 course (in each branch's
+        semester 1-2 book) and the lighter revision from 2024-25 (CDC/RevisedC20EnggMaths.pdf). The DCET
+        2023 entrance syllabus follows the original. See graph/sources/DTE-C20.md.
+
+  - id: DTE-C25
+    board: DTE Karnataka
+    name: Karnataka engineering diploma, C-25 curriculum (25SC11I Engineering Mathematics-I, 25SC21I Engineering Mathematics-II)
+    version: C-25 (from 2025-26)
+    level: diploma
+    source:
+      title: C-25 revised diploma and post-diploma curricula and model question papers, Department of Technical Education, Government of Karnataka
+      url: https://dtek.karnataka.gov.in/49/c-25-revised-diploma---post-diploma-curricula-and-model-question-papers/kn
+      retrieved: "2026-11-13"
+      notes: >-
+        In force from 2025-26; these students reach BE semester 3 around 2028-29. Integrated courses
+        (theory plus spreadsheet/GeoGebra practice), semesters I and II, common to all engineering
+        programmes. See graph/sources/DTE-C25.md.
+
+  - id: VTU-2025
+    board: Visvesvaraya Technological University (VTU)
+    name: VTU BE 2025 scheme, first-year Applied Mathematics I and II (stream-specific) and Additional Mathematics I and II for lateral entrants
+    version: 2025 scheme (from 2025-26; first-year syllabi stamped 15092025)
+    level: be
+    source:
+      title: B.E. scheme and syllabus page, VTU
+      url: https://vtu.ac.in/en/b-e-scheme-syllabus/
+      retrieved: "2026-11-13"
+      notes: >-
+        Courses 1BMATS101/E101/M101/C101 (semester 1), 1BMATS201/E201/M201/C201 (semester 2), one per
+        stream (CSE, EEE/ECE, ME, CV), and 1BMATDIP310 / 1BMATDIP410 (semesters 3 and 4, non-credit,
+        compulsory for lateral entrants). Each course also has a blow-up syllabus with depth notes.
+        See graph/sources/VTU-2025.md.
+
+  - id: RVCE-2025
+    board: RV College of Engineering (autonomous, VTU)
+    name: RVCE BE 2025 scheme, first-year mathematics (MA211TA-TD, MA221TA-TD) and the lateral-entry bridge course
+    version: 2025 scheme (semesters I-II); bridge course provisional (2022-scheme MAT149AT)
+    level: be
+    source:
+      title: Scheme and Syllabus of I and II Semester (2025 Scheme), RV College of Engineering
+      url: https://rvce.edu.in/sites/default/files/I-and-II-Sem-Scheme-and-Syllabus-2025scheme.pdf
+      retrieved: "2026-11-13"
+      notes: >-
+        PROVISIONAL. RVCE's site refuses automated requests; the first-year book was read from the
+        Internet Archive snapshot of 2025-08-24. The 2025-scheme bridge course for lateral entrants is
+        not public, so the 2022-scheme MAT149AT (semester IV audit course) stands in until RVCE maths
+        faculty supply the current one. See graph/sources/RVCE-2025.md for what to ask for.
+
+  - id: CBSE-2026-27
+    board: CBSE
+    name: CBSE Mathematics, classes VIII-XII (reference for the class 11-12 gap layer and class 8-10 foundations)
+    version: 2026-27
+    level: school
+    source:
+      title: CBSE Curriculum 2026-27, Mathematics (classes IX, X and XI-XII)
+      url: https://cbseacademic.nic.in/curriculum_2027.html
+      retrieved: "2026-11-13"
+      notes: >-
+        Class XI-XII Mathematics (041) and the NCF-SE 2023 redesigned classes IX and X documents
+        (CurriculumMain27/SecPart1 and SecPart2). Class VIII has no CBSE document; it follows NCERT's
+        Ganita Prakash, whose chapter list could not be verified. See graph/sources/CBSE-2026-27.md
+        (lateral-entry gap layer) and graph/sources/board-switch/CBSE-2026-27.md (board-switch detail).

@@ -1,0 +1,2293 @@
+# graph/src/skills/geometry.yaml: knowledge graph v1 (lateral-entry route, plan section 4.2).
+#
+# Scope: Coordinate geometry (class 9-12 and diploma straight lines), conic sections, three-dimensional
+#   geometry and vectors (class 12, DTE C-25). Also the integrals over regions, curves and surfaces
+#   that grow out of them: multiple integrals (VTU semester-2 module 1, RVCE MA211T* unit IV),
+#   vector calculus and curvilinear coordinates (VTU 1BMATS101 module 2 and semester-2 vector
+#   calculus, RVCE MA221T* units I-II, Additional Mathematics I module 4).
+#
+# Conventions (shared by all six skill files):
+#   grade:      5-12 = school class; 13 = BE semester 1; 14 = BE semester 2. VTU's Additional
+#               Mathematics I/II (semesters 3-4) is a compressed first year, so its skills carry 13-14.
+#               Diploma-only skills carry the school-equivalent grade and the tag diploma-only.
+#   kind:       concept | procedure | representation (graphs, plots, changing between equivalent forms).
+#   gateway:    true for a hub that many later skills use (mastery needs p >= 0.98, plan section 6.2).
+#   confidence: our confidence in the skill as scoped here, before review:
+#               0.7 the topic is named in a syllabus we read for this route (goal, origin or CBSE);
+#               0.6 our own split of a named topic, or a prerequisite the route needs that no syllabus names;
+#               0.5 scope we could not confirm from a public syllabus.
+#   tags:       diploma-only (taught in the Karnataka diploma, but in neither CBSE nor the BE goal courses),
+#               proof (mastered by proving or deriving), sketch (needs a drawn graph or region),
+#               applied (a modelling or word-problem skill), foundation-root (a starting point of the graph:
+#               no prerequisites by design until the classes 5-8 catch-up layer, plan section 4.2 v1.2).
+# Skeleton 2026-11-13; filled in by the geometry author the same day (pass a of the edges).
+# Sources, page references and the goal-unit -> cluster table: graph/sources/*.md.
+#
+# Notation used in descriptions and items: spherical coordinates are (r, θ, φ) with θ measured from
+# the positive z-axis and φ round it from the x-axis (Grewal, as VTU uses); cylindrical are (ρ, φ, z).
+# The edges are written so the tutor can walk down from a first-year failure to the school gap
+# behind it: a flux integral → the unit normal → the gradient → partial derivatives; a polar double
+# integral → polar coordinates and the region's sketch → the parabola and the line → factorising.
+
+file: geometry
+
+strands:
+  - {id: CG, name: Coordinate geometry}
+  - {id: S3, name: Three-dimensional geometry}
+  - {id: VEC, name: Vectors}
+  - {id: MI, name: Multiple integrals}
+  - {id: VCAL, name: Vector calculus}
+
+clusters:
+  - {id: CG.PLANE, name: The Cartesian plane, strand: CG}
+  - {id: CG.LINE, name: Straight lines, strand: CG}
+  - {id: CG.CONIC, name: Circles and conic sections, strand: CG}
+  - {id: S3.SPACE, name: Points and surfaces in space, strand: S3}
+  - {id: S3.LINE, name: Lines in space, strand: S3}
+  - {id: VEC.ALGEBRA, name: Vector algebra, strand: VEC}
+  - {id: VEC.PRODUCT, name: Dot and cross products, strand: VEC}
+  - {id: MI.ITERATED, name: Evaluating multiple integrals, strand: MI}
+  - {id: MI.APPLY, name: "Areas, volumes and centroids", strand: MI}
+  - {id: VCAL.CURVE, name: Vector functions and motion, strand: VCAL}
+  - {id: VCAL.GRAD, name: Scalar fields and the gradient, strand: VCAL}
+  - {id: VCAL.DIVCURL, name: "Divergence, curl and potentials", strand: VCAL}
+  - {id: VCAL.INT, name: "Line, surface and volume integrals", strand: VCAL}
+  - {id: VCAL.CURVILINEAR, name: Curvilinear coordinates, strand: VCAL}
+
+skills:
+
+  # CG.PLANE: The Cartesian plane
+  - id: CG.PLANE.PLOT
+    name: Plot and read points in the Cartesian plane
+    cluster: CG.PLANE
+    grade: 9
+    kind: representation
+    description: Read a point's coordinates from the axes and place a point from its ordered pair, including negative and fractional coordinates, and say which quadrant or axis it lies on.
+    # A hub: distances, slopes, conics and space coordinates all start from reading coordinates.
+    gateway: true
+    tags: []
+    mastery_check: Plots and reads four points, one in each quadrant and one on an axis, and gives a point's distance from each axis.
+    misconceptions:
+      - id: MIS.CG.PLANE.PLOT.ORDER-SWAP
+        text: Reads or plots (x, y) as (y, x), going up before going across.
+        remediation: Say "across, then up" for every point, and check by reading the plotted point back.
+      - id: MIS.CG.PLANE.PLOT.AXIS-POINT
+        text: Thinks a point on the y-axis has y = 0, mixing up which coordinate is zero on an axis.
+        remediation: On the y-axis you have not moved across at all, so x = 0. Draw (0, 4) and read it back.
+      - id: MIS.CG.PLANE.PLOT.DISTANCE-SIGN
+        text: Gives a negative distance from an axis, such as −3 for the distance of (2, −3) from the x-axis.
+        remediation: A distance is how far, never negative. The distance from the x-axis is |y| and from the y-axis |x|.
+    requires:
+      - skill: NUM.REAL.RATIONAL
+        strength: essential
+        weight: 0.6
+        rationale: Each axis is a number line, so placing a coordinate means placing a signed rational number on it.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CG.PLANE.DISTANCE
+    name: Find the distance between two points
+    cluster: CG.PLANE
+    grade: 9
+    kind: procedure
+    description: Find the length of a segment from its end points with d = √((x₂ − x₁)² + (y₂ − y₁)²), and use lengths to classify triangles and quadrilaterals or to find an unknown coordinate.
+    gateway: true
+    tags: []
+    mastery_check: Finds a distance between points with negative coordinates, finds both values of an unknown coordinate from a given distance, and shows that three points form a right or isosceles triangle.
+    misconceptions:
+      - id: MIS.CG.PLANE.DISTANCE.SIGN-SQUARE
+        text: Squares a negative difference to a negative number, such as (−4)² = −16.
+        remediation: Bracket each difference before squaring it. A square is never negative.
+      - id: MIS.CG.PLANE.DISTANCE.ROOT-OF-SUM
+        text: Takes the square root term by term, writing √(a² + b²) = a + b.
+        remediation: 'Test it with 3 and 4: √(9 + 16) = 5, not 7. Add the squares first, then take one root.'
+      - id: MIS.CG.PLANE.DISTANCE.NO-ROOT
+        text: Stops at d² and reports it as the distance.
+        remediation: Finish with the square root, and compare the size with a sketch.
+    requires:
+      - skill: CG.PLANE.PLOT
+        strength: essential
+        weight: 0.6
+        rationale: The two differences come from reading both points' coordinates.
+        passes: [a]
+      - skill: GEOM.SHAPE.PYTHAGORAS
+        strength: essential
+        weight: 0.9
+        rationale: The formula is Pythagoras' theorem on the right triangle whose legs are the differences in x and in y.
+        passes: [a]
+      - skill: NUM.REAL.SURDS
+        strength: helpful
+        weight: 0.4
+        rationale: Most distances are surds that have to be simplified, such as √72 = 6√2.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CG.PLANE.SECTION
+    name: Find a midpoint and a point dividing a segment in a ratio
+    cluster: CG.PLANE
+    grade: 10
+    kind: procedure
+    description: Find the midpoint of a segment and the point dividing it internally in a ratio m:n, and find the ratio in which a given point or an axis divides a segment.
+    gateway: false
+    tags: []
+    mastery_check: Finds a midpoint, the point dividing a segment internally in 2:3, and the ratio in which the x-axis cuts a given segment.
+    misconceptions:
+      - id: MIS.CG.PLANE.SECTION.SWAPPED-RATIO
+        text: Pairs m with the first point, writing (mx₁ + nx₂)/(m + n), so the point lands nearer the wrong end.
+        remediation: The point is nearer the end with the smaller share, so m multiplies the far end's coordinates. Check AP:PB with a sketch.
+      - id: MIS.CG.PLANE.SECTION.HALF-DIFFERENCE
+        text: Takes the midpoint as half the difference of the coordinates instead of half their sum.
+        remediation: The midpoint is the average of the two ends. Between 2 and 8 it is 5, not 3.
+    requires:
+      - skill: CG.PLANE.PLOT
+        strength: essential
+        weight: 0.5
+        rationale: The formula works coordinate by coordinate on the two end points.
+        passes: [a]
+      - skill: NUM.RATIO.PROPORTION
+        strength: essential
+        weight: 0.7
+        rationale: Dividing in m:n means going m/(m + n) of the way from one end, which is a proportion argument.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CG.PLANE.TRIANGLE-AREA
+    name: Find the area of a triangle from its vertices
+    cluster: CG.PLANE
+    grade: 10
+    kind: procedure
+    description: Find the area of a triangle from its vertices with ½|x₁(y₂ − y₃) + x₂(y₃ − y₁) + x₃(y₁ − y₂)|, and use zero area to test whether three points are collinear or to find an unknown coordinate.
+    gateway: false
+    tags: []
+    mastery_check: Finds the area of a triangle with a vertex in another quadrant, and finds the value of k that makes three given points collinear.
+    misconceptions:
+      - id: MIS.CG.PLANE.TRIANGLE-AREA.FORGETS-HALF
+        text: Leaves out the factor ½.
+        remediation: Test the formula on (0, 0), (4, 0), (0, 3), a right triangle whose area you know is 6.
+      - id: MIS.CG.PLANE.TRIANGLE-AREA.NEGATIVE-AREA
+        text: Reports a negative value as the area instead of taking the absolute value.
+        remediation: The sign only tells whether the vertices were taken clockwise. The area is the absolute value.
+      - id: MIS.CG.PLANE.TRIANGLE-AREA.CYCLIC-ORDER
+        text: Breaks the cyclic pattern of the formula, for example writing x₂(y₁ − y₃).
+        remediation: Follow the pattern 1 → (2 − 3), 2 → (3 − 1), 3 → (1 − 2), or use the determinant layout.
+    requires:
+      - skill: CG.PLANE.PLOT
+        strength: essential
+        weight: 0.5
+        rationale: The formula is built from the vertices' coordinates.
+        passes: [a]
+      - skill: NUM.INT.ORDER-OPS
+        strength: essential
+        weight: 0.6
+        rationale: Evaluating a signed sum of products of differences is an order-of-operations task full of negatives.
+        passes: [a]
+      - skill: MENS.AREA.POLYGONS
+        strength: helpful
+        weight: 0.3
+        rationale: Knowing what area means lets the student check the result against the enclosing rectangle.
+        passes: [a]
+    relates_to: [MAT.DET.ORDER-3]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # CG.LINE: Straight lines
+  - id: CG.LINE.SLOPE
+    name: Find the slope of a line
+    cluster: CG.LINE
+    grade: 11
+    kind: procedure
+    description: Find the slope of a line as m = tan θ from its angle of inclination, or as (y₂ − y₁)/(x₂ − x₁) from two of its points. Horizontal lines have slope 0, vertical lines have none, and equal slopes test collinearity.
+    gateway: true
+    tags: []
+    mastery_check: Finds a slope from two points with negative coordinates, the slope of a line inclined at 135°, and the inclination of a line from its slope.
+    misconceptions:
+      - id: MIS.CG.LINE.SLOPE.RUN-OVER-RISE
+        text: Divides the change in x by the change in y.
+        remediation: Slope is rise over run, how far up for one step across. A steep line must come out with a large slope.
+      - id: MIS.CG.LINE.SLOPE.MIXED-ORDER
+        text: Subtracts the points in different orders on the top and the bottom, which flips the sign.
+        remediation: 'Take the same point first in both: (y₂ − y₁)/(x₂ − x₁). Check the sign against a sketch.'
+      - id: MIS.CG.LINE.SLOPE.VERTICAL-ZERO
+        text: Says a vertical line has slope 0.
+        remediation: For a vertical line the run is 0, so the slope is undefined. It is the horizontal line that has slope 0.
+    requires:
+      - skill: CG.PLANE.PLOT
+        strength: essential
+        weight: 0.6
+        rationale: Rise and run are read from the coordinates of two points.
+        passes: [a]
+      - skill: TRIG.RATIO.STANDARD-ANGLES
+        strength: essential
+        weight: 0.5
+        rationale: m = tan θ needs the tangents of standard inclinations such as 30°, 45° and 60°.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CG.LINE.INTERCEPTS
+    name: Find the intercepts of a line
+    cluster: CG.LINE
+    grade: 11
+    kind: procedure
+    description: Find where a line meets the x- and y-axes by setting the other variable to zero, and write and read the intercept form x/a + y/b = 1.
+    gateway: false
+    tags: []
+    mastery_check: Finds both intercepts of a line given in general form, and writes the line with two given intercepts, one of them negative.
+    misconceptions:
+      - id: MIS.CG.LINE.INTERCEPTS.SWAP-AXES
+        text: Sets x = 0 to find the x-intercept.
+        remediation: On the x-axis y = 0, so put y = 0 to find where the line meets the x-axis.
+      - id: MIS.CG.LINE.INTERCEPTS.COEFFICIENTS
+        text: Reads the intercepts of 3x + 4y = 12 as 3 and 4.
+        remediation: 'Divide through to make the right side 1: x/4 + y/3 = 1, so the intercepts are 4 and 3.'
+    requires:
+      - skill: CG.PLANE.PLOT
+        strength: essential
+        weight: 0.5
+        rationale: An intercept is a point on an axis, where the other coordinate is 0.
+        passes: [a]
+      - skill: EALG.LINEQ.SOLVE
+        strength: essential
+        weight: 0.7
+        rationale: Each intercept comes from solving the one-variable equation left once the other variable is set to 0.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CG.LINE.EQUATION
+    name: Write the equation of a line from given information
+    cluster: CG.LINE
+    grade: 11
+    kind: procedure
+    description: Write the equation of a line from a point and its slope, y − y₁ = m(x − x₁), from two points, or from its slope and y-intercept, y = mx + c, and tidy it into a required form.
+    gateway: true
+    tags: []
+    mastery_check: Writes the line through two given points in the form y = mx + c, and the line with a given slope through a point with negative coordinates.
+    misconceptions:
+      - id: MIS.CG.LINE.EQUATION.POINT-SIGN
+        text: Substitutes the point with the wrong sign, such as y − 3 = 2(x − 1) for the line through (−1, 3).
+        remediation: 'Check the answer by substituting the given point: it must make both sides equal.'
+      - id: MIS.CG.LINE.EQUATION.C-AS-X-INTERCEPT
+        text: Takes c in y = mx + c to be where the line meets the x-axis.
+        remediation: Put x = 0 to get y = c, so c is the y-intercept.
+    requires:
+      - skill: CG.LINE.SLOPE
+        strength: essential
+        weight: 0.9
+        rationale: Every form of a line's equation is built on its slope.
+        passes: [a]
+      - skill: EALG.LINEQ.REARRANGE
+        strength: essential
+        weight: 0.6
+        rationale: Turning the point–slope form into y = mx + c or ax + by + c = 0 is rearranging a formula.
+        passes: [a]
+    relates_to: [CG.LINE.INTERCEPTS]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CG.LINE.GENERAL-FORM
+    name: Read the slope and intercepts from ax + by + c = 0
+    cluster: CG.LINE
+    grade: 11
+    kind: procedure
+    description: Rewrite a line as ax + by + c = 0, read its slope −a/b and intercepts −c/a and −c/b from it, and convert back to the slope–intercept and intercept forms.
+    gateway: false
+    tags: []
+    mastery_check: Reads the slope and both intercepts of a line such as 3x − 4y + 12 = 0, and rewrites a line with fractional coefficients in general form with integers.
+    misconceptions:
+      - id: MIS.CG.LINE.GENERAL-FORM.SLOPE-SIGN
+        text: Reads the slope of ax + by + c = 0 as a/b, dropping the minus sign.
+        remediation: Solve for y to get y = −(a/b)x − c/b, so the slope is −a/b. Check with x + y = 0, which slopes down.
+      - id: MIS.CG.LINE.GENERAL-FORM.B-OVER-A
+        text: Reads the slope as −b/a.
+        remediation: Make y the subject and read the coefficient of x instead of relying on a remembered ratio.
+      - id: MIS.CG.LINE.GENERAL-FORM.Y-NOT-ALONE
+        text: Reads the slope of 2y = 6x + 1 as 6 without dividing by 2.
+        remediation: The coefficient of x is the slope only when y stands alone. Divide by 2 first.
+    requires:
+      - skill: CG.LINE.EQUATION
+        strength: essential
+        weight: 0.7
+        rationale: The general form is one more way of writing the same line, reached by rearranging the other forms.
+        passes: [a]
+      - skill: CG.LINE.INTERCEPTS
+        strength: essential
+        weight: 0.6
+        rationale: The intercepts −c/a and −c/b come from putting y = 0 and x = 0 in the general form.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CG.LINE.PARALLEL-PERPENDICULAR
+    name: Use the slope conditions for parallel and perpendicular lines
+    cluster: CG.LINE
+    grade: 11
+    kind: procedure
+    description: Decide whether two lines are parallel (m₁ = m₂) or perpendicular (m₁m₂ = −1), and write the line through a point parallel or perpendicular to a given line.
+    gateway: false
+    tags: []
+    mastery_check: Classifies two lines given in general form, and writes the line through a given point perpendicular to a given line.
+    misconceptions:
+      - id: MIS.CG.LINE.PARALLEL-PERPENDICULAR.NEGATIVE-ONLY
+        text: Takes the perpendicular slope as −m instead of −1/m.
+        remediation: 'Check m₁m₂ = −1: 2 × (−2) = −4, but 2 × (−1/2) = −1.'
+      - id: MIS.CG.LINE.PARALLEL-PERPENDICULAR.RECIPROCAL-ONLY
+        text: Takes the perpendicular slope as 1/m, forgetting to change the sign.
+        remediation: A perpendicular line turns uphill into downhill, so the sign must change as well as the fraction flip.
+      - id: MIS.CG.LINE.PARALLEL-PERPENDICULAR.KEEPS-CONSTANT
+        text: Keeps the given line's constant term, so writes the given line again instead of the parallel line through the point.
+        remediation: Keep a and b, then find the new constant by substituting the given point.
+    requires:
+      - skill: CG.LINE.GENERAL-FORM
+        strength: essential
+        weight: 0.7
+        rationale: The slopes must be read from lines that are usually given in general form, and the answer is written in it.
+        passes: [a]
+    relates_to: [CG.LINE.ANGLE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CG.LINE.ANGLE
+    name: Find the angle between two lines
+    cluster: CG.LINE
+    grade: 11
+    kind: procedure
+    description: Find the acute angle between two lines from tan θ = |(m₁ − m₂)/(1 + m₁m₂)|, recognise the perpendicular case 1 + m₁m₂ = 0, and find the slope of a line making a given angle with another.
+    gateway: false
+    tags: []
+    mastery_check: Finds the acute angle between two lines given in general form, and finds both slopes of the lines making 45° with a given line.
+    misconceptions:
+      - id: MIS.CG.LINE.ANGLE.NO-MODULUS
+        text: Leaves out the absolute value and reports an obtuse or negative angle as the angle between the lines.
+        remediation: The formula with |…| gives the acute angle. The obtuse angle between the lines is 180° − θ.
+      - id: MIS.CG.LINE.ANGLE.DENOMINATOR-SIGN
+        text: Writes 1 − m₁m₂ in the denominator.
+        remediation: The formula is tan(θ₁ − θ₂) = (tan θ₁ − tan θ₂)/(1 + tan θ₁ tan θ₂). Derive it once from the inclinations.
+      - id: MIS.CG.LINE.ANGLE.UNDEFINED-MEANS-NONE
+        text: Concludes there is no angle when 1 + m₁m₂ = 0.
+        remediation: A zero denominator means tan θ is undefined, so θ = 90° and the lines are perpendicular.
+    requires:
+      - skill: CG.LINE.GENERAL-FORM
+        strength: essential
+        weight: 0.6
+        rationale: Both slopes are read from the lines' equations.
+        passes: [a]
+      - skill: TRIG.ID.COMPOUND
+        strength: helpful
+        weight: 0.4
+        rationale: The formula is tan(θ₁ − θ₂) for the two angles of inclination.
+        passes: [a]
+      - skill: NUM.INT.ABSOLUTE
+        strength: helpful
+        weight: 0.3
+        rationale: The modulus picks out the acute angle.
+        passes: [a]
+    relates_to: [CG.LINE.PARALLEL-PERPENDICULAR]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CG.LINE.POINT-DISTANCE
+    name: Find the distance of a point from a line
+    cluster: CG.LINE
+    grade: 11
+    kind: procedure
+    description: Find the perpendicular distance of a point (x₀, y₀) from a line with |ax₀ + by₀ + c| / √(a² + b²), and the distance between two parallel lines.
+    gateway: false
+    tags: []
+    mastery_check: Finds the distance of a point from a line given in slope–intercept form, and the distance between two parallel lines.
+    misconceptions:
+      - id: MIS.CG.LINE.POINT-DISTANCE.NOT-GENERAL-FORM
+        text: Uses the formula before moving every term to one side, such as taking a = 2, b = 1, c = 3 for y = 2x + 3.
+        remediation: First write the line as ax + by + c = 0 (here 2x − y + 3 = 0), then read a, b and c.
+      - id: MIS.CG.LINE.POINT-DISTANCE.NO-MODULUS
+        text: Reports a negative distance.
+        remediation: The sign only says which side of the line the point is on. A distance is the absolute value.
+      - id: MIS.CG.LINE.POINT-DISTANCE.NO-ROOT
+        text: Divides by a² + b² instead of √(a² + b²).
+        remediation: The denominator is the length of the normal vector (a, b), so it is √(a² + b²).
+    requires:
+      - skill: CG.LINE.GENERAL-FORM
+        strength: essential
+        weight: 0.8
+        rationale: The formula reads a, b and c from the general form.
+        passes: [a]
+      - skill: NUM.INT.ABSOLUTE
+        strength: essential
+        weight: 0.4
+        rationale: The distance is the absolute value of a signed expression.
+        passes: [a]
+      - skill: CG.PLANE.DISTANCE
+        strength: helpful
+        weight: 0.4
+        rationale: It is the shortest distance from the point to the line's points, and its denominator is a length.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # CG.CONIC: Circles and conic sections
+  - id: CG.CONIC.CIRCLE
+    name: Write and read the equation of a circle
+    cluster: CG.CONIC
+    grade: 11
+    kind: procedure
+    description: Write the equation of a circle from its centre and radius, (x − h)² + (y − k)² = r², and find the centre and radius of x² + y² + 2gx + 2fy + c = 0 by completing the square.
+    gateway: false
+    tags: []
+    mastery_check: Writes the circle with a given centre through a given point, and finds the centre and radius of a circle given in general form.
+    misconceptions:
+      - id: MIS.CG.CONIC.CIRCLE.CENTRE-SIGN
+        text: Reads the centre of (x + 2)² + (y − 3)² = 16 as (2, −3).
+        remediation: (x + 2) is (x − (−2)), so h = −2. The centre's coordinates have the opposite signs to the numbers in the brackets.
+      - id: MIS.CG.CONIC.CIRCLE.RADIUS-SQUARED
+        text: Gives r² as the radius, such as 16 instead of 4.
+        remediation: The right side is the square of the radius, so take its square root.
+      - id: MIS.CG.CONIC.CIRCLE.NOT-HALVED
+        text: Adds the square of the whole x-coefficient when completing the square, such as x² − 6x + 36.
+        remediation: 'Halve the coefficient, then square it: x² − 6x = (x − 3)² − 9.'
+    requires:
+      - skill: CG.PLANE.DISTANCE
+        strength: essential
+        weight: 0.8
+        rationale: A circle is the set of points at distance r from the centre, so its equation is the distance formula squared.
+        passes: [a]
+      - skill: ALG.QUAD.COMPLETE-SQUARE
+        strength: essential
+        weight: 0.8
+        rationale: Finding the centre from the general form means completing the square in x and in y.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CG.CONIC.SECTIONS
+    name: Recognise the conic sections
+    cluster: CG.CONIC
+    grade: 11
+    kind: concept
+    description: See circles, ellipses, parabolas and hyperbolas as plane sections of a double cone and as the curves whose distance from a focus is e times the distance from a directrix, and tell which conic an equation with no xy term describes from its squared terms.
+    gateway: false
+    tags: []
+    mastery_check: Names the conic for four equations, one of them needing rearranging, and finds the eccentricity of a conic from its focus, directrix and a point on it.
+    misconceptions:
+      - id: MIS.CG.CONIC.SECTIONS.ANY-SQUARES-CIRCLE
+        text: Calls any equation with x² and y² a circle, including 4x² + 9y² = 36.
+        remediation: A circle needs equal coefficients of x² and y². Unequal coefficients of the same sign give an ellipse.
+      - id: MIS.CG.CONIC.SECTIONS.SIGN-IGNORED
+        text: Calls x² − y² = 4 an ellipse or a circle, ignoring the minus sign.
+        remediation: Opposite signs on the squared terms give a hyperbola, and only one squared term gives a parabola.
+      - id: MIS.CG.CONIC.SECTIONS.ECCENTRICITY-ORDER
+        text: Mixes up the eccentricity ranges, for example thinking an ellipse has e > 1.
+        remediation: An ellipse stays closer to the focus than to the directrix, so e < 1. A parabola has e = 1 and a hyperbola e > 1.
+    requires:
+      - skill: CG.CONIC.CIRCLE
+        strength: essential
+        weight: 0.6
+        rationale: The circle is the first conic, the reference case the others are compared with, and its distance definition generalises to focus and directrix.
+        passes: [a]
+      - skill: MENS.SOLID.ROUND
+        strength: helpful
+        weight: 0.2
+        rationale: Picturing the sections needs the shape of a cone.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CG.CONIC.PARABOLA
+    name: Use the standard parabola
+    cluster: CG.CONIC
+    grade: 11
+    kind: procedure
+    description: For y² = ±4ax and x² = ±4ay find a, the focus, the directrix, the axis and the length of the latus rectum, write the parabola from its focus and directrix, and sketch it.
+    gateway: false
+    tags: [sketch]
+    mastery_check: Finds the focus, directrix and latus rectum of a parabola such as x² = −12y, and writes the standard parabola with a given focus.
+    misconceptions:
+      - id: MIS.CG.CONIC.PARABOLA.A-IS-COEFFICIENT
+        text: Takes a = 12 for y² = 12x, instead of solving 4a = 12.
+        remediation: 'Match the equation with y² = 4ax term by term: 4a = 12, so a = 3.'
+      - id: MIS.CG.CONIC.PARABOLA.WRONG-AXIS
+        text: Puts the focus of x² = 4ay on the x-axis.
+        remediation: The axis is along the variable that is not squared, so x² = 4ay opens along the y-axis with focus (0, a).
+      - id: MIS.CG.CONIC.PARABOLA.LATUS-RECTUM-2A
+        text: Gives the latus rectum as 2a instead of 4a.
+        remediation: Put x = a in y² = 4ax to get y = ±2a, so the chord through the focus has length 4a.
+    requires:
+      - skill: CG.CONIC.SECTIONS
+        strength: essential
+        weight: 0.6
+        rationale: The standard form comes from the focus–directrix definition with e = 1.
+        passes: [a]
+    relates_to: [CG.CONIC.ELLIPSE, CG.CONIC.HYPERBOLA]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CG.CONIC.ELLIPSE
+    name: Use the standard ellipse
+    cluster: CG.CONIC
+    grade: 11
+    kind: procedure
+    description: For x²/a² + y²/b² = 1 with its major axis along either axis, find the vertices, the foci (c² = a² − b²), the lengths of the axes, the eccentricity e = c/a and the latus rectum 2b²/a, write the ellipse from such data, and sketch it.
+    gateway: false
+    tags: [sketch]
+    mastery_check: Finds the foci and eccentricity of an ellipse whose major axis is on the y-axis, and writes the ellipse with given vertices and foci.
+    misconceptions:
+      - id: MIS.CG.CONIC.ELLIPSE.FOCI-PLUS
+        text: Uses c² = a² + b², the hyperbola's relation, for an ellipse.
+        remediation: The foci of an ellipse lie inside it, so c < a and c² = a² − b².
+      - id: MIS.CG.CONIC.ELLIPSE.DENOMINATOR-AS-AXIS
+        text: Takes a = 25 from x²/25, forgetting that the denominator is a².
+        remediation: The denominators are a² and b². Take square roots before using them as lengths.
+      - id: MIS.CG.CONIC.ELLIPSE.MAJOR-ALWAYS-X
+        text: Assumes the major axis is along the x-axis even when the larger denominator is under y².
+        remediation: The major axis goes with the larger denominator.
+    requires:
+      - skill: CG.CONIC.SECTIONS
+        strength: essential
+        weight: 0.6
+        rationale: The foci and the eccentricity e < 1 come from the focus–directrix definition.
+        passes: [a]
+    relates_to: [CG.CONIC.PARABOLA]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CG.CONIC.HYPERBOLA
+    name: Use the standard hyperbola
+    cluster: CG.CONIC
+    grade: 11
+    kind: procedure
+    description: For x²/a² − y²/b² = 1 and y²/a² − x²/b² = 1, find the vertices, the foci (c² = a² + b²), the eccentricity e = c/a, the latus rectum 2b²/a and the asymptotes, and sketch it.
+    gateway: false
+    tags: [sketch]
+    mastery_check: Finds the foci, eccentricity and asymptotes of two hyperbolas, one with its transverse axis on the y-axis.
+    misconceptions:
+      - id: MIS.CG.CONIC.HYPERBOLA.FOCI-MINUS
+        text: Uses c² = a² − b², the ellipse's relation, for a hyperbola.
+        remediation: The foci of a hyperbola lie beyond its vertices, so c > a and c² = a² + b².
+      - id: MIS.CG.CONIC.HYPERBOLA.ASYMPTOTE-INVERTED
+        text: Writes the asymptotes of x²/a² − y²/b² = 1 as y = ±(a/b)x.
+        remediation: Replace the 1 by 0 and solve, y²/b² = x²/a², so y = ±(b/a)x.
+      - id: MIS.CG.CONIC.HYPERBOLA.AXIS-FROM-ORDER
+        text: Puts the vertices of y²/9 − x²/16 = 1 on the x-axis.
+        remediation: The transverse axis goes with the positive squared term, so here the vertices are (0, ±3).
+    requires:
+      - skill: CG.CONIC.SECTIONS
+        strength: essential
+        weight: 0.6
+        rationale: The foci and the eccentricity e > 1 come from the focus–directrix definition.
+        passes: [a]
+      - skill: CG.LINE.EQUATION
+        strength: helpful
+        weight: 0.3
+        rationale: The asymptotes are lines through the centre with slopes ±b/a.
+        passes: [a]
+    relates_to: [CG.CONIC.PARABOLA, CG.CONIC.ELLIPSE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CG.CONIC.REGIONS
+    name: Sketch a region bounded by lines and curves
+    cluster: CG.CONIC
+    grade: 12
+    kind: representation
+    description: Sketch a plane region bounded by lines, circles, parabolas and ellipses, find where its boundary curves meet, and say which curve is above (or to the right) on each part, ready to set up an area or a double integral.
+    gateway: true
+    tags: [sketch]
+    mastery_check: Sketches the region between a parabola and a line, finds both intersection points, and states the x-interval and which curve is on top.
+    misconceptions:
+      - id: MIS.CG.CONIC.REGIONS.LOST-ROOT
+        text: Finds only one intersection point, often by cancelling x in x² = 2x and losing x = 0.
+        remediation: 'Bring everything to one side and factorise: x² − 2x = x(x − 2) = 0, so x = 0 or x = 2.'
+      - id: MIS.CG.CONIC.REGIONS.WRONG-CURVE-ON-TOP
+        text: Assumes the curve with the bigger-looking formula, such as x², is on top over the whole interval.
+        remediation: 'Test one x inside the interval in both equations: at x = 1, 2x = 2 is above x² = 1.'
+      - id: MIS.CG.CONIC.REGIONS.SIDEWAYS-PARABOLA
+        text: Sketches y² = 4x as a parabola opening upwards.
+        remediation: The squared variable is y, so the parabola opens along the x-axis, to the right.
+    requires:
+      - skill: CG.CONIC.PARABOLA
+        strength: essential
+        weight: 0.6
+        rationale: Most regions in the goal courses are bounded by a parabola, which must be sketched with the right orientation.
+        passes: [a]
+      - skill: CG.LINE.EQUATION
+        strength: essential
+        weight: 0.5
+        rationale: Lines bound almost every region and must be drawn from their equations.
+        passes: [a]
+      - skill: ALG.QUAD.FACTOR
+        strength: essential
+        weight: 0.6
+        rationale: The boundaries meet where a quadratic is zero, usually solved by factorising.
+        passes: [a]
+      - skill: CG.CONIC.ELLIPSE
+        strength: helpful
+        weight: 0.3
+        rationale: Elliptical regions appear in area problems.
+        passes: [a]
+      - skill: ALG.INEQ.LINEAR
+        strength: helpful
+        weight: 0.3
+        rationale: A region is the set of points satisfying inequalities such as y ≤ 2x.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # S3.SPACE: Points and surfaces in space
+  - id: S3.SPACE.COORDINATES
+    name: Locate points in three dimensions
+    cluster: S3.SPACE
+    grade: 11
+    kind: representation
+    description: Use three perpendicular axes, the three coordinate planes and the eight octants to plot and read points (x, y, z), and find the foot of the perpendicular from a point to an axis or a coordinate plane.
+    gateway: false
+    tags: []
+    mastery_check: Names the octant of points with mixed signs, and gives the feet of the perpendiculars from a point to the xy-plane and to the z-axis.
+    misconceptions:
+      - id: MIS.S3.SPACE.COORDINATES.PLANE-AXIS-MIXUP
+        text: Thinks a point on the xy-plane has x = y = 0, mixing up the xy-plane with the z-axis.
+        remediation: On the xy-plane only the height is zero, z = 0. On the z-axis both x and y are zero.
+      - id: MIS.S3.SPACE.COORDINATES.FOOT-WRONG
+        text: Gives the foot of the perpendicular from (3, −2, 5) to the xy-plane as (0, 0, 5).
+        remediation: Dropping straight down to the xy-plane keeps x and y and sets z = 0, giving (3, −2, 0).
+      - id: MIS.S3.SPACE.COORDINATES.OCTANT-SIGNS
+        text: Assigns octants by the signs of x and y only, ignoring z.
+        remediation: Each octant is a quadrant of the xy-plane either above (z > 0) or below (z < 0) it, so read all three signs.
+    requires:
+      - skill: CG.PLANE.PLOT
+        strength: essential
+        weight: 0.8
+        rationale: Space coordinates extend the plane's ordered pairs with a third, perpendicular axis.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: S3.SPACE.DISTANCE
+    name: Find the distance between two points in space
+    cluster: S3.SPACE
+    grade: 11
+    kind: procedure
+    description: Find the distance between two points in space with √(Δx² + Δy² + Δz²), and use it to find an unknown coordinate, test collinearity or classify a triangle.
+    gateway: false
+    tags: []
+    mastery_check: Finds a distance in space between points with negative coordinates, and finds the point on an axis equidistant from two given points.
+    misconceptions:
+      - id: MIS.S3.SPACE.DISTANCE.DROPS-Z
+        text: Uses only the x and y differences.
+        remediation: In space the segment is the diagonal of a box, so all three differences are squared and added.
+      - id: MIS.S3.SPACE.DISTANCE.SIGN-SQUARE
+        text: Squares a negative difference to a negative number.
+        remediation: Bracket each difference before squaring it. A square is never negative.
+    requires:
+      - skill: S3.SPACE.COORDINATES
+        strength: essential
+        weight: 0.6
+        rationale: The differences come from reading the points' three coordinates.
+        passes: [a]
+      - skill: CG.PLANE.DISTANCE
+        strength: essential
+        weight: 0.8
+        rationale: The formula applies Pythagoras twice, extending the plane distance formula.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: S3.SPACE.SECTION
+    name: Divide a segment in space in a given ratio
+    cluster: S3.SPACE
+    grade: 11
+    kind: procedure
+    description: Find the midpoint of a segment in space, the point dividing it internally in m:n, the centroid of a triangle, and the ratio in which a coordinate plane divides a segment.
+    gateway: false
+    tags: []
+    mastery_check: Finds the point dividing a segment in space in 1:2, and the ratio in which the yz-plane divides a given segment.
+    misconceptions:
+      - id: MIS.S3.SPACE.SECTION.SWAPPED-RATIO
+        text: Pairs m with the first point, writing (mx₁ + nx₂)/(m + n).
+        remediation: The point is nearer the end with the smaller share, so m multiplies the far end's coordinates.
+      - id: MIS.S3.SPACE.SECTION.WRONG-PLANE
+        text: To find where the yz-plane cuts a segment, sets y = 0 or z = 0 instead of x = 0.
+        remediation: Points of the yz-plane have x = 0, so set the x-coordinate of the dividing point to 0.
+    requires:
+      - skill: S3.SPACE.COORDINATES
+        strength: essential
+        weight: 0.5
+        rationale: The formula works on all three coordinates, and the coordinate planes are where one of them is 0.
+        passes: [a]
+      - skill: CG.PLANE.SECTION
+        strength: essential
+        weight: 0.8
+        rationale: It is the plane section formula with a third coordinate added.
+        passes: [a]
+    relates_to: [VEC.ALGEBRA.SECTION]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: S3.SPACE.SURFACES
+    name: Recognise standard surfaces from their equations
+    cluster: S3.SPACE
+    grade: 13
+    kind: representation
+    description: Recognise planes, spheres, circular cylinders, cones and paraboloids from their equations, find a sphere's centre and radius, and describe the curve where a surface meets a plane, as needed to set limits and normals in multiple and surface integrals.
+    gateway: false
+    tags: [sketch]
+    mastery_check: Names five surfaces from their equations, finds the centre and radius of a sphere in general form, and finds the radius of the circle in which a paraboloid meets a horizontal plane.
+    misconceptions:
+      - id: MIS.S3.SPACE.SURFACES.CYLINDER-AS-CIRCLE
+        text: Reads x² + y² = 4 in space as a circle, not a cylinder.
+        remediation: z is free, so every height has the same circle, and together they form a cylinder round the z-axis.
+      - id: MIS.S3.SPACE.SURFACES.CONE-PARABOLOID
+        text: Mixes up the cone z² = x² + y² (straight sides) with the paraboloid z = x² + y² (a bowl).
+        remediation: Cut both with z = c. The cone gives a circle of radius |c|, growing in step with c, the paraboloid one of radius √c.
+      - id: MIS.S3.SPACE.SURFACES.RADIUS-SQUARED
+        text: Gives r² as the radius of a sphere, or forgets to move the constants across when completing the squares.
+        remediation: Complete the squares in x, y and z, move every constant to the right, then take the square root.
+    requires:
+      - skill: S3.SPACE.DISTANCE
+        strength: essential
+        weight: 0.6
+        rationale: A sphere is the set of points at a fixed distance from its centre.
+        passes: [a]
+      - skill: CG.CONIC.SECTIONS
+        strength: essential
+        weight: 0.6
+        rationale: A surface is recognised from its cross-sections, which are conics.
+        passes: [a]
+      - skill: CG.LINE.GENERAL-FORM
+        strength: helpful
+        weight: 0.3
+        rationale: A plane ax + by + cz = d is the space analogue of a line's general form.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.5
+    reviewed_by: null
+    version: 1
+
+  # S3.LINE: Lines in space
+  - id: S3.LINE.DIRECTION
+    name: Find direction cosines and direction ratios
+    cluster: S3.LINE
+    grade: 12
+    kind: procedure
+    description: Find the direction cosines l, m, n of a vector or line from the angles it makes with the axes or from its direction ratios, find the direction ratios of the line through two points, and use l² + m² + n² = 1.
+    gateway: false
+    tags: []
+    mastery_check: Finds the direction cosines of the line through two points, and finds the angle a line makes with the third axis from the other two.
+    misconceptions:
+      - id: MIS.S3.LINE.DIRECTION.RATIOS-AS-COSINES
+        text: Gives direction ratios such as 2, −1, 2 as the direction cosines, without dividing by √(a² + b² + c²).
+        remediation: Direction cosines are the components of a unit vector, so check that their squares add to 1.
+      - id: MIS.S3.LINE.DIRECTION.COSINES-ADD-TO-ONE
+        text: Uses l + m + n = 1 instead of l² + m² + n² = 1.
+        remediation: A line equally inclined to the axes has l = m = n = 1/√3. Their sum is √3, but their squares add to 1.
+      - id: MIS.S3.LINE.DIRECTION.SINGLE-SIGN
+        text: Forgets that a line, unlike a vector, has two sets of direction cosines, ±(l, m, n).
+        remediation: Reversing a line's direction changes every sign, and both sets describe the same line.
+    requires:
+      - skill: VEC.ALGEBRA.UNIT-VECTOR
+        strength: essential
+        weight: 0.8
+        rationale: Direction cosines are the components of the unit vector along the line.
+        passes: [a]
+      - skill: TRIG.RATIO.STANDARD-ANGLES
+        strength: helpful
+        weight: 0.4
+        rationale: Problems give angles such as 45°, 60° and 120° with the axes.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: S3.LINE.EQUATION
+    name: Write the vector and Cartesian equations of a line
+    cluster: S3.LINE
+    grade: 12
+    kind: procedure
+    description: Write the line through a point with a given direction, or through two points, as r = a + λb and as (x − x₁)/a = (y − y₁)/b = (z − z₁)/c, convert between the forms, and find points on the line.
+    gateway: false
+    tags: []
+    mastery_check: Writes the line through two points in both forms, and finds where it meets a coordinate plane.
+    misconceptions:
+      - id: MIS.S3.LINE.EQUATION.POINT-DIRECTION-SWAP
+        text: Uses the point's position vector as the direction, or the direction as the point.
+        remediation: In r = a + λb, a is a point the line passes through and b is the way it points. Check that λ = 0 gives the given point.
+      - id: MIS.S3.LINE.EQUATION.SIGN-IN-SYMMETRIC
+        text: Writes (x + 1)/2 for a line through a point with x = 1.
+        remediation: The numerator is x − x₁. Substitute the point and check that every fraction is 0.
+      - id: MIS.S3.LINE.EQUATION.COEFFICIENT-NOT-ONE
+        text: Reads the direction ratios of (2x − 1)/3 = (y + 2)/4 = z/5 as 3, 4, 5.
+        remediation: Make the coefficient of x equal to 1 first, (x − ½)/(3/2), so the ratios are 3/2, 4, 5, or 3, 8, 10.
+    requires:
+      - skill: S3.LINE.DIRECTION
+        strength: essential
+        weight: 0.8
+        rationale: The equation needs the line's direction ratios.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: S3.LINE.ANGLE
+    name: Find the angle between two lines in space
+    cluster: S3.LINE
+    grade: 12
+    kind: procedure
+    description: Find the angle between two lines in space from the dot product of their direction vectors, and use it to test whether lines are perpendicular or parallel.
+    gateway: false
+    tags: []
+    mastery_check: Finds the angle between two lines given in Cartesian form, and the value of k that makes two lines perpendicular.
+    misconceptions:
+      - id: MIS.S3.LINE.ANGLE.USES-POINTS
+        text: Uses the numbers subtracted in the numerators (the point) instead of the direction ratios in the denominators.
+        remediation: The angle depends only on the directions, so read the denominators.
+      - id: MIS.S3.LINE.ANGLE.NOT-NORMALISED
+        text: Takes cos θ = a₁a₂ + b₁b₂ + c₁c₂ without dividing by the two magnitudes.
+        remediation: That shortcut works only for direction cosines. With direction ratios, divide by both lengths.
+    requires:
+      - skill: S3.LINE.EQUATION
+        strength: essential
+        weight: 0.6
+        rationale: The direction ratios have to be read off each line's equation.
+        passes: [a]
+      - skill: VEC.PRODUCT.DOT
+        strength: essential
+        weight: 0.8
+        rationale: The angle comes from the dot product of the direction vectors.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: S3.LINE.SHORTEST-DISTANCE
+    name: Find the shortest distance between two lines
+    cluster: S3.LINE
+    grade: 12
+    kind: procedure
+    description: Decide whether two lines in space intersect, are parallel or are skew, and find the shortest distance between them, |(a₂ − a₁) · (b₁ × b₂)| / |b₁ × b₂| for skew lines and |b × (a₂ − a₁)| / |b| for parallel ones.
+    gateway: false
+    tags: []
+    mastery_check: Finds the shortest distance between two skew lines given in vector form and between two parallel lines, and recognises intersecting lines by a zero distance.
+    misconceptions:
+      - id: MIS.S3.LINE.SHORTEST-DISTANCE.WRONG-DIVISOR
+        text: Divides by |a₂ − a₁| or by |b₁||b₂| instead of |b₁ × b₂|.
+        remediation: The distance is the projection of a₂ − a₁ on the common perpendicular n = b₁ × b₂, so divide by |n|.
+      - id: MIS.S3.LINE.SHORTEST-DISTANCE.SKEW-FORMULA-FOR-PARALLEL
+        text: Uses the skew-lines formula for parallel lines and gets 0/0.
+        remediation: Parallel lines have b₁ × b₂ = 0. Use |b × (a₂ − a₁)| / |b| instead.
+      - id: MIS.S3.LINE.SHORTEST-DISTANCE.POINT-DISTANCE
+        text: Takes |a₂ − a₁|, the distance between the two given points, as the shortest distance.
+        remediation: That joins two particular points. The shortest segment is the one perpendicular to both lines.
+    requires:
+      - skill: S3.LINE.EQUATION
+        strength: essential
+        weight: 0.7
+        rationale: a₁, b₁, a₂ and b₂ are read from the two lines' vector equations.
+        passes: [a]
+      - skill: VEC.PRODUCT.CROSS
+        strength: essential
+        weight: 0.8
+        rationale: The common perpendicular is b₁ × b₂.
+        passes: [a]
+      - skill: VEC.PRODUCT.PROJECTION
+        strength: essential
+        weight: 0.6
+        rationale: The distance is the scalar projection of a₂ − a₁ on the common perpendicular.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # VEC.ALGEBRA: Vector algebra
+  - id: VEC.ALGEBRA.DEFINE
+    name: Tell vectors from scalars and name the types of vectors
+    cluster: VEC.ALGEBRA
+    grade: 12
+    kind: concept
+    description: Tell vector quantities, which have a magnitude and a direction, from scalars, and recognise zero, unit, equal, negative, collinear and coplanar vectors and the position vector of a point.
+    gateway: false
+    tags: []
+    mastery_check: Classifies quantities as scalars or vectors, and finds the unknowns that make two given vectors equal or collinear.
+    misconceptions:
+      - id: MIS.VEC.ALGEBRA.DEFINE.SPEED-IS-VECTOR
+        text: Classifies speed, distance or work as vectors because they come from motion.
+        remediation: 'Ask whether the quantity has a direction: velocity does, but speed, its size, does not.'
+      - id: MIS.VEC.ALGEBRA.DEFINE.COLLINEAR-SAME-WAY
+        text: Thinks collinear vectors must point the same way, so rejects b = −2a.
+        remediation: Collinear means parallel to one line, b = λa for any non-zero λ, positive or negative.
+      - id: MIS.VEC.ALGEBRA.DEFINE.ONE-ZERO-COMPONENT
+        text: Thinks a vector is the zero vector as soon as one component is zero.
+        remediation: The zero vector has every component zero. 3î + 0ĵ is not zero; it points along the x-axis.
+    requires:
+      - skill: CG.PLANE.DISTANCE
+        strength: essential
+        weight: 0.5
+        rationale: A vector's magnitude is the length of a directed segment.
+        passes: [a]
+      - skill: NUM.RATIO.PROPORTION
+        strength: helpful
+        weight: 0.4
+        rationale: Collinear vectors have proportional components.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VEC.ALGEBRA.COMPONENTS
+    name: Write a vector in components and find its magnitude
+    cluster: VEC.ALGEBRA
+    grade: 12
+    kind: procedure
+    description: Write position vectors and the displacement AB = OB − OA in the form xî + yĵ + zk̂ or as a column, and find a vector's magnitude √(x² + y² + z²).
+    gateway: true
+    tags: []
+    mastery_check: Writes AB for two points with negative coordinates and finds |AB|, and uses the side lengths to decide whether three points form a right triangle.
+    misconceptions:
+      - id: MIS.VEC.ALGEBRA.COMPONENTS.REVERSED-AB
+        text: Writes AB as OA − OB.
+        remediation: 'AB goes from A to B: end minus start, OB − OA. Check it with A at the origin.'
+      - id: MIS.VEC.ALGEBRA.COMPONENTS.MAGNITUDE-SUM
+        text: Takes the magnitude as the sum of the components.
+        remediation: The magnitude is a length, so square, add, then take the root. 3î + 4ĵ has magnitude 5, not 7.
+      - id: MIS.VEC.ALGEBRA.COMPONENTS.NO-ROOT
+        text: Gives x² + y² + z² as the magnitude, without the square root.
+        remediation: The magnitude is a length; finish with the square root and compare with the components' sizes.
+    requires:
+      - skill: VEC.ALGEBRA.DEFINE
+        strength: essential
+        weight: 0.5
+        rationale: Components describe the directed segment that defines a vector.
+        passes: [a]
+      - skill: S3.SPACE.DISTANCE
+        strength: essential
+        weight: 0.7
+        rationale: The magnitude of xî + yĵ + zk̂ is the distance in space from the origin to (x, y, z).
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VEC.ALGEBRA.ADD-SCALE
+    name: Add, subtract and scale vectors
+    cluster: VEC.ALGEBRA
+    grade: 12
+    kind: procedure
+    description: Add and subtract vectors by components and by the triangle and parallelogram laws, multiply a vector by a scalar, and use these to find resultants and diagonals.
+    gateway: false
+    tags: []
+    mastery_check: Computes 2a − 3b and |a + b| for given vectors, and finds the scalars that make a combination equal to a given vector.
+    misconceptions:
+      - id: MIS.VEC.ALGEBRA.ADD-SCALE.SCALE-ONE-COMPONENT
+        text: Multiplies only the first component by the scalar.
+        remediation: A scalar stretches the whole arrow, so it multiplies every component.
+      - id: MIS.VEC.ALGEBRA.ADD-SCALE.SUBTRACT-SIGN
+        text: Subtracts a negative component wrongly, such as 2 − (−3) = −1.
+        remediation: Bracket b's components before subtracting, 2 − (−3) = 5.
+      - id: MIS.VEC.ALGEBRA.ADD-SCALE.MAGNITUDES-ADD
+        text: Takes |a + b| = |a| + |b|.
+        remediation: That holds only for vectors pointing the same way. Add the vectors first, then find the magnitude.
+    requires:
+      - skill: VEC.ALGEBRA.COMPONENTS
+        strength: essential
+        weight: 0.8
+        rationale: Addition and scaling are done component by component.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VEC.ALGEBRA.UNIT-VECTOR
+    name: Find a unit vector in a given direction
+    cluster: VEC.ALGEBRA
+    grade: 12
+    kind: procedure
+    description: Find the unit vector â = a/|a| in the direction of a vector, and the vector of a given magnitude in a given direction.
+    gateway: false
+    tags: []
+    mastery_check: Finds the unit vector along a + b, and the vector of magnitude 7 in the direction of a given vector.
+    misconceptions:
+      - id: MIS.VEC.ALGEBRA.UNIT-VECTOR.DIVIDE-BY-SUM
+        text: Divides by the sum of the components instead of the magnitude.
+        remediation: Check that the result has length 1 by squaring its components and adding them.
+      - id: MIS.VEC.ALGEBRA.UNIT-VECTOR.DIVIDE-BY-SQUARE
+        text: Divides by |a|² instead of |a|.
+        remediation: a/|a|² has length 1/|a|. Divide by the magnitude once.
+    requires:
+      - skill: VEC.ALGEBRA.ADD-SCALE
+        strength: essential
+        weight: 0.7
+        rationale: â is a scalar multiple of a, by the reciprocal of its magnitude.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VEC.ALGEBRA.SECTION
+    name: Find the position vector of a point dividing a segment
+    cluster: VEC.ALGEBRA
+    grade: 12
+    kind: procedure
+    description: Find the position vector (mb + na)/(m + n) of the point dividing AB internally in m:n, the midpoint (a + b)/2 and the centroid (a + b + c)/3 of a triangle.
+    gateway: false
+    tags: []
+    mastery_check: Finds the point dividing a segment in 3:1 from position vectors, and the centroid of a triangle.
+    misconceptions:
+      - id: MIS.VEC.ALGEBRA.SECTION.SWAPPED-RATIO
+        text: Writes (ma + nb)/(m + n).
+        remediation: The point is nearer the end with the smaller share, so m multiplies the far end b.
+      - id: MIS.VEC.ALGEBRA.SECTION.NO-DENOMINATOR
+        text: Leaves out the division by m + n.
+        remediation: The weights m/(m + n) and n/(m + n) must add to 1. Test the formula on the midpoint.
+    requires:
+      - skill: VEC.ALGEBRA.ADD-SCALE
+        strength: essential
+        weight: 0.7
+        rationale: The section point is a weighted sum of two position vectors.
+        passes: [a]
+      - skill: CG.PLANE.SECTION
+        strength: helpful
+        weight: 0.5
+        rationale: It is the coordinate section formula written with vectors.
+        passes: [a]
+    relates_to: [S3.SPACE.SECTION]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # VEC.PRODUCT: Dot and cross products
+  - id: VEC.PRODUCT.DOT
+    name: Compute a dot product and the angle between vectors
+    cluster: VEC.PRODUCT
+    grade: 12
+    kind: procedure
+    description: Compute a · b = a₁b₁ + a₂b₂ + a₃b₃ = |a||b| cos θ, and find the angle between two vectors.
+    gateway: true
+    tags: []
+    mastery_check: Finds the angle between two vectors given in components, one pair at an obtuse angle, and finds a · b from the magnitudes and the angle.
+    misconceptions:
+      - id: MIS.VEC.PRODUCT.DOT.DOT-IS-VECTOR
+        text: Writes a · b as the vector of products (a₁b₁, a₂b₂, a₃b₃).
+        remediation: The dot product adds those products, so it is a single number, a scalar.
+      - id: MIS.VEC.PRODUCT.DOT.FORGETS-MAGNITUDES
+        text: Takes cos θ = a · b without dividing by |a||b|.
+        remediation: cos θ must lie between −1 and 1, so divide by both magnitudes.
+      - id: MIS.VEC.PRODUCT.DOT.DROPS-NEGATIVE
+        text: Treats a negative dot product as positive and gives an acute angle for an obtuse one.
+        remediation: A negative a · b means cos θ < 0, so θ is obtuse.
+    requires:
+      - skill: VEC.ALGEBRA.COMPONENTS
+        strength: essential
+        weight: 0.8
+        rationale: The dot product multiplies matching components and needs the magnitudes.
+        passes: [a]
+      - skill: TRIG.RATIO.STANDARD-ANGLES
+        strength: essential
+        weight: 0.5
+        rationale: Angles come out as standard values of cos θ.
+        passes: [a]
+    relates_to: [VEC.PRODUCT.CROSS]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VEC.PRODUCT.PROJECTION
+    name: Test perpendicularity and project one vector on another
+    cluster: VEC.PRODUCT
+    grade: 12
+    kind: procedure
+    description: Test perpendicularity with a · b = 0, find the scalar projection a · b̂ and the vector projection (a · b̂)b̂ of a on b, and find the unknown that makes two vectors perpendicular.
+    gateway: false
+    tags: []
+    mastery_check: Finds the value of λ that makes two vectors perpendicular, and the scalar and vector projections of one vector on another.
+    misconceptions:
+      - id: MIS.VEC.PRODUCT.PROJECTION.WRONG-DIVISOR
+        text: Divides by |a| instead of |b| when projecting a on b.
+        remediation: You project onto b, so you need b's unit vector, a · b / |b|.
+      - id: MIS.VEC.PRODUCT.PROJECTION.SCALAR-VS-VECTOR
+        text: Gives the scalar projection when the vector projection is asked for, or the other way round.
+        remediation: The scalar projection is a length, a number. The vector projection is that length times b̂.
+    requires:
+      - skill: VEC.PRODUCT.DOT
+        strength: essential
+        weight: 0.8
+        rationale: Perpendicularity and projections are read from the dot product.
+        passes: [a]
+      - skill: VEC.ALGEBRA.UNIT-VECTOR
+        strength: essential
+        weight: 0.5
+        rationale: The projection on b uses the unit vector b̂.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VEC.PRODUCT.WORK
+    name: Find the work done by a constant force
+    cluster: VEC.PRODUCT
+    grade: 12
+    kind: procedure
+    description: Find the work done W = F · d by one or more constant forces moving a particle from one point to another, with the displacement d = OB − OA.
+    gateway: false
+    tags: [diploma-only, applied]
+    mastery_check: Finds the work done by two constant forces moving a particle between two given points.
+    misconceptions:
+      - id: MIS.VEC.PRODUCT.WORK.POSITION-AS-DISPLACEMENT
+        text: Uses the end point's position vector as the displacement.
+        remediation: 'Displacement is end minus start: d = OB − OA.'
+      - id: MIS.VEC.PRODUCT.WORK.MAGNITUDES-MULTIPLY
+        text: Takes the work as |F||d|, ignoring the angle between the force and the displacement.
+        remediation: Only the part of F along d does work, W = |F||d| cos θ = F · d.
+    requires:
+      - skill: VEC.PRODUCT.DOT
+        strength: essential
+        weight: 0.9
+        rationale: Work is the dot product of the force and the displacement.
+        passes: [a]
+      - skill: VEC.ALGEBRA.ADD-SCALE
+        strength: helpful
+        weight: 0.5
+        rationale: With several forces, their resultant is the vector sum.
+        passes: [a]
+    relates_to: [VCAL.INT.LINE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VEC.PRODUCT.CROSS
+    name: Compute a cross product and use it for areas
+    cluster: VEC.PRODUCT
+    grade: 12
+    kind: procedure
+    description: Compute a × b from the determinant with rows î ĵ k̂, a₁ a₂ a₃ and b₁ b₂ b₃, use |a × b| = |a||b| sin θ for the area of a parallelogram or triangle, and find a unit vector perpendicular to two vectors.
+    gateway: true
+    tags: []
+    mastery_check: Finds a × b for two vectors, the area of the triangle with three given vertices, and a unit vector perpendicular to two given vectors.
+    misconceptions:
+      - id: MIS.VEC.PRODUCT.CROSS.MIDDLE-SIGN
+        text: Forgets the minus sign on the ĵ term when expanding the determinant.
+        remediation: Expand with the signs + − +, then check that a × b is perpendicular to a (their dot product is 0).
+      - id: MIS.VEC.PRODUCT.CROSS.COMMUTES
+        text: Treats a × b and b × a as equal.
+        remediation: Swapping the order reverses the direction, b × a = −(a × b), by the right-hand rule.
+      - id: MIS.VEC.PRODUCT.CROSS.TRIANGLE-NO-HALF
+        text: Gives |AB × AC| as the area of triangle ABC, forgetting the ½.
+        remediation: 'The magnitude |AB × AC| is the area of the parallelogram on AB and AC; the triangle is half of it.'
+    requires:
+      - skill: VEC.ALGEBRA.COMPONENTS
+        strength: essential
+        weight: 0.8
+        rationale: The cross product is computed from components.
+        passes: [a]
+      - skill: MAT.DET.ORDER-3
+        strength: essential
+        weight: 0.6
+        rationale: a × b is expanded like a 3 × 3 determinant.
+        passes: [a]
+      - skill: TRIG.RATIO.STANDARD-ANGLES
+        strength: helpful
+        weight: 0.3
+        rationale: 'The area formula |a × b| = |a||b| sin θ is used with standard angles.'
+        passes: [a]
+    relates_to: [VEC.PRODUCT.DOT]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # MI.ITERATED: Evaluating multiple integrals
+  - id: MI.ITERATED.DOUBLE
+    name: Evaluate a double integral as an iterated integral
+    cluster: MI.ITERATED
+    grade: 14
+    kind: procedure
+    description: Evaluate an iterated double integral by integrating the inner integral in its own variable with the other held constant, substituting its limits (numbers or functions of the outer variable), then integrating the outer one.
+    gateway: true
+    tags: []
+    mastery_check: Evaluates three iterated integrals, two of them with variable inner limits, and gets a number from each.
+    misconceptions:
+      - id: MIS.MI.ITERATED.DOUBLE.LIMITS-TO-WRONG-VARIABLE
+        text: Applies the inner limits to the outer variable, for example substituting y-limits for x.
+        remediation: Pair each integral sign with its differential from the inside out. The innermost ∫ goes with the first differential written.
+      - id: MIS.MI.ITERATED.DOUBLE.OTHER-VARIABLE-INTEGRATED
+        text: Integrates the variable that should be held constant, such as ∫ xy dy = x²y²/4.
+        remediation: In ∫ … dy, x is a constant like 5. ∫ 5y dy = 5y²/2, so ∫ xy dy = xy²/2.
+      - id: MIS.MI.ITERATED.DOUBLE.VARIABLE-LEFT
+        text: Ends with a variable in the final answer because the outer limits were used first.
+        remediation: Variable limits belong to the inner integral. After the outer integral the answer must be a number.
+    requires:
+      - skill: INT.DEF.EVALUATE
+        strength: essential
+        weight: 0.9
+        rationale: Each stage of an iterated integral is an ordinary definite integral.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MI.ITERATED.LIMITS
+    name: Set up the limits of a double integral over a region
+    cluster: MI.ITERATED
+    grade: 14
+    kind: procedure
+    description: Turn a region given in words or by its boundary curves into the limits of an iterated integral. Sketch it, choose the order, take the inner limits from the lower and upper curves as functions of the outer variable, and the outer limits as numbers.
+    gateway: false
+    tags: [sketch]
+    mastery_check: Writes the limits in both orders for a region between a parabola and a line, and evaluates an integral over a triangle given only by its vertices.
+    misconceptions:
+      - id: MIS.MI.ITERATED.LIMITS.BOUNDING-BOX
+        text: Uses constant limits from the region's extreme x and y values, integrating over the enclosing rectangle.
+        remediation: For each fixed x the vertical strip runs from the lower curve to the upper curve, so the inner limits are functions of x.
+      - id: MIS.MI.ITERATED.LIMITS.CURVES-SWAPPED
+        text: Puts the lower curve as the upper limit and gets a negative answer for a positive integrand.
+        remediation: Test a point such as x = ½ to see which curve is higher. That curve is the upper limit.
+      - id: MIS.MI.ITERATED.LIMITS.OUTER-DEPENDS-ON-INNER
+        text: Writes outer limits that contain the inner variable.
+        remediation: The outer limits must be numbers. Only the inner limits may depend on the outer variable.
+    requires:
+      - skill: CG.CONIC.REGIONS
+        strength: essential
+        weight: 0.8
+        rationale: The limits are read from a sketch of the region and the points where its boundaries meet.
+        passes: [a]
+      - skill: MI.ITERATED.DOUBLE
+        strength: essential
+        weight: 0.6
+        rationale: The limits are for an iterated integral, whose order decides which limits may vary.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: MI.ITERATED.CHANGE-ORDER
+    name: Change the order of integration
+    cluster: MI.ITERATED
+    grade: 14
+    kind: procedure
+    description: Change the order of integration by sketching the region from the given limits and describing it the other way round, splitting it when one description needs two pieces, and use this to evaluate integrals that cannot be done in the given order.
+    gateway: false
+    tags: [sketch]
+    mastery_check: Changes the order of two integrals, one of which needs the region split in two, and evaluates one that cannot be done in its original order.
+    misconceptions:
+      - id: MIS.MI.ITERATED.CHANGE-ORDER.SWAP-LIMITS-ONLY
+        text: Swaps dx and dy but keeps the same limits, or just swaps the two pairs of limits.
+        remediation: The limits describe the region. Redraw it, then read the new limits from the picture.
+      - id: MIS.MI.ITERATED.CHANGE-ORDER.INVERSE-CURVE
+        text: Inverts a boundary curve wrongly, such as rewriting y = x² as x = y² instead of x = √y.
+        remediation: Solve the curve for x on the part of the region used, and test one point.
+      - id: MIS.MI.ITERATED.CHANGE-ORDER.MISSES-SPLIT
+        text: Writes one pair of limits for a region whose left or right boundary changes part of the way.
+        remediation: If the boundary changes formula at a corner, split the region there and add the two integrals.
+    requires:
+      - skill: MI.ITERATED.LIMITS
+        strength: essential
+        weight: 0.9
+        rationale: Changing the order means reading the region's limits twice, once each way.
+        passes: [a]
+      - skill: FUN.OPS.INVERSE
+        strength: helpful
+        weight: 0.4
+        rationale: Boundary curves y = f(x) must be rewritten as x = f⁻¹(y).
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MI.ITERATED.POLAR
+    name: Change a double integral to polar coordinates
+    cluster: MI.ITERATED
+    grade: 14
+    kind: procedure
+    description: Change a double integral over a disc, annulus, sector or circle-bounded region to polar coordinates with x = r cos θ, y = r sin θ and dx dy = r dr dθ, and evaluate it.
+    gateway: false
+    tags: []
+    mastery_check: Converts and evaluates an integral over a quarter disc and one over a full disc, giving the polar limits for each.
+    misconceptions:
+      - id: MIS.MI.ITERATED.POLAR.MISSING-R
+        text: Writes dx dy = dr dθ, dropping the factor r.
+        remediation: A small polar cell is r dθ wide and dr long, so its area is r dr dθ, the Jacobian.
+      - id: MIS.MI.ITERATED.POLAR.FULL-TURN
+        text: Lets θ run from 0 to 2π for a region that covers only part of the circle, such as a quadrant.
+        remediation: Read θ from the sketch. The first quadrant is 0 ≤ θ ≤ π/2.
+      - id: MIS.MI.ITERATED.POLAR.CARTESIAN-LIMITS
+        text: Keeps the x or y limits as the r limits.
+        remediation: Describe the region in r and θ afresh, such as x² + y² ≤ 4 becoming 0 ≤ r ≤ 2.
+    requires:
+      - skill: MI.ITERATED.LIMITS
+        strength: essential
+        weight: 0.7
+        rationale: The polar limits are read from the region just as Cartesian limits are.
+        passes: [a]
+      - skill: POL.COORD.CONVERT
+        strength: essential
+        weight: 0.8
+        rationale: The integrand and the boundary curves are converted with x = r cos θ and y = r sin θ.
+        passes: [a]
+      - skill: PD.APPLY.JACOBIAN
+        strength: helpful
+        weight: 0.4
+        rationale: The factor r is the Jacobian of the change of variables.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MI.ITERATED.TRIPLE
+    name: Evaluate a triple integral
+    cluster: MI.ITERATED
+    grade: 14
+    kind: procedure
+    description: Evaluate a triple integral in three stages, innermost first, with constant limits or with limits that depend on the outer variables.
+    gateway: false
+    tags: []
+    mastery_check: Evaluates a triple integral over a box and one over a tetrahedron with variable limits.
+    misconceptions:
+      - id: MIS.MI.ITERATED.TRIPLE.ORDER-OF-STAGES
+        text: Integrates in the wrong order, leaving until last a variable whose limits contain other variables.
+        remediation: Work from the innermost integral outwards, matching each ∫ with its differential.
+      - id: MIS.MI.ITERATED.TRIPLE.CONSTANTS-INTEGRATED
+        text: Integrates the variables that should be held constant at a stage.
+        remediation: At each stage only the differential's variable changes; the others are constants.
+    requires:
+      - skill: MI.ITERATED.DOUBLE
+        strength: essential
+        weight: 0.9
+        rationale: A triple integral is an iterated integral with one more stage.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # MI.APPLY: Areas, volumes and centroids
+  - id: MI.APPLY.AREA
+    name: Find an area by double integration
+    cluster: MI.APPLY
+    grade: 14
+    kind: procedure
+    description: Find the area of a plane region as ∬ dx dy, or ∬ r dr dθ in polar form, choosing the order and the limits from a sketch.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds the area between two parabolas by double integration, and the area inside a cardioid in polar form.
+    misconceptions:
+      - id: MIS.MI.APPLY.AREA.INTEGRATES-BOUNDARY
+        text: Integrates a boundary function, such as ∬ x² dx dy, instead of 1.
+        remediation: Area adds up the pieces dA, so the integrand is 1. The curves appear only in the limits.
+      - id: MIS.MI.APPLY.AREA.POLAR-NO-R
+        text: Drops the r in a polar area, writing ∬ dr dθ.
+        remediation: dA = r dr dθ. Check with a circle of radius a, which must give πa².
+    requires:
+      - skill: MI.ITERATED.POLAR
+        strength: essential
+        weight: 0.6
+        rationale: Areas are set up from the region's limits, in Cartesian form or, for circles and cardioids, in polar form (which builds on the Cartesian limits).
+        passes: [a]
+      - skill: INT.AREA.BETWEEN-CURVES
+        strength: helpful
+        weight: 0.4
+        rationale: After the inner integration the double integral becomes the class-12 area between two curves.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MI.APPLY.VOLUME
+    name: Find a volume by double integration
+    cluster: MI.APPLY
+    grade: 14
+    kind: procedure
+    description: Find the volume under a surface z = f(x, y) and above a plane region R as ∬_R f(x, y) dA, in Cartesian or polar form.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds the volume under a plane over a triangular region, and the volume under a paraboloid over a disc.
+    misconceptions:
+      - id: MIS.MI.APPLY.VOLUME.INTEGRATES-ONE
+        text: Integrates 1 over the base and gives the base's area instead of the volume.
+        remediation: Each column over dA has height f(x, y), so the integrand is the height.
+      - id: MIS.MI.APPLY.VOLUME.WRONG-BASE
+        text: Takes the base region from the wrong place, such as the whole square when the solid stands only over a triangle.
+        remediation: Project the solid onto the xy-plane. That shadow is R, and its limits go on the integrals.
+    requires:
+      - skill: S3.SPACE.SURFACES
+        strength: helpful
+        weight: 0.5
+        rationale: The top surface, and where it meets the base, must be pictured.
+        passes: [a]
+      - skill: MI.ITERATED.POLAR
+        strength: essential
+        weight: 0.6
+        rationale: The base region's limits are set up as for any double integral, and circular bases in polar form (which builds on the Cartesian limits).
+        passes: [a]
+    relates_to: [MI.APPLY.AREA]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MI.APPLY.SOLID-VOLUME
+    name: Find the volume of a solid by triple integration
+    cluster: MI.APPLY
+    grade: 14
+    kind: procedure
+    description: Find the volume of a solid bounded by planes, cylinders, spheres or paraboloids as ∭ dV, with the z-limits from the lower and upper surfaces and the other limits from the solid's shadow on the xy-plane.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds the volume of the tetrahedron cut from the first octant by a plane, and of the solid inside a cylinder between two planes.
+    misconceptions:
+      - id: MIS.MI.APPLY.SOLID-VOLUME.INTEGRAND-IS-SURFACE
+        text: Puts the top surface's formula inside the triple integral as well as in the limits.
+        remediation: In ∭ dV the integrand is 1. The surfaces appear only as z-limits.
+      - id: MIS.MI.APPLY.SOLID-VOLUME.SHADOW-WRONG
+        text: Takes the xy-limits from the top surface alone instead of from the solid's shadow.
+        remediation: Set the lower surface equal to the upper one to find where they meet. That curve bounds the shadow.
+    requires:
+      - skill: MI.ITERATED.TRIPLE
+        strength: essential
+        weight: 0.8
+        rationale: The volume is the triple integral of 1.
+        passes: [a]
+      - skill: MI.APPLY.VOLUME
+        strength: helpful
+        weight: 0.5
+        rationale: ∭ dV reduces to ∬ (top − bottom) dA, the volume by double integration, whose shadow and surfaces it reuses.
+        passes: [a]
+    relates_to: [VCAL.INT.VOLUME]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MI.APPLY.CENTROID
+    name: Find a centre of gravity with multiple integrals
+    cluster: MI.APPLY
+    grade: 14
+    kind: procedure
+    description: Find the centre of gravity of a plane lamina, x̄ = ∬ x dA / ∬ dA and ȳ = ∬ y dA / ∬ dA (with a density if one is given), and of a solid with triple integrals, using symmetry where it applies.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds the centroid of the region between a curve and the x-axis, and of a quarter disc using symmetry for one coordinate.
+    misconceptions:
+      - id: MIS.MI.APPLY.CENTROID.FORGETS-DIVIDE
+        text: Reports the moment ∬ x dA as x̄, without dividing by the area or mass.
+        remediation: x̄ is an average position, so divide the moment by the total area. Check that x̄ lies inside the region.
+      - id: MIS.MI.APPLY.CENTROID.SWAPPED-MOMENTS
+        text: Uses ∬ y dA for x̄.
+        remediation: x̄ averages x, so the integrand of its moment is x.
+    requires:
+      - skill: MI.APPLY.AREA
+        strength: essential
+        weight: 0.7
+        rationale: The denominator is the region's area by double integration, and the moments are set up over the same limits.
+        passes: [a]
+      - skill: MI.ITERATED.TRIPLE
+        strength: helpful
+        weight: 0.4
+        rationale: A solid's centre of gravity needs triple integrals.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # VCAL.CURVE: Vector functions and motion
+  - id: VCAL.CURVE.DERIVATIVE
+    name: Differentiate a vector function
+    cluster: VCAL.CURVE
+    grade: 14
+    kind: procedure
+    description: Differentiate a vector function r(t) = x(t)î + y(t)ĵ + z(t)k̂ component by component, use the rules for sums, scalar multiples and dot and cross products, and find the tangent vector to a space curve at a point.
+    gateway: false
+    tags: []
+    mastery_check: Finds r′(t) for a helix and the unit tangent at a given t, and d/dt(r · s) by the product rule.
+    misconceptions:
+      - id: MIS.VCAL.CURVE.DERIVATIVE.DIFFERENTIATES-MAGNITUDE
+        text: Differentiates |r| instead of the components, or assumes the derivative of |r| is |r′|.
+        remediation: Differentiate each component. The magnitude of r′ is a separate step afterwards.
+      - id: MIS.VCAL.CURVE.DERIVATIVE.POINT-FOR-PARAMETER
+        text: Substitutes the point's coordinates for t instead of the parameter value that gives the point.
+        remediation: First solve r(t) = the given point for t, then put that t into r′(t).
+    requires:
+      - skill: DIF.RULE.CHAIN
+        strength: essential
+        weight: 0.6
+        rationale: Components such as sin 2t and e^(3t) need the chain rule.
+        passes: [a]
+      - skill: VEC.ALGEBRA.COMPONENTS
+        strength: essential
+        weight: 0.6
+        rationale: A vector function is a vector written in components that depend on t.
+        passes: [a]
+      - skill: DIF.RULE.PRODUCT
+        strength: helpful
+        weight: 0.3
+        rationale: d/dt(φr) and d/dt(r · s) follow the product rule.
+        passes: [a]
+    relates_to: [DIF.FORM.PARAMETRIC]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VCAL.CURVE.MOTION
+    name: Find velocity and acceleration along a space curve
+    cluster: VCAL.CURVE
+    grade: 14
+    kind: procedure
+    description: For a particle at r(t), find the velocity v = dr/dt and the acceleration a = d²r/dt², their magnitudes at a given time, and their components along a given direction.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds the speed and the acceleration of a particle at a given time, and the component of its velocity along a given vector.
+    misconceptions:
+      - id: MIS.VCAL.CURVE.MOTION.SPEED-AS-VECTOR
+        text: Gives the velocity vector when the speed is asked for, or the other way round.
+        remediation: Speed is |v|, a number. Velocity is v, a vector.
+      - id: MIS.VCAL.CURVE.MOTION.COMPONENT-NOT-UNIT
+        text: Dots the velocity with the given direction vector without making it a unit vector first.
+        remediation: A component along a direction uses the unit vector, v · b / |b|.
+      - id: MIS.VCAL.CURVE.MOTION.ACCELERATION-FIRST-DERIVATIVE
+        text: Takes the first derivative of the position as the acceleration.
+        remediation: Velocity is the first derivative of position, and acceleration the derivative of velocity.
+    requires:
+      - skill: VCAL.CURVE.DERIVATIVE
+        strength: essential
+        weight: 0.9
+        rationale: Velocity and acceleration are derivatives of the position vector.
+        passes: [a]
+      - skill: DIF.RULE.SECOND
+        strength: essential
+        weight: 0.5
+        rationale: Acceleration is the second derivative.
+        passes: [a]
+      - skill: VEC.PRODUCT.PROJECTION
+        strength: essential
+        weight: 0.5
+        rationale: A component along a direction is a scalar projection.
+        passes: [a]
+    relates_to: [DIF.APPLY.RATES]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # VCAL.GRAD: Scalar fields and the gradient
+  - id: VCAL.GRAD.FIELDS
+    name: Describe scalar and vector fields
+    cluster: VCAL.GRAD
+    grade: 14
+    kind: concept
+    description: Recognise scalar point functions (temperature, potential) and vector point functions (velocity, force) of (x, y, z), evaluate them at a point, and describe the level surfaces φ = c of a scalar field.
+    gateway: false
+    tags: []
+    mastery_check: Evaluates a scalar and a vector field at given points, and writes the level surface of a scalar field through a given point.
+    misconceptions:
+      - id: MIS.VCAL.GRAD.FIELDS.SCALAR-VECTOR-MIXUP
+        text: Calls a field scalar or vector by its variables rather than its values, such as calling φ = xyz a vector field because it has three coordinates.
+        remediation: Look at the value at one point. One number makes a scalar field, an arrow a vector field.
+      - id: MIS.VCAL.GRAD.FIELDS.LEVEL-THROUGH-ORIGIN
+        text: Writes the level surface through a point as φ = 0 instead of φ = φ(point).
+        remediation: Substitute the point to find the constant c, then write φ = c.
+    requires:
+      - skill: FUN.REL.FUNCTION
+        strength: essential
+        weight: 0.6
+        rationale: A field is a function whose input is a point.
+        passes: [a]
+      - skill: VEC.ALGEBRA.COMPONENTS
+        strength: essential
+        weight: 0.6
+        rationale: A vector field's values are vectors written in components.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VCAL.GRAD.GRADIENT
+    name: Find the gradient of a scalar field
+    cluster: VCAL.GRAD
+    grade: 14
+    kind: procedure
+    description: Compute grad φ = ∇φ = (∂φ/∂x)î + (∂φ/∂y)ĵ + (∂φ/∂z)k̂ for a scalar field, evaluate it at a point, and read it as the direction in which φ increases fastest, with |∇φ| as that fastest rate.
+    gateway: true
+    tags: []
+    mastery_check: Finds ∇φ for a product of powers and for a function of r = √(x² + y² + z²), in general and at a point.
+    misconceptions:
+      - id: MIS.VCAL.GRAD.GRADIENT.GRADIENT-AS-SUM
+        text: Adds the partial derivatives into one number.
+        remediation: ∇φ is a vector. Each partial derivative is one of its components.
+      - id: MIS.VCAL.GRAD.GRADIENT.SUBSTITUTE-FIRST
+        text: Substitutes the point before differentiating, and gets zero.
+        remediation: Differentiate as functions of x, y and z first, then substitute the point.
+      - id: MIS.VCAL.GRAD.GRADIENT.CONSTANT-FACTORS-DROPPED
+        text: Drops the factors held constant, such as writing ∂(x²yz)/∂x = 2x.
+        remediation: In ∂/∂x, y and z are constants and stay as factors, so ∂(x²yz)/∂x = 2xyz.
+    requires:
+      - skill: PD.DERIV.FIRST
+        strength: essential
+        weight: 0.9
+        rationale: The components of ∇φ are the first partial derivatives.
+        passes: [a]
+      - skill: VCAL.GRAD.FIELDS
+        strength: essential
+        weight: 0.5
+        rationale: The gradient turns a scalar field into a vector field.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VCAL.GRAD.NORMAL
+    name: Find the unit normal to a surface
+    cluster: VCAL.GRAD
+    grade: 14
+    kind: procedure
+    description: Find the unit normal n̂ = ∇φ/|∇φ| to a surface φ(x, y, z) = c at a point, and the angle between two surfaces where they meet.
+    gateway: false
+    tags: []
+    mastery_check: Finds the unit normal to a surface z = f(x, y) at a point, and the angle between two surfaces at a common point.
+    misconceptions:
+      - id: MIS.VCAL.GRAD.NORMAL.NOT-LEVEL-FORM
+        text: Takes the gradient of f(x, y) for a surface z = f(x, y), so the normal has no k̂ component.
+        remediation: Rewrite the surface as φ = f(x, y) − z = 0 and take ∇φ.
+      - id: MIS.VCAL.GRAD.NORMAL.NOT-UNIT
+        text: Gives ∇φ itself when the unit normal is asked for.
+        remediation: Divide by |∇φ| and check that the result has length 1.
+      - id: MIS.VCAL.GRAD.NORMAL.ANGLE-NOT-NORMALISED
+        text: Takes cos θ between two surfaces as ∇φ₁ · ∇φ₂ without dividing by the magnitudes.
+        remediation: The angle between surfaces is the angle between their normals, cos θ = ∇φ₁ · ∇φ₂ / (|∇φ₁||∇φ₂|).
+    requires:
+      - skill: VCAL.GRAD.GRADIENT
+        strength: essential
+        weight: 0.9
+        rationale: The normal to a level surface is the gradient.
+        passes: [a]
+      - skill: VEC.ALGEBRA.UNIT-VECTOR
+        strength: essential
+        weight: 0.6
+        rationale: The unit normal divides the gradient by its magnitude.
+        passes: [a]
+      - skill: VEC.PRODUCT.DOT
+        strength: helpful
+        weight: 0.4
+        rationale: The angle between surfaces is the angle between their normals, found with the dot product.
+        passes: [a]
+      - skill: S3.SPACE.SURFACES
+        strength: helpful
+        weight: 0.3
+        rationale: Picturing the surface checks the direction of the normal.
+        passes: [a]
+    relates_to: [DIF.APPLY.TANGENT-NORMAL]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VCAL.GRAD.DIRECTIONAL
+    name: Find a directional derivative
+    cluster: VCAL.GRAD
+    grade: 14
+    kind: procedure
+    description: Find the directional derivative ∇φ · â of a scalar field at a point in the direction of a vector a or towards another point, and the maximum rate of change |∇φ| and its direction.
+    gateway: false
+    tags: []
+    mastery_check: Finds the directional derivative at a point towards another point, and the maximum directional derivative there.
+    misconceptions:
+      - id: MIS.VCAL.GRAD.DIRECTIONAL.DIRECTION-NOT-UNIT
+        text: Dots ∇φ with the direction vector without dividing by its magnitude.
+        remediation: A rate per unit distance needs a unit direction, â = a/|a|.
+      - id: MIS.VCAL.GRAD.DIRECTIONAL.DIRECTION-FROM-POSITION
+        text: Uses the position vector of the target point as the direction, instead of the displacement towards it.
+        remediation: The direction from P to Q is OQ − OP.
+      - id: MIS.VCAL.GRAD.DIRECTIONAL.MAX-AS-SUM
+        text: Gives the maximum rate of change as the sum of the gradient's components.
+        remediation: ∇φ · â is largest when â points along ∇φ, so the maximum is |∇φ|.
+    requires:
+      - skill: VCAL.GRAD.GRADIENT
+        strength: essential
+        weight: 0.9
+        rationale: The directional derivative is built from the gradient at the point.
+        passes: [a]
+      - skill: VEC.PRODUCT.PROJECTION
+        strength: essential
+        weight: 0.6
+        rationale: It is the scalar projection of ∇φ on the direction.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # VCAL.DIVCURL: Divergence, curl and potentials
+  - id: VCAL.DIVCURL.DIVERGENCE
+    name: Find the divergence and test for a solenoidal field
+    cluster: VCAL.DIVCURL
+    grade: 14
+    kind: procedure
+    description: Compute div F = ∇ · F = ∂F₁/∂x + ∂F₂/∂y + ∂F₃/∂z, evaluate it at a point, and find constants that make a field solenoidal (∇ · F = 0).
+    gateway: false
+    tags: []
+    mastery_check: Finds the divergence of a field in general and at a point, and the constant that makes a given field solenoidal.
+    misconceptions:
+      - id: MIS.VCAL.DIVCURL.DIVERGENCE.DIVERGENCE-AS-VECTOR
+        text: Writes ∇ · F as the vector (∂F₁/∂x)î + (∂F₂/∂y)ĵ + (∂F₃/∂z)k̂.
+        remediation: The dot means the three partial derivatives are added, so the divergence is a scalar.
+      - id: MIS.VCAL.DIVCURL.DIVERGENCE.WRONG-PAIRING
+        text: Differentiates F₁ with respect to y or z instead of x.
+        remediation: Pair each component with its own coordinate, F₁ with x, F₂ with y and F₃ with z.
+    requires:
+      - skill: VCAL.GRAD.GRADIENT
+        strength: essential
+        weight: 0.6
+        rationale: Divergence uses the same ∇ operator and partial derivatives as the gradient.
+        passes: [a]
+      - skill: VEC.PRODUCT.DOT
+        strength: helpful
+        weight: 0.3
+        rationale: ∇ · F is formed like a dot product.
+        passes: [a]
+    relates_to: [VCAL.DIVCURL.CURL]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VCAL.DIVCURL.CURL
+    name: Find the curl and test for an irrotational field
+    cluster: VCAL.DIVCURL
+    grade: 14
+    kind: procedure
+    description: Compute curl F = ∇ × F from the determinant with rows î ĵ k̂, ∂/∂x ∂/∂y ∂/∂z and F₁ F₂ F₃, evaluate it at a point, and find constants that make a field irrotational (∇ × F = 0).
+    gateway: false
+    tags: []
+    mastery_check: Finds the curl of a field in general and at a point, and the constants that make a given field irrotational.
+    misconceptions:
+      - id: MIS.VCAL.DIVCURL.CURL.MIDDLE-SIGN
+        text: Drops the minus sign on the ĵ component.
+        remediation: Expand with + − +, or use the cyclic form (∂F₃/∂y − ∂F₂/∂z, ∂F₁/∂z − ∂F₃/∂x, ∂F₂/∂x − ∂F₁/∂y).
+      - id: MIS.VCAL.DIVCURL.CURL.CURL-AS-SCALAR
+        text: Adds the components into one number.
+        remediation: The curl is a vector, so write all three components.
+      - id: MIS.VCAL.DIVCURL.CURL.ORDER-REVERSED
+        text: Writes ∂F₂/∂z − ∂F₃/∂y for the î component, reversing the order.
+        remediation: Expand the 2 × 2 minor as (∂/∂y)F₃ − (∂/∂z)F₂, then check one component on a field whose curl you know.
+    requires:
+      - skill: VCAL.GRAD.GRADIENT
+        strength: essential
+        weight: 0.6
+        rationale: The curl uses the ∇ operator and partial derivatives.
+        passes: [a]
+      - skill: VEC.PRODUCT.CROSS
+        strength: essential
+        weight: 0.7
+        rationale: ∇ × F is expanded like a cross product's determinant.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VCAL.DIVCURL.POTENTIAL
+    name: Find a scalar potential
+    cluster: VCAL.DIVCURL
+    grade: 14
+    kind: procedure
+    description: For an irrotational field F, find a scalar potential φ with ∇φ = F by integrating each component partially and combining the terms without repeating any, and use φ for the work done between two points.
+    gateway: false
+    tags: []
+    mastery_check: Shows a field is irrotational, finds its scalar potential, and uses it for the work done between two points.
+    misconceptions:
+      - id: MIS.VCAL.DIVCURL.POTENTIAL.REPEATS-TERMS
+        text: Adds the results of the three partial integrations, counting shared terms two or three times.
+        remediation: Write each term once. If x²y has already appeared, the x²y from the y-integration is the same term.
+      - id: MIS.VCAL.DIVCURL.POTENTIAL.CONSTANT-NOT-FUNCTION
+        text: Treats the constant of a partial integration in x as a pure number, losing terms in y and z.
+        remediation: Integrating with respect to x, the constant can be any g(y, z). Find it from the other components.
+      - id: MIS.VCAL.DIVCURL.POTENTIAL.NO-CURL-TEST
+        text: Looks for a potential without checking ∇ × F = 0 first.
+        remediation: Only irrotational fields have potentials, so test the curl first.
+    requires:
+      - skill: VCAL.DIVCURL.CURL
+        strength: essential
+        weight: 0.7
+        rationale: A potential exists only when the curl is zero.
+        passes: [a]
+      - skill: INT.INDEF.STANDARD
+        strength: essential
+        weight: 0.6
+        rationale: φ is found by integrating each component with respect to one variable.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VCAL.DIVCURL.LAPLACIAN
+    name: Find the Laplacian of a scalar field
+    cluster: VCAL.DIVCURL
+    grade: 14
+    kind: procedure
+    description: Compute ∇²φ = ∂²φ/∂x² + ∂²φ/∂y² + ∂²φ/∂z² as the divergence of the gradient, and decide whether a field is harmonic (∇²φ = 0).
+    gateway: false
+    tags: []
+    mastery_check: Finds the Laplacian of a polynomial field and of a function of r, and the constant that makes a field harmonic.
+    misconceptions:
+      - id: MIS.VCAL.DIVCURL.LAPLACIAN.MIXED-PARTIALS
+        text: Uses mixed partial derivatives such as ∂²φ/∂x∂y in ∇²φ.
+        remediation: ∇²φ = ∇ · (∇φ), so each term differentiates twice by the same variable.
+      - id: MIS.VCAL.DIVCURL.LAPLACIAN.FIRST-DERIVATIVES
+        text: Adds the first partial derivatives.
+        remediation: The Laplacian is a second-order operator, so differentiate twice.
+    requires:
+      - skill: VCAL.DIVCURL.DIVERGENCE
+        strength: essential
+        weight: 0.7
+        rationale: ∇²φ is the divergence of ∇φ.
+        passes: [a]
+      - skill: PD.DERIV.HIGHER
+        strength: essential
+        weight: 0.8
+        rationale: It adds the three second partial derivatives.
+        passes: [a]
+    relates_to: [PDE.SEP.CLASSICAL]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VCAL.DIVCURL.MEANING
+    name: Interpret gradient, divergence and curl physically
+    cluster: VCAL.DIVCURL
+    grade: 14
+    kind: concept
+    description: Explain the gradient as the direction and rate of fastest increase, the divergence as the net outflow per unit volume (sources, sinks, incompressible flow), and the curl as the local rotation of a flow, twice the angular velocity in a rigid rotation.
+    gateway: false
+    tags: []
+    mastery_check: Decides from div and curl whether a flow is incompressible and whether it is irrotational, and finds the angular velocity of a rigid rotation from its curl.
+    misconceptions:
+      - id: MIS.VCAL.DIVCURL.MEANING.DIVERGENCE-AS-SPEED
+        text: Thinks a large divergence means the fluid moves fast.
+        remediation: A fast uniform flow has divergence 0. Divergence measures how much more leaves a small box than enters it.
+      - id: MIS.VCAL.DIVCURL.MEANING.CURL-MEANS-CURVED
+        text: Thinks only flow along curved paths has curl, so a straight flow must have zero curl.
+        remediation: Curl measures the spin of a tiny paddle wheel. The shear flow v = yî moves in straight lines but has curl −k̂.
+      - id: MIS.VCAL.DIVCURL.MEANING.CURL-IS-ANGULAR-VELOCITY
+        text: Takes the curl of a rigid rotation to be its angular velocity, forgetting the factor 2.
+        remediation: For v = ω × r, ∇ × v = 2ω. Check with v = −yî + xĵ, which turns at 1 radian per second and has curl 2k̂.
+    requires:
+      - skill: VCAL.DIVCURL.DIVERGENCE
+        strength: essential
+        weight: 0.6
+        rationale: Interpreting divergence needs computing it.
+        passes: [a]
+      - skill: VCAL.DIVCURL.CURL
+        strength: essential
+        weight: 0.6
+        rationale: Interpreting curl needs computing it.
+        passes: [a]
+      - skill: VCAL.GRAD.DIRECTIONAL
+        strength: helpful
+        weight: 0.5
+        rationale: The meaning of the gradient comes from the directional derivative being largest along it.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # VCAL.INT: Line, surface and volume integrals
+  - id: VCAL.INT.LINE
+    name: Evaluate a line integral of a vector field
+    cluster: VCAL.INT
+    grade: 14
+    kind: procedure
+    description: Evaluate ∫_C F · dr along a curve by parametrising it (straight segments, parabolas, circles, space curves), including the work done by a variable force, and recognise that the integral depends only on the end points when F is conservative.
+    gateway: false
+    tags: []
+    mastery_check: Finds the work done by a force along two different paths between the same points, and round a closed curve.
+    misconceptions:
+      - id: MIS.VCAL.INT.LINE.FORGETS-DR
+        text: Substitutes the path into F and integrates the components without multiplying by dx/dt, dy/dt and dz/dt.
+        remediation: F · dr = F₁ dx + F₂ dy + F₃ dz, and each dx becomes x′(t) dt.
+      - id: MIS.VCAL.INT.LINE.PATH-INDEPENDENT-ASSUMED
+        text: Assumes every line integral depends only on its end points.
+        remediation: That holds only when ∇ × F = 0. Otherwise different paths give different values.
+      - id: MIS.VCAL.INT.LINE.LIMITS-FROM-COORDINATES
+        text: Uses the end points' x-values as the t-limits even when x is not t.
+        remediation: Find the parameter values at the start and the end of the path.
+    requires:
+      - skill: VCAL.CURVE.DERIVATIVE
+        strength: essential
+        weight: 0.7
+        rationale: dr = r′(t) dt comes from differentiating the parametrised path.
+        passes: [a]
+      - skill: VEC.PRODUCT.DOT
+        strength: essential
+        weight: 0.5
+        rationale: The integrand is the dot product F · r′(t).
+        passes: [a]
+      - skill: INT.DEF.EVALUATE
+        strength: essential
+        weight: 0.7
+        rationale: Once the path is parametrised, the line integral is an ordinary definite integral in t.
+        passes: [a]
+    relates_to: [VEC.PRODUCT.WORK]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VCAL.INT.SURFACE
+    name: Evaluate a surface integral and a flux
+    cluster: VCAL.INT
+    grade: 14
+    kind: procedure
+    description: Evaluate a surface integral ∬_S F · n̂ dS, the flux of F through S, by projecting S onto a coordinate plane with dS = dx dy / |n̂ · k̂|, and integrate scalar fields over surfaces the same way.
+    gateway: false
+    tags: []
+    mastery_check: Finds the flux of a field through a plane triangle in the first octant and through part of a curved surface.
+    misconceptions:
+      - id: MIS.VCAL.INT.SURFACE.FORGETS-DS-FACTOR
+        text: Replaces dS by dx dy without dividing by |n̂ · k̂|.
+        remediation: A tilted patch is larger than its shadow, so dS = dx dy / |n̂ · k̂|.
+      - id: MIS.VCAL.INT.SURFACE.SURFACE-NOT-SUBSTITUTED
+        text: Leaves z in the integrand after projecting onto the xy-plane.
+        remediation: On the surface z is a function of x and y. Substitute it before integrating.
+      - id: MIS.VCAL.INT.SURFACE.WRONG-NORMAL
+        text: Uses the inward normal for an outward flux, or forgets to make the normal a unit vector.
+        remediation: Pick the normal's direction from the question (outward, upward) and normalise it.
+    requires:
+      - skill: VCAL.GRAD.NORMAL
+        strength: essential
+        weight: 0.8
+        rationale: The integrand needs the unit normal to the surface.
+        passes: [a]
+      - skill: MI.ITERATED.LIMITS
+        strength: essential
+        weight: 0.7
+        rationale: The projected region gives the limits of a double integral.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VCAL.INT.VOLUME
+    name: Evaluate a volume integral
+    cluster: VCAL.INT
+    grade: 14
+    kind: procedure
+    description: Evaluate ∭_V φ dV for a scalar field and ∭_V F dV for a vector field, component by component, over boxes and other solids.
+    gateway: false
+    tags: []
+    mastery_check: Evaluates the volume integral of a scalar field over a box and of a vector field over a unit cube.
+    misconceptions:
+      - id: MIS.VCAL.INT.VOLUME.VECTOR-AS-SCALAR
+        text: Adds the components, or integrates the magnitude, when the integral of a vector field is asked for.
+        remediation: ∭ F dV is a vector, so integrate each component separately.
+      - id: MIS.VCAL.INT.VOLUME.VALUE-TIMES-VOLUME
+        text: Multiplies the field's value at one point, often a corner, by the volume.
+        remediation: That is exact only for a constant field. Integrate, or at least use the average value.
+    requires:
+      - skill: MI.ITERATED.TRIPLE
+        strength: essential
+        weight: 0.8
+        rationale: A volume integral is a triple integral of the field.
+        passes: [a]
+      - skill: VCAL.GRAD.FIELDS
+        strength: helpful
+        weight: 0.3
+        rationale: The integrand is a scalar or vector field.
+        passes: [a]
+    relates_to: [MI.APPLY.SOLID-VOLUME]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: VCAL.INT.GREEN
+    name: Apply Green's theorem in the plane
+    cluster: VCAL.INT
+    grade: 14
+    kind: procedure
+    description: Use Green's theorem, ∮_C (M dx + N dy) = ∬_R (∂N/∂x − ∂M/∂y) dx dy for a simple closed curve traversed anticlockwise, to turn a closed line integral into a double integral, or back, and evaluate it.
+    gateway: false
+    tags: []
+    mastery_check: Evaluates closed line integrals round a rectangle and round a circle with Green's theorem.
+    misconceptions:
+      - id: MIS.VCAL.INT.GREEN.ORDER-REVERSED
+        text: Uses ∂M/∂y − ∂N/∂x.
+        remediation: The x-derivative goes with N, the coefficient of dy, so it is ∂N/∂x − ∂M/∂y. Check with ∮ x dy, which is the area.
+      - id: MIS.VCAL.INT.GREEN.ORIENTATION
+        text: Ignores the direction of travel, though a clockwise curve flips the sign.
+        remediation: Green's theorem is for anticlockwise travel. For a clockwise curve, negate.
+      - id: MIS.VCAL.INT.GREEN.COEFFICIENTS-SWAPPED
+        text: Takes M as the coefficient of dy.
+        remediation: Write the integrand in the order M dx + N dy before reading off M and N.
+    requires:
+      - skill: VCAL.INT.LINE
+        strength: essential
+        weight: 0.7
+        rationale: Green's theorem equates a line integral with a double integral.
+        passes: [a]
+      - skill: MI.ITERATED.LIMITS
+        strength: essential
+        weight: 0.6
+        rationale: The double integral needs limits over the enclosed region.
+        passes: [a]
+      - skill: PD.DERIV.FIRST
+        strength: essential
+        weight: 0.6
+        rationale: The integrand is ∂N/∂x − ∂M/∂y.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VCAL.INT.STOKES
+    name: Apply Stokes' theorem
+    cluster: VCAL.INT
+    grade: 14
+    kind: procedure
+    description: Use Stokes' theorem, ∮_C F · dr = ∬_S (∇ × F) · n̂ dS, to find the circulation round a closed curve from the flux of the curl through any surface it bounds, with the orientation fixed by the right-hand rule.
+    gateway: false
+    tags: []
+    mastery_check: Evaluates a circulation by Stokes' theorem over a flat surface, choosing the normal by the right-hand rule.
+    misconceptions:
+      - id: MIS.VCAL.INT.STOKES.FLUX-OF-F
+        text: Integrates F · n̂ over the surface instead of (∇ × F) · n̂.
+        remediation: Stokes' theorem turns a circulation into the flux of the curl.
+      - id: MIS.VCAL.INT.STOKES.ORIENTATION
+        text: Pairs an anticlockwise boundary with a downward normal.
+        remediation: Curl the fingers of the right hand along C; the thumb gives n̂.
+      - id: MIS.VCAL.INT.STOKES.SURFACE-MATTERS
+        text: Thinks the answer depends on which surface bounded by C is used.
+        remediation: Every surface with the same boundary gives the same flux of the curl, so choose the simplest, often a flat disc.
+    requires:
+      - skill: VCAL.INT.GREEN
+        strength: essential
+        weight: 0.5
+        rationale: Stokes' theorem extends Green's theorem from the plane to surfaces in space.
+        passes: [a]
+      - skill: VCAL.DIVCURL.CURL
+        strength: essential
+        weight: 0.8
+        rationale: The integrand is the curl.
+        passes: [a]
+      - skill: VCAL.INT.SURFACE
+        strength: essential
+        weight: 0.7
+        rationale: One side of the theorem is a surface integral.
+        passes: [a]
+    relates_to: [VCAL.INT.GAUSS]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VCAL.INT.GAUSS
+    name: Apply the Gauss divergence theorem
+    cluster: VCAL.INT
+    grade: 14
+    kind: procedure
+    description: Use the Gauss divergence theorem, ∯_S F · n̂ dS = ∭_V ∇ · F dV, to turn the outward flux through a closed surface into a volume integral of the divergence, and evaluate it.
+    gateway: false
+    tags: []
+    mastery_check: Finds the outward flux through the surface of a cube and of a sphere by the divergence theorem.
+    misconceptions:
+      - id: MIS.VCAL.INT.GAUSS.OPEN-SURFACE
+        text: Applies the theorem to a surface that isn't closed, such as a hemisphere without its base.
+        remediation: The theorem needs a closed surface. Close it, use the theorem, then subtract the flux through the added piece.
+      - id: MIS.VCAL.INT.GAUSS.INTEGRATES-F
+        text: Integrates a component of F, or |F|, over the volume instead of ∇ · F.
+        remediation: The volume side of the theorem is the divergence.
+      - id: MIS.VCAL.INT.GAUSS.WRONG-VOLUME
+        text: When ∇ · F is constant, multiplies by the wrong volume, such as using the surface area 4πa² of a sphere.
+        remediation: ∭ c dV = c × volume. Recall 4πa³/3 for a sphere and πa²h for a cylinder.
+    requires:
+      - skill: VCAL.DIVCURL.DIVERGENCE
+        strength: essential
+        weight: 0.8
+        rationale: The volume side integrates the divergence.
+        passes: [a]
+      - skill: VCAL.INT.VOLUME
+        strength: essential
+        weight: 0.7
+        rationale: That side is evaluated as a volume integral.
+        passes: [a]
+      - skill: VCAL.INT.SURFACE
+        strength: helpful
+        weight: 0.5
+        rationale: The flux side is a surface integral, worth computing once to see the theorem hold.
+        passes: [a]
+    relates_to: [VCAL.INT.STOKES]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # VCAL.CURVILINEAR: Curvilinear coordinates
+  - id: VCAL.CURVILINEAR.TRANSFORM
+    name: Convert between Cartesian, cylindrical and spherical coordinates
+    cluster: VCAL.CURVILINEAR
+    grade: 13
+    kind: procedure
+    description: Convert points and simple equations between Cartesian (x, y, z), cylindrical (ρ, φ, z) and spherical (r, θ, φ) coordinates, with θ measured from the positive z-axis and φ round it from the x-axis.
+    gateway: false
+    tags: []
+    mastery_check: Converts a point from Cartesian to spherical coordinates and back, and rewrites a sphere and a cylinder in the other systems.
+    misconceptions:
+      - id: MIS.VCAL.CURVILINEAR.TRANSFORM.THETA-PHI-SWAP
+        text: Mixes up the polar angle θ, measured from the z-axis, with the azimuth φ, measured round it.
+        remediation: Fix the convention first. z = r cos θ, so θ is measured from the z-axis.
+      - id: MIS.VCAL.CURVILINEAR.TRANSFORM.RHO-FOR-R
+        text: Uses ρ = √(x² + y²) for the spherical r, or the other way round.
+        remediation: The spherical r is the distance from the origin, √(x² + y² + z²). The cylindrical ρ is the distance from the z-axis.
+      - id: MIS.VCAL.CURVILINEAR.TRANSFORM.QUADRANT
+        text: Takes φ = tan⁻¹(y/x) without checking the quadrant of (x, y).
+        remediation: Plot (x, y) first. For x < 0, add π to the principal value.
+    requires:
+      - skill: POL.COORD.CONVERT
+        strength: essential
+        weight: 0.8
+        rationale: Cylindrical coordinates are plane polar coordinates with z added, and spherical ones repeat the idea in a vertical plane.
+        passes: [a]
+      - skill: S3.SPACE.COORDINATES
+        strength: essential
+        weight: 0.5
+        rationale: The points being converted are located in space by three coordinates.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VCAL.CURVILINEAR.SCALE-FACTORS
+    name: Find scale factors and unit base vectors
+    cluster: VCAL.CURVILINEAR
+    grade: 13
+    kind: procedure
+    description: For orthogonal curvilinear coordinates (u₁, u₂, u₃), find the scale factors hᵢ = |∂r/∂uᵢ|, the unit base vectors (1/hᵢ) ∂r/∂uᵢ and the volume element, and check orthogonality; in particular (1, ρ, 1) for cylindrical and (1, r, r sin θ) for spherical coordinates.
+    gateway: false
+    tags: []
+    mastery_check: Derives the scale factors of spherical coordinates from the transformation, shows that two base vectors are orthogonal, and writes the volume element.
+    misconceptions:
+      - id: MIS.VCAL.CURVILINEAR.SCALE-FACTORS.SQUARED-SCALE
+        text: Gives hᵢ² without taking the square root.
+        remediation: hᵢ is a length, |∂r/∂uᵢ|, so take the root.
+      - id: MIS.VCAL.CURVILINEAR.SCALE-FACTORS.FORGETS-SIN-THETA
+        text: Gives h_φ = r in spherical coordinates.
+        remediation: The circle traced out as φ changes has radius r sin θ, the distance from the z-axis, so h_φ = r sin θ.
+      - id: MIS.VCAL.CURVILINEAR.SCALE-FACTORS.BASE-NOT-UNIT
+        text: Uses ∂r/∂uᵢ as the base vector without dividing by hᵢ.
+        remediation: Base vectors are unit vectors, so divide by the scale factor.
+    requires:
+      - skill: VCAL.CURVILINEAR.TRANSFORM
+        strength: essential
+        weight: 0.8
+        rationale: Scale factors come from differentiating the transformation equations.
+        passes: [a]
+      - skill: PD.DERIV.FIRST
+        strength: essential
+        weight: 0.7
+        rationale: ∂r/∂uᵢ is a vector of partial derivatives.
+        passes: [a]
+      - skill: VEC.ALGEBRA.UNIT-VECTOR
+        strength: essential
+        weight: 0.5
+        rationale: The base vectors are the unit vectors along ∂r/∂uᵢ.
+        passes: [a]
+      - skill: VEC.PRODUCT.DOT
+        strength: helpful
+        weight: 0.4
+        rationale: Orthogonality is checked with dot products.
+        passes: [a]
+    relates_to: [PD.APPLY.JACOBIAN]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: VCAL.CURVILINEAR.OPERATORS
+    name: Use the vector operators in cylindrical and spherical coordinates
+    cluster: VCAL.CURVILINEAR
+    grade: 14
+    kind: procedure
+    description: Apply the gradient, divergence, curl and Laplacian in cylindrical and spherical coordinates from their orthogonal-coordinate forms with scale factors, such as ∇ · F = (1/(h₁h₂h₃)) Σ ∂(F₁h₂h₃)/∂u₁.
+    gateway: false
+    tags: []
+    mastery_check: Finds the divergence of a radial field and the Laplacian of a function of r in spherical coordinates, and the gradient of a function in cylindrical coordinates.
+    misconceptions:
+      - id: MIS.VCAL.CURVILINEAR.OPERATORS.CARTESIAN-FORM
+        text: Uses the Cartesian formulas with the new variables, such as ∇ · F = ∂F_r/∂r + ∂F_θ/∂θ + ∂F_φ/∂φ.
+        remediation: Check with F = r r̂ = xî + yĵ + zk̂, whose divergence is 3, not 1.
+      - id: MIS.VCAL.CURVILINEAR.OPERATORS.SCALE-OUTSIDE
+        text: Puts the scale factors outside the derivative, as in (1/r²) · r² ∂F_r/∂r, so they cancel.
+        remediation: The scale factors sit inside, (1/r²) ∂(r² F_r)/∂r, so differentiate the product.
+    requires:
+      - skill: VCAL.CURVILINEAR.SCALE-FACTORS
+        strength: essential
+        weight: 0.8
+        rationale: Every formula is built from the scale factors.
+        passes: [a]
+      - skill: VCAL.DIVCURL.LAPLACIAN
+        strength: essential
+        weight: 0.6
+        rationale: The gradient, divergence and Laplacian must be known in Cartesian form first (the Laplacian builds on the other two).
+        passes: [a]
+      - skill: VCAL.DIVCURL.CURL
+        strength: helpful
+        weight: 0.4
+        rationale: The curvilinear curl uses a determinant with the scale factors.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1

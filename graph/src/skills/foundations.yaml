@@ -1,0 +1,2510 @@
+# graph/src/skills/foundations.yaml: skill skeleton for knowledge graph v1 (lateral-entry route, plan section 4.2).
+#
+# Scope: Classes 5-10 number, arithmetic, early algebra, basic geometry and mensuration that the
+#   lateral-entry route rests on (only what the route needs; the full classes 5-8 catch-up set
+#   comes in v1.2). Also the whole data-and-chance chain, from class 7 data handling to BE
+#   statistics (RVCE MA211TC/TD unit V) and probability (VTU Additional Mathematics II module 5),
+#   so that one author writes each prerequisite chain end to end.
+#
+# Conventions (shared by all six skill files):
+#   grade:      5-12 = school class; 13 = BE semester 1; 14 = BE semester 2. VTU's Additional
+#               Mathematics I/II (semesters 3-4) is a compressed first year, so its skills carry 13-14.
+#               Diploma-only skills carry the school-equivalent grade and the tag diploma-only.
+#   kind:       concept | procedure | representation (graphs, plots, changing between equivalent forms).
+#   gateway:    true for a hub that many later skills use (mastery needs p >= 0.98, plan section 6.2).
+#   confidence: our confidence in the skill as scoped here, before review:
+#               0.7 the topic is named in a syllabus we read for this route (goal, origin or CBSE);
+#               0.6 our own split of a named topic, or a prerequisite the route needs that no syllabus names;
+#               0.5 scope we could not confirm from a public syllabus.
+#   tags:       diploma-only (taught in the Karnataka diploma, but in neither CBSE nor the BE goal courses),
+#               proof (mastered by proving or deriving), sketch (needs a drawn graph or region),
+#               applied (a modelling or word-problem skill), foundation-root (a starting point of the graph:
+#               no prerequisites by design until the classes 5-8 catch-up layer, plan section 4.2 v1.2).
+# Skeleton 2026-11-13; authored the same day: every skill has a mastery_check, misconceptions and
+# pass-a edges (requires: direct prerequisites only, at most 4 essential; ids from any file).
+# Items: graph/items/foundations.yaml. Added to the skeleton: NUM.POW.SCIENTIFIC (numerical methods'
+# error work needs a x 10^n) and DATA.REP.STEM-LEAF (split from DATA.REP.BOXPLOT, which needs quartiles).
+# PROB.BASIC.SAMPLE-SPACE is tagged foundation-root: nothing at or below class 9 in the graph is a real
+# prerequisite of listing outcomes.
+# Sources, page references and the goal-unit -> cluster table: graph/sources/*.md.
+
+file: foundations
+
+strands:
+  - {id: NUM, name: Number and arithmetic}
+  - {id: EALG, name: Early algebra}
+  - {id: GEOM, name: Geometry basics}
+  - {id: MENS, name: Mensuration}
+  - {id: DATA, name: Data handling and statistics}
+  - {id: PROB, name: Probability}
+
+clusters:
+  - {id: NUM.INT, name: Integers and the number line, strand: NUM}
+  - {id: NUM.FRAC, name: Fractions, strand: NUM}
+  - {id: NUM.DEC, name: Decimals and rounding, strand: NUM}
+  - {id: NUM.RATIO, name: "Ratio, proportion and percentage", strand: NUM}
+  - {id: NUM.FACT, name: "Factors, multiples and primes", strand: NUM}
+  - {id: NUM.REAL, name: Rational and real numbers, strand: NUM}
+  - {id: NUM.POW, name: Powers and roots, strand: NUM}
+  - {id: EALG.EXPR, name: Algebraic expressions, strand: EALG}
+  - {id: EALG.FACTOR, name: Identities and factorisation, strand: EALG}
+  - {id: EALG.LINEQ, name: Linear equations in one variable, strand: EALG}
+  - {id: GEOM.ANGLE, name: Angles and parallel lines, strand: GEOM}
+  - {id: GEOM.SHAPE, name: Triangles and circles, strand: GEOM}
+  - {id: MENS.AREA, name: Perimeter and area, strand: MENS}
+  - {id: MENS.SOLID, name: Surface area and volume, strand: MENS}
+  - {id: DATA.REP, name: Organising and displaying data, strand: DATA}
+  - {id: DATA.CENT, name: Measures of central tendency, strand: DATA}
+  - {id: DATA.DISP, name: Measures of dispersion, strand: DATA}
+  - {id: DATA.MOMENT, name: "Moments, skewness and kurtosis", strand: DATA}
+  - {id: DATA.FIT, name: Curve fitting by least squares, strand: DATA}
+  - {id: DATA.CORR, name: Correlation and regression, strand: DATA}
+  - {id: PROB.BASIC, name: Probability of events, strand: PROB}
+  - {id: PROB.COND, name: Conditional probability and Bayes' theorem, strand: PROB}
+
+skills:
+
+
+  # NUM.INT: Integers and the number line
+  - id: NUM.INT.OPS
+    name: Calculate with positive and negative integers
+    cluster: NUM.INT
+    grade: 6
+    kind: procedure
+    description: Add, subtract, multiply and divide signed whole numbers, treating subtraction as adding the opposite and using the sign rules for products and quotients.
+    gateway: true
+    tags: [foundation-root]
+    mastery_check: Evaluates four mixed-sign calculations without a slip, including subtracting a negative and dividing two negatives.
+    misconceptions:
+      - id: MIS.NUM.INT.OPS.SUBTRACT-NEGATIVE
+        text: Treats subtracting a negative like subtracting a positive, so 5 − (−3) becomes 2.
+        remediation: Rewrite every subtraction as adding the opposite before calculating, and check on a number line that taking away a debt leaves you richer.
+      - id: MIS.NUM.INT.OPS.ADDITION-SIGN-RULE
+        text: Applies the product sign rule to addition, so −4 + (−6) becomes +10.
+        remediation: Say which rule belongs to which operation; for adding, picture moves along the number line, and keep "two negatives make a positive" for products only.
+      - id: MIS.NUM.INT.OPS.PRODUCT-SIGN
+        text: Gives a product or quotient of two negatives a negative sign.
+        remediation: Use the pattern 3 × (−2) = −6, 2 × (−2) = −4, … to see the product rising by 2 each step, so (−1) × (−2) = 2.
+    requires: []
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: NUM.INT.ORDER-OPS
+    name: Evaluate expressions using the order of operations
+    cluster: NUM.INT
+    grade: 6
+    kind: procedure
+    description: Evaluate a numerical expression by working brackets first, then powers, then multiplication and division from left to right, then addition and subtraction from left to right.
+    gateway: false
+    tags: []
+    mastery_check: Evaluates three expressions that mix brackets, a power, division and subtraction, one of them with a division that must come before a multiplication on its right.
+    misconceptions:
+      - id: MIS.NUM.INT.ORDER-OPS.LEFT-TO-RIGHT
+        text: Works strictly from left to right, so 8 + 4 × 3 becomes 36.
+        remediation: Underline the multiplications and divisions first and work them out, then do the additions and subtractions.
+      - id: MIS.NUM.INT.ORDER-OPS.MULTIPLY-BEFORE-DIVIDE
+        text: Reads BODMAS as "division, then multiplication", or always multiplies first, instead of taking × and ÷ together from left to right.
+        remediation: Treat × and ÷ as one level and work across it from left to right; 24 ÷ 4 × 2 is 6 × 2 = 12, not 24 ÷ 8.
+      - id: MIS.NUM.INT.ORDER-OPS.NEGATIVE-SQUARE
+        text: Squares the minus sign too, reading −3² as 9.
+        remediation: The power binds to the 3 only, so −3² = −(3²) = −9; write (−3)² when the minus is meant to be squared.
+    requires:
+      - skill: NUM.INT.OPS
+        strength: essential
+        weight: 0.8
+        rationale: Every step of the evaluation is a signed-number calculation.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: NUM.INT.ABSOLUTE
+    name: Interpret absolute value as distance on the number line
+    cluster: NUM.INT
+    grade: 7
+    kind: concept
+    description: Read |a| as how far a is from zero and |a − b| as how far apart a and b are, so an absolute value is never negative and |x − c| = r picks out the two points at distance r from c.
+    gateway: false
+    tags: []
+    mastery_check: Evaluates |a − b| for two negative numbers, and finds both numbers at a given distance from a point.
+    misconceptions:
+      - id: MIS.NUM.INT.ABSOLUTE.DROP-SIGNS-INSIDE
+        text: Removes every minus sign inside the bars before calculating, so |3 − 8| becomes 3 + 8 = 11.
+        remediation: Work out what is inside the bars first, then take its distance from zero.
+      - id: MIS.NUM.INT.ABSOLUTE.CENTRE-SIGN
+        text: Reads |x + a| as the distance of x from a instead of from −a, so |x + 4| = 6 is solved around 4.
+        remediation: Rewrite x + 4 as x − (−4); the centre is −4.
+      - id: MIS.NUM.INT.ABSOLUTE.ONE-SOLUTION
+        text: Finds only one solution of |x − c| = r, the one to the right of c.
+        remediation: Mark c on a number line and step r units both ways; there are two points unless r = 0.
+    requires:
+      - skill: NUM.INT.OPS
+        strength: essential
+        weight: 0.6
+        rationale: The distance |a − b| is found by subtracting signed numbers.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # NUM.FRAC: Fractions
+  - id: NUM.FRAC.EQUIVALENT
+    name: Find equivalent fractions and reduce a fraction to lowest terms
+    cluster: NUM.FRAC
+    grade: 5
+    kind: procedure
+    description: Multiply or divide the numerator and the denominator by the same non-zero number to get an equal fraction, and cancel every common factor to reach lowest terms.
+    gateway: false
+    tags: [foundation-root]
+    mastery_check: Reduces two fractions with large common factors to lowest terms and finds a missing numerator in a pair of equivalent fractions.
+    misconceptions:
+      - id: MIS.NUM.FRAC.EQUIVALENT.ADD-SAME
+        text: Adds the same number to the top and bottom and expects an equal fraction, so 2/3 becomes 4/5.
+        remediation: Only multiplying or dividing both parts keeps the fraction's size; compare 2/3 and 4/5 on a strip to see they differ.
+      - id: MIS.NUM.FRAC.EQUIVALENT.PARTIAL-CANCEL
+        text: Stops cancelling too early and leaves a common factor, so 24/36 becomes 12/18 or 6/9.
+        remediation: Cancel by the HCF in one step, or keep cancelling until the numerator and denominator share no factor except 1.
+    requires: []
+    relates_to: [NUM.FACT.HCF-LCM]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: NUM.FRAC.ADD
+    name: Add and subtract fractions with unlike denominators
+    cluster: NUM.FRAC
+    grade: 6
+    kind: procedure
+    description: Rewrite the fractions over a common denominator, ideally the LCM of the denominators, add or subtract the numerators, and simplify; mixed numbers are turned into improper fractions first.
+    gateway: true
+    tags: []
+    mastery_check: Adds and subtracts three pairs of fractions with unlike denominators, one with mixed numbers, giving each answer in lowest terms.
+    misconceptions:
+      - id: MIS.NUM.FRAC.ADD.ADD-ACROSS
+        text: Adds the numerators and adds the denominators, so 1/2 + 1/3 becomes 2/5.
+        remediation: Ask whether 1/2 + 1/3 can be less than 1/2; only pieces of the same size can be counted together, so make the denominators equal first.
+      - id: MIS.NUM.FRAC.ADD.NUMERATOR-NOT-SCALED
+        text: Changes the denominators to the common one but leaves the numerators as they were, so 1/4 + 2/3 becomes 3/12.
+        remediation: Whatever the denominator was multiplied by, multiply the numerator by the same number, and check each new fraction equals the old one.
+      - id: MIS.NUM.FRAC.ADD.MIXED-WHOLE-PART
+        text: In a mixed-number subtraction, handles the whole numbers and the fractions separately and gets the fraction part's sign wrong, e.g. 3 1/4 − 1 1/2 becomes 2 1/4.
+        remediation: Change mixed numbers to improper fractions before subtracting, or borrow 1 from the whole part when the fraction being subtracted is larger.
+    requires:
+      - skill: NUM.FRAC.EQUIVALENT
+        strength: essential
+        weight: 0.9
+        rationale: Rewriting each fraction over the common denominator is making an equivalent fraction.
+        passes: [a]
+      - skill: NUM.FACT.HCF-LCM
+        strength: helpful
+        weight: 0.5
+        rationale: The LCM of the denominators gives the smallest common denominator and keeps the numbers small.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: NUM.FRAC.MULTIPLY-DIVIDE
+    name: Multiply and divide fractions
+    cluster: NUM.FRAC
+    grade: 7
+    kind: procedure
+    description: Multiply numerators together and denominators together, cancelling common factors first, and divide by a fraction by multiplying by its reciprocal; "of" means multiply.
+    gateway: true
+    tags: []
+    mastery_check: Multiplies two fractions with cross-cancelling, divides a mixed number by a fraction, and finds a fraction of a quantity.
+    misconceptions:
+      - id: MIS.NUM.FRAC.MULTIPLY-DIVIDE.COMMON-DENOMINATOR
+        text: Converts to a common denominator first and then multiplies only the numerators, so 2/3 × 3/4 becomes 8/12 × 9/12 = 72/12.
+        remediation: Multiplying needs no common denominator; multiply top by top and bottom by bottom, and check with an area model.
+      - id: MIS.NUM.FRAC.MULTIPLY-DIVIDE.WRONG-RECIPROCAL
+        text: When dividing, flips the first fraction instead of the second, so 3/4 ÷ 2/5 becomes 4/3 × 2/5.
+        remediation: Keep the first fraction, change ÷ to ×, and flip the divisor (the one after the sign); check that 3/4 ÷ 2/5 is bigger than 3/4 because 2/5 is less than 1.
+      - id: MIS.NUM.FRAC.MULTIPLY-DIVIDE.NO-FLIP
+        text: Multiplies by the divisor instead of by its reciprocal, so 3/4 ÷ 2/5 becomes 3/4 × 2/5 = 3/10.
+        remediation: 'Ask how many 2/5s fit into 3/4: more than one, so the answer must be bigger than 3/4; dividing by a fraction is multiplying by its reciprocal.'
+    requires:
+      - skill: NUM.FRAC.EQUIVALENT
+        strength: essential
+        weight: 0.7
+        rationale: Cancelling common factors before and after multiplying is the same move as reducing to lowest terms.
+        passes: [a]
+    relates_to: [NUM.FRAC.ADD]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: NUM.FRAC.COMPOUND
+    name: Simplify a compound fraction
+    cluster: NUM.FRAC
+    grade: 8
+    kind: procedure
+    description: Simplify a fraction whose numerator or denominator contains fractions, either by simplifying the top and bottom separately and dividing, or by multiplying both by the LCM of all the small denominators.
+    gateway: false
+    tags: []
+    mastery_check: Simplifies two compound fractions, one with sums of fractions in both the numerator and the denominator, to a single fraction in lowest terms.
+    misconceptions:
+      - id: MIS.NUM.FRAC.COMPOUND.CANCEL-TERMS
+        text: Cancels matching fractions across the main fraction line even though they are terms of sums, e.g. (1/2 + 1/3)/(1/2 + 1/5) becomes (1/3)/(1/5).
+        remediation: Only common factors cancel; turn the top and the bottom into single fractions first, then divide.
+      - id: MIS.NUM.FRAC.COMPOUND.MULTIPLY-ONE-LEVEL
+        text: Multiplies only the numerator by the LCM and forgets the denominator, changing the value.
+        remediation: Multiply the whole numerator and the whole denominator by the same number, which is multiplying by 1.
+    requires:
+      - skill: NUM.FRAC.ADD
+        strength: essential
+        weight: 0.8
+        rationale: The top and the bottom are usually sums of fractions that must be combined first.
+        passes: [a]
+      - skill: NUM.FRAC.MULTIPLY-DIVIDE
+        strength: essential
+        weight: 0.8
+        rationale: The main fraction line is a division, done by multiplying by the reciprocal.
+        passes: [a]
+    relates_to: [EALG.EXPR.RATIONAL]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # NUM.DEC: Decimals and rounding
+  - id: NUM.DEC.CONVERT
+    name: Convert between fractions, decimals and percentages
+    cluster: NUM.DEC
+    grade: 6
+    kind: representation
+    description: Read a decimal by its place values as a fraction over 10, 100 or 1000, turn a fraction into a decimal by division, and use per cent to mean hundredths.
+    gateway: false
+    tags: []
+    mastery_check: Converts a fraction to a decimal and a percentage, a decimal to a fraction in lowest terms, and a percentage to a decimal, including one below 1%.
+    misconceptions:
+      - id: MIS.NUM.DEC.CONVERT.DIGITS-AS-DENOMINATOR
+        text: Writes the fraction's digits as a decimal, so 3/5 becomes 3.5 or 0.35.
+        remediation: A fraction is a division; 3/5 is 3 ÷ 5, or 6/10, which is 0.6.
+      - id: MIS.NUM.DEC.CONVERT.PERCENT-PLACE
+        text: Moves the decimal point the wrong way or the wrong number of places when converting a percentage, so 4% becomes 0.4.
+        remediation: 'Per cent means "out of 100", so divide by 100: 4% = 4/100 = 0.04; check that 4% is much less than a half.'
+      - id: MIS.NUM.DEC.CONVERT.LONGER-IS-BIGGER
+        text: Thinks a decimal with more digits is larger, so 0.125 > 0.5.
+        remediation: Pad with zeros to the same length (0.125 against 0.500) and compare place by place.
+    requires:
+      - skill: NUM.FRAC.EQUIVALENT
+        strength: essential
+        weight: 0.7
+        rationale: Writing a fraction over 10, 100 or 1000, and reducing the result, is finding an equivalent fraction.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: NUM.DEC.OPERATIONS
+    name: Calculate with decimals
+    cluster: NUM.DEC
+    grade: 6
+    kind: procedure
+    description: Add and subtract decimals with the points lined up, multiply by counting decimal places, and divide by first scaling the divisor to a whole number.
+    gateway: false
+    tags: []
+    mastery_check: Multiplies two decimals, divides a decimal by a decimal, and subtracts decimals of different lengths, each with the point in the right place.
+    misconceptions:
+      - id: MIS.NUM.DEC.OPERATIONS.ALIGN-RIGHT
+        text: Lines decimals up by their last digit instead of by the point when adding or subtracting, so 4.5 + 2.35 becomes 2.80.
+        remediation: Write the points under each other and fill gaps with zeros (4.50 + 2.35).
+      - id: MIS.NUM.DEC.OPERATIONS.PRODUCT-PLACES
+        text: Gives a product as many decimal places as the longer factor instead of the total of both, so 0.3 × 0.2 becomes 0.6.
+        remediation: Count the decimal places in both factors and add them (0.3 × 0.2 has 1 + 1 = 2 places, so 0.06); estimate first as a check.
+      - id: MIS.NUM.DEC.OPERATIONS.DIVIDE-SHIFT
+        text: Shifts the decimal point in the divisor but not in the dividend, so 4.8 ÷ 0.6 becomes 0.8.
+        remediation: Multiply both numbers by the same power of 10 (48 ÷ 6); the quotient is unchanged.
+    requires:
+      - skill: NUM.DEC.CONVERT
+        strength: helpful
+        weight: 0.5
+        rationale: Knowing that the digits after the point are tenths, hundredths and thousandths is what places the point in an answer.
+        passes: [a]
+      - skill: NUM.INT.OPS
+        strength: helpful
+        weight: 0.3
+        rationale: Decimal calculations with negative values follow the integer sign rules.
+        passes: [a]
+    relates_to: [NUM.DEC.ROUND]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: NUM.DEC.ROUND
+    name: Round to decimal places and significant figures
+    cluster: NUM.DEC
+    grade: 7
+    kind: procedure
+    description: Round to a stated number of decimal places or significant figures by looking at the next digit only, keeping zeros that hold places and not counting leading zeros as significant.
+    gateway: false
+    tags: []
+    mastery_check: Rounds one number to 2 decimal places and two to 3 significant figures, one of them less than 1 with leading zeros.
+    misconceptions:
+      - id: MIS.NUM.DEC.ROUND.CHAIN-ROUNDING
+        text: Rounds in steps from the last digit backwards, so 2.346 to 1 decimal place becomes 2.35, then 2.4.
+        remediation: Look only at the digit just after the last one you keep; 2.346 → the 4 decides, so 2.3.
+      - id: MIS.NUM.DEC.ROUND.LEADING-ZEROS
+        text: Counts the zeros after the point of a small number as significant figures, so 0.004567 to 3 significant figures becomes 0.005 instead of 0.00457.
+        remediation: Significant figures start at the first non-zero digit; count three from the 4.
+      - id: MIS.NUM.DEC.ROUND.TRUNCATE
+        text: Chops off the extra digits instead of rounding, so 7.68 to 1 decimal place becomes 7.6.
+        remediation: Check the next digit; 5 or more rounds the kept digit up.
+    requires:
+      - skill: NUM.DEC.CONVERT
+        strength: essential
+        weight: 0.5
+        rationale: Rounding needs each digit's place value (tenths, hundredths, …) to know which digit is kept and which decides.
+        passes: [a]
+    relates_to: [NUM.POW.SCIENTIFIC]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # NUM.RATIO: Ratio, proportion and percentage
+  - id: NUM.RATIO.PROPORTION
+    name: Solve ratio and proportion problems
+    cluster: NUM.RATIO
+    grade: 7
+    kind: procedure
+    description: Simplify a ratio, share a quantity in a given ratio, use the unitary method, solve a/b = c/d for an unknown, and tell direct proportion (both grow together) from inverse proportion (the product stays fixed).
+    gateway: false
+    tags: [applied]
+    mastery_check: Shares an amount in a three-part ratio, solves a direct and an inverse proportion word problem, and finds the missing term of a proportion.
+    misconceptions:
+      - id: MIS.NUM.RATIO.PROPORTION.SHARE-BY-PART
+        text: 'Divides the total by one part of the ratio instead of by the sum of the parts, so sharing ₹600 in the ratio 1 : 2 gives ₹600 and ₹300.'
+        remediation: Add the parts first (1 + 2 = 3 shares), find one share (₹200), then scale.
+      - id: MIS.NUM.RATIO.PROPORTION.INVERSE-AS-DIRECT
+        text: Treats an inverse proportion as direct, so if 4 workers take 6 days, 8 workers take 12 days.
+        remediation: Ask whether more of one should mean more or less of the other; for inverse proportion the product (4 × 6 = 24 worker-days) stays the same.
+      - id: MIS.NUM.RATIO.PROPORTION.ADDITIVE
+        text: 'Keeps the difference instead of the ratio, so scaling a 2 : 3 recipe from 2 cups to 5 cups of rice uses 6 cups of dal.'
+        remediation: A ratio is multiplicative; find the scale factor (5/2) and multiply every part by it.
+    requires:
+  - id: NUM.RATIO.PERCENT
+    name: Find percentages and percentage change
+    cluster: NUM.RATIO
+    grade: 8
+    kind: procedure
+    description: Find a percentage of a quantity, express one quantity as a percentage of another, and express an increase, decrease or error as a percentage of the original value, including reversing a percentage change.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds a percentage increase, a percentage error, and an original price from the price after a discount.
+    misconceptions:
+      - id: MIS.NUM.RATIO.PERCENT.WRONG-BASE
+        text: Divides the change by the new value instead of the original, so a rise from ₹80 to ₹100 is called a 20% rise.
+        remediation: Percentage change is always change ÷ original × 100; say "of what?" and name the starting value.
+      - id: MIS.NUM.RATIO.PERCENT.REVERSE-SUBTRACT
+        text: Undoes a percentage change by applying the same percentage to the new value, so a price of ₹900 after a 10% discount is taken to be ₹990 before it.
+        remediation: The new value is 90% of the original, so divide by 0.9 (₹1000); check by applying the discount to your answer.
+      - id: MIS.NUM.RATIO.PERCENT.ADD-SUCCESSIVE
+        text: Adds successive percentage changes, so a 10% rise then a 10% fall is called no change.
+        remediation: Multiply the factors (1.1 × 0.9 = 0.99), which is a 1% fall.
+    requires:
+      - skill: NUM.DEC.CONVERT
+        strength: essential
+        weight: 0.8
+        rationale: Every percentage calculation turns a percentage into a fraction or decimal and back.
+        passes: [a]
+      - skill: NUM.RATIO.PROPORTION
+        strength: helpful
+        weight: 0.5
+        rationale: A percentage is a ratio out of 100, and reverse percentages use the unitary method.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # NUM.FACT: Factors, multiples and primes
+  - id: NUM.FACT.PRIME
+    name: Write the prime factorisation of a whole number
+    cluster: NUM.FACT
+    grade: 6
+    kind: procedure
+    description: Break a whole number into a product of primes by repeated division by the smallest prime or by a factor tree, and write it with index notation.
+    gateway: false
+    tags: [foundation-root]
+    mastery_check: Writes the prime factorisations of two numbers above 100 in index form, one with a prime factor above 10.
+    misconceptions:
+      - id: MIS.NUM.FACT.PRIME.ONE-IS-PRIME
+        text: Counts 1 as a prime, or includes it in a factorisation.
+        remediation: A prime has exactly two different factors; 1 has only one, so it is neither prime nor composite.
+      - id: MIS.NUM.FACT.PRIME.STOPS-EARLY
+        text: Stops at a composite factor such as 9 or 15 and calls the factorisation done, so 180 = 2² × 45.
+        remediation: Check every factor in the final product is prime; keep splitting until it is.
+      - id: MIS.NUM.FACT.PRIME.DROPS-REPEAT
+        text: Lists each prime once and forgets the repeats, so 72 = 2 × 3.
+        remediation: Multiply your factorisation back out; it must give the original number.
+    requires: []
+    relates_to: [NUM.FACT.FTA]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: NUM.FACT.HCF-LCM
+    name: Find the HCF and LCM of whole numbers
+    cluster: NUM.FACT
+    grade: 6
+    kind: procedure
+    description: Find the highest common factor (the product of the shared primes to their lowest powers) and the lowest common multiple (every prime to its highest power), and pick which one a word problem needs.
+    gateway: false
+    tags: []
+    mastery_check: Finds the HCF and LCM of two three-digit numbers and solves one word problem of each type.
+    misconceptions:
+      - id: MIS.NUM.FACT.HCF-LCM.SWAPPED
+        text: Swaps the two, taking the highest powers for the HCF and the lowest for the LCM.
+        remediation: The HCF divides both numbers, so it can't be bigger than either; the LCM is a multiple of both, so it can't be smaller.
+      - id: MIS.NUM.FACT.HCF-LCM.PRODUCT-AS-LCM
+        text: Takes the product of the two numbers as their LCM even when they share a factor.
+        remediation: The product is a common multiple, but divide it by the HCF to get the lowest one.
+      - id: MIS.NUM.FACT.HCF-LCM.WRONG-CHOICE
+        text: Uses the LCM where the HCF is needed (or the reverse) in a word problem, e.g. for the longest tape that measures two lengths exactly.
+        remediation: '"Largest piece that fits into both" is a common factor (HCF); "first time they meet again" is a common multiple (LCM).'
+    requires:
+      - skill: NUM.FACT.PRIME
+        strength: essential
+        weight: 0.8
+        rationale: The HCF and LCM are read off the prime factorisations.
+        passes: [a]
+    relates_to: [NUM.FRAC.EQUIVALENT]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: NUM.FACT.FTA
+    name: Use the Fundamental Theorem of Arithmetic
+    cluster: NUM.FACT
+    grade: 10
+    kind: concept
+    description: Use the fact that every whole number above 1 has exactly one prime factorisation to find HCF and LCM by prime powers, to use HCF × LCM = a × b for two numbers, and to decide divisibility, e.g. why 6ⁿ can never end in 0.
+    gateway: false
+    tags: []
+    mastery_check: Uses HCF × LCM = product to find a missing number, and explains from the prime factorisation why a given power can't end in a given digit.
+    misconceptions:
+      - id: MIS.NUM.FACT.FTA.PRODUCT-RULE-THREE
+        text: Applies HCF × LCM = product to three numbers, where it fails.
+        remediation: The rule holds for exactly two numbers; check with 2, 4 and 8 (HCF 2, LCM 8, product 64).
+      - id: MIS.NUM.FACT.FTA.ENDS-IN-ZERO
+        text: Thinks a number ends in 0 whenever it is even, or whenever 5 divides it, so 4ⁿ or 15ⁿ could end in 0.
+        remediation: Ending in 0 means divisible by 10 = 2 × 5, so both 2 and 5 must appear in the prime factorisation.
+    requires:
+      - skill: NUM.FACT.HCF-LCM
+        strength: essential
+        weight: 0.8
+        rationale: The theorem is applied through HCF and LCM by prime powers.
+        passes: [a]
+      - skill: NUM.POW.LAWS
+        strength: helpful
+        weight: 0.4
+        rationale: Comparing exponents of each prime (lowest for HCF, highest for LCM) uses index notation.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # NUM.REAL: Rational and real numbers
+  - id: NUM.REAL.RATIONAL
+    name: Place and compare rational numbers on the number line
+    cluster: NUM.REAL
+    grade: 8
+    kind: representation
+    description: Place positive and negative fractions on the number line, compare and order them using a common denominator, and find rational numbers between two given ones, for example by averaging.
+    gateway: false
+    tags: []
+    mastery_check: Orders four rational numbers including two negative fractions, and finds the rational number halfway between two given ones.
+    misconceptions:
+      - id: MIS.NUM.REAL.RATIONAL.NEGATIVE-ORDER
+        text: Orders negative fractions as if they were positive, so −3/4 is called greater than −1/2.
+        remediation: On the number line −3/4 is further left than −1/2, so it is smaller; the larger the size of a negative number, the smaller it is.
+      - id: MIS.NUM.REAL.RATIONAL.BIGGER-DENOMINATOR
+        text: Thinks a bigger denominator means a bigger fraction, so 1/8 > 1/5.
+        remediation: More pieces means smaller pieces; compare with a common denominator (5/40 and 8/40).
+      - id: MIS.NUM.REAL.RATIONAL.DENOMINATOR-ONLY
+        text: Compares fractions by their denominators alone and ignores the numerators, so 3/20 is called smaller than 1/8.
+        remediation: Rewrite both over a common denominator (6/40 and 5/40), or as decimals (0.15 and 0.125), before comparing.
+    requires:
+      - skill: NUM.FRAC.ADD
+        strength: essential
+        weight: 0.6
+        rationale: Comparing over a common denominator, and finding a midpoint by averaging, both use fraction addition.
+        passes: [a]
+      - skill: NUM.INT.OPS
+        strength: helpful
+        weight: 0.4
+        rationale: Negative rationals sit on the number line exactly where the integers taught it.
+        passes: [a]
+    relates_to: [NUM.REAL.DECIMAL-EXPANSION]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NUM.REAL.DECIMAL-EXPANSION
+    name: Classify decimal expansions and convert recurring decimals
+    cluster: NUM.REAL
+    grade: 9
+    kind: procedure
+    description: Decide whether p/q in lowest terms terminates (its denominator has no prime factors other than 2 and 5) or recurs, and turn a recurring decimal back into p/q by multiplying by a power of 10 and subtracting.
+    gateway: false
+    tags: []
+    mastery_check: Says which of three fractions terminate without dividing, and writes a pure and a mixed recurring decimal as fractions in lowest terms.
+    misconceptions:
+      - id: MIS.NUM.REAL.DECIMAL-EXPANSION.TEST-UNREDUCED
+        text: Applies the 2-and-5 test to a fraction not in lowest terms, so 3/12 is judged non-terminating.
+        remediation: Reduce first (3/12 = 1/4), then look at the denominator's prime factors.
+      - id: MIS.NUM.REAL.DECIMAL-EXPANSION.NINE-FOR-MIXED
+        text: Puts the repeating block over 9s even when the decimal has a non-repeating part, so 0.1666… becomes 16/99.
+        remediation: Multiply by 10 to move the non-repeating digit across first, or use 10x − x and 100x − 10x carefully; 0.1666… = 1/6.
+      - id: MIS.NUM.REAL.DECIMAL-EXPANSION.ONE-NINE-PER-DIGIT
+        text: Uses a single 9 whatever the length of the repeating block, so 0.2727… becomes 27/9.
+        remediation: 'A block of two repeating digits needs 100x − x, so 99 in the denominator: 27/99 = 3/11.'
+    requires:
+      - skill: NUM.DEC.CONVERT
+        strength: essential
+        weight: 0.7
+        rationale: The expansion comes from dividing p by q, and the test is about which fractions can be written over a power of 10.
+        passes: [a]
+      - skill: NUM.FACT.PRIME
+        strength: essential
+        weight: 0.6
+        rationale: The terminating test reads the prime factors of the denominator.
+        passes: [a]
+  - id: NUM.REAL.IRRATIONAL
+    name: Recognise irrational numbers and prove that a root is irrational
+    cluster: NUM.REAL
+    grade: 9
+    kind: concept
+    description: Recognise an irrational number as one whose decimal neither ends nor repeats (such as √2, √5 or π), locate one between two integers, and prove by contradiction that √p is irrational for a prime p.
+    gateway: false
+    tags: [proof]
+    mastery_check: Proves that √3 is irrational, and says which of a list of numbers are irrational with a reason for each.
+    misconceptions:
+      - id: MIS.NUM.REAL.IRRATIONAL.ALL-ROOTS
+        text: Thinks every square root is irrational, so √49 or √(9/4) is called irrational.
+        remediation: Check for a perfect square first; √49 = 7 and √(9/4) = 3/2 are rational.
+      - id: MIS.NUM.REAL.IRRATIONAL.PI-IS-22-BY-7
+        text: Thinks π equals 22/7 (or 3.14), so π is rational.
+        remediation: 22/7 is only an approximation (22/7 = 3.142857…, π = 3.141592…); π is irrational.
+      - id: MIS.NUM.REAL.IRRATIONAL.PRODUCT-STAYS
+        text: Thinks a product or sum of two irrational numbers must be irrational, so (2 + √3)(2 − √3) can't be rational.
+        remediation: 'Work it out: (2 + √3)(2 − √3) = 4 − 3 = 1; irrationals can combine to give rationals.'
+    requires:
+      - skill: NUM.REAL.DECIMAL-EXPANSION
+        strength: essential
+        weight: 0.6
+        rationale: Irrational numbers are defined against rationals, whose decimals end or repeat.
+        passes: [a]
+      - skill: NUM.POW.ROOTS
+        strength: essential
+        weight: 0.5
+        rationale: Telling a perfect square from a non-square, and estimating a root between two integers, comes from squares and roots.
+        passes: [a]
+    relates_to: [NUM.REAL.SURDS]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NUM.REAL.SURDS
+    name: Simplify surds and rationalise a denominator
+    cluster: NUM.REAL
+    grade: 9
+    kind: procedure
+    description: Simplify √(a²b) to a√b, add and multiply like surds, and remove a root from a denominator by multiplying the top and bottom by the root or by the conjugate a − √b.
+    gateway: false
+    tags: []
+    mastery_check: Simplifies a sum of three surds, and rationalises a denominator of the form a + √b.
+    misconceptions:
+      - id: MIS.NUM.REAL.SURDS.ROOT-OF-SUM
+        text: Splits a root over a sum, so √(9 + 16) becomes 3 + 4 = 7.
+        remediation: √(ab) = √a √b, but √(a + b) is not √a + √b; √(9 + 16) = √25 = 5.
+      - id: MIS.NUM.REAL.SURDS.ADD-UNLIKE
+        text: Adds surds by adding the numbers under the roots, so √2 + √8 becomes √10.
+        remediation: 'Simplify each surd first (√8 = 2√2), then add only like surds: √2 + 2√2 = 3√2.'
+      - id: MIS.NUM.REAL.SURDS.CONJUGATE-SIGN
+        text: Multiplies by the same expression instead of the conjugate, so 1/(√5 − 2) is multiplied by (√5 − 2)/(√5 − 2) and the root remains.
+        remediation: Change the sign between the terms; (√5 − 2)(√5 + 2) = 5 − 4 = 1 removes the root.
+    requires:
+      - skill: NUM.POW.ROOTS
+        strength: essential
+        weight: 0.8
+        rationale: Simplifying a surd pulls out the largest square factor.
+        passes: [a]
+      - skill: EALG.FACTOR.SQUARE-IDENTITIES
+        strength: essential
+        weight: 0.6
+        rationale: Rationalising with the conjugate uses (a + b)(a − b) = a² − b².
+        passes: [a]
+    relates_to: [NUM.REAL.IRRATIONAL, NUM.POW.RATIONAL]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # NUM.POW: Powers and roots
+  - id: NUM.POW.ROOTS
+    name: Find squares, cubes, square roots and cube roots
+    cluster: NUM.POW
+    grade: 8
+    kind: procedure
+    description: Compute squares and cubes, including of negatives and fractions, find exact square and cube roots by prime factorisation, and estimate a root between two whole numbers.
+    gateway: false
+    tags: []
+    mastery_check: Finds the square root of a four-digit perfect square and the cube root of a negative perfect cube by prime factorisation, and places a non-square root between two consecutive integers.
+    misconceptions:
+      - id: MIS.NUM.POW.ROOTS.DOUBLE-NOT-SQUARE
+        text: Doubles instead of squaring or halves instead of square-rooting, so 6² becomes 12 and √36 becomes 18.
+        remediation: Say "6 times itself" aloud, and check a root by squaring it back.
+      - id: MIS.NUM.POW.ROOTS.NEGATIVE-CUBE-ROOT
+        text: Thinks a negative number has no cube root, or gives ∛(−27) as 3.
+        remediation: (−3)³ = −27, so ∛(−27) = −3; only even roots of negatives are not real.
+      - id: MIS.NUM.POW.ROOTS.ROOT-OF-PRODUCT-PAIRS
+        text: When finding a root by prime factors, takes one of every prime instead of one from each pair (or each triple).
+        remediation: Group the primes into pairs for a square root (triples for a cube root) and take one from each group.
+    requires:
+      - skill: NUM.FACT.PRIME
+        strength: helpful
+        weight: 0.6
+        rationale: Exact roots of large perfect squares and cubes are found by pairing or tripling prime factors.
+        passes: [a]
+      - skill: NUM.INT.OPS
+        strength: essential
+        weight: 0.5
+        rationale: Squaring and cubing negatives, and cube roots of negatives, rely on the sign rules for products.
+        passes: [a]
+    relates_to: [NUM.POW.LAWS]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: NUM.POW.LAWS
+    name: Apply the laws of integer exponents
+    cluster: NUM.POW
+    grade: 8
+    kind: procedure
+    description: Use aᵐ · aⁿ = aᵐ⁺ⁿ, aᵐ ÷ aⁿ = aᵐ⁻ⁿ, (aᵐ)ⁿ = aᵐⁿ and (ab)ⁿ = aⁿbⁿ, with a⁰ = 1 and a⁻ⁿ = 1/aⁿ, to simplify numerical expressions with powers.
+    gateway: true
+    tags: []
+    mastery_check: Simplifies three expressions with powers of the same base, one with a zero and one with a negative exponent, to a single number or power.
+    misconceptions:
+      - id: MIS.NUM.POW.LAWS.MULTIPLY-EXPONENTS
+        text: Multiplies the exponents when multiplying powers, so 2³ × 2⁴ becomes 2¹².
+        remediation: 'Write it out: (2·2·2)(2·2·2·2) has 3 + 4 = 7 twos; multiply exponents only for a power of a power.'
+      - id: MIS.NUM.POW.LAWS.NEGATIVE-EXPONENT-SIGN
+        text: Reads a negative exponent as a negative number, so 2⁻³ becomes −8 or −6.
+        remediation: 'A negative exponent means a reciprocal: 2⁻³ = 1/2³ = 1/8; follow the pattern 2², 2¹, 2⁰, 2⁻¹ halving each time.'
+      - id: MIS.NUM.POW.LAWS.ZERO-POWER
+        text: Thinks a⁰ = 0.
+        remediation: aⁿ ÷ aⁿ = 1 and also aⁿ⁻ⁿ = a⁰, so a⁰ = 1 for any non-zero a.
+    requires:
+      - skill: NUM.INT.OPS
+        strength: essential
+        weight: 0.6
+        rationale: The laws add and subtract signed exponents, and powers of negative bases follow the sign rules.
+        passes: [a]
+      - skill: NUM.FRAC.MULTIPLY-DIVIDE
+        strength: helpful
+        weight: 0.5
+        rationale: Negative exponents and powers of fractions are reciprocals and fraction products.
+        passes: [a]
+    relates_to: [NUM.POW.ROOTS]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: NUM.POW.SCIENTIFIC
+    name: Write numbers in scientific notation
+    cluster: NUM.POW
+    grade: 8
+    kind: representation
+    description: Write very large and very small numbers as a × 10ⁿ with 1 ≤ a < 10, convert back, and multiply or divide numbers in this form using the exponent laws.
+    gateway: false
+    tags: []
+    mastery_check: Writes one large and one small number in scientific notation and multiplies two numbers given in it, adjusting the result so 1 ≤ a < 10.
+    misconceptions:
+      - id: MIS.NUM.POW.SCIENTIFIC.EXPONENT-SIGN
+        text: Gives a small number a positive exponent, or counts the zeros instead of the places the point moves, so 0.00052 becomes 5.2 × 10⁴ or 5.2 × 10⁻³.
+        remediation: Numbers below 1 have negative exponents; count how many places the point moves to reach 5.2 (four), so 5.2 × 10⁻⁴.
+      - id: MIS.NUM.POW.SCIENTIFIC.COEFFICIENT-RANGE
+        text: Leaves the coefficient outside 1 to 10 after multiplying, so (4 × 10³)(5 × 10²) is left as 20 × 10⁵.
+        remediation: 'Rewrite 20 as 2 × 10¹ and add the exponents: 2 × 10⁶.'
+    requires:
+      - skill: NUM.POW.LAWS
+        strength: essential
+        weight: 0.7
+        rationale: Multiplying and dividing in scientific notation adds and subtracts the exponents of 10, including negative ones.
+        passes: [a]
+      - skill: NUM.DEC.OPERATIONS
+        strength: essential
+        weight: 0.6
+        rationale: Converting moves the decimal point by multiplying or dividing by powers of 10.
+        passes: [a]
+    relates_to: [NUM.DEC.ROUND, NM.ROOT.ERRORS]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: NUM.POW.RATIONAL
+    name: Evaluate and simplify rational exponents
+    cluster: NUM.POW
+    grade: 9
+    kind: procedure
+    description: Read a^(1/n) as the nth root and a^(m/n) as the nth root raised to the power m, and simplify numerical expressions with fractional and negative exponents using the same laws as for integers.
+    gateway: false
+    tags: []
+    mastery_check: Evaluates three numerical powers with fractional exponents, one negative, without a calculator, by taking the root first.
+    misconceptions:
+      - id: MIS.NUM.POW.RATIONAL.MULTIPLY-BY-EXPONENT
+        text: Multiplies the base by the fraction, so 27^(1/3) becomes 9 and 16^(1/2) becomes 8.
+        remediation: 'An exponent of 1/n is a root, not a multiplier: 27^(1/3) = ∛27 = 3.'
+      - id: MIS.NUM.POW.RATIONAL.SWAP-ROOT-POWER
+        text: Reads a^(m/n) with m and n swapped, so 8^(2/3) becomes the square root of 8 cubed (√512 ≈ 22.6).
+        remediation: 'The denominator is the root and the numerator the power: 8^(2/3) = (∛8)² = 4.'
+      - id: MIS.NUM.POW.RATIONAL.NEGATIVE-FRACTIONAL
+        text: Treats a negative fractional exponent as making the answer negative, so 4^(−1/2) becomes −2.
+        remediation: 'The minus means a reciprocal: 4^(−1/2) = 1/√4 = 1/2.'
+    requires:
+      - skill: NUM.POW.LAWS
+        strength: essential
+        weight: 0.9
+        rationale: Rational exponents obey the same laws, and a^(m/n) = (a^(1/n))^m is the power-of-a-power law.
+        passes: [a]
+      - skill: NUM.POW.ROOTS
+        strength: essential
+        weight: 0.8
+        rationale: Evaluating a^(m/n) starts with an exact root.
+        passes: [a]
+    relates_to: [NUM.REAL.SURDS]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # EALG.EXPR: Algebraic expressions
+  - id: EALG.EXPR.TERMS
+    name: Identify terms and coefficients and combine like terms
+    cluster: EALG.EXPR
+    grade: 7
+    kind: concept
+    description: Name the terms of an expression with their signs, read each coefficient and the constant term, and add or subtract expressions by combining only terms with the same variables to the same powers.
+    gateway: false
+    tags: []
+    mastery_check: Names the coefficient of a given term in an expression with negative coefficients, and simplifies the difference of two expressions with brackets.
+    misconceptions:
+      - id: MIS.EALG.EXPR.TERMS.COMBINE-UNLIKE
+        text: Combines unlike terms, so 3x + 2y becomes 5xy or 2x + 3x² becomes 5x³.
+        remediation: Like terms are the same "kind of thing"; 3 apples and 2 bananas don't make 5 apple-bananas.
+      - id: MIS.EALG.EXPR.TERMS.SIGN-DETACHED
+        text: Separates a term from the sign in front of it, so the coefficient of x in 5 − 3x is read as 3.
+        remediation: A term carries the sign before it; rewrite 5 − 3x as 5 + (−3x).
+      - id: MIS.EALG.EXPR.TERMS.SUBTRACT-BRACKET
+        text: Subtracts only the first term of a bracket, so (4a + 3) − (a + 5) becomes 3a + 8.
+        remediation: 'The minus multiplies every term in the bracket: −(a + 5) = −a − 5.'
+    requires:
+      - skill: NUM.INT.OPS
+        strength: essential
+        weight: 0.7
+        rationale: Combining coefficients is integer arithmetic with signs.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: EALG.EXPR.SUBSTITUTE
+    name: Evaluate an expression by substitution
+    cluster: EALG.EXPR
+    grade: 7
+    kind: procedure
+    description: Replace each variable by its value, in brackets when it is negative or a fraction, and evaluate with the order of operations; this is how every formula is used.
+    gateway: true
+    tags: []
+    mastery_check: Evaluates three formulas, one with a negative value under a square and one with a fractional value.
+    misconceptions:
+      - id: MIS.EALG.EXPR.SUBSTITUTE.NO-BRACKETS
+        text: Substitutes a negative value without brackets, so x² at x = −3 becomes −3² = −9.
+        remediation: 'Put every substituted value in brackets first: (−3)² = 9.'
+      - id: MIS.EALG.EXPR.SUBSTITUTE.JUXTAPOSE
+        text: Reads 3x at x = 4 as 34 instead of 3 × 4.
+        remediation: A number next to a letter means multiply; write the × sign in when you substitute.
+      - id: MIS.EALG.EXPR.SUBSTITUTE.COEFFICIENT-INSIDE-POWER
+        text: Squares the coefficient as well, so 2x² at x = 3 becomes (2 × 3)² = 36.
+        remediation: 'The power belongs to x only: 2x² = 2 × 3² = 18.'
+    requires:
+      - skill: NUM.INT.ORDER-OPS
+        strength: essential
+        weight: 0.8
+        rationale: After substituting, the expression is evaluated with the order of operations.
+        passes: [a]
+      - skill: NUM.FRAC.MULTIPLY-DIVIDE
+        strength: helpful
+        weight: 0.4
+        rationale: Formulas are often evaluated at fractional values.
+        passes: [a]
+      - skill: EALG.EXPR.TERMS
+        strength: helpful
+        weight: 0.4
+        rationale: Reading 3x² as 3 × x × x needs the meaning of coefficient and power in a term.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: EALG.EXPR.EXPAND
+    name: Expand products of algebraic expressions
+    cluster: EALG.EXPR
+    grade: 8
+    kind: procedure
+    description: Multiply a monomial or a binomial by a polynomial by multiplying every term by every term (the distributive law), then collect like terms.
+    gateway: true
+    tags: []
+    mastery_check: Expands a monomial times a trinomial and two binomial products with negative terms, collecting like terms each time.
+    misconceptions:
+      - id: MIS.EALG.EXPR.EXPAND.FIRST-TERM-ONLY
+        text: Multiplies the outside factor into the first term only, so 3(x + 4) becomes 3x + 4.
+        remediation: Draw an arrow from the outside factor to every term inside the bracket.
+      - id: MIS.EALG.EXPR.EXPAND.MISSING-CROSS-TERMS
+        text: Multiplies only first-by-first and last-by-last, so (x + 3)(x + 5) becomes x² + 15.
+        remediation: 'Use a grid (area model): two terms by two terms gives four products to add.'
+      - id: MIS.EALG.EXPR.EXPAND.NEGATIVE-PRODUCT
+        text: Loses a sign in a product of negative terms, so (x − 2)(x − 3) becomes x² − 5x − 6.
+        remediation: 'Write each product with its sign: (−2)(−3) = +6.'
+    requires:
+      - skill: EALG.EXPR.TERMS
+        strength: essential
+        weight: 0.9
+        rationale: Expanding produces terms that must then be collected as like terms.
+        passes: [a]
+      - skill: NUM.POW.LAWS
+        strength: helpful
+        weight: 0.5
+        rationale: Multiplying terms such as 2x · 3x² adds the exponents.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: EALG.EXPR.POWERS
+    name: Simplify algebraic expressions with integer and fractional powers
+    cluster: EALG.EXPR
+    grade: 9
+    kind: procedure
+    description: Rewrite roots and reciprocals of a variable as powers (√x = x^(1/2), 1/x³ = x⁻³, 1/√x = x^(−1/2)) and back, and simplify products and quotients of such terms to a single power; calculus uses this before every power-rule step.
+    gateway: true
+    tags: []
+    mastery_check: Writes three expressions such as x²√x and 3/(x√x) as a coefficient times a single power of x, and rewrites a negative power back as a fraction.
+    misconceptions:
+      - id: MIS.EALG.EXPR.POWERS.COEFFICIENT-INTO-POWER
+        text: Moves the coefficient into the power when taking a reciprocal, so 3/x² becomes 3x² or (3x)⁻².
+        remediation: 'Only the x moves: 3/x² = 3 · x⁻²; the 3 stays in front.'
+      - id: MIS.EALG.EXPR.POWERS.ROOT-AS-HALF
+        text: Reads √x as x/2 or 1/x² instead of x^(1/2).
+        remediation: √x × √x = x, and x^(1/2) × x^(1/2) = x¹, so √x = x^(1/2).
+      - id: MIS.EALG.EXPR.POWERS.ADD-WRONG-FRACTIONS
+        text: Combines fractional exponents without a common denominator, so x^(1/2) · x^(1/3) becomes x^(2/5) or x^(1/6).
+        remediation: 'Add the exponents as fractions: 1/2 + 1/3 = 5/6, so x^(5/6).'
+    requires:
+      - skill: NUM.POW.RATIONAL
+        strength: essential
+        weight: 0.9
+        rationale: The same laws and the root-as-power reading are applied to a variable instead of a number.
+        passes: [a]
+      - skill: EALG.EXPR.TERMS
+        strength: helpful
+        weight: 0.3
+        rationale: Keeping the coefficient separate from the power of x is reading a term's parts.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: EALG.EXPR.RATIONAL
+    name: Simplify and combine algebraic fractions
+    cluster: EALG.EXPR
+    grade: 9
+    kind: procedure
+    description: Factorise and cancel common factors of a rational expression, and add or subtract algebraic fractions over the lowest common denominator, keeping track of the values that make a denominator zero.
+    gateway: true
+    tags: []
+    mastery_check: Simplifies a quotient of two quadratics by factorising, and writes the sum and the difference of two algebraic fractions with linear denominators as single fractions.
+    misconceptions:
+      - id: MIS.EALG.EXPR.RATIONAL.CANCEL-TERMS
+        text: Cancels terms rather than factors, so (x + 3)/(x + 6) becomes 1/2 or 3/6.
+        remediation: 'Only a factor of the whole top and the whole bottom cancels; test with x = 1: 4/7 is not 1/2.'
+      - id: MIS.EALG.EXPR.RATIONAL.ADD-ACROSS
+        text: Adds algebraic fractions by adding tops and bottoms, so 1/x + 1/y becomes 2/(x + y).
+        remediation: 'Same rule as numbers: common denominator xy, so (y + x)/xy; check with x = y = 1.'
+      - id: MIS.EALG.EXPR.RATIONAL.SUBTRACT-NUMERATOR
+        text: When subtracting, changes the sign of only the first term of the second numerator, so 3/(x − 1) − (x + 2)/(x − 1) becomes (5 − x)/(x − 1).
+        remediation: 'Put the second numerator in brackets: (3 − (x + 2))/(x − 1) = (1 − x)/(x − 1) = −1.'
+    requires:
+      - skill: EALG.FACTOR.TRINOMIAL
+        strength: essential
+        weight: 0.8
+        rationale: Cancelling and finding common denominators need the top and bottom factorised.
+        passes: [a]
+      - skill: NUM.FRAC.ADD
+        strength: essential
+        weight: 0.7
+        rationale: Combining algebraic fractions follows exactly the common-denominator method for numbers.
+        passes: [a]
+    relates_to: [NUM.FRAC.COMPOUND]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # EALG.FACTOR: Identities and factorisation
+  - id: EALG.FACTOR.SQUARE-IDENTITIES
+    name: Use the square identities
+    cluster: EALG.FACTOR
+    grade: 8
+    kind: procedure
+    description: Expand (a + b)² = a² + 2ab + b², (a − b)² = a² − 2ab + b² and (a + b)(a − b) = a² − b², recognise them in reverse to factorise, and use them for quick arithmetic such as 99².
+    gateway: false
+    tags: []
+    mastery_check: Expands a binomial square with a coefficient, factorises a difference of squares with coefficients, and uses an identity to evaluate a product like 103 × 97.
+    misconceptions:
+      - id: MIS.EALG.FACTOR.SQUARE-IDENTITIES.NO-MIDDLE-TERM
+        text: Squares each term and drops the middle term, so (a + b)² becomes a² + b².
+        remediation: 'Expand (a + b)(a + b) term by term, or draw the square of side a + b: two a-by-b rectangles appear.'
+      - id: MIS.EALG.FACTOR.SQUARE-IDENTITIES.MIDDLE-NOT-DOUBLED
+        text: Writes the middle term as ab instead of 2ab, so (x + 5)² becomes x² + 5x + 25.
+        remediation: 'The cross products are a·b and b·a, two of them; check with x = 1: 36, not 31.'
+      - id: MIS.EALG.FACTOR.SQUARE-IDENTITIES.SUM-OF-SQUARES
+        text: Factorises a sum of squares like a difference, so x² + 9 becomes (x + 3)(x − 3).
+        remediation: (x + 3)(x − 3) = x² − 9; a sum of two squares has no real linear factors.
+    requires:
+      - skill: EALG.EXPR.EXPAND
+        strength: essential
+        weight: 0.9
+        rationale: Each identity is a binomial product expanded once and remembered.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: EALG.FACTOR.CUBE-IDENTITIES
+    name: Use the cube identities
+    cluster: EALG.FACTOR
+    grade: 9
+    kind: procedure
+    description: Use (a ± b)³ = a³ ± 3a²b + 3ab² ± b³, a³ ± b³ = (a ± b)(a² ∓ ab + b²) and (a + b + c)² = a² + b² + c² + 2ab + 2bc + 2ca, in both directions, including a³ + b³ + c³ − 3abc when a + b + c = 0.
+    gateway: false
+    tags: []
+    mastery_check: Expands a binomial cube with a coefficient, factorises a sum or difference of cubes, and evaluates a³ + b³ from a + b and ab.
+    misconceptions:
+      - id: MIS.EALG.FACTOR.CUBE-IDENTITIES.CUBE-EACH
+        text: Cubes each term only, so (a + b)³ becomes a³ + b³.
+        remediation: 'Expand (a + b)(a + b)² and count: the middle terms 3a²b + 3ab² are missing; check with a = b = 1 (8, not 2).'
+      - id: MIS.EALG.FACTOR.CUBE-IDENTITIES.FACTOR-SIGNS
+        text: Gets the signs of the quadratic factor wrong, so a³ − b³ becomes (a − b)(a² − ab + b²).
+        remediation: 'The quadratic factor''s middle sign is opposite to the linear factor''s: a³ − b³ = (a − b)(a² + ab + b²); expand to check.'
+    requires:
+      - skill: EALG.FACTOR.SQUARE-IDENTITIES
+        strength: essential
+        weight: 0.7
+        rationale: The cube of a binomial is its square times the binomial once more.
+        passes: [a]
+      - skill: NUM.POW.ROOTS
+        strength: helpful
+        weight: 0.4
+        rationale: Spotting 8x³ or 27 as a perfect cube is what makes the factorisation visible.
+        passes: [a]
+    relates_to: [ALG.POLY.CUBIC, CMB.COUNT.BINOMIAL]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: EALG.FACTOR.COMMON
+    name: Factorise by common factors and by grouping
+    cluster: EALG.FACTOR
+    grade: 8
+    kind: procedure
+    description: Take out the highest common factor of all the terms, numbers and variables, and factorise a four-term expression by grouping it into pairs that share a bracket.
+    gateway: false
+    tags: []
+    mastery_check: Factorises an expression with a common monomial factor completely, and a four-term expression by grouping.
+    misconceptions:
+      - id: MIS.EALG.FACTOR.COMMON.INCOMPLETE
+        text: Takes out a common factor but not the highest one, so 6x² + 9x becomes 3(2x² + 3x).
+        remediation: Check what is left in the bracket for any factor its terms still share; x does here, so 3x(2x + 3).
+      - id: MIS.EALG.FACTOR.COMMON.LOST-ONE
+        text: Leaves nothing (or 0) where a term was the whole common factor, so 4x + 4 becomes 4(x).
+        remediation: 'Dividing a term by itself leaves 1: 4x + 4 = 4(x + 1); expand to check.'
+      - id: MIS.EALG.FACTOR.COMMON.GROUP-SIGN
+        text: Mishandles the sign when grouping, so ax − ay − bx + by becomes (a − b)(x + y).
+        remediation: 'Take −b out of the second pair: a(x − y) − b(x − y) = (a − b)(x − y).'
+    requires:
+      - skill: EALG.EXPR.EXPAND
+        strength: essential
+        weight: 0.8
+        rationale: Factorising is the distributive law run backwards, and expanding checks the answer.
+        passes: [a]
+      - skill: NUM.FACT.HCF-LCM
+        strength: essential
+        weight: 0.6
+        rationale: The common factor's number part is the HCF of the coefficients.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: EALG.FACTOR.TRINOMIAL
+    name: Factorise a quadratic trinomial
+    cluster: EALG.FACTOR
+    grade: 9
+    kind: procedure
+    description: Factorise ax² + bx + c by finding two numbers whose product is ac and whose sum is b, splitting the middle term and grouping, after taking out any common factor first.
+    gateway: true
+    tags: []
+    mastery_check: Factorises three trinomials, one with a ≠ 1 and one with a negative constant term, and checks each by expanding.
+    misconceptions:
+      - id: MIS.EALG.FACTOR.TRINOMIAL.PRODUCT-C-ONLY
+        text: Uses two numbers whose product is c instead of ac when a ≠ 1, so 2x² + 7x + 3 is split with 1 and 3 and fails.
+        remediation: Multiply a by c first (2 × 3 = 6); split 7x as 6x + x.
+      - id: MIS.EALG.FACTOR.TRINOMIAL.SIGN-PAIR
+        text: Picks the right pair of numbers with the signs swapped, so x² − x − 12 becomes (x + 4)(x − 3).
+        remediation: 'The pair must add to b exactly with its sign: −4 + 3 = −1; expand to check the middle term.'
+      - id: MIS.EALG.FACTOR.TRINOMIAL.SUM-PRODUCT-SWAP
+        text: Looks for numbers whose sum is c and product is b.
+        remediation: Say it as "multiply to ac, add to b" and test the pair both ways.
+    requires:
+      - skill: EALG.FACTOR.COMMON
+        strength: essential
+        weight: 0.8
+        rationale: After splitting the middle term, the four terms are factorised by grouping.
+        passes: [a]
+      - skill: EALG.FACTOR.SQUARE-IDENTITIES
+        strength: helpful
+        weight: 0.4
+        rationale: Perfect-square trinomials and differences of squares can be spotted directly.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # EALG.LINEQ: Linear equations in one variable
+  - id: EALG.LINEQ.SOLVE
+    name: Solve a linear equation in one variable
+    cluster: EALG.LINEQ
+    grade: 8
+    kind: procedure
+    description: Solve linear equations with brackets, fractions and the unknown on both sides by doing the same to both sides (or transposing with a sign change), clearing fractions with the LCM, and check by substituting back.
+    gateway: true
+    tags: []
+    mastery_check: Solves three linear equations, one with the unknown on both sides and brackets, one with fractions, and checks one solution by substitution.
+    misconceptions:
+      - id: MIS.EALG.LINEQ.SOLVE.TRANSPOSE-SIGN
+        text: Moves a term to the other side without changing its sign, so 3x + 5 = 20 becomes 3x = 25.
+        remediation: Transposing is subtracting 5 from both sides; write that step out until it is automatic.
+      - id: MIS.EALG.LINEQ.SOLVE.DIVIDE-WRONG-WAY
+        text: Divides the wrong way when isolating the unknown, so 4x = 12 becomes x = 4/12.
+        remediation: 'To undo "times 4", divide both sides by 4: x = 12/4 = 3.'
+      - id: MIS.EALG.LINEQ.SOLVE.LCM-ONE-SIDE
+        text: Multiplies only some terms by the LCM when clearing fractions, so x/2 + 3 = x/3 becomes 3x + 3 = 2x.
+        remediation: 'Every term on both sides gets multiplied: 3x + 18 = 2x.'
+    requires:
+      - skill: EALG.EXPR.EXPAND
+        strength: essential
+        weight: 0.6
+        rationale: Equations with brackets are expanded and like terms collected before solving.
+        passes: [a]
+      - skill: NUM.FRAC.ADD
+        strength: helpful
+        weight: 0.5
+        rationale: Clearing fractions uses the LCM of the denominators.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: EALG.LINEQ.WORD
+    name: Form and solve a linear equation from a word problem
+    cluster: EALG.LINEQ
+    grade: 8
+    kind: procedure
+    description: Choose the unknown, write the other quantities in terms of it, form one linear equation from the situation, solve it and check the answer makes sense in the story (ages, coins, speeds, perimeters, prices).
+    gateway: false
+    tags: [applied]
+    mastery_check: Forms and solves equations for two word problems, one about ages and one about a perimeter or a cost, stating the unknown and checking the answer in the story.
+    misconceptions:
+      - id: MIS.EALG.LINEQ.WORD.LITERAL-ORDER
+        text: Writes the symbols in the order the words appear, so "4 less than x" becomes 4 − x.
+        remediation: 'Ask "less than what?"; start from x and take 4 away: x − 4.'
+      - id: MIS.EALG.LINEQ.WORD.SAME-TIME-AGES
+        text: In age problems, adds the years to only one person's age, so "in 5 years" changes the son's age but not the father's.
+        remediation: Make a table of now and later for each person; time passes for everyone.
+      - id: MIS.EALG.LINEQ.WORD.ANSWER-WRONG-QUANTITY
+        text: Gives the value of the unknown when the question asked for another quantity built from it.
+        remediation: Reread the question after solving and compute exactly what it asks for.
+    requires:
+      - skill: EALG.LINEQ.SOLVE
+        strength: essential
+        weight: 0.8
+        rationale: Once the equation is formed, it has to be solved.
+        passes: [a]
+      - skill: EALG.EXPR.SUBSTITUTE
+        strength: helpful
+        weight: 0.3
+        rationale: Checking the answer in the story means substituting it back.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: EALG.LINEQ.REARRANGE
+    name: Make a variable the subject of a formula
+    cluster: EALG.LINEQ
+    grade: 9
+    kind: procedure
+    description: Rearrange a formula, including ones with fractions, squares or roots, to isolate a chosen variable by undoing operations in reverse order, then use the new formula.
+    gateway: true
+    tags: []
+    mastery_check: Makes a variable the subject of a linear formula and of one with a square, and uses the rearranged formula to find a value.
+    misconceptions:
+      - id: MIS.EALG.LINEQ.REARRANGE.WRONG-ORDER
+        text: Undoes operations in the wrong order, so from F = 9C/5 + 32 it divides by 9/5 before subtracting 32.
+        remediation: 'List what was done to C in order (× 9/5, then + 32) and undo from the last: − 32 first, then × 5/9.'
+      - id: MIS.EALG.LINEQ.REARRANGE.SUBTRACT-FACTOR
+        text: Subtracts a factor instead of dividing by it, so from V = πr²h it writes r² = V − πh.
+        remediation: 'πr²h means π × r² × h; undo a multiplication by dividing: r² = V/(πh).'
+      - id: MIS.EALG.LINEQ.REARRANGE.ROOT-FORGOTTEN
+        text: Stops at the square of the subject, or takes the square root of only one term.
+        remediation: 'Finish with the subject alone to the first power: r = √(V/(πh)), with the root over everything.'
+    requires:
+      - skill: EALG.LINEQ.SOLVE
+        strength: essential
+        weight: 0.8
+        rationale: Rearranging is solving an equation with letters where the numbers were.
+        passes: [a]
+      - skill: NUM.POW.ROOTS
+        strength: helpful
+        weight: 0.4
+        rationale: A squared subject is freed with a square root.
+        passes: [a]
+      - skill: EALG.EXPR.RATIONAL
+        strength: helpful
+        weight: 0.4
+        rationale: Formulas like 1/R = 1/R₁ + 1/R₂ need algebraic fractions combined first.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # GEOM.ANGLE: Angles and parallel lines
+  - id: GEOM.ANGLE.PAIRS
+    name: Use angle facts for intersecting and parallel lines
+    cluster: GEOM.ANGLE
+    grade: 7
+    kind: procedure
+    description: Find unknown angles using vertically opposite angles (equal), a linear pair (sum 180°), angles at a point (sum 360°), and, for a transversal across parallel lines, corresponding and alternate angles (equal) and co-interior angles (sum 180°).
+    gateway: false
+    tags: [foundation-root]
+    mastery_check: Finds three unknown angles in a parallel-lines figure, naming the fact used at each step, and solves for x when two angle expressions form a linear pair.
+    misconceptions:
+      - id: MIS.GEOM.ANGLE.PAIRS.CO-INTERIOR-EQUAL
+        text: Treats co-interior angles as equal instead of supplementary.
+        remediation: Co-interior angles sit on the same side between the parallels, making a "C" shape; they add to 180°.
+      - id: MIS.GEOM.ANGLE.PAIRS.NOT-PARALLEL
+        text: Uses corresponding or alternate angles when the lines are not known to be parallel.
+        remediation: Those angles are equal only for parallel lines; look for the arrow marks or the word "parallel" first.
+      - id: MIS.GEOM.ANGLE.PAIRS.LINEAR-PAIR-90
+        text: Takes a linear pair (or angles on a straight line) to add to 90° or 360°.
+        remediation: A straight line is a half turn, 180°; a full turn around a point is 360°.
+    requires: []
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.ANGLE.TRIANGLE-SUM
+    name: Use the angle sum and exterior angle of a triangle
+    cluster: GEOM.ANGLE
+    grade: 7
+    kind: procedure
+    description: Find unknown angles in triangles from the 180° angle sum and the exterior-angle property (an exterior angle equals the sum of the two interior opposite angles), including isosceles and right triangles.
+    gateway: false
+    tags: []
+    mastery_check: Finds an unknown angle from an exterior angle and one interior opposite angle, and the angles of an isosceles triangle from its apex angle.
+    misconceptions:
+      - id: MIS.GEOM.ANGLE.TRIANGLE-SUM.EXTERIOR-ADJACENT
+        text: Adds the adjacent interior angle when using the exterior-angle property, or thinks the exterior angle equals one opposite angle.
+        remediation: The exterior angle and its adjacent interior angle make 180°, so the exterior angle equals the other two interior angles together.
+      - id: MIS.GEOM.ANGLE.TRIANGLE-SUM.ISOSCELES-WRONG-PAIR
+        text: In an isosceles triangle, makes the apex angle equal to a base angle.
+        remediation: The equal angles are opposite the equal sides, at the base; the apex can differ.
+    requires:
+      - skill: GEOM.ANGLE.PAIRS
+        strength: essential
+        weight: 0.7
+        rationale: The angle-sum proof uses alternate angles, and the exterior angle uses a linear pair.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # GEOM.SHAPE: Triangles and circles
+  - id: GEOM.SHAPE.PYTHAGORAS
+    name: Apply Pythagoras' theorem and its converse
+    cluster: GEOM.SHAPE
+    grade: 8
+    kind: procedure
+    description: In a right triangle the square on the hypotenuse equals the sum of the squares on the other two sides (the Baudhayana–Pythagoras theorem); use it to find a missing side, exactly or approximately, and use the converse to test whether three lengths form a right triangle.
+    gateway: true
+    tags: []
+    mastery_check: Finds a hypotenuse and a shorter side in two right triangles, one answer left as a surd, and decides whether a given triple of lengths is right-angled.
+    misconceptions:
+      - id: MIS.GEOM.SHAPE.PYTHAGORAS.ADD-FOR-LEG
+        text: Adds the squares when the hypotenuse is given and a shorter side is wanted, so with hypotenuse 13 and side 5 it gives √194.
+        remediation: 'The hypotenuse is the longest side; for a shorter side subtract: √(13² − 5²) = 12.'
+      - id: MIS.GEOM.SHAPE.PYTHAGORAS.NO-SQUARE-ROOT
+        text: Stops at the sum of squares, so the hypotenuse of a 6-8 triangle is given as 100.
+        remediation: The theorem gives c², so take the square root; check the answer is longer than both legs but shorter than their sum.
+      - id: MIS.GEOM.SHAPE.PYTHAGORAS.ADD-SIDES
+        text: Adds the sides and then squares or roots, so c = a + b or c = √(a + b).
+        remediation: 'Square each side first, add the squares, then root: c = √(a² + b²).'
+    requires:
+      - skill: NUM.POW.ROOTS
+        strength: essential
+        weight: 0.8
+        rationale: The theorem is used by squaring sides and taking a square root.
+        passes: [a]
+      - skill: EALG.EXPR.SUBSTITUTE
+        strength: helpful
+        weight: 0.4
+        rationale: Using a² + b² = c² means substituting the known sides into the formula.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: GEOM.SHAPE.SIMILAR
+    name: Use similar triangles to find lengths
+    cluster: GEOM.SHAPE
+    grade: 10
+    kind: procedure
+    description: Recognise similar triangles by the AA, SSS and SAS criteria, match corresponding sides in order, and set up equal ratios, including the basic proportionality theorem (a line parallel to one side divides the other two in the same ratio) and shadow-and-height problems.
+    gateway: false
+    tags: [applied]
+    mastery_check: Proves two triangles similar by naming a criterion, finds a missing side from the ratio of corresponding sides, and uses the basic proportionality theorem once.
+    misconceptions:
+      - id: MIS.GEOM.SHAPE.SIMILAR.WRONG-CORRESPONDENCE
+        text: Pairs sides by their position on the page rather than by the equal angles they face.
+        remediation: Write the similarity with vertices in matching order (△ABC ∼ △PQR) and read the corresponding sides from it.
+      - id: MIS.GEOM.SHAPE.SIMILAR.BPT-WHOLE-SIDE
+        text: In the basic proportionality theorem, compares a piece of one side with the whole of the other side, so AD/DB = AE/AC.
+        remediation: The theorem compares piece to piece (AD/DB = AE/EC) or piece to whole on both sides (AD/AB = AE/AC); keep the same pattern on both sides.
+      - id: MIS.GEOM.SHAPE.SIMILAR.ADD-DIFFERENCE
+        text: Scales by adding a fixed amount instead of multiplying, so a triangle with sides 3, 4, 5 grown to a first side of 6 gets sides 6, 7, 8.
+        remediation: Similar shapes keep ratios, not differences; every side is multiplied by the same factor (here 2).
+    requires:
+      - skill: NUM.RATIO.PROPORTION
+        strength: essential
+        weight: 0.8
+        rationale: Similarity is stated and used as equal ratios of corresponding sides.
+        passes: [a]
+      - skill: GEOM.ANGLE.TRIANGLE-SUM
+        strength: essential
+        weight: 0.6
+        rationale: The AA criterion and the matching of vertices rest on finding equal angles.
+        passes: [a]
+      - skill: EALG.LINEQ.SOLVE
+        strength: helpful
+        weight: 0.5
+        rationale: The unknown side comes from solving the proportion as an equation.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.SHAPE.CIRCLE-PARTS
+    name: Use circle vocabulary and the tangent-radius fact
+    cluster: GEOM.SHAPE
+    grade: 10
+    kind: concept
+    description: Name radius, diameter, chord, arc, sector and segment, and use that a tangent is perpendicular to the radius at the point of contact and that the two tangents from an outside point are equal, often with Pythagoras.
+    gateway: false
+    tags: []
+    mastery_check: Finds the length of a tangent from an external point given the radius and distance, and finds an angle between two tangents.
+    misconceptions:
+      - id: MIS.GEOM.SHAPE.CIRCLE-PARTS.SECTOR-SEGMENT
+        text: Confuses a sector (bounded by two radii and an arc) with a segment (bounded by a chord and an arc).
+        remediation: A sector is a slice of pizza, a segment is the piece cut off by a straight chord.
+      - id: MIS.GEOM.SHAPE.CIRCLE-PARTS.TANGENT-HYPOTENUSE
+        text: Treats the tangent length as the hypotenuse of the right triangle formed with the radius and the line to the centre.
+        remediation: The right angle is at the point of contact, so the line from the centre to the outside point is the hypotenuse.
+    requires:
+      - skill: GEOM.SHAPE.PYTHAGORAS
+        strength: essential
+        weight: 0.7
+        rationale: Tangent lengths come from the right triangle formed by the radius, the tangent and the line to the centre.
+        passes: [a]
+      - skill: GEOM.ANGLE.TRIANGLE-SUM
+        strength: helpful
+        weight: 0.4
+        rationale: Angles between tangents come from the angle sum of the quadrilateral or triangles they form with the radii.
+        passes: [a]
+    relates_to: [CG.CONIC.CIRCLE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # MENS.AREA: Perimeter and area
+  - id: MENS.AREA.POLYGONS
+    name: Find the perimeter and area of rectilinear shapes
+    cluster: MENS.AREA
+    grade: 7
+    kind: procedure
+    description: Use the area formulas for rectangles, triangles (half base times height), parallelograms and trapeziums (half the sum of the parallel sides times the height), and split composite shapes into these pieces; perimeter is the distance round the outside.
+    gateway: false
+    tags: [foundation-root]
+    mastery_check: Finds the area of a trapezium and of a composite L-shaped figure, and the perimeter of the composite figure, in the right units.
+    misconceptions:
+      - id: MIS.MENS.AREA.POLYGONS.SLANT-AS-HEIGHT
+        text: Uses a slanting side instead of the perpendicular height in a triangle or parallelogram.
+        remediation: The height is measured at right angles to the base; look for the small square marking the right angle.
+      - id: MIS.MENS.AREA.POLYGONS.AREA-PERIMETER
+        text: Mixes up area and perimeter, adding the sides when area is asked, or giving the answer in the wrong units (cm instead of cm²).
+        remediation: Perimeter is a length (fence, cm); area counts unit squares (carpet, cm²).
+      - id: MIS.MENS.AREA.POLYGONS.TRIANGLE-NO-HALF
+        text: Forgets the half in the triangle and trapezium formulas.
+        remediation: A triangle is half of a parallelogram with the same base and height; draw the copy to see it.
+    requires: []
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MENS.AREA.HERON
+    name: Find the area of a triangle from its three sides
+    cluster: MENS.AREA
+    grade: 9
+    kind: procedure
+    description: Use Heron's formula, area = √(s(s − a)(s − b)(s − c)) with the semi-perimeter s = (a + b + c)/2, when the height isn't known, including for a quadrilateral split by a diagonal.
+    gateway: false
+    tags: []
+    mastery_check: Finds the area of a scalene triangle with Heron's formula, leaving a surd answer simplified, and the area of a quadrilateral given its sides and a diagonal.
+    misconceptions:
+      - id: MIS.MENS.AREA.HERON.FULL-PERIMETER
+        text: Uses the full perimeter for s instead of half of it.
+        remediation: s is the semi-perimeter; check that s is larger than each side but smaller than the sum of any two.
+      - id: MIS.MENS.AREA.HERON.NO-ROOT
+        text: Forgets the square root and gives s(s − a)(s − b)(s − c) as the area.
+        remediation: Estimate with half base times height; the product is far too large, so the root is missing.
+    requires:
+      - skill: EALG.EXPR.SUBSTITUTE
+        strength: essential
+        weight: 0.7
+        rationale: The method is substituting the sides and s into the formula.
+        passes: [a]
+      - skill: NUM.POW.ROOTS
+        strength: essential
+        weight: 0.6
+        rationale: The last step is a square root, usually found by prime factors or left as a surd.
+        passes: [a]
+      - skill: MENS.AREA.POLYGONS
+        strength: helpful
+        weight: 0.4
+        rationale: Knowing what a triangle's area is lets the student sense-check the formula's result.
+        passes: [a]
+    relates_to: [CG.PLANE.TRIANGLE-AREA]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MENS.AREA.CIRCLE
+    name: Find the circumference and area of a circle
+    cluster: MENS.AREA
+    grade: 7
+    kind: procedure
+    description: Use circumference C = 2πr = πd and area A = πr², exactly in terms of π or with π ≈ 22/7 or 3.14 as told, including for semicircles, rings and finding r from C or A.
+    gateway: false
+    tags: []
+    mastery_check: Finds the area of a ring and the radius of a circle from its circumference, one answer in terms of π.
+    misconceptions:
+      - id: MIS.MENS.AREA.CIRCLE.DIAMETER-AS-RADIUS
+        text: Puts the diameter into πr².
+        remediation: Halve the diameter first, and write "r = …" before using a formula.
+      - id: MIS.MENS.AREA.CIRCLE.SWAP-FORMULAS
+        text: Swaps the formulas, using 2πr for area or πr² for circumference.
+        remediation: Area is in square units, so it has r²; circumference is a length, so r to the first power.
+      - id: MIS.MENS.AREA.CIRCLE.SQUARE-PI-R
+        text: Squares π times r, computing (πr)² instead of π times r².
+        remediation: 'Only r is squared: work out r² first, then multiply by π.'
+    requires:
+      - skill: EALG.EXPR.SUBSTITUTE
+        strength: essential
+        weight: 0.6
+        rationale: The formulas are used by substitution, sometimes backwards to find r.
+        passes: [a]
+      - skill: NUM.DEC.OPERATIONS
+        strength: helpful
+        weight: 0.4
+        rationale: With π ≈ 3.14 the work is decimal multiplication.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MENS.AREA.SECTOR
+    name: Find arc lengths and the areas of sectors and segments
+    cluster: MENS.AREA
+    grade: 10
+    kind: procedure
+    description: Use the central angle θ as the fraction θ/360 of the full circle to find an arc length (θ/360 × 2πr) and a sector area (θ/360 × πr²), and find a segment's area as the sector minus the triangle on its chord.
+    gateway: false
+    tags: []
+    mastery_check: Finds an arc length and a sector area for a given angle, and the area of a minor segment for a 60° or 90° angle.
+    misconceptions:
+      - id: MIS.MENS.AREA.SECTOR.WRONG-FORMULA
+        text: Uses θ/360 × 2πr for the sector area or θ/360 × πr² for the arc length.
+        remediation: A sector is a fraction of the area, an arc is a fraction of the circumference; take the same fraction of the right whole.
+      - id: MIS.MENS.AREA.SECTOR.SEGMENT-AS-SECTOR
+        text: Gives the sector area when the segment is asked, forgetting to subtract the triangle.
+        remediation: 'Shade the region: the segment is the sector with the triangle on its chord removed.'
+      - id: MIS.MENS.AREA.SECTOR.OVER-180
+        text: Uses θ/180 instead of θ/360.
+        remediation: The whole circle is 360°, so a 90° sector is a quarter; test the formula with θ = 360.
+    requires:
+      - skill: MENS.AREA.CIRCLE
+        strength: essential
+        weight: 0.9
+        rationale: Arc and sector formulas are fractions of the circumference and area.
+        passes: [a]
+      - skill: NUM.RATIO.PROPORTION
+        strength: essential
+        weight: 0.6
+        rationale: The fraction θ/360 is a proportion between the angle and the full turn.
+        passes: [a]
+      - skill: GEOM.SHAPE.CIRCLE-PARTS
+        strength: essential
+        weight: 0.5
+        rationale: The student must tell arc, sector and segment apart.
+        passes: [a]
+  - id: MENS.SOLID.PRISMS
+    name: Find surface areas and volumes of cuboids and cylinders
+    cluster: MENS.SOLID
+    grade: 8
+    kind: procedure
+    description: Use the surface area and volume of a cube (6a², a³), a cuboid (2(lb + bh + hl), lbh) and a right circular cylinder (curved 2πrh, total 2πr(r + h), volume πr²h), converting units such as cm³ to litres.
+    gateway: false
+    tags: []
+    mastery_check: Finds the volume of a cylindrical tank in litres and the total surface area of a cuboid, choosing curved or total surface area as the situation needs.
+    misconceptions:
+      - id: MIS.MENS.SOLID.PRISMS.CURVED-VS-TOTAL
+        text: Uses the total surface area when only the curved surface is painted or covered, or the reverse.
+        remediation: 'Ask which faces are actually covered: an open pipe has no circular ends, a closed tin has both.'
+      - id: MIS.MENS.SOLID.PRISMS.LITRE-CONVERSION
+        text: Converts cm³ to litres by dividing by 100, or m³ to litres by multiplying by 100.
+        remediation: 1 litre = 1000 cm³ and 1 m³ = 1000 litres; a 10 cm cube holds exactly 1 litre.
+      - id: MIS.MENS.SOLID.PRISMS.CUBOID-HALF
+        text: Forgets the factor 2 in a cuboid's surface area, counting only three faces.
+        remediation: Each face has an opposite partner; list all six faces.
+    requires:
+      - skill: MENS.AREA.POLYGONS
+        strength: essential
+        weight: 0.8
+        rationale: The faces of a cuboid are rectangles, and volume extends area by a height.
+        passes: [a]
+      - skill: MENS.AREA.CIRCLE
+        strength: essential
+        weight: 0.7
+        rationale: A cylinder's base is a circle and its curved surface unrolls to a rectangle 2πr wide.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MENS.SOLID.ROUND
+    name: Find surface areas and volumes of cones and spheres
+    cluster: MENS.SOLID
+    grade: 9
+    kind: procedure
+    description: Use the right circular cone (slant height l = √(r² + h²), curved surface πrl, volume ⅓πr²h), the sphere (4πr², ⁴⁄₃πr³) and the hemisphere (curved 2πr², total 3πr², volume ⅔πr³).
+    gateway: false
+    tags: []
+    mastery_check: Finds a cone's curved surface area from its radius and height, and the volume and total surface area of a solid hemisphere.
+    misconceptions:
+      - id: MIS.MENS.SOLID.ROUND.HEIGHT-FOR-SLANT
+        text: Uses the vertical height instead of the slant height in πrl.
+        remediation: The curved surface is measured along the slope; find l = √(r² + h²) first.
+      - id: MIS.MENS.SOLID.ROUND.CONE-NO-THIRD
+        text: Gives a cone the volume of a cylinder, forgetting the one third.
+        remediation: Three cones of water fill the cylinder with the same base and height.
+      - id: MIS.MENS.SOLID.ROUND.HEMISPHERE-TOTAL
+        text: Takes the total surface area of a solid hemisphere as 2πr², forgetting the flat circular face.
+        remediation: 'A solid hemisphere has a curved part (2πr²) and a flat disc (πr²): 3πr² in all.'
+    requires:
+      - skill: MENS.SOLID.PRISMS
+        strength: essential
+        weight: 0.6
+        rationale: The cone and sphere formulas are learned against the cylinder's (one third, two thirds).
+        passes: [a]
+      - skill: GEOM.SHAPE.PYTHAGORAS
+        strength: essential
+        weight: 0.6
+        rationale: A cone's slant height comes from its radius and height by Pythagoras.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MENS.SOLID.COMBINED
+    name: Find surface areas and volumes of combined solids
+    cluster: MENS.SOLID
+    grade: 10
+    kind: procedure
+    description: Split a composite solid (a cone on a hemisphere, a cylinder with hemispherical ends, a hollowed block) into standard pieces, add volumes, count only the exposed surfaces, and solve melting and recasting problems where the volume is conserved.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds the volume and exposed surface area of a capsule or toy shape, and the number or size of solids recast from a melted one.
+    misconceptions:
+      - id: MIS.MENS.SOLID.COMBINED.HIDDEN-FACES
+        text: Adds the total surface areas of the pieces, counting the faces that are joined and hidden.
+        remediation: 'Paint the outside only: list the surfaces you can touch, usually curved surfaces, and leave out the joins.'
+      - id: MIS.MENS.SOLID.COMBINED.RECAST-AREA
+        text: In melting and recasting, equates surface areas instead of volumes.
+        remediation: Melting keeps the amount of metal, which is the volume; the surface area changes.
+    requires:
+      - skill: MENS.SOLID.ROUND
+        strength: essential
+        weight: 0.9
+        rationale: Combined solids are built from cones, spheres, hemispheres and cylinders.
+        passes: [a]
+      - skill: EALG.LINEQ.REARRANGE
+        strength: helpful
+        weight: 0.4
+        rationale: Recasting problems solve the volume equation for an unknown radius, height or count.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # DATA.REP: Organising and displaying data
+  - id: DATA.REP.FREQUENCY
+    name: Build frequency and relative-frequency tables
+    cluster: DATA.REP
+    grade: 8
+    kind: representation
+    description: Tally raw data into an ungrouped or grouped (class-interval) frequency table, use exclusive classes such as 10–20 meaning 10 ≤ x < 20, add relative and cumulative frequency columns, and find class marks.
+    gateway: false
+    tags: [foundation-root]
+    mastery_check: Groups 20 raw values into given classes, and adds relative-frequency and cumulative-frequency columns that check out (relative frequencies sum to 1, the last cumulative frequency is the total).
+    misconceptions:
+      - id: MIS.DATA.REP.FREQUENCY.BOUNDARY-DOUBLE
+        text: Puts a value that sits on a class boundary (such as 20 with classes 10–20, 20–30) into both classes, or into the lower one.
+        remediation: In exclusive classes the upper limit is not included; 20 belongs to 20–30.
+      - id: MIS.DATA.REP.FREQUENCY.RELATIVE-OF-CLASSES
+        text: Divides a frequency by the number of classes instead of by the total number of observations.
+        remediation: Relative frequency is "what fraction of all the data"; divide by the total, and check the column adds to 1.
+      - id: MIS.DATA.REP.FREQUENCY.CLASS-MARK
+        text: Takes the class width or the lower limit as the class mark.
+        remediation: 'The class mark is the middle of the class: (lower + upper)/2.'
+    requires: []
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: DATA.REP.GRAPHS
+    name: Draw and read statistical graphs
+    cluster: DATA.REP
+    grade: 8
+    kind: representation
+    description: Draw and interpret bar graphs, pie charts (each sector angle is its share of 360°), line graphs, histograms for grouped data and frequency polygons through the class marks, and choose a suitable graph for the data.
+    gateway: false
+    tags: [sketch]
+    mastery_check: Computes the sector angles for a pie chart from a table, and reads a frequency or a total from a histogram with equal class widths.
+    misconceptions:
+      - id: MIS.DATA.REP.GRAPHS.PIE-PERCENT-AS-DEGREES
+        text: Uses the percentage itself as the sector angle, so 25% becomes 25°.
+        remediation: The whole circle is 360°, so 25% of it is 90°; check the angles add to 360°.
+      - id: MIS.DATA.REP.GRAPHS.HISTOGRAM-GAPS
+        text: Draws a histogram with gaps between the bars like a bar graph, or a bar graph for continuous classes.
+        remediation: Continuous classes touch (10–20, 20–30), so the bars touch; gaps are for separate categories.
+      - id: MIS.DATA.REP.GRAPHS.POLYGON-AT-LIMITS
+        text: Plots a frequency polygon at the class limits instead of the class marks.
+        remediation: Each point sits at the middle of its class, at the top-centre of its histogram bar.
+    requires:
+      - skill: DATA.REP.FREQUENCY
+        strength: essential
+        weight: 0.8
+        rationale: A graph displays a frequency table, so the table must be built and read first.
+        passes: [a]
+      - skill: NUM.RATIO.PROPORTION
+        strength: helpful
+        weight: 0.5
+        rationale: Pie-chart angles are in proportion to the frequencies.
+        passes: [a]
+    relates_to: [DATA.REP.STEM-LEAF]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: DATA.REP.STEM-LEAF
+    name: Draw and read stem-and-leaf plots
+    cluster: DATA.REP
+    grade: 8
+    kind: representation
+    description: Split each value into a stem (the leading digits) and a leaf (the last digit), list the leaves in order beside each stem with a key, and read the original values, the shape, the range and the median from the plot.
+    gateway: false
+    tags: [diploma-only, sketch]
+    mastery_check: Builds an ordered stem-and-leaf plot with a key from 15 values and reads the range and the median from it.
+    misconceptions:
+      - id: MIS.DATA.REP.STEM-LEAF.LEAF-AS-VALUE
+        text: Reads a leaf on its own as the value, or counts the stems instead of the leaves when finding how many values there are.
+        remediation: 'Use the key: stem 3 with leaf 7 means 37; every leaf is one value.'
+      - id: MIS.DATA.REP.STEM-LEAF.UNORDERED-MEDIAN
+        text: Reads the median from an unordered plot by taking the middle leaf as written.
+        remediation: Order the leaves on every stem first, then count to the middle position.
+    requires:
+      - skill: DATA.REP.FREQUENCY
+        strength: helpful
+        weight: 0.5
+        rationale: Each stem is a class, and the length of its row of leaves is the class frequency.
+        passes: [a]
+      - skill: DATA.CENT.RAW
+        strength: helpful
+        weight: 0.5
+        rationale: Reading the median and range from the plot uses the raw-data definitions.
+        passes: [a]
+    relates_to: [DATA.REP.GRAPHS, DATA.REP.BOXPLOT]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: DATA.REP.BOXPLOT
+    name: Draw and read a box plot
+    cluster: DATA.REP
+    grade: 10
+    kind: representation
+    description: Draw a box-and-whisker plot from the five-number summary (minimum, lower quartile, median, upper quartile, maximum), and read the median, the range and the interquartile range from one, comparing the spread and skew of two data sets.
+    gateway: false
+    tags: [diploma-only, sketch]
+    mastery_check: Draws a box plot from a five-number summary it computes, and reads the interquartile range from a given plot.
+    misconceptions:
+      - id: MIS.DATA.REP.BOXPLOT.BOX-AS-RANGE
+        text: Reads the length of the box as the range, or the whiskers as the interquartile range.
+        remediation: The box runs from Q1 to Q3 (the middle half of the data); the whiskers reach to the minimum and the maximum.
+      - id: MIS.DATA.REP.BOXPLOT.LINE-AS-MEAN
+        text: Reads the line inside the box as the mean.
+        remediation: The line marks the median; a box plot doesn't show the mean.
+    requires:
+      - skill: DATA.DISP.QUARTILE
+        strength: essential
+        weight: 0.9
+        rationale: The box is drawn from the quartiles, so they must be found first.
+        passes: [a]
+    relates_to: [DATA.REP.STEM-LEAF]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # DATA.CENT: Measures of central tendency
+  - id: DATA.CENT.RAW
+    name: Find the mean, median, mode and range of raw data
+    cluster: DATA.CENT
+    grade: 7
+    kind: procedure
+    description: Compute the mean (sum over count), the median (the middle value of the ordered data, or the mean of the middle two), the mode (the most frequent value) and the range (largest minus smallest) of an ungrouped data set, and say which average suits a situation.
+    gateway: false
+    tags: []
+    mastery_check: Finds the four measures for a data set of even size, and finds a missing value given the mean.
+    misconceptions:
+      - id: MIS.DATA.CENT.RAW.MEDIAN-UNSORTED
+        text: Takes the middle value of the list as written, without ordering it first.
+        remediation: Sort the data first; the median is the middle of the ordered list.
+      - id: MIS.DATA.CENT.RAW.MEDIAN-EVEN
+        text: For an even number of values, picks one of the two middle values (or the mean of all values) as the median.
+        remediation: With n even, the median is the mean of the (n/2)th and (n/2 + 1)th ordered values.
+      - id: MIS.DATA.CENT.RAW.MODE-FREQUENCY
+        text: Gives the highest frequency as the mode instead of the value that has it.
+        remediation: The mode is a data value; the frequency only tells you how often it occurs.
+    requires:
+      - skill: NUM.DEC.OPERATIONS
+        strength: essential
+        weight: 0.6
+        rationale: The mean divides a sum by a count and often gives a decimal; the median of an even set halves a sum.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: DATA.CENT.GROUPED-MEAN
+    name: Find the mean of grouped data
+    cluster: DATA.CENT
+    grade: 10
+    kind: procedure
+    description: Find the mean of a frequency distribution, discrete or in class intervals, as Σfx/Σf using class marks, directly or by the assumed-mean (deviations d = x − A) or step-deviation (u = (x − A)/h) method.
+    gateway: false
+    tags: []
+    mastery_check: Finds the mean of a grouped distribution by the step-deviation method and checks it with the direct method.
+    misconceptions:
+      - id: MIS.DATA.CENT.GROUPED-MEAN.DIVIDE-BY-CLASSES
+        text: Divides Σfx by the number of classes instead of by the total frequency Σf.
+        remediation: The mean shares the total among all the observations, so divide by n = Σf.
+      - id: MIS.DATA.CENT.GROUPED-MEAN.MEAN-OF-MARKS
+        text: Averages the class marks without weighting them by frequency.
+        remediation: Each class mark stands for f observations, so multiply by f before adding.
+      - id: MIS.DATA.CENT.GROUPED-MEAN.STEP-H-FORGOTTEN
+        text: In the step-deviation method, forgets to multiply the mean of u by h, using x̄ = A + Σfu/Σf.
+        remediation: 'u counted steps of h, so turn steps back into units: x̄ = A + h·Σfu/Σf.'
+    requires:
+      - skill: DATA.CENT.RAW
+        strength: essential
+        weight: 0.8
+        rationale: The grouped mean generalises the raw mean to repeated values.
+        passes: [a]
+      - skill: DATA.REP.FREQUENCY
+        strength: essential
+        weight: 0.7
+        rationale: The method reads class marks and frequencies from a grouped table.
+        passes: [a]
+      - skill: EALG.EXPR.SUBSTITUTE
+        strength: helpful
+        weight: 0.4
+        rationale: The assumed-mean and step-deviation formulas are used by substitution.
+        passes: [a]
+    relates_to: [DATA.CENT.GROUPED-MEDIAN-MODE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: DATA.CENT.GROUPED-MEDIAN-MODE
+    name: Find the median and mode of grouped data
+    cluster: DATA.CENT
+    grade: 10
+    kind: procedure
+    description: Locate the median class with cumulative frequencies and use median = l + ((n/2 − cf)/f)·h, and locate the modal class and use mode = l + ((f₁ − f₀)/(2f₁ − f₀ − f₂))·h, and read the median from an ogive.
+    gateway: false
+    tags: []
+    mastery_check: Finds the median and the mode of one grouped distribution with the formulas, naming l, cf, f, f₀, f₁, f₂ and h.
+    misconceptions:
+      - id: MIS.DATA.CENT.GROUPED-MEDIAN-MODE.CF-OF-MEDIAN-CLASS
+        text: Uses the cumulative frequency of the median class itself as cf instead of the one before it.
+        remediation: cf counts the observations below the median class; take the cumulative frequency of the preceding class.
+      - id: MIS.DATA.CENT.GROUPED-MEDIAN-MODE.MODAL-CLASS-BY-ORDER
+        text: Uses neighbouring frequencies f₀ and f₁ in the wrong roles, or picks the class with the largest class mark as the modal class.
+        remediation: The modal class has the largest frequency f₁; f₀ is the class just before it and f₂ just after.
+      - id: MIS.DATA.CENT.GROUPED-MEDIAN-MODE.MEDIAN-POSITION
+        text: Takes the middle row of the table as the median class, instead of the class where the cumulative frequency first reaches n/2.
+        remediation: 'Count observations, not classes: find where the cumulative frequency first reaches n/2.'
+    requires:
+      - skill: DATA.REP.FREQUENCY
+        strength: essential
+        weight: 0.8
+        rationale: The median class is found from the cumulative frequency column.
+        passes: [a]
+      - skill: DATA.CENT.RAW
+        strength: essential
+        weight: 0.6
+        rationale: The formulas estimate the same median and mode defined for raw data.
+        passes: [a]
+      - skill: EALG.EXPR.SUBSTITUTE
+        strength: essential
+        weight: 0.7
+        rationale: Both measures come from substituting table values into an interpolation formula.
+        passes: [a]
+    relates_to: [DATA.CENT.GROUPED-MEAN]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # DATA.DISP: Measures of dispersion
+  - id: DATA.DISP.QUARTILE
+    name: Find quartiles and the quartile deviation
+    cluster: DATA.DISP
+    grade: 10
+    kind: procedure
+    description: Find the lower and upper quartiles of raw data (the (n + 1)/4th and 3(n + 1)/4th ordered values) or of grouped data (the median formula with n/4 and 3n/4), the interquartile range Q₃ − Q₁ and the quartile deviation (Q₃ − Q₁)/2.
+    gateway: false
+    tags: [diploma-only]
+    mastery_check: Finds Q₁, Q₃ and the quartile deviation of a raw data set and of a grouped distribution.
+    misconceptions:
+      - id: MIS.DATA.DISP.QUARTILE.NO-HALF
+        text: Gives the interquartile range Q₃ − Q₁ when the quartile deviation is asked, forgetting to halve it.
+        remediation: 'Quartile deviation is the semi-interquartile range: (Q₃ − Q₁)/2.'
+      - id: MIS.DATA.DISP.QUARTILE.POSITION-AS-VALUE
+        text: Gives the position, such as the 5th value, as the quartile itself.
+        remediation: The formula gives where to look; the quartile is the data value found at that position.
+    requires:
+      - skill: DATA.CENT.GROUPED-MEDIAN-MODE
+        strength: essential
+        weight: 0.8
+        rationale: Quartiles are found exactly like the median, with n/4 and 3n/4 in place of n/2.
+        passes: [a]
+    relates_to: [DATA.DISP.MEAN-DEVIATION]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: DATA.DISP.MEAN-DEVIATION
+    name: Find the mean deviation
+    cluster: DATA.DISP
+    grade: 11
+    kind: procedure
+    description: Compute the mean of the absolute deviations, Σ|x − a|/n or Σf|x − a|/Σf, about the mean or about the median, for ungrouped and grouped data.
+    gateway: false
+    tags: []
+    mastery_check: Finds the mean deviation about the mean for raw data and about the median for a grouped distribution.
+    misconceptions:
+      - id: MIS.DATA.DISP.MEAN-DEVIATION.SIGNED-DEVIATIONS
+        text: Adds the signed deviations, which always total zero about the mean, and concludes there is no spread.
+        remediation: The bars of |x − a| make every deviation a distance; distances don't cancel.
+      - id: MIS.DATA.DISP.MEAN-DEVIATION.NOT-AVERAGED
+        text: Adds the absolute deviations but forgets to divide by the number of observations.
+        remediation: The mean deviation is a mean, so divide the total by n (or by Σf).
+      - id: MIS.DATA.DISP.MEAN-DEVIATION.FORGET-FREQUENCY
+        text: For grouped data, adds |x − a| once per class without multiplying by the frequency.
+        remediation: 'Each class mark stands for f observations: use Σf|x − a| and divide by Σf.'
+    requires:
+      - skill: DATA.CENT.GROUPED-MEAN
+        strength: essential
+        weight: 0.7
+        rationale: The deviations are taken about the mean of the (possibly grouped) data.
+        passes: [a]
+      - skill: NUM.INT.ABSOLUTE
+        strength: essential
+        weight: 0.8
+        rationale: Each deviation is a distance |x − a|.
+        passes: [a]
+      - skill: DATA.CENT.GROUPED-MEDIAN-MODE
+        strength: helpful
+        weight: 0.5
+        rationale: The mean deviation about the median needs the median of grouped data.
+        passes: [a]
+    relates_to: [DATA.DISP.VARIANCE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: DATA.DISP.VARIANCE
+    name: Find the variance and standard deviation
+    cluster: DATA.DISP
+    grade: 11
+    kind: procedure
+    description: Compute the variance σ² = Σf(x − x̄)²/N and the standard deviation σ for ungrouped and grouped data, by the definition or the shortcut Σfx²/N − x̄², with step deviations, and the coefficient of variation 100σ/x̄ to compare spreads.
+    gateway: true
+    tags: []
+    mastery_check: Finds the standard deviation of a grouped distribution by the step-deviation shortcut, and compares two series by their coefficients of variation.
+    misconceptions:
+      - id: MIS.DATA.DISP.VARIANCE.MEAN-SQUARED-ORDER
+        text: Uses (Σx)²/n or Σx²/n − x̄ with the wrong squares in the shortcut formula.
+        remediation: 'The shortcut is "mean of the squares minus the square of the mean": Σx²/n − (Σx/n)².'
+      - id: MIS.DATA.DISP.VARIANCE.SD-NO-ROOT
+        text: Gives the variance when the standard deviation is asked, forgetting the square root.
+        remediation: σ is in the data's own units; the variance is in squared units, so take the root.
+      - id: MIS.DATA.DISP.VARIANCE.STEP-H-SQUARED
+        text: Multiplies the variance of the step deviations u by h instead of h².
+        remediation: 'u = (x − A)/h, so variances scale by h²: σ² = h²·σᵤ² (and σ = h·σᵤ).'
+    requires:
+      - skill: DATA.CENT.GROUPED-MEAN
+        strength: essential
+        weight: 0.8
+        rationale: The variance is built on the deviations from the mean, found the same way.
+        passes: [a]
+      - skill: NUM.POW.ROOTS
+        strength: essential
+        weight: 0.6
+        rationale: The standard deviation is the square root of the variance.
+        passes: [a]
+      - skill: SEQ.PATTERN.SIGMA
+        strength: helpful
+        weight: 0.4
+        rationale: The definitions and the shortcut are written and manipulated in sigma notation.
+        passes: [a]
+    relates_to: [DATA.DISP.MEAN-DEVIATION]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # DATA.MOMENT: Moments, skewness and kurtosis
+  - id: DATA.MOMENT.CENTRAL
+    name: Compute raw and central moments
+    cluster: DATA.MOMENT
+    grade: 13
+    kind: procedure
+    description: Find the first four moments μ′ᵣ = Σf(x − A)ʳ/N about an arbitrary point A, and convert them to the central moments μ₂ = μ′₂ − μ′₁², μ₃ = μ′₃ − 3μ′₂μ′₁ + 2μ′₁³ and μ₄ = μ′₄ − 4μ′₃μ′₁ + 6μ′₂μ′₁² − 3μ′₁⁴.
+    gateway: false
+    tags: []
+    mastery_check: Converts four given moments about a point into central moments, and finds μ₂ and μ₃ of a small frequency table directly.
+    misconceptions:
+      - id: MIS.DATA.MOMENT.CENTRAL.MU1-NONZERO
+        text: Treats the first central moment μ₁ as the mean, rather than zero.
+        remediation: μ₁ = Σ(x − x̄)/N is always 0; μ′₁ about A is x̄ − A.
+      - id: MIS.DATA.MOMENT.CENTRAL.CONVERSION-SIGNS
+        text: Gets the signs or coefficients of the conversion formulas wrong, e.g. μ₃ = μ′₃ − 3μ′₂μ′₁ − 2μ′₁³.
+        remediation: The coefficients come from expanding (d − μ′₁)ʳ binomially; rebuild them from Pascal's triangle with alternating signs and remember the last two terms combine.
+    requires:
+      - skill: DATA.DISP.VARIANCE
+        strength: essential
+        weight: 0.8
+        rationale: The second central moment is the variance, and the method extends its shortcut formula.
+        passes: [a]
+      - skill: CMB.COUNT.BINOMIAL
+        strength: helpful
+        weight: 0.5
+        rationale: The conversion formulas come from the binomial expansion of (d − μ′₁)ʳ.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: DATA.MOMENT.SKEW-KURTOSIS
+    name: Measure skewness and kurtosis from moments
+    cluster: DATA.MOMENT
+    grade: 13
+    kind: procedure
+    description: Compute β₁ = μ₃²/μ₂³ (with γ₁ = √β₁ taking the sign of μ₃) and β₂ = μ₄/μ₂² (with γ₂ = β₂ − 3), and say whether a distribution is symmetric, positively or negatively skewed, and leptokurtic, mesokurtic or platykurtic.
+    gateway: false
+    tags: []
+    mastery_check: Computes β₁ and β₂ from given central moments and classifies the distribution's skewness and peakedness.
+    misconceptions:
+      - id: MIS.DATA.MOMENT.SKEW-KURTOSIS.BETA2-AGAINST-ZERO
+        text: Compares β₂ with 0 instead of 3 when classifying kurtosis.
+        remediation: The normal curve has β₂ = 3 (γ₂ = 0); β₂ > 3 is leptokurtic, β₂ < 3 platykurtic.
+      - id: MIS.DATA.MOMENT.SKEW-KURTOSIS.SIGN-FROM-BETA1
+        text: Reads the direction of skewness from β₁, which is never negative.
+        remediation: β₁ only measures how much skew; its direction is the sign of μ₃.
+      - id: MIS.DATA.MOMENT.SKEW-KURTOSIS.WRONG-POWER
+        text: Uses μ₂² in β₁ or μ₂³ in β₂.
+        remediation: 'Match the units: μ₃² has the units of x⁶, so divide by μ₂³; μ₄ has x⁴, so divide by μ₂².'
+    requires:
+      - skill: DATA.MOMENT.CENTRAL
+        strength: essential
+        weight: 0.9
+        rationale: Both coefficients are ratios of central moments.
+        passes: [a]
+      - skill: NUM.POW.RATIONAL
+        strength: helpful
+        weight: 0.3
+        rationale: γ₁ = μ₃/μ₂^(3/2) uses a fractional power.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # DATA.FIT: Curve fitting by least squares
+  - id: DATA.FIT.LINE
+    name: Fit a straight line by least squares
+    cluster: DATA.FIT
+    grade: 13
+    kind: procedure
+    description: Fit y = a + bx to paired data by forming the normal equations Σy = na + bΣx and Σxy = aΣx + bΣx² from a table of sums, solving them, and using the line to estimate y.
+    gateway: false
+    tags: [applied]
+    mastery_check: Builds the table of x, y, x² and xy for five points, solves the normal equations for a and b, and predicts y at a new x.
+    misconceptions:
+      - id: MIS.DATA.FIT.LINE.NA-AS-A
+        text: Writes Σy = a + bΣx, forgetting that the constant a is added n times.
+        remediation: 'Summing y = a + bx over n points adds a once per point: Σy = na + bΣx.'
+      - id: MIS.DATA.FIT.LINE.SQUARE-OF-SUM
+        text: Uses (Σx)² in place of Σx² in the second normal equation.
+        remediation: Σx² is the sum of the squares; add a column of x² to the table and total it.
+      - id: MIS.DATA.FIT.LINE.SWAP-A-B
+        text: Reads a as the slope and b as the intercept of y = a + bx.
+        remediation: In y = a + bx the number multiplying x (b) is the slope; a is the value at x = 0.
+    requires:
+      - skill: ALG.LINSYS.SOLVE-PAIR
+        strength: essential
+        weight: 0.8
+        rationale: The normal equations are a pair of linear equations in a and b.
+        passes: [a]
+      - skill: SEQ.PATTERN.SIGMA
+        strength: essential
+        weight: 0.6
+        rationale: The normal equations are written with Σx, Σy, Σx² and Σxy.
+        passes: [a]
+      - skill: CG.LINE.EQUATION
+        strength: helpful
+        weight: 0.4
+        rationale: Reading the fitted y = a + bx as a line with slope b and intercept a.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: DATA.FIT.PARABOLA
+    name: Fit a second-degree polynomial by least squares
+    cluster: DATA.FIT
+    grade: 13
+    kind: procedure
+    description: Fit y = a + bx + cx² by forming the three normal equations Σy = na + bΣx + cΣx², Σxy = aΣx + bΣx² + cΣx³ and Σx²y = aΣx² + bΣx³ + cΣx⁴, often after shifting x so that Σx = Σx³ = 0, and solving them.
+    gateway: false
+    tags: [applied]
+    mastery_check: Fits a parabola to five points with equally spaced x by shifting the origin to the middle value, and solves the normal equations.
+    misconceptions:
+      - id: MIS.DATA.FIT.PARABOLA.MISSING-POWERS
+        text: Forms the third normal equation without the x² multiplier, or omits the Σx³ and Σx⁴ columns.
+        remediation: Each normal equation is the model multiplied by 1, by x and by x², then summed; the table needs columns up to x⁴ and x²y.
+      - id: MIS.DATA.FIT.PARABOLA.SHIFT-NOT-UNDONE
+        text: Shifts x to X = x − h to simplify the sums and then gives the fitted curve in X as if it were in x.
+        remediation: Substitute X = x − h back into the fitted curve and expand before stating y in terms of x.
+    requires:
+      - skill: DATA.FIT.LINE
+        strength: essential
+        weight: 0.8
+        rationale: The method is the straight-line method with one more term and one more normal equation.
+        passes: [a]
+      - skill: ALG.LINSYS.THREE-VARIABLES
+        strength: essential
+        weight: 0.8
+        rationale: The three normal equations are solved by elimination.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: DATA.FIT.EXP-POWER
+    name: Fit exponential and power curves by least squares
+    cluster: DATA.FIT
+    grade: 13
+    kind: procedure
+    description: Linearise y = ae^(bx) (ln y = ln a + bx), y = abˣ (log y = log a + x log b) or y = axᵇ (log y = log a + b log x) with logarithms, fit a straight line to the transformed data, and transform the constants back.
+    gateway: false
+    tags: [applied]
+    mastery_check: Fits y = abˣ or y = ae^(bx) to four points by fitting a line to the logarithms, and recovers a and b correctly.
+    misconceptions:
+      - id: MIS.DATA.FIT.EXP-POWER.NO-BACK-TRANSFORM
+        text: Reports the intercept of the fitted line, log a or ln a, as a itself.
+        remediation: 'The line fits log y; finish by undoing the logarithm: a = 10^A or a = e^A.'
+      - id: MIS.DATA.FIT.EXP-POWER.WRONG-LINEARISATION
+        text: Takes logs of y but not of x for a power curve y = axᵇ, or of both for an exponential curve.
+        remediation: For y = axᵇ the exponent is on x, so log y = log a + b log x needs log x; for y = abˣ the exponent is x itself, so x stays.
+    requires:
+      - skill: DATA.FIT.LINE
+        strength: essential
+        weight: 0.9
+        rationale: After the transformation the problem is a straight-line fit.
+        passes: [a]
+      - skill: FUN.EXPLOG.NATURAL
+        strength: essential
+        weight: 0.8
+        rationale: Taking natural or common logarithms turns the products and powers into sums and multiples, which is what linearises the curve.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # DATA.CORR: Correlation and regression
+  - id: DATA.CORR.PEARSON
+    name: Compute Karl Pearson's correlation coefficient
+    cluster: DATA.CORR
+    grade: 13
+    kind: procedure
+    description: Calculate r = Σ(x − x̄)(y − ȳ)/√(Σ(x − x̄)² Σ(y − ȳ)²), or its form with raw sums, from paired data, and read its sign and size as the direction and strength of a linear relation, remembering that −1 ≤ r ≤ 1 and that correlation is not causation.
+    gateway: false
+    tags: []
+    mastery_check: Computes r for six pairs from a deviation table and interprets it, and rejects an impossible value such as r = 1.2.
+    misconceptions:
+      - id: MIS.DATA.CORR.PEARSON.NO-ROOT
+        text: Divides the sum of products by Σ(x − x̄)²·Σ(y − ȳ)² without the square root.
+        remediation: The denominator is √(Σ(x − x̄)²·Σ(y − ȳ)²); a value outside −1 to 1 signals the missing root.
+      - id: MIS.DATA.CORR.PEARSON.ZERO-MEANS-UNRELATED
+        text: Reads r near 0 as "no relationship at all", even for data on a clear curve.
+        remediation: r measures linear association only; plot the points, since a perfect parabola can give r = 0.
+      - id: MIS.DATA.CORR.PEARSON.STRENGTH-FROM-SIGN
+        text: Thinks a negative r is a weaker correlation than a positive one of the same size.
+        remediation: The sign is the direction; the size |r| is the strength, so −0.9 is stronger than 0.5.
+    requires:
+      - skill: DATA.DISP.VARIANCE
+        strength: essential
+        weight: 0.8
+        rationale: r is a covariance divided by the product of the two standard deviations.
+        passes: [a]
+      - skill: CG.PLANE.PLOT
+        strength: helpful
+        weight: 0.3
+        rationale: A scatter diagram shows what r measures.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: DATA.CORR.REGRESSION
+    name: Find and use the regression lines
+    cluster: DATA.CORR
+    grade: 13
+    kind: procedure
+    description: Find the regression line of y on x, y − ȳ = b_yx(x − x̄) with b_yx = r σy/σx, and of x on y, use the right one for each prediction, find the means as the lines' intersection, and recover r = ±√(b_yx·b_xy) with the sign of the coefficients.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds both regression lines from summary statistics, predicts y from a given x with the correct line, and finds r and the means from two given regression equations.
+    misconceptions:
+      - id: MIS.DATA.CORR.REGRESSION.WRONG-LINE
+        text: Uses the regression line of x on y to predict y from x (or the reverse).
+        remediation: To estimate y from a known x, use the line of y on x; the variable you want is on the left.
+      - id: MIS.DATA.CORR.REGRESSION.COEFFICIENT-RATIO-INVERTED
+        text: Writes b_yx = r σx/σy.
+        remediation: 'b_yx is the slope dy/dx of the line, so it has the units of y over x: r σy/σx.'
+      - id: MIS.DATA.CORR.REGRESSION.R-SIGN
+        text: Takes r as the positive root of b_yx·b_xy even when both coefficients are negative.
+        remediation: r, b_yx and b_xy always share one sign; if both slopes are negative, so is r.
+    requires:
+      - skill: DATA.CORR.PEARSON
+        strength: essential
+        weight: 0.8
+        rationale: The regression coefficients are r scaled by the ratio of standard deviations.
+        passes: [a]
+      - skill: DATA.FIT.LINE
+        strength: helpful
+        weight: 0.5
+        rationale: The regression line of y on x is the least-squares line, and it passes through (x̄, ȳ).
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # PROB.BASIC: Probability of events
+  - id: PROB.BASIC.SAMPLE-SPACE
+    name: List the sample space of a random experiment
+    cluster: PROB.BASIC
+    grade: 9
+    kind: representation
+    description: List every possible outcome of an experiment systematically, with a list, a two-way table or a tree diagram, count them, and describe an event as the set of outcomes it contains.
+    gateway: false
+    tags: [foundation-root]
+    mastery_check: Draws the table for two dice or the tree for three coins, counts the outcomes, and lists the outcomes of a described event.
+    misconceptions:
+      - id: MIS.PROB.BASIC.SAMPLE-SPACE.ORDER-IGNORED
+        text: Treats outcomes such as (H, T) and (T, H), or (2, 5) and (5, 2), as one outcome, so two coins give 3 outcomes.
+        remediation: Label the coins or dice (first, second); a tree diagram makes both orders visible, and 2 × 2 = 4.
+      - id: MIS.PROB.BASIC.SAMPLE-SPACE.ADD-NOT-MULTIPLY
+        text: Adds the outcomes of each stage instead of multiplying, so two dice give 12 outcomes.
+        remediation: 'Each of the 6 results of the first die pairs with each of the 6 of the second: a 6-by-6 table has 36 cells.'
+    requires: []
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: PROB.BASIC.EMPIRICAL
+    name: Estimate a probability from experimental data
+    cluster: PROB.BASIC
+    grade: 9
+    kind: concept
+    description: Use the relative frequency of an event in recorded trials (number of times it happened over number of trials) as an estimate of its probability, and expect the estimate to settle down as trials increase.
+    gateway: false
+    tags: []
+    mastery_check: Estimates two probabilities from a frequency table of trials and uses one to predict a count in a larger number of trials.
+    misconceptions:
+      - id: MIS.PROB.BASIC.EMPIRICAL.THEORY-INSTEAD
+        text: Gives the theoretical probability (such as 1/6 for a die) when the question asks for the estimate from the recorded data.
+        remediation: 'An experimental probability uses the counts that actually happened: frequency ÷ number of trials.'
+      - id: MIS.PROB.BASIC.EMPIRICAL.DIVIDE-BY-OUTCOMES
+        text: Divides the frequency by the number of different outcomes instead of by the number of trials.
+        remediation: The denominator is how many times the experiment was done, the total of the frequency column.
+    requires:
+      - skill: DATA.REP.FREQUENCY
+        strength: essential
+        weight: 0.8
+        rationale: An empirical probability is a relative frequency.
+        passes: [a]
+      - skill: NUM.DEC.CONVERT
+        strength: helpful
+        weight: 0.5
+        rationale: Probabilities are written and compared as fractions, decimals or percentages.
+        passes: [a]
+    relates_to: [PROB.BASIC.CLASSICAL]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: PROB.BASIC.CLASSICAL
+    name: Find a probability by counting equally likely outcomes
+    cluster: PROB.BASIC
+    grade: 10
+    kind: procedure
+    description: Use P(E) = favourable outcomes ÷ total outcomes when all outcomes are equally likely, for coins, dice, cards, numbered discs and bags of balls, with P(not E) = 1 − P(E) and 0 ≤ P(E) ≤ 1.
+    gateway: false
+    tags: []
+    mastery_check: Finds three probabilities for a deck of cards or two dice, one by the complement.
+    misconceptions:
+      - id: MIS.PROB.BASIC.CLASSICAL.NOT-EQUALLY-LIKELY
+        text: Counts outcomes that are not equally likely as if they were, so the probability of a sum of 7 with two dice is taken as 1/11.
+        remediation: Use the 36 equally likely ordered pairs; six of them sum to 7, so 6/36 = 1/6.
+      - id: MIS.PROB.BASIC.CLASSICAL.FAVOURABLE-OVER-UNFAVOURABLE
+        text: Divides favourable outcomes by unfavourable ones (odds) instead of by all outcomes.
+        remediation: The denominator counts every possible outcome, favourable or not.
+      - id: MIS.PROB.BASIC.CLASSICAL.CARD-COUNTS
+        text: Miscounts a standard deck, e.g. taking 4 face cards or 13 red cards.
+        remediation: 52 cards, 4 suits of 13; 26 red; 12 face cards (J, Q, K in each suit); 4 aces.
+    requires:
+      - skill: PROB.BASIC.SAMPLE-SPACE
+        strength: essential
+        weight: 0.8
+        rationale: The total and the favourable outcomes are counted from the sample space.
+        passes: [a]
+      - skill: NUM.FRAC.EQUIVALENT
+        strength: essential
+        weight: 0.5
+        rationale: Probabilities are fractions reported in lowest terms.
+        passes: [a]
+    relates_to: [PROB.BASIC.EMPIRICAL]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: PROB.BASIC.EVENTS
+    name: Combine events with not, and, or
+    cluster: PROB.BASIC
+    grade: 11
+    kind: procedure
+    description: Write the complement, intersection and union of events as sets of outcomes (A′, A ∩ B, A ∪ B), recognise mutually exclusive events (A ∩ B = ∅) and exhaustive events (union is the whole sample space), and find their probabilities by counting.
+    gateway: false
+    tags: []
+    mastery_check: Lists A ∩ B, A ∪ B and A′ for two events on a die or two coins, finds their probabilities, and says whether two given events are mutually exclusive or exhaustive.
+    misconceptions:
+      - id: MIS.PROB.BASIC.EVENTS.EXCLUSIVE-INDEPENDENT
+        text: Confuses mutually exclusive events with independent events.
+        remediation: Mutually exclusive means they can't happen together (A ∩ B = ∅); independent means one doesn't change the chance of the other. Exclusive events with non-zero probabilities are never independent.
+      - id: MIS.PROB.BASIC.EVENTS.OR-AS-AND
+        text: Reads "A or B" as "both A and B", listing only the shared outcomes.
+        remediation: 'In probability "or" includes either or both: A ∪ B collects every outcome in A or in B.'
+    requires:
+      - skill: PROB.BASIC.CLASSICAL
+        strength: essential
+        weight: 0.7
+        rationale: The probabilities of combined events are found by counting favourable outcomes.
+        passes: [a]
+      - skill: FUN.SET.OPERATIONS
+        strength: essential
+        weight: 0.8
+        rationale: Events combine by union, intersection and complement of sets.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: PROB.BASIC.ADDITION
+    name: Use the axioms of probability and the addition theorem
+    cluster: PROB.BASIC
+    grade: 11
+    kind: procedure
+    description: Work within the axioms (P(E) ≥ 0, P(S) = 1, P of a union of mutually exclusive events is the sum) and use P(A ∪ B) = P(A) + P(B) − P(A ∩ B), the complement rule and P(A only) = P(A) − P(A ∩ B), given probabilities rather than counts.
+    gateway: false
+    tags: []
+    mastery_check: Finds P(A ∪ B), P(A ∩ B) and P(neither) from given probabilities, and rejects a set of values that breaks an axiom.
+    misconceptions:
+      - id: MIS.PROB.BASIC.ADDITION.NO-OVERLAP-SUBTRACTED
+        text: Adds P(A) and P(B) for events that overlap, counting the overlap twice.
+        remediation: Draw the Venn diagram; the shared region is inside both circles, so subtract it once.
+      - id: MIS.PROB.BASIC.ADDITION.NEITHER-AS-COMPLEMENT-OF-ONE
+        text: Finds "neither A nor B" as 1 − P(A) − P(B) even when A and B overlap, or as 1 − P(A ∩ B).
+        remediation: '"Neither" is the complement of the union: 1 − P(A ∪ B).'
+      - id: MIS.PROB.BASIC.ADDITION.PROBABILITY-ABOVE-ONE
+        text: Accepts a probability greater than 1 or a negative one from a calculation without noticing an error.
+        remediation: Every probability lies in [0, 1]; a value outside it means a step went wrong.
+    requires:
+      - skill: PROB.BASIC.EVENTS
+        strength: essential
+        weight: 0.9
+        rationale: The theorem is about the union and intersection of events.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: PROB.BASIC.COUNTING
+    name: Find probabilities with permutations and combinations
+    cluster: PROB.BASIC
+    grade: 11
+    kind: procedure
+    description: Count the favourable and total outcomes with ⁿCᵣ (and ⁿPᵣ where order matters) when the sample space is too large to list, as in choosing a committee or drawing several balls or cards without replacement.
+    gateway: false
+    tags: []
+    mastery_check: Finds the probability of a committee of a given make-up and of drawing two cards of one kind, each with combinations.
+    misconceptions:
+      - id: MIS.PROB.BASIC.COUNTING.ORDER-MIXED
+        text: Counts the favourable outcomes as arrangements (ⁿPᵣ) but the total as selections (ⁿCᵣ), or the reverse.
+        remediation: Decide once whether order matters and use the same kind of count for the top and the bottom.
+      - id: MIS.PROB.BASIC.COUNTING.ADD-GROUPS
+        text: Adds the counts from each group instead of multiplying, so choosing 2 boys from 5 and 1 girl from 4 gives ⁵C₂ + ⁴C₁.
+        remediation: 'Each choice of boys pairs with each choice of girls: multiply, ⁵C₂ × ⁴C₁.'
+    requires:
+      - skill: PROB.BASIC.CLASSICAL
+        strength: essential
+        weight: 0.8
+        rationale: The probability is still favourable over total equally likely outcomes.
+        passes: [a]
+      - skill: CMB.COUNT.COMBINATIONS
+        strength: essential
+        weight: 0.8
+        rationale: The counts are found with combinations.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # PROB.COND: Conditional probability and Bayes' theorem
+  - id: PROB.COND.CONDITIONAL
+    name: Find a conditional probability
+    cluster: PROB.COND
+    grade: 12
+    kind: procedure
+    description: Compute P(A | B), the probability of A once B is known to have happened, by restricting the sample space to B, from a two-way table, or from P(A | B) = P(A ∩ B)/P(B).
+    gateway: false
+    tags: []
+    mastery_check: Finds a conditional probability from a two-way table and from given P(A ∩ B) and P(B), and shows P(A | B) ≠ P(B | A) in one example.
+    misconceptions:
+      - id: MIS.PROB.COND.CONDITIONAL.INVERTED
+        text: Confuses P(A | B) with P(B | A).
+        remediation: The event after the bar is what you know happened; it becomes the new whole, so it goes in the denominator.
+      - id: MIS.PROB.COND.CONDITIONAL.DIVIDE-BY-A
+        text: Divides P(A ∩ B) by P(A) when P(A | B) is asked, or by the whole sample space.
+        remediation: 'Restrict to the given event B: P(A | B) = P(A ∩ B)/P(B).'
+    requires:
+      - skill: PROB.BASIC.ADDITION
+        strength: essential
+        weight: 0.7
+        rationale: P(A ∩ B) is often found first through the addition theorem or complements.
+        passes: [a]
+      - skill: NUM.FRAC.MULTIPLY-DIVIDE
+        strength: helpful
+        weight: 0.4
+        rationale: The definition divides one probability by another.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: PROB.COND.MULTIPLICATION
+    name: Use the multiplication theorem and independence
+    cluster: PROB.COND
+    grade: 12
+    kind: procedure
+    description: Find P(A ∩ B) = P(A)·P(B | A) for dependent events such as draws without replacement, use P(A ∩ B) = P(A)·P(B) for independent events, and test two events for independence.
+    gateway: false
+    tags: []
+    mastery_check: Finds the probability of two draws without replacement, of "at least one" success in independent trials by the complement, and tests a pair of events for independence.
+    misconceptions:
+      - id: MIS.PROB.COND.MULTIPLICATION.REPLACEMENT-IGNORED
+        text: Keeps the same probability for the second draw when there is no replacement.
+        remediation: After one red ball is taken out, both the red count and the total drop by one.
+      - id: MIS.PROB.COND.MULTIPLICATION.AT-LEAST-ONE
+        text: Gets "at least one" wrong, by adding the trials' probabilities (three tries at 1/4 give 3/4) or by stopping at P(none) = (3/4)³ without subtracting it from 1.
+        remediation: '"At least one" is the complement of "none": 1 − (3/4)³ = 37/64; adding can even pass 1.'
+      - id: MIS.PROB.COND.MULTIPLICATION.ASSUME-INDEPENDENT
+        text: Multiplies P(A) and P(B) for events that are not independent.
+        remediation: Check whether knowing A changes the chance of B; if it can, use P(A)·P(B | A).
+    requires:
+      - skill: PROB.COND.CONDITIONAL
+        strength: essential
+        weight: 0.9
+        rationale: The theorem is the definition of conditional probability rearranged.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: PROB.COND.TOTAL
+    name: Use the theorem of total probability
+    cluster: PROB.COND
+    grade: 12
+    kind: procedure
+    description: Find the probability of an event by splitting it over a partition E₁, …, Eₙ of the sample space, P(A) = ΣP(Eᵢ)P(A | Eᵢ), usually from a tree diagram of causes and effects.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds the overall probability of a defect from three machines' shares and defect rates using a tree diagram.
+    misconceptions:
+      - id: MIS.PROB.COND.TOTAL.ADD-CONDITIONALS
+        text: Adds the conditional probabilities P(A | Eᵢ) without weighting them by P(Eᵢ).
+        remediation: Each branch contributes P(Eᵢ) × P(A | Eᵢ); multiply along the branch, then add the branches.
+      - id: MIS.PROB.COND.TOTAL.NOT-A-PARTITION
+        text: Uses events that overlap or don't cover the sample space as if they were a partition.
+        remediation: Check the Eᵢ are mutually exclusive and their probabilities add to 1 before splitting.
+    requires:
+      - skill: PROB.COND.MULTIPLICATION
+        strength: essential
+        weight: 0.9
+        rationale: Each term P(Eᵢ)P(A | Eᵢ) is a multiplication-theorem product.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: PROB.COND.BAYES
+    name: Apply Bayes' theorem
+    cluster: PROB.COND
+    grade: 12
+    kind: procedure
+    description: Reverse a conditional probability, finding the probability of a cause given an observed effect, P(Eᵢ | A) = P(Eᵢ)P(A | Eᵢ)/ΣP(Eⱼ)P(A | Eⱼ), as in which machine made a defective part or how likely a positive test means disease.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds the probability that a defective item came from a given machine, and the probability of disease given a positive test with a low base rate.
+    misconceptions:
+      - id: MIS.PROB.COND.BAYES.LIKELIHOOD-AS-POSTERIOR
+        text: Gives P(A | Eᵢ), such as the test's accuracy, as the answer to P(Eᵢ | A).
+        remediation: Bayes reverses the condition; a 95%-accurate test for a rare disease can still give a low P(disease | positive).
+      - id: MIS.PROB.COND.BAYES.NUMERATOR-ONLY
+        text: Stops at the numerator P(Eᵢ)P(A | Eᵢ) without dividing by the total probability of A.
+        remediation: The denominator P(A) restricts to the cases where A happened; the posteriors over all causes must add to 1.
+      - id: MIS.PROB.COND.BAYES.PRIOR-IGNORED
+        text: Ignores the prior P(Eᵢ), treating every cause as equally likely.
+        remediation: 'Weight each cause by how common it is before the evidence: a machine making 60% of the output contributes more.'
+    requires:
+      - skill: PROB.COND.TOTAL
+        strength: essential
+        weight: 0.9
+        rationale: The denominator of Bayes' theorem is the total probability of the evidence.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1

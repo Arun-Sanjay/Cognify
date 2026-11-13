@@ -1,0 +1,2601 @@
+# graph/src/skills/calculus.yaml: the calculus skills of knowledge graph v1 (lateral-entry route, plan section 4.2).
+#
+# Scope: Limits, continuity, differentiation and its applications, integration and its applications
+#   (CBSE class 11-12, DTE C-20/C-25). Also the BE single-variable topics (Taylor and Maclaurin series,
+#   L'Hôpital's rule, reduction formulae, Beta and Gamma functions), partial differentiation (VTU
+#   semester-1 module 1 or 2, RVCE MA211T* unit III, Additional Mathematics I module 2) and partial
+#   differential equations (VTU 1BMATC201 module 2, RVCE MA221TB unit III), which rest on it.
+#   Curvature is in trigonometry.yaml with polar curves; multiple integrals are in geometry.yaml.
+#
+# Conventions (shared by all six skill files):
+#   grade:      5-12 = school class; 13 = BE semester 1; 14 = BE semester 2. VTU's Additional
+#               Mathematics I/II (semesters 3-4) is a compressed first year, so its skills carry 13-14.
+#               Diploma-only skills carry the school-equivalent grade and the tag diploma-only.
+#   kind:       concept | procedure | representation (graphs, plots, changing between equivalent forms).
+#   gateway:    true for a hub that many later skills use (mastery needs p >= 0.98, plan section 6.2).
+#   confidence: our confidence in the skill as scoped here, before review:
+#               0.7 the topic is named in a syllabus we read for this route (goal, origin or CBSE);
+#               0.6 our own split of a named topic, or a prerequisite the route needs that no syllabus names;
+#               0.5 scope we could not confirm from a public syllabus.
+#   tags:       diploma-only (taught in the Karnataka diploma, but in neither CBSE nor the BE goal courses),
+#               proof (mastered by proving or deriving), sketch (needs a drawn graph or region),
+#               applied (a modelling or word-problem skill), foundation-root (a starting point of the graph:
+#               no prerequisites by design until the classes 5-8 catch-up layer, plan section 4.2 v1.2).
+#
+# Authored 2026-11-13 from the skeleton. Every skill has a mastery_check, misconceptions and pass-a
+# edges (requires: direct prerequisites only); its items are in graph/items/calculus.yaml.
+# Changes to the skeleton (each with confidence 0.6, our own split or addition):
+#   DIF.IDEA.EXP-LOG   split from DIF.IDEA.STANDARD: CBSE meets eˣ and ln x derivatives only in class 12,
+#                      and the diploma never teaches logarithms as a topic, so this is where that gap shows.
+#   DIF.APPLY.MOTION   split from DIF.APPLY.RATES: velocity and acceleration from s(t) are diploma core
+#                      (C-20 and C-25) and need no chain rule; related rates (CBSE class 12) do.
+#   INT.DEF.IMPROPER   added: the gamma function (and the Laplace transform in trigonometry.yaml) are
+#                      improper integrals, which no syllabus on the route names as a topic.
+# Sources, page references and the goal-unit -> cluster table: graph/sources/*.md.
+
+file: calculus
+
+strands:
+  - {id: LIM, name: Limits and continuity}
+  - {id: DIF, name: Differentiation}
+  - {id: INT, name: Integration}
+  - {id: SER, name: Series and indeterminate forms}
+  - {id: PD, name: Partial differentiation}
+  - {id: PDE, name: Partial differential equations}
+
+clusters:
+  - {id: LIM.IDEA, name: The idea of a limit, strand: LIM}
+  - {id: LIM.EVAL, name: Evaluating limits, strand: LIM}
+  - {id: LIM.CONT, name: Continuity and differentiability, strand: LIM}
+  - {id: DIF.IDEA, name: The derivative, strand: DIF}
+  - {id: DIF.RULE, name: Rules of differentiation, strand: DIF}
+  - {id: DIF.FORM, name: Differentiating special forms, strand: DIF}
+  - {id: DIF.APPLY, name: Applications of derivatives, strand: DIF}
+  - {id: INT.INDEF, name: Indefinite integrals, strand: INT}
+  - {id: INT.METHOD, name: Methods of integration, strand: INT}
+  - {id: INT.FORMS, name: Standard quadratic and root forms, strand: INT}
+  - {id: INT.DEF, name: Definite integrals, strand: INT}
+  - {id: INT.AREA, name: Areas and volumes by integration, strand: INT}
+  - {id: INT.SPECIAL, name: Reduction formulae and special functions, strand: INT}
+  - {id: SER.EXPAND, name: Power series expansions, strand: SER}
+  - {id: SER.INDET, name: Indeterminate forms, strand: SER}
+  - {id: PD.DERIV, name: Partial derivatives, strand: PD}
+  - {id: PD.APPLY, name: "Jacobians, expansions and extrema", strand: PD}
+  - {id: PDE.FORM, name: Forming and solving first partial differential equations, strand: PDE}
+  - {id: PDE.SEP, name: Separation of variables and the classical equations, strand: PDE}
+
+skills:
+
+  # ── LIM.IDEA: The idea of a limit ──────────────────────────────────────────────
+
+  - id: LIM.IDEA.INTUITIVE
+    name: Explain a limit from tables and graphs
+    cluster: LIM.IDEA
+    grade: 11
+    kind: concept
+    description: 'Estimate a limit from a table of values or a graph, tell the left-hand limit from the right-hand one, and see that the limit as x → a can exist even where f(a) is undefined or different.'
+    gateway: true
+    tags: []
+    mastery_check: 'From a table and from a graph, states the left- and right-hand limits at a point, says whether the limit exists, and explains why it need not equal f(a).'
+    misconceptions:
+      - id: MIS.LIM.IDEA.INTUITIVE.LIMIT-IS-VALUE
+        text: 'Takes the limit at a to be f(a), so a hole or a separately defined point at a is read as the limit.'
+        remediation: 'Cover x = a with a finger and read only the values approaching it from both sides; compare with a graph that has a hole.'
+      - id: MIS.LIM.IDEA.INTUITIVE.UNDEFINED-NO-LIMIT
+        text: 'Decides that the limit does not exist because f(a) is undefined or the formula gives 0/0 at a.'
+        remediation: 'Tabulate f at 1.9, 1.99, 1.999 and 2.1, 2.01, 2.001: the values can settle on a number even though f(2) itself is missing.'
+      - id: MIS.LIM.IDEA.INTUITIVE.ONE-SIDED
+        text: 'Reads the values from one side only and reports that one-sided value as the limit.'
+        remediation: 'Always make two columns, left and right; the limit exists only when both settle on the same number.'
+    requires:
+      - skill: FUN.GRAPH.STANDARD
+        strength: essential
+        weight: 0.6
+        rationale: 'Limits are read from tables and graphs of familiar functions (lines, parabolas, 1/x, |x|), using f(x) notation.'
+        passes: [a]
+      - skill: NUM.DEC.OPERATIONS
+        strength: helpful
+        weight: 0.3
+        rationale: 'Tables of values at x = 1.9, 1.99, 1.999 need fluent decimal arithmetic to see the trend.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LIM.IDEA.LAWS
+    name: Evaluate limits by direct substitution and the limit laws
+    cluster: LIM.IDEA
+    grade: 11
+    kind: procedure
+    description: 'Use the sum, difference, product, quotient and power laws for limits, and evaluate by direct substitution wherever the function is continuous at the point (polynomials everywhere, rational functions where the denominator is not 0).'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates three limits by substitution, including a rational function and one at a negative point, and recognises when the denominator tends to 0 so substitution fails.'
+    misconceptions:
+      - id: MIS.LIM.IDEA.LAWS.NEGATIVE-SUBSTITUTION
+        text: 'Loses the sign when substituting a negative value, for example writing (−2)² as −4.'
+        remediation: 'Put every substituted value in brackets first, then evaluate: (−2)² = 4.'
+      - id: MIS.LIM.IDEA.LAWS.ZERO-DENOMINATOR
+        text: 'Uses the quotient law when the denominator tends to 0 and writes k/0 = 0.'
+        remediation: 'Check the denominator''s limit before dividing; k/(small number) is large, so look at the sign and say ∞ or −∞ or that the limit does not exist.'
+    requires:
+      - skill: LIM.IDEA.INTUITIVE
+        strength: essential
+        weight: 0.7
+        rationale: 'The limit laws are rules about the limit idea; without it substitution is an unexplained trick.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── LIM.EVAL: Evaluating limits ────────────────────────────────────────────────
+
+  - id: LIM.EVAL.FACTORISE
+    name: Evaluate a 0/0 limit by factorising
+    cluster: LIM.EVAL
+    grade: 11
+    kind: procedure
+    description: 'When substitution gives 0/0, factorise the numerator and denominator, cancel the common factor (x − a), which is allowed because x ≠ a in a limit, and then substitute.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates three 0/0 limits by factorising, including a cubic and a difference of squares, and says why cancelling (x − a) is allowed.'
+    misconceptions:
+      - id: MIS.LIM.EVAL.FACTORISE.ZERO-OVER-ZERO
+        text: 'Writes 0/0 = 0 (or 1) and stops.'
+        remediation: 'Read 0/0 as "not known yet": it means (x − a) is a factor of both top and bottom, so find that factor and cancel it.'
+      - id: MIS.LIM.EVAL.FACTORISE.FACTOR-ERROR
+        text: 'Factorises wrongly, for example x³ − 8 = (x − 2)(x² + 4) or x² − 9 = (x − 3)².'
+        remediation: 'Multiply the factors back out before cancelling; for cubes use a³ − b³ = (a − b)(a² + ab + b²).'
+    requires:
+      - skill: LIM.IDEA.LAWS
+        strength: essential
+        weight: 0.7
+        rationale: 'After cancelling, the limit is found by substitution, which the limit laws justify.'
+        passes: [a]
+      - skill: EALG.FACTOR.CUBE-IDENTITIES
+        strength: helpful
+        weight: 0.4
+        rationale: 'Cubic numerators such as x³ − 8 factorise with the difference-of-cubes identity.'
+        passes: [a]
+      - skill: ALG.POLY.FACTOR-THEOREM
+        strength: essential
+        weight: 0.6
+        rationale: 'A 0/0 at x = a means (x − a) is a factor of both polynomials (the factor theorem); finding it and cancelling it is the method.'
+        passes: [a]
+    relates_to: [LIM.EVAL.RATIONALISE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LIM.EVAL.RATIONALISE
+    name: Evaluate a 0/0 limit by rationalising
+    cluster: LIM.EVAL
+    grade: 11
+    kind: procedure
+    description: 'When a square root makes substitution give 0/0, multiply the numerator and the denominator by the conjugate, simplify with (a − b)(a + b) = a² − b², cancel the common factor and substitute.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates three limits by rationalising, with the root in the numerator in one, in the denominator in another, and two roots in the third.'
+    misconceptions:
+      - id: MIS.LIM.EVAL.RATIONALISE.ROOT-SPLIT
+        text: 'Splits a root over a sum, writing √(x + 9) = √x + 3.'
+        remediation: 'Test with numbers: √(16 + 9) = 5, not 4 + 3 = 7. Only products split under a root.'
+      - id: MIS.LIM.EVAL.RATIONALISE.ONE-SIDE-ONLY
+        text: 'Multiplies only the numerator (or only the denominator) by the conjugate, which changes the value of the expression.'
+        remediation: 'Multiply by (conjugate)/(conjugate), which equals 1, so top and bottom both change.'
+    requires:
+      - skill: LIM.IDEA.LAWS
+        strength: essential
+        weight: 0.6
+        rationale: 'Once the root is cleared and the factor cancelled, the limit is finished by substitution.'
+        passes: [a]
+      - skill: NUM.REAL.SURDS
+        strength: essential
+        weight: 0.7
+        rationale: 'Multiplying by the conjugate to clear a square root is the class-9 rationalising technique.'
+        passes: [a]
+    relates_to: [LIM.EVAL.FACTORISE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LIM.EVAL.POWER-RULE
+    name: Use the standard limit of (xⁿ − aⁿ)/(x − a)
+    cluster: LIM.EVAL
+    grade: 11
+    kind: procedure
+    description: 'Use lim (xⁿ − aⁿ)/(x − a) = naⁿ⁻¹ as x → a for rational n, rewriting first where needed: dividing top and bottom by (x − a) for a quotient of two such forms, or putting y = 1 + x.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates three limits with the standard result, including one with a fractional power and one that is a quotient of two such forms.'
+    misconceptions:
+      - id: MIS.LIM.EVAL.POWER-RULE.EXPONENT
+        text: 'Gets the formula wrong: drops the factor n (aⁿ⁻¹) or keeps the old power (naⁿ).'
+        remediation: 'Check the formula on n = 2: (x² − a²)/(x − a) = x + a → 2a, which is 2a¹.'
+      - id: MIS.LIM.EVAL.POWER-RULE.NUMERATOR-ONLY
+        text: 'For a quotient such as (x⁵ − 32)/(x³ − 8), applies the result to the numerator only.'
+        remediation: 'Divide top and bottom by (x − 2) first, so each becomes a standard form; the answer is the ratio of the two limits.'
+    requires:
+      - skill: LIM.EVAL.FACTORISE
+        strength: essential
+        weight: 0.6
+        rationale: 'For whole n the result is the factorisation xⁿ − aⁿ = (x − a)(xⁿ⁻¹ + … + aⁿ⁻¹) followed by cancelling.'
+        passes: [a]
+      - skill: NUM.POW.RATIONAL
+        strength: essential
+        weight: 0.6
+        rationale: 'n may be a fraction, so the answer naⁿ⁻¹ needs values such as 8 to the power −1/3.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LIM.EVAL.TRIG
+    name: Evaluate limits with sin x/x and tan x/x
+    cluster: LIM.EVAL
+    grade: 11
+    kind: procedure
+    description: 'Use lim sin x / x = 1 and lim tan x / x = 1 as x → 0 (x in radians), rearranging to the form sin(kx)/(kx), and rewriting 1 − cos x as 2 sin²(x/2) first.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates three trigonometric limits, including one of the form sin ax / tan bx and one with 1 − cos kx, and explains why the result needs radians.'
+    misconceptions:
+      - id: MIS.LIM.EVAL.TRIG.IGNORE-K
+        text: 'Treats lim sin(kx)/x as 1 for every k, ignoring the k inside.'
+        remediation: 'Multiply and divide by k: sin(kx)/x = k · sin(kx)/(kx), and only the second factor tends to 1.'
+      - id: MIS.LIM.EVAL.TRIG.COS-ANALOGY
+        text: 'Copies the sine result for cosine, taking (1 − cos x)/x² → 1.'
+        remediation: 'Use 1 − cos x = 2 sin²(x/2): the limit is 2 · (1/2)² = 1/2, not 1.'
+      - id: MIS.LIM.EVAL.TRIG.DEGREES
+        text: 'Uses sin x / x → 1 when x is in degrees.'
+        remediation: 'Convert first: x° = πx/180 radians, so sin(x°)/x → π/180.'
+    requires:
+      - skill: LIM.IDEA.LAWS
+        strength: essential
+        weight: 0.5
+        rationale: 'The standard limits are combined with the product and quotient laws.'
+        passes: [a]
+      - skill: TRIG.ID.DOUBLE
+        strength: essential
+        weight: 0.6
+        rationale: 'The trigonometric functions of a real number in radians (which sin x / x → 1 needs) come with the identities, and 1 − cos x = 2 sin²(x/2) turns cosine limits into the sine one.'
+        passes: [a]
+    relates_to: [SER.INDET.LHOPITAL]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LIM.EVAL.EXP-LOG
+    name: Evaluate limits with exponential and logarithmic standard forms
+    cluster: LIM.EVAL
+    grade: 11
+    kind: procedure
+    description: 'Use lim (eˣ − 1)/x = 1, lim (aˣ − 1)/x = ln a and lim ln(1 + x)/x = 1 as x → 0, scaling to e^(kx) − 1 over kx where needed.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates three limits with these forms, including (aˣ − bˣ)/x and one with e^(kx), giving answers as natural logarithms where they occur.'
+    misconceptions:
+      - id: MIS.LIM.EVAL.EXP-LOG.LN-A
+        text: 'Writes the limit of (aˣ − 1)/x as a, or as log₁₀ a, instead of ln a.'
+        remediation: 'Check with a = e: the limit must be 1 = ln e. So the general answer is the natural logarithm ln a.'
+      - id: MIS.LIM.EVAL.EXP-LOG.IGNORE-K
+        text: 'Takes (e^(kx) − 1)/x → 1 for every k.'
+        remediation: 'Write it as k · (e^(kx) − 1)/(kx); only the second factor tends to 1.'
+    requires:
+      - skill: LIM.IDEA.LAWS
+        strength: essential
+        weight: 0.5
+        rationale: 'The standard limits are combined with the limit laws.'
+        passes: [a]
+      - skill: FUN.EXPLOG.LAWS
+        strength: essential
+        weight: 0.6
+        rationale: 'The answers are logarithms such as ln 3, and ln a − ln b = ln(a/b) simplifies the limit of (aˣ − bˣ)/x.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LIM.EVAL.INFINITY
+    name: Evaluate limits at infinity of rational functions
+    cluster: LIM.EVAL
+    grade: 11
+    kind: procedure
+    description: 'Find the limit of a rational function (or one with √(x² + …)) as x → ∞ or −∞ by dividing every term by the highest power of x in the denominator and using 1/xᵏ → 0.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates three limits at infinity with the numerator''s degree less than, equal to and greater than the denominator''s, and one as x → −∞ with a square root.'
+    misconceptions:
+      - id: MIS.LIM.EVAL.INFINITY.INFINITY-OVER-INFINITY
+        text: 'Writes ∞/∞ = 1.'
+        remediation: '∞ is not a number. Divide every term by the highest power of x and look again: 2x/x → 2, not 1.'
+      - id: MIS.LIM.EVAL.INFINITY.CONSTANT-TERMS
+        text: 'Takes the ratio of the constant terms (what x = 0 gives) instead of the leading coefficients.'
+        remediation: 'For huge x the highest powers dominate; try x = 1000 in the expression to see which terms matter.'
+      - id: MIS.LIM.EVAL.INFINITY.ROOT-SIGN
+        text: 'Writes √(x²) = x when x → −∞, losing a minus sign.'
+        remediation: '√(x²) = |x|, which is −x for negative x; check with x = −100.'
+    requires:
+      - skill: LIM.IDEA.LAWS
+        strength: essential
+        weight: 0.6
+        rationale: 'After dividing by the highest power, the limit laws and 1/xᵏ → 0 finish it.'
+        passes: [a]
+      - skill: ALG.POLY.TERMINOLOGY
+        strength: essential
+        weight: 0.6
+        rationale: 'The answer depends on the degrees and leading coefficients of the numerator and denominator.'
+        passes: [a]
+      - skill: EALG.EXPR.POWERS
+        strength: helpful
+        weight: 0.4
+        rationale: 'Dividing each term by xᵏ, and √(x²) = |x|, are manipulations of powers.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── LIM.CONT: Continuity and differentiability ────────────────────────────────
+
+  - id: LIM.CONT.POINT
+    name: Test continuity at a point
+    cluster: LIM.CONT
+    grade: 12
+    kind: procedure
+    description: 'Decide whether f is continuous at x = a by checking that f(a) is defined, that the left- and right-hand limits agree, and that they equal f(a); find the constant that makes a piecewise function continuous.'
+    gateway: false
+    tags: []
+    mastery_check: 'Tests two piecewise functions for continuity at their joins, finds the constant k that makes a third continuous, and finds the value that removes a 0/0 gap.'
+    misconceptions:
+      - id: MIS.LIM.CONT.POINT.VALUE-ENOUGH
+        text: 'Treats "f(a) is defined" as continuity, without comparing the limits with f(a).'
+        remediation: 'Run all three checks every time: f(a) exists, the left and right limits agree, and they equal f(a).'
+      - id: MIS.LIM.CONT.POINT.ONE-PIECE
+        text: 'Uses the same piece of a piecewise function on both sides of the join.'
+        remediation: 'Mark which piece covers x slightly less than a and which covers x slightly more, and use each on its own side.'
+    requires:
+      - skill: LIM.EVAL.FACTORISE
+        strength: essential
+        weight: 0.5
+        rationale: 'The limit at a join or a gap is often a 0/0 form, and comparing a limit with a value is the heart of the test.'
+        passes: [a]
+      - skill: FUN.GRAPH.PIECEWISE
+        strength: essential
+        weight: 0.7
+        rationale: 'The questions are about the joins of piecewise functions, where the right piece must be used on each side.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LIM.CONT.DIFFERENTIABLE
+    name: Test differentiability at a point
+    cluster: LIM.CONT
+    grade: 12
+    kind: concept
+    description: 'Decide whether f is differentiable at x = a by checking continuity and then comparing the left- and right-hand derivatives, knowing that differentiability implies continuity but not the other way round (|x| at 0).'
+    gateway: false
+    tags: []
+    mastery_check: 'Shows that |x − 2| is continuous but not differentiable at 2, tests a piecewise function for differentiability at its join, and finds the constants that make a piecewise function differentiable.'
+    misconceptions:
+      - id: MIS.LIM.CONT.DIFFERENTIABLE.CONTINUOUS-IMPLIES
+        text: 'Believes that a continuous function is always differentiable.'
+        remediation: 'Sketch y = |x|: it is unbroken at 0 but has a corner, and the slopes from the two sides are −1 and 1.'
+      - id: MIS.LIM.CONT.DIFFERENTIABLE.PIECE-SLOPES-ONLY
+        text: 'Differentiates each piece and compares the slopes at the join without first checking that the pieces meet.'
+        remediation: 'A jump rules out a derivative whatever the slopes are; test continuity first, then the one-sided derivatives.'
+    requires:
+      - skill: LIM.CONT.POINT
+        strength: essential
+        weight: 0.7
+        rationale: 'Differentiability is tested only after continuity, and a discontinuous function is never differentiable.'
+        passes: [a]
+      - skill: DIF.IDEA.FIRST-PRINCIPLES
+        strength: essential
+        weight: 0.7
+        rationale: 'The left- and right-hand derivatives are one-sided limits of the difference quotient.'
+        passes: [a]
+      - skill: DIF.RULE.LINEARITY
+        strength: helpful
+        weight: 0.4
+        rationale: 'Each piece is differentiated with the basic rules to compare the slopes at the join.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── DIF.IDEA: The derivative ───────────────────────────────────────────────────
+
+  - id: DIF.IDEA.FIRST-PRINCIPLES
+    name: Differentiate from first principles
+    cluster: DIF.IDEA
+    grade: 11
+    kind: procedure
+    description: 'Find f′(x) as the limit of [f(x + h) − f(x)]/h as h → 0 for simple functions such as polynomials, 1/x, √x and e^(ax), expanding or rationalising so that h cancels before the limit is taken.'
+    gateway: false
+    tags: []
+    mastery_check: 'Differentiates a quadratic, 1/x and √x from first principles, showing the cancellation of h each time.'
+    misconceptions:
+      - id: MIS.DIF.IDEA.FIRST-PRINCIPLES.F-OF-X-PLUS-H
+        text: 'Writes f(x + h) as f(x) + h, for example (x + h)² + 3(x + h) as x² + 3x + h.'
+        remediation: 'Replace every x by (x + h) in brackets, then expand.'
+      - id: MIS.DIF.IDEA.FIRST-PRINCIPLES.EXPAND
+        text: 'Expands (x + h)² as x² + h², losing the 2xh term that carries the answer.'
+        remediation: 'Expand (x + h)² as (x + h)(x + h) and check with x = 1, h = 1: 4, not 2.'
+      - id: MIS.DIF.IDEA.FIRST-PRINCIPLES.H-TOO-EARLY
+        text: 'Puts h = 0 before cancelling h, gets 0/0 and gives up or writes 0.'
+        remediation: 'Simplify the numerator until h is a visible factor, cancel it, and only then let h → 0.'
+    requires:
+      - skill: DIF.IDEA.MEANING
+        strength: essential
+        weight: 0.7
+        rationale: 'The definition writes the tangent''s slope as the limit of the chord slope (difference quotient).'
+        passes: [a]
+      - skill: LIM.EVAL.FACTORISE
+        strength: essential
+        weight: 0.6
+        rationale: 'The difference quotient is a 0/0 form: expand, cancel h, then let h → 0.'
+        passes: [a]
+      - skill: CMB.COUNT.BINOMIAL
+        strength: helpful
+        weight: 0.4
+        rationale: '(x + h)ⁿ for n > 2 is expanded with the binomial theorem.'
+        passes: [a]
+      - skill: LIM.EVAL.EXP-LOG
+        strength: helpful
+        weight: 0.4
+        rationale: 'First principles for e^(ax) reduces to the limit of (e^(ah) − 1)/h.'
+        passes: [a]
+      - skill: LIM.EVAL.RATIONALISE
+        strength: helpful
+        weight: 0.3
+        rationale: 'First principles for √x needs the conjugate.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: DIF.IDEA.MEANING
+    name: Interpret the derivative as a slope and a rate of change
+    cluster: DIF.IDEA
+    grade: 11
+    kind: concept
+    description: 'Read f′(a) as the slope of the tangent at x = a, the limit of the slopes of chords, and as the instantaneous rate of change of f, as opposed to the average rate over an interval.'
+    gateway: true
+    tags: []
+    mastery_check: 'Finds an average rate of change over an interval, estimates a tangent slope from chord slopes, and uses f′(a) in context to estimate a nearby value.'
+    misconceptions:
+      - id: MIS.DIF.IDEA.MEANING.VALUE-NOT-SLOPE
+        text: 'Confuses f′(a) with f(a), the height of the graph.'
+        remediation: 'Draw the tangent at a: f(a) is where it touches, f′(a) is how steep it is. A high point can have slope 0.'
+      - id: MIS.DIF.IDEA.MEANING.AVERAGE-INSTANT
+        text: 'Uses the average rate of change over an interval as the rate at an instant, or the other way round.'
+        remediation: 'Average rate = change ÷ interval (a chord); instantaneous rate = the limit as the interval shrinks to 0 (a tangent).'
+      - id: MIS.DIF.IDEA.MEANING.INTERCEPT-AS-SLOPE
+        text: 'Reads the slope of a tangent line from its constant term instead of the coefficient of x.'
+        remediation: 'In y = mx + c the slope is m, the number multiplying x.'
+    requires:
+      - skill: LIM.IDEA.INTUITIVE
+        strength: essential
+        weight: 0.6
+        rationale: 'The tangent''s slope is the limit of chord slopes as the second point approaches the first.'
+        passes: [a]
+      - skill: CG.LINE.SLOPE
+        strength: essential
+        weight: 0.7
+        rationale: 'A derivative is a slope, so slope as rise over run must already make sense.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: DIF.IDEA.STANDARD
+    name: Differentiate powers and the trigonometric functions
+    cluster: DIF.IDEA
+    grade: 11
+    kind: procedure
+    description: 'Recall and use d/dx xⁿ = nxⁿ⁻¹ for any rational n (after rewriting roots and reciprocals as powers), the derivative of a constant, and the derivatives of the six trigonometric functions. Exponential and logarithmic derivatives are DIF.IDEA.EXP-LOG.'
+    gateway: true
+    tags: []
+    mastery_check: 'Differentiates three single powers with negative or fractional exponents and three trigonometric functions, with the correct signs.'
+    misconceptions:
+      - id: MIS.DIF.IDEA.STANDARD.NEGATIVE-EXPONENT
+        text: 'Mishandles a negative exponent: subtracts 1 the wrong way (d/dx x⁻³ = −3x⁻²) or drops the sign of n (d/dx x⁻¹ = x⁻²).'
+        remediation: 'Bring down n with its sign, then subtract 1, which makes a negative exponent more negative: x⁻³ → −3x⁻⁴.'
+      - id: MIS.DIF.IDEA.STANDARD.ROOT-OR-RECIPROCAL
+        text: 'Differentiates √x or 1/x³ without rewriting as a power, for example d/dx (1/x³) = 1/(3x²).'
+        remediation: 'Rewrite first: 1/x³ = x⁻³ and √x = x^(1/2), then use nxⁿ⁻¹.'
+      - id: MIS.DIF.IDEA.STANDARD.TRIG-SIGNS
+        text: 'Gets the sign of a trigonometric derivative wrong or swaps a co-function, for example d/dx cos x = sin x or d/dx cot x = cosec² x.'
+        remediation: 'The derivatives of the co-functions (cos, cot, cosec) all carry a minus sign.'
+    requires:
+      - skill: DIF.IDEA.MEANING
+        strength: essential
+        weight: 0.4
+        rationale: 'The table of derivatives only makes sense once f′(x) is understood as the slope function.'
+        passes: [a]
+      - skill: EALG.EXPR.POWERS
+        strength: essential
+        weight: 0.7
+        rationale: '√x, 1/x² and x√x must be rewritten as single powers before nxⁿ⁻¹ can be used.'
+        passes: [a]
+      - skill: TRIG.CIRCLE.UNIT
+        strength: helpful
+        weight: 0.4
+        rationale: 'Differentiating sin x treats it as a function of a real number in radians, not only as a ratio in a triangle.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: DIF.IDEA.EXP-LOG
+    name: Differentiate exponential and logarithmic functions
+    cluster: DIF.IDEA
+    grade: 12
+    kind: procedure
+    description: 'Use d/dx eˣ = eˣ, d/dx aˣ = aˣ ln a, d/dx ln x = 1/x and d/dx log_a x = 1/(x ln a), with constant multiples, knowing that ln 5 or e² is a constant with derivative 0.'
+    gateway: true
+    tags: []
+    mastery_check: 'Differentiates three sums of exponential and logarithmic terms, one with a base other than e and one with a log to base 10.'
+    misconceptions:
+      - id: MIS.DIF.IDEA.EXP-LOG.POWER-RULE-ON-EXP
+        text: 'Uses the power rule on aˣ, writing d/dx 2ˣ = x · 2ˣ⁻¹.'
+        remediation: 'In xⁿ the variable is the base; in aˣ the variable is the exponent, which needs the exponential rule.'
+      - id: MIS.DIF.IDEA.EXP-LOG.MISSING-LN
+        text: 'Leaves out the ln a factor: d/dx aˣ = aˣ, or d/dx log₁₀ x = 1/x.'
+        remediation: 'Only base e has no extra factor; change aˣ to e^(x ln a) to see where ln a comes from.'
+      - id: MIS.DIF.IDEA.EXP-LOG.LN-CONSTANT
+        text: 'Differentiates a constant such as ln 7 as 1/7.'
+        remediation: 'ln 7 is a fixed number (about 1.95); like any constant its derivative is 0.'
+    requires:
+      - skill: DIF.IDEA.STANDARD
+        strength: essential
+        weight: 0.5
+        rationale: 'The exponential and logarithmic results extend the same table and are used with the same rules.'
+        passes: [a]
+      - skill: FUN.EXPLOG.NATURAL
+        strength: essential
+        weight: 0.7
+        rationale: 'The results involve e, ln x and ln a, and log_a x is changed to base e first.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # ── DIF.RULE: Rules of differentiation ─────────────────────────────────────────
+
+  - id: DIF.RULE.LINEARITY
+    name: Differentiate sums, differences and constant multiples
+    cluster: DIF.RULE
+    grade: 11
+    kind: procedure
+    description: 'Differentiate term by term, keeping constant multipliers and sending constant terms to 0, after rewriting roots and reciprocals as powers and splitting a fraction with a single-term denominator.'
+    gateway: false
+    tags: []
+    mastery_check: 'Differentiates three expressions mixing powers, roots, reciprocals, trigonometric terms and constants, simplifying each.'
+    misconceptions:
+      - id: MIS.DIF.RULE.LINEARITY.CONSTANT-STAYS
+        text: 'Keeps a constant term after differentiating, or turns it into 1.'
+        remediation: 'A constant term is a horizontal line with slope 0; it disappears.'
+      - id: MIS.DIF.RULE.LINEARITY.SPLIT-QUOTIENT
+        text: 'Differentiates a fraction such as (x² + 1)/x by differentiating the top and the bottom separately.'
+        remediation: 'Split it first into x + 1/x, then differentiate term by term.'
+    requires:
+      - skill: DIF.IDEA.STANDARD
+        strength: essential
+        weight: 0.8
+        rationale: 'Each term is differentiated with a standard result.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: DIF.RULE.PRODUCT
+    name: Use the product rule
+    cluster: DIF.RULE
+    grade: 11
+    kind: procedure
+    description: 'Differentiate a product with (uv)′ = u′v + uv′, and three factors with (uvw)′ = u′vw + uv′w + uvw′, without multiplying the two derivatives together.'
+    gateway: true
+    tags: []
+    mastery_check: 'Differentiates two products of two factors, one with a trigonometric factor, and one product of three factors.'
+    misconceptions:
+      - id: MIS.DIF.RULE.PRODUCT.MULTIPLY-DERIVATIVES
+        text: 'Writes (uv)′ = u′v′.'
+        remediation: 'Test on x · x = x²: u′v′ = 1, but the derivative is 2x = 1 · x + x · 1.'
+      - id: MIS.DIF.RULE.PRODUCT.ONE-TERM
+        text: 'Differentiates only one factor and keeps the other, giving u′v or uv′ alone.'
+        remediation: 'Each factor gets its turn: write two terms, differentiating a different factor in each.'
+    requires:
+      - skill: DIF.RULE.LINEARITY
+        strength: essential
+        weight: 0.6
+        rationale: 'Each factor, and each term of the result, is differentiated with the basic rules.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: DIF.RULE.QUOTIENT
+    name: Use the quotient rule
+    cluster: DIF.RULE
+    grade: 11
+    kind: procedure
+    description: 'Differentiate u/v with (u′v − uv′)/v², keeping the order of the numerator and squaring the denominator, then simplify.'
+    gateway: false
+    tags: []
+    mastery_check: 'Differentiates three quotients, one with a trigonometric function, and simplifies each over v².'
+    misconceptions:
+      - id: MIS.DIF.RULE.QUOTIENT.ORDER
+        text: 'Writes uv′ − u′v in the numerator, which reverses the sign of the answer.'
+        remediation: 'Say it as "bottom times derivative of top, minus top times derivative of bottom".'
+      - id: MIS.DIF.RULE.QUOTIENT.DIVIDE-DERIVATIVES
+        text: 'Writes (u/v)′ = u′/v′.'
+        remediation: 'Test on x/x = 1, whose derivative is 0, while u′/v′ = 1.'
+      - id: MIS.DIF.RULE.QUOTIENT.NO-SQUARE
+        text: 'Forgets to square the denominator.'
+        remediation: 'Check the units of the result, or test on 1/x: the derivative is −1/x², not −1/x.'
+    requires:
+      - skill: DIF.RULE.PRODUCT
+        strength: essential
+        weight: 0.5
+        rationale: 'The quotient rule has the product rule''s two-term shape (it is the product rule applied to u · v⁻¹).'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: DIF.RULE.CHAIN
+    name: Use the chain rule
+    cluster: DIF.RULE
+    grade: 12
+    kind: procedure
+    description: 'Differentiate a composite function as the outer derivative, evaluated at the inner function, times the inner derivative, including several layers such as sin³(2x), √(1 + x²) and e^(cos 3x).'
+    gateway: true
+    tags: []
+    mastery_check: 'Differentiates three composites, one with three layers, and one composite inside a product.'
+    misconceptions:
+      - id: MIS.DIF.RULE.CHAIN.FORGET-INNER
+        text: 'Differentiates the outer function only, writing d/dx sin(x²) = cos(x²).'
+        remediation: 'Name the inner function u = x² and write dy/du × du/dx every time until it is automatic.'
+      - id: MIS.DIF.RULE.CHAIN.DIFFERENTIATE-INSIDE
+        text: 'Changes the inner function inside the outer derivative, writing d/dx sin(x²) = cos(2x) or 2x cos x.'
+        remediation: 'The outer derivative keeps the inner function untouched: cos(x²); the inner derivative 2x is a separate factor.'
+      - id: MIS.DIF.RULE.CHAIN.POWER-NOTATION
+        text: 'Reads sin² x as sin(x²), or treats sinⁿ x as a power of x.'
+        remediation: 'sin² x means (sin x)²: the outer function is "square" and the inner one is sin x.'
+    requires:
+      - skill: FUN.OPS.COMPOSE
+        strength: essential
+        weight: 0.8
+        rationale: 'The chain rule starts by splitting the function into an inner and an outer function.'
+        passes: [a]
+      - skill: DIF.RULE.LINEARITY
+        strength: essential
+        weight: 0.6
+        rationale: 'The outer and inner functions are differentiated with the basic rules.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: DIF.RULE.SECOND
+    name: Find second derivatives
+    cluster: DIF.RULE
+    grade: 12
+    kind: procedure
+    description: 'Differentiate the first derivative again to find d²y/dx² for explicit functions (sums, products and composites), and show that a given function satisfies a relation between y, y′ and y″. Parametric second derivatives are part of DIF.FORM.PARAMETRIC.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds y″ for a polynomial, a product and a composite, and shows that a given function satisfies a second-order relation such as y″ − y′ − 2y = 0.'
+    misconceptions:
+      - id: MIS.DIF.RULE.SECOND.SQUARE-FIRST
+        text: 'Squares the first derivative, (dy/dx)², instead of differentiating it again.'
+        remediation: 'd²y/dx² means d/dx of dy/dx: the "2" counts differentiations, it is not a power.'
+      - id: MIS.DIF.RULE.SECOND.PRODUCT-AGAIN
+        text: 'Forgets that a term of y′ that is a product (such as 2x e^(2x)) needs the product rule again.'
+        remediation: 'Before differentiating y′, label each term: constant multiple, product or composite.'
+    requires:
+      - skill: DIF.RULE.CHAIN
+        strength: essential
+        weight: 0.6
+        rationale: 'Second derivatives of the functions BE needs (e^(2x), sin 3x, ln(1 + x)) apply the chain rule twice; a diploma polynomial needs only the basic rules.'
+        passes: [a]
+      - skill: DIF.RULE.PRODUCT
+        strength: helpful
+        weight: 0.4
+        rationale: 'The first derivative is often a product that must be differentiated again.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── DIF.FORM: Differentiating special forms ───────────────────────────────────
+
+  - id: DIF.FORM.INVERSE-TRIG
+    name: Differentiate inverse trigonometric functions
+    cluster: DIF.FORM
+    grade: 12
+    kind: procedure
+    description: 'Use d/dx sin⁻¹ x = 1/√(1 − x²), d/dx cos⁻¹ x = −1/√(1 − x²) and d/dx tan⁻¹ x = 1/(1 + x²) with the chain rule, simplifying first with a substitution such as x = tan θ where it helps.'
+    gateway: false
+    tags: []
+    mastery_check: 'Differentiates three inverse trigonometric expressions with an inner function, and one that simplifies by a trigonometric substitution first.'
+    misconceptions:
+      - id: MIS.DIF.FORM.INVERSE-TRIG.RECIPROCAL
+        text: 'Reads sin⁻¹ x as 1/sin x and differentiates it as −cos x/sin² x.'
+        remediation: 'sin⁻¹ x is the angle whose sine is x; the reciprocal is cosec x. Check: sin⁻¹(1) = π/2, not 1/sin 1.'
+      - id: MIS.DIF.FORM.INVERSE-TRIG.FORMULA-MIXUP
+        text: 'Swaps the formulas, giving 1/√(1 + x²) for tan⁻¹ x or dropping the minus sign for cos⁻¹ x.'
+        remediation: 'Square roots belong to sin⁻¹ and cos⁻¹ (whose inputs lie in [−1, 1]); tan⁻¹ has 1 + x² with no root.'
+    requires:
+      - skill: DIF.RULE.CHAIN
+        strength: essential
+        weight: 0.7
+        rationale: 'Almost every exercise has an inner function, as in sin⁻¹(2x) or tan⁻¹(x²).'
+        passes: [a]
+      - skill: TRIG.INV.PRINCIPAL
+        strength: essential
+        weight: 0.6
+        rationale: 'sin⁻¹ x must be read as an angle with a restricted range, not as 1/sin x.'
+        passes: [a]
+      - skill: TRIG.ID.DOUBLE
+        strength: helpful
+        weight: 0.4
+        rationale: 'Substitutions such as x = tan θ turn 2x/(1 − x²) into tan 2θ before differentiating.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: DIF.FORM.IMPLICIT
+    name: Differentiate implicitly
+    cluster: DIF.FORM
+    grade: 12
+    kind: procedure
+    description: 'Differentiate an equation in x and y term by term, treating y as a function of x so that d/dx(y²) = 2y dy/dx and d/dx(xy) = y + x dy/dx, then collect the dy/dx terms and solve for dy/dx.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds dy/dx for three implicit curves, one with an xy term and one with an exponential or trigonometric term, and the slope at a given point.'
+    misconceptions:
+      - id: MIS.DIF.FORM.IMPLICIT.MISSING-DYDX
+        text: 'Differentiates y² as 2y, forgetting the factor dy/dx.'
+        remediation: 'y is a function of x, so every y term picks up dy/dx by the chain rule, just as (x²)² picks up 2x.'
+      - id: MIS.DIF.FORM.IMPLICIT.XY-TERM
+        text: 'Differentiates xy as dy/dx (or as 1 · dy/dx) without the product rule.'
+        remediation: 'xy is a product of x and y: its derivative is 1 · y + x · dy/dx.'
+    requires:
+      - skill: DIF.RULE.CHAIN
+        strength: essential
+        weight: 0.8
+        rationale: 'd/dx(y²) = 2y dy/dx is the chain rule with y as the inner function.'
+        passes: [a]
+      - skill: DIF.RULE.PRODUCT
+        strength: essential
+        weight: 0.6
+        rationale: 'Terms such as xy and x²y need the product rule.'
+        passes: [a]
+    relates_to: [DIF.FORM.PARAMETRIC]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: DIF.FORM.LOGARITHMIC
+    name: Use logarithmic differentiation
+    cluster: DIF.FORM
+    grade: 12
+    kind: procedure
+    description: 'Take ln of both sides to differentiate variable powers such as xˣ and x^(sin x), and long products and quotients, then differentiate implicitly and multiply back by y.'
+    gateway: false
+    tags: []
+    mastery_check: 'Differentiates a variable power and a product–quotient of three factors by logarithmic differentiation, giving dy/dx in terms of x.'
+    misconceptions:
+      - id: MIS.DIF.FORM.LOGARITHMIC.POWER-OR-EXP-RULE
+        text: 'Uses the power rule on xˣ (x · xˣ⁻¹) or the exponential rule (xˣ ln x); each captures only half of the derivative.'
+        remediation: 'Neither the base nor the exponent is constant, so take logs: ln y = x ln x, then differentiate both sides.'
+      - id: MIS.DIF.FORM.LOGARITHMIC.FORGET-Y
+        text: 'Stops at (1/y) dy/dx = … or forgets to multiply back by y.'
+        remediation: 'The left side is (1/y) dy/dx, so dy/dx is y times the right side, with y written in x.'
+      - id: MIS.DIF.FORM.LOGARITHMIC.LOG-OF-SUM
+        text: 'Writes ln(u + v) = ln u + ln v.'
+        remediation: 'Logs split products and quotients, never sums: ln(2 + 3) ≠ ln 2 + ln 3.'
+    requires:
+      - skill: DIF.FORM.IMPLICIT
+        strength: essential
+        weight: 0.6
+        rationale: 'Differentiating ln y with respect to x gives (1/y) dy/dx, an implicit step.'
+        passes: [a]
+      - skill: DIF.IDEA.EXP-LOG
+        strength: essential
+        weight: 0.7
+        rationale: 'ln y and x ln x are differentiated with the logarithmic results; this is also where the laws of logarithms enter (through FUN.EXPLOG.NATURAL).'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: DIF.FORM.PARAMETRIC
+    name: Differentiate parametric equations
+    cluster: DIF.FORM
+    grade: 12
+    kind: procedure
+    description: 'For x = f(t), y = g(t), find dy/dx = (dy/dt)/(dx/dt) and the slope at a given t; for d²y/dx², differentiate dy/dx with respect to t and divide by dx/dt.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds dy/dx for three parametric curves (one trigonometric), the slope at a given value of t, and d²y/dx² for one curve.'
+    misconceptions:
+      - id: MIS.DIF.FORM.PARAMETRIC.UPSIDE-DOWN
+        text: 'Divides the other way, (dx/dt)/(dy/dt).'
+        remediation: 'dy/dx has dy on top: (dy/dt) ÷ (dx/dt), the dt''s "cancel".'
+      - id: MIS.DIF.FORM.PARAMETRIC.RATIO-OF-FUNCTIONS
+        text: 'Divides y by x instead of dy/dt by dx/dt.'
+        remediation: 'A slope is a ratio of changes, not of values: differentiate both before dividing.'
+      - id: MIS.DIF.FORM.PARAMETRIC.SECOND-DERIVATIVE
+        text: 'Takes d²y/dx² as (d²y/dt²)/(d²x/dt²), or forgets to divide by dx/dt after differentiating dy/dx with respect to t.'
+        remediation: 'd²y/dx² = d/dx(dy/dx) = [d/dt(dy/dx)] ÷ (dx/dt), the same chain rule again.'
+    requires:
+      - skill: DIF.RULE.CHAIN
+        strength: essential
+        weight: 0.8
+        rationale: 'dy/dx = (dy/dt)/(dx/dt) is the chain rule, and each derivative in t uses it.'
+        passes: [a]
+      - skill: DIF.RULE.QUOTIENT
+        strength: helpful
+        weight: 0.4
+        rationale: 'Simplifying dy/dx, and differentiating it again for d²y/dx², often needs the quotient rule.'
+        passes: [a]
+    relates_to: [DIF.FORM.IMPLICIT]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── DIF.APPLY: Applications of derivatives ────────────────────────────────────
+
+  - id: DIF.APPLY.TANGENT-NORMAL
+    name: Find the tangent and normal to a curve at a point
+    cluster: DIF.APPLY
+    grade: 12
+    kind: procedure
+    description: 'Evaluate the slope m = f′(a) at the point, write the tangent y − f(a) = m(x − a) and the normal with slope −1/m, and find the points where the tangent has a given slope.'
+    gateway: false
+    tags: []
+    mastery_check: 'Writes the tangent and the normal to two curves at given points and finds the points where a curve''s tangent is parallel to a given line.'
+    misconceptions:
+      - id: MIS.DIF.APPLY.TANGENT-NORMAL.UNEVALUATED-SLOPE
+        text: 'Uses f′(x), an expression in x, as the slope instead of its value at the point, and gets a curve instead of a line.'
+        remediation: 'A tangent is a straight line: put x = a into f′(x) to get one number m before writing the line.'
+      - id: MIS.DIF.APPLY.TANGENT-NORMAL.NORMAL-SLOPE
+        text: 'Uses the wrong slope: m, −m or 1/m for the normal instead of −1/m, or the normal''s slope −1/m for the tangent.'
+        remediation: 'The tangent''s slope is f′(a); the normal is perpendicular to it, and perpendicular slopes multiply to −1.'
+    requires:
+      - skill: DIF.RULE.LINEARITY
+        strength: essential
+        weight: 0.6
+        rationale: 'The slope at the point is f′(a), found with the basic rules.'
+        passes: [a]
+      - skill: CG.LINE.PARALLEL-PERPENDICULAR
+        strength: essential
+        weight: 0.7
+        rationale: 'The normal''s slope −1/m comes from the perpendicularity condition, and "parallel to a line" means equal slopes.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: DIF.APPLY.MOTION
+    name: Find velocity and acceleration from a displacement function
+    cluster: DIF.APPLY
+    grade: 12
+    kind: procedure
+    description: 'Differentiate a displacement s(t) once for the velocity v = ds/dt and twice for the acceleration a = d²s/dt², find when the body is momentarily at rest, and read the signs.'
+    gateway: false
+    tags: [applied]
+    mastery_check: 'For a given s(t), finds the velocity and acceleration at a stated time and the times when the body is at rest.'
+    misconceptions:
+      - id: MIS.DIF.APPLY.MOTION.AVERAGE-VELOCITY
+        text: 'Divides s(t) by t (the average velocity since the start) instead of differentiating.'
+        remediation: 's(t)/t is a chord slope from t = 0; the velocity at an instant is the tangent slope ds/dt.'
+      - id: MIS.DIF.APPLY.MOTION.ACCELERATION-AT-REST
+        text: 'Thinks the acceleration is zero whenever the velocity is zero.'
+        remediation: 'A ball at the top of its flight has v = 0 but is still accelerating downwards; work out a = dv/dt there.'
+      - id: MIS.DIF.APPLY.MOTION.QUANTITY-MIXUP
+        text: 'Mixes up displacement, velocity and acceleration, for example reporting s or a when v is asked.'
+        remediation: 'Write the chain s → v = s′ → a = v′ at the top of the working and label each value.'
+    requires:
+      - skill: DIF.RULE.SECOND
+        strength: essential
+        weight: 0.7
+        rationale: 'Velocity is ds/dt and acceleration is d²s/dt².'
+        passes: [a]
+      - skill: ALG.QUAD.FACTOR
+        strength: helpful
+        weight: 0.4
+        rationale: 'Finding when the body is at rest means solving v(t) = 0, usually a quadratic.'
+        passes: [a]
+    relates_to: [DIF.APPLY.RATES]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  - id: DIF.APPLY.RATES
+    name: Solve related-rates problems
+    cluster: DIF.APPLY
+    grade: 12
+    kind: procedure
+    description: 'Link the changing quantities by an equation (area, volume, Pythagoras, similar triangles), differentiate it with respect to time, and only then substitute the values at the instant asked about.'
+    gateway: false
+    tags: [applied]
+    mastery_check: 'Solves three related-rates problems: an expanding circle or sphere, a sliding ladder, and a filling cone.'
+    misconceptions:
+      - id: MIS.DIF.APPLY.RATES.SUBSTITUTE-EARLY
+        text: 'Substitutes the instantaneous values (r = 4) before differentiating, so the rate comes out as 0.'
+        remediation: 'Differentiate the general relation first; values hold only at one instant, so they go in last.'
+      - id: MIS.DIF.APPLY.RATES.FORGET-CHAIN
+        text: 'Writes dA/dt = 2πr, forgetting the factor dr/dt.'
+        remediation: 'Differentiate with respect to t, not r: every changing quantity carries its own rate.'
+      - id: MIS.DIF.APPLY.RATES.SIGN
+        text: 'Gives a decreasing quantity''s rate as positive, or reports a negative "speed of sliding down".'
+        remediation: 'Decide the sign from the story first: a falling height has a negative rate; "how fast it slides down" is its size.'
+    requires:
+      - skill: DIF.RULE.CHAIN
+        strength: essential
+        weight: 0.8
+        rationale: 'Differentiating A = πr² with respect to time gives 2πr dr/dt: related rates are the chain rule in t.'
+        passes: [a]
+      - skill: MENS.SOLID.ROUND
+        strength: helpful
+        weight: 0.4
+        rationale: 'Cones and spheres are the usual changing shapes.'
+        passes: [a]
+    relates_to: [DIF.APPLY.MOTION]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: DIF.APPLY.MONOTONIC
+    name: Find where a function increases or decreases
+    cluster: DIF.APPLY
+    grade: 12
+    kind: procedure
+    description: 'Find f′(x), its zeros and the open intervals between them, and use the sign of f′(x) on each interval to say where f is increasing (f′ > 0) or decreasing (f′ < 0).'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds the open intervals of increase and decrease of two polynomials (one with a repeated factor in f′) and one trigonometric function on a stated interval, in interval notation.'
+    misconceptions:
+      - id: MIS.DIF.APPLY.MONOTONIC.SIGN-OF-F
+        text: 'Uses the sign of f(x) instead of the sign of f′(x).'
+        remediation: 'Whether a graph rises depends on its slope, not its height: a rising graph can be below the axis.'
+      - id: MIS.DIF.APPLY.MONOTONIC.ASSUMED-ALTERNATION
+        text: 'Assumes the sign of f′ alternates at every critical point instead of testing each interval, which fails at a repeated factor such as x².'
+        remediation: 'Test one value in every interval; a squared factor does not change sign.'
+      - id: MIS.DIF.APPLY.MONOTONIC.REVERSED
+        text: 'Reads f′ < 0 as increasing.'
+        remediation: 'Negative slope means the graph goes down from left to right: decreasing.'
+    requires:
+      - skill: DIF.RULE.LINEARITY
+        strength: essential
+        weight: 0.6
+        rationale: 'f′(x) is found with the basic rules before its sign is studied.'
+        passes: [a]
+      - skill: ALG.INEQ.SIGN-CHART
+        strength: essential
+        weight: 0.8
+        rationale: 'Where f′(x) > 0 is a sign-chart question about a factorised expression.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: DIF.APPLY.EXTREMA
+    name: Find local maxima and minima
+    cluster: DIF.APPLY
+    grade: 12
+    kind: procedure
+    description: 'Locate the critical points where f′(x) = 0 and classify each with the first-derivative sign change or the sign of f″, giving the extreme values; on a closed interval compare these with the endpoint values for the absolute extrema.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds and classifies the critical points of a cubic with both tests, gives the local maximum and minimum values, and finds the absolute extrema of a function on a closed interval.'
+    misconceptions:
+      - id: MIS.DIF.APPLY.EXTREMA.CRITICAL-IS-EXTREMUM
+        text: 'Assumes every point where f′ = 0 is a maximum or a minimum (x³ at 0 is neither).'
+        remediation: 'Check that f′ actually changes sign there; if f″ = 0 too, use the first-derivative test.'
+      - id: MIS.DIF.APPLY.EXTREMA.SECOND-TEST-REVERSED
+        text: 'Reads f″ > 0 as a maximum.'
+        remediation: 'f″ > 0 means the graph bends upwards like a cup, so the point is a minimum.'
+      - id: MIS.DIF.APPLY.EXTREMA.FORGET-ENDPOINTS
+        text: 'On a closed interval, compares only the critical values and misses an endpoint (or uses a critical point outside the interval).'
+        remediation: 'List the critical points inside the interval and both endpoints, and compare f at all of them.'
+    requires:
+      - skill: DIF.APPLY.MONOTONIC
+        strength: essential
+        weight: 0.7
+        rationale: 'The first-derivative test is the change from increasing to decreasing at a critical point.'
+        passes: [a]
+      - skill: DIF.RULE.SECOND
+        strength: essential
+        weight: 0.6
+        rationale: 'The second-derivative test needs f″ at each critical point.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: DIF.APPLY.OPTIMISE
+    name: Solve an optimisation problem
+    cluster: DIF.APPLY
+    grade: 12
+    kind: procedure
+    description: 'Write the quantity to be maximised or minimised as a function of one variable using the constraint, state its domain, find the critical points in it, and confirm and report the optimum the question asks for.'
+    gateway: false
+    tags: [applied]
+    mastery_check: 'Solves two optimisation problems from a description (a fencing or box problem and a cost or revenue problem), states the domain and justifies that the answer is a maximum or minimum.'
+    misconceptions:
+      - id: MIS.DIF.APPLY.OPTIMISE.TWO-VARIABLES
+        text: 'Differentiates a quantity that still has two variables, without using the constraint.'
+        remediation: 'Use the constraint to write one variable in terms of the other before differentiating.'
+      - id: MIS.DIF.APPLY.OPTIMISE.DOMAIN
+        text: 'Accepts a critical point outside the physical domain (a negative length) or forgets the endpoints.'
+        remediation: 'Write the domain (0 < x < 9 for a cut square) before differentiating and test only points in it.'
+      - id: MIS.DIF.APPLY.OPTIMISE.WRONG-QUANTITY
+        text: 'Reports the value of the variable when the question asks for the maximum area (or the other way round).'
+        remediation: 'Re-read the last line of the question and answer exactly that, with its unit.'
+    requires:
+      - skill: DIF.APPLY.EXTREMA
+        strength: essential
+        weight: 0.8
+        rationale: 'Once the quantity is a function of one variable, the problem is finding its extreme value.'
+        passes: [a]
+      - skill: EALG.LINEQ.WORD
+        strength: helpful
+        weight: 0.4
+        rationale: 'The quantity and the constraint have to be written from a description.'
+        passes: [a]
+      - skill: MENS.SOLID.PRISMS
+        strength: helpful
+        weight: 0.4
+        rationale: 'Boxes and tins need the volume and surface-area formulas.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── INT.INDEF: Indefinite integrals ────────────────────────────────────────────
+
+  - id: INT.INDEF.ANTIDERIVATIVE
+    name: Treat integration as reversing differentiation
+    cluster: INT.INDEF
+    grade: 12
+    kind: concept
+    description: 'Find a function F with F′ = f, add the constant of integration because antiderivatives differ by constants, check a result by differentiating it, and use a given point to fix the constant.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds antiderivatives of three simple functions with + C, checks one by differentiating, and finds the curve through a given point with a given gradient function.'
+    misconceptions:
+      - id: MIS.INT.INDEF.ANTIDERIVATIVE.DIFFERENTIATES
+        text: 'Differentiates instead of integrating, for example writing ∫x³ dx = 3x².'
+        remediation: 'Ask "what did I differentiate to get this?" and check by differentiating your answer.'
+      - id: MIS.INT.INDEF.ANTIDERIVATIVE.NO-CONSTANT
+        text: 'Leaves out + C, or cannot find C from a given point.'
+        remediation: 'x² + 5 and x² − 1 both have derivative 2x; the given point picks out one of the family.'
+    requires:
+      - skill: DIF.RULE.LINEARITY
+        strength: essential
+        weight: 0.8
+        rationale: 'Recognising F with F′ = f, and checking an answer, means differentiating sums and multiples of standard functions.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: INT.INDEF.STANDARD
+    name: Integrate the standard functions
+    cluster: INT.INDEF
+    grade: 12
+    kind: procedure
+    description: 'Use the standard integrals of xⁿ (n ≠ −1), 1/x, eˣ, aˣ, sin x, cos x, sec² x, cosec² x, sec x tan x and cosec x cot x with the sum and constant-multiple rules, and of f(ax + b) by dividing by a.'
+    gateway: true
+    tags: []
+    mastery_check: 'Integrates three sums of standard functions, including a negative or fractional power, 1/x, an exponential and one f(ax + b) term, each with + C.'
+    misconceptions:
+      - id: MIS.INT.INDEF.STANDARD.DIVIDE-OLD-POWER
+        text: 'Divides by the old power instead of the new one, writing ∫x⁴ dx = x⁵/4.'
+        remediation: 'Raise the power by one, then divide by the new power; check by differentiating.'
+      - id: MIS.INT.INDEF.STANDARD.TRIG-SIGN
+        text: 'Gets the sign of a trigonometric integral wrong, writing ∫sin x dx = cos x + C.'
+        remediation: 'Differentiate the answer: (cos x)′ = −sin x, so ∫sin x dx = −cos x + C.'
+      - id: MIS.INT.INDEF.STANDARD.LINEAR-INNER
+        text: 'For f(ax + b), multiplies by a instead of dividing, writing ∫cos 5x dx = 5 sin 5x.'
+        remediation: 'Differentiating sin 5x gives 5 cos 5x, so the integral needs a factor 1/5 to cancel it.'
+    requires:
+      - skill: INT.INDEF.ANTIDERIVATIVE
+        strength: essential
+        weight: 0.8
+        rationale: 'Each standard integral is a standard derivative read backwards, plus C.'
+        passes: [a]
+      - skill: DIF.IDEA.EXP-LOG
+        strength: essential
+        weight: 0.6
+        rationale: '∫1/x dx = ln|x| and ∫aˣ dx = aˣ/ln a come from the exponential and logarithmic derivatives.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: INT.INDEF.REWRITE
+    name: Rewrite an integrand algebraically before integrating
+    cluster: INT.INDEF
+    grade: 12
+    kind: procedure
+    description: 'Expand products and powers, divide each term of a fraction by a single-term denominator, cancel factors and rewrite roots as powers, so that the integrand becomes a sum of standard integrals, as in (x² + x + 1)/x or (1 + √x)².'
+    gateway: false
+    tags: []
+    mastery_check: 'Integrates three integrands that need algebra first: a product to expand, a fraction to split over a single term, and a quotient that cancels after factorising.'
+    misconceptions:
+      - id: MIS.INT.INDEF.REWRITE.INTEGRATE-SEPARATELY
+        text: 'Integrates the factors of a product (or the top and bottom of a fraction) separately and multiplies or divides the results.'
+        remediation: 'There is no product rule for integrals: expand or split the integrand into a sum first, then integrate term by term.'
+      - id: MIS.INT.INDEF.REWRITE.SPLIT-DENOMINATOR
+        text: 'Splits a sum in the denominator, writing 1/(x + x²) = 1/x + 1/x².'
+        remediation: 'Only a single-term denominator can be divided into each term; test with x = 1: 1/2 ≠ 2.'
+    requires:
+      - skill: INT.INDEF.STANDARD
+        strength: essential
+        weight: 0.8
+        rationale: 'After rewriting, each term is a standard integral.'
+        passes: [a]
+      - skill: EALG.FACTOR.CUBE-IDENTITIES
+        strength: helpful
+        weight: 0.3
+        rationale: 'Quotients such as (x³ − 8)/(x − 2) simplify by the difference of cubes.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: INT.INDEF.TRIG-IDENTITIES
+    name: Integrate trigonometric expressions using identities
+    cluster: INT.INDEF
+    grade: 12
+    kind: procedure
+    description: 'Rewrite trigonometric integrands with identities before integrating: sin² x and cos² x with the double-angle formula, tan² x = sec² x − 1, sin³ x and cos³ x with the triple-angle formulas, and products sin mx cos nx as sums.'
+    gateway: false
+    tags: []
+    mastery_check: 'Integrates sin² x (or cos² x), tan² x and a product such as sin 3x cos x, each after the right identity.'
+    misconceptions:
+      - id: MIS.INT.INDEF.TRIG-IDENTITIES.POWER-RULE-ON-TRIG
+        text: 'Integrates sin² x as sin³ x/3, as if sin x were the variable.'
+        remediation: 'Differentiate sin³ x/3: you get sin² x cos x, not sin² x. Use sin² x = (1 − cos 2x)/2 instead.'
+      - id: MIS.INT.INDEF.TRIG-IDENTITIES.IDENTITY-SIGN
+        text: 'Uses an identity with the wrong sign, such as sin² x = (1 + cos 2x)/2 or tan² x = sec² x + 1.'
+        remediation: 'Check the identity at x = 0: sin² 0 = 0 = (1 − cos 0)/2, and tan² 0 = 0 = sec² 0 − 1.'
+      - id: MIS.INT.INDEF.TRIG-IDENTITIES.PRODUCT-OF-INTEGRALS
+        text: 'Integrates sin 3x cos x as (−cos 3x/3)(sin x), multiplying the separate integrals.'
+        remediation: 'Turn the product into a sum first: sin 3x cos x = (sin 4x + sin 2x)/2.'
+    requires:
+      - skill: INT.INDEF.STANDARD
+        strength: essential
+        weight: 0.7
+        rationale: 'After rewriting, the terms are standard integrals of sin kx, cos kx and sec² x.'
+        passes: [a]
+      - skill: TRIG.ID.DOUBLE
+        strength: essential
+        weight: 0.7
+        rationale: 'sin² x and cos² x are rewritten with cos 2x before integrating.'
+        passes: [a]
+      - skill: TRIG.ID.SUM-PRODUCT
+        strength: essential
+        weight: 0.6
+        rationale: 'sin mx cos nx is turned into a sum of sines.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # ── INT.METHOD: Methods of integration ─────────────────────────────────────────
+
+  - id: INT.METHOD.SUBSTITUTION
+    name: Integrate by substitution
+    cluster: INT.METHOD
+    grade: 12
+    kind: procedure
+    description: 'Choose u = g(x) whose derivative appears in the integrand (up to a constant), replace dx by du/g′(x), integrate in u and change back to x, recognising ∫f′/f dx = ln|f| + C and ∫fⁿf′ dx = fⁿ⁺¹/(n + 1) + C.'
+    gateway: true
+    tags: []
+    mastery_check: 'Integrates three functions by substitution, including an f′/f form and one where the derivative appears only up to a constant factor, and gives each answer in x.'
+    misconceptions:
+      - id: MIS.INT.METHOD.SUBSTITUTION.FORGET-DX
+        text: 'Replaces g(x) by u but leaves dx unchanged, integrating as if dx were du.'
+        remediation: 'Write du = g′(x) dx on its own line and replace the whole of g′(x) dx.'
+      - id: MIS.INT.METHOD.SUBSTITUTION.LEAVE-IN-U
+        text: 'Leaves the answer in u, or mixes x and u inside the integral.'
+        remediation: 'The question is in x, so the answer is in x: put u = g(x) back at the end.'
+      - id: MIS.INT.METHOD.SUBSTITUTION.DIVIDE-BY-VARIABLE
+        text: 'Divides by the derivative of a non-linear inner function as if it were a constant, writing ∫cos(x²) dx = sin(x²)/(2x).'
+        remediation: 'Only constants can be moved through the integral sign; differentiate sin(x²)/(2x) to see that it fails.'
+    requires:
+      - skill: INT.INDEF.STANDARD
+        strength: essential
+        weight: 0.8
+        rationale: 'After the substitution the integral in u is a standard one.'
+        passes: [a]
+      - skill: DIF.RULE.CHAIN
+        strength: essential
+        weight: 0.8
+        rationale: 'Substitution is the chain rule run backwards: the inner function''s derivative has to be spotted in the integrand.'
+        passes: [a]
+    relates_to: [INT.METHOD.PARTS]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: INT.METHOD.PARTS
+    name: Integrate by parts
+    cluster: INT.METHOD
+    grade: 12
+    kind: procedure
+    description: 'Use ∫u dv = uv − ∫v du, choosing u by the ILATE order (inverse trigonometric, logarithmic, algebraic, trigonometric, exponential) so that the new integral is simpler, as for x sin x, x eˣ, ln x and x² ln x.'
+    gateway: true
+    tags: []
+    mastery_check: 'Integrates three products by parts, including ln x on its own (as 1 · ln x) and one where the other choice of u would make the integral harder.'
+    misconceptions:
+      - id: MIS.INT.METHOD.PARTS.WRONG-U
+        text: 'Chooses u = eˣ or u = sin x and dv = x dx, so the new integral has x² in it and is harder.'
+        remediation: 'Pick u so that du is simpler than u: polynomials shrink when differentiated, eˣ and sin x do not.'
+      - id: MIS.INT.METHOD.PARTS.SIGN
+        text: 'Writes uv + ∫v du, or loses the minus sign in front of the second integral.'
+        remediation: 'Rederive it from (uv)′ = u′v + uv′; then check the final answer by differentiating.'
+      - id: MIS.INT.METHOD.PARTS.PRODUCT-OF-INTEGRALS
+        text: 'Integrates each factor and multiplies, writing ∫x e^(2x) dx = (x²/2)(e^(2x)/2).'
+        remediation: 'Differentiate (x²/2)(e^(2x)/2) with the product rule: it is not x e^(2x).'
+    requires:
+      - skill: INT.INDEF.STANDARD
+        strength: essential
+        weight: 0.7
+        rationale: 'Both v = ∫dv and the second integral are standard integrals.'
+        passes: [a]
+      - skill: DIF.RULE.PRODUCT
+        strength: essential
+        weight: 0.6
+        rationale: 'Integration by parts is the product rule integrated and rearranged.'
+        passes: [a]
+    relates_to: [INT.METHOD.SUBSTITUTION]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: INT.METHOD.PARTS-REPEATED
+    name: Integrate by parts more than once
+    cluster: INT.METHOD
+    grade: 12
+    kind: procedure
+    description: 'Apply integration by parts twice or more for x² eˣ and x² cos x, keeping the same kind of choice for u each time; for eᵃˣ sin bx and eᵃˣ cos bx, where the original integral returns, solve for it; and use ∫eˣ(f + f′) dx = eˣ f + C.'
+    gateway: false
+    tags: []
+    mastery_check: 'Integrates x² eˣ by parts twice and eˣ sin x by solving for the integral.'
+    misconceptions:
+      - id: MIS.INT.METHOD.PARTS-REPEATED.SIGN-CHAIN
+        text: 'Loses the alternating signs across the repeated steps, for example giving (x² + 2x + 2)eˣ for ∫x² eˣ dx.'
+        remediation: 'Put each new integral in brackets with its minus sign in front, and expand only at the end.'
+      - id: MIS.INT.METHOD.PARTS-REPEATED.SWITCH-U
+        text: 'Switches the choice of u in the second application, which undoes the first step.'
+        remediation: 'In the second step keep u as the same kind of factor (the polynomial, or the trigonometric part) as in the first.'
+      - id: MIS.INT.METHOD.PARTS-REPEATED.CIRCULAR-GIVE-UP
+        text: 'Thinks the method has failed when the original integral reappears.'
+        remediation: 'Call it I, move it to the left side (I = A − I gives 2I = A) and divide.'
+    requires:
+      - skill: INT.METHOD.PARTS
+        strength: essential
+        weight: 0.9
+        rationale: 'Each step is one integration by parts.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  - id: INT.METHOD.PARTIAL-FRACTIONS
+    name: Integrate a rational function with partial fractions
+    cluster: INT.METHOD
+    grade: 12
+    kind: procedure
+    description: 'Split a rational function into partial fractions (distinct linear or repeated linear factors, dividing first if it is improper) and integrate each term to a logarithm or a power.'
+    gateway: false
+    tags: []
+    mastery_check: 'Integrates three rational functions with partial fractions: distinct linear factors, a repeated factor, and an improper fraction.'
+    misconceptions:
+      - id: MIS.INT.METHOD.PARTIAL-FRACTIONS.LOG-OF-DENOMINATOR
+        text: 'Writes ∫P(x)/Q(x) dx = ln|Q(x)| without splitting, although the numerator is not Q′(x).'
+        remediation: 'ln|Q| works only when the top is exactly Q′; differentiate ln|Q| to check, otherwise split.'
+      - id: MIS.INT.METHOD.PARTIAL-FRACTIONS.REPEATED-AS-LOG
+        text: 'Integrates B/(x − a)² as B ln|x − a|, or loses that term altogether.'
+        remediation: '1/(x − a)² is the power (x − a)⁻², which integrates to −1/(x − a); recombine the partial fractions to check none is missing.'
+      - id: MIS.INT.METHOD.PARTIAL-FRACTIONS.CONSTANT-SWAP
+        text: 'Attaches each constant to the wrong factor, for example when using the cover-up rule.'
+        remediation: 'Recombine the partial fractions over the common denominator and compare with the original.'
+    requires:
+      - skill: ALG.PFRAC.REPEATED
+        strength: essential
+        weight: 0.7
+        rationale: 'The integrand is split into A/(x − a) terms and, for a repeated factor, B/(x − a)² terms (the repeated case builds on distinct linear factors).'
+        passes: [a]
+      - skill: ALG.PFRAC.IMPROPER
+        strength: helpful
+        weight: 0.4
+        rationale: 'An improper fraction such as (x² + 1)/(x² − 1) is divided out before splitting.'
+        passes: [a]
+      - skill: INT.INDEF.STANDARD
+        strength: essential
+        weight: 0.7
+        rationale: 'Each partial fraction integrates to a logarithm or a power: ∫A/(x − a) dx = A ln|x − a|.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── INT.FORMS: Standard quadratic and root forms ──────────────────────────────
+
+  - id: INT.FORMS.QUADRATIC
+    name: Integrate the standard quadratic forms
+    cluster: INT.FORMS
+    grade: 12
+    kind: procedure
+    description: 'Use the results for ∫dx/(x² + a²), ∫dx/(x² − a²), ∫dx/(a² − x²), ∫dx/√(a² − x²), ∫dx/√(x² + a²) and ∫dx/√(x² − a²), completing the square to bring ax² + bx + c into one of these forms.'
+    gateway: false
+    tags: []
+    mastery_check: 'Integrates three reciprocals of quadratics or their square roots, one needing the square completed first.'
+    misconceptions:
+      - id: MIS.INT.FORMS.QUADRATIC.LOG-OF-QUADRATIC
+        text: 'Writes ∫dx/(x² + 9) = ln|x² + 9| + C, as if it were an f′/f form.'
+        remediation: 'ln|x² + 9| differentiates to 2x/(x² + 9); with no x on top it is the tan⁻¹ form.'
+      - id: MIS.INT.FORMS.QUADRATIC.MISSING-1-OVER-A
+        text: 'Forgets the factor 1/a, writing ∫dx/(x² + 9) = tan⁻¹(x/3) + C.'
+        remediation: 'Differentiate tan⁻¹(x/3): the chain rule gives (1/3) · 1/(1 + x²/9) = 3/(x² + 9), so a factor 1/3 is needed.'
+      - id: MIS.INT.FORMS.QUADRATIC.WRONG-FORM
+        text: 'Uses sin⁻¹ for 1/√(x² + a²), or confuses x² − a² with a² − x².'
+        remediation: 'sin⁻¹ needs a² − x² under the root (inputs between −a and a); the other two root forms give logarithms.'
+    requires:
+      - skill: INT.METHOD.SUBSTITUTION
+        strength: essential
+        weight: 0.6
+        rationale: 'The forms are derived by substitutions such as x = a tan θ, and ∫dx/((x + 1)² + 4) needs u = x + 1.'
+        passes: [a]
+      - skill: ALG.QUAD.COMPLETE-SQUARE
+        strength: essential
+        weight: 0.8
+        rationale: 'ax² + bx + c is brought to a standard form by completing the square.'
+        passes: [a]
+      - skill: DIF.FORM.INVERSE-TRIG
+        strength: essential
+        weight: 0.6
+        rationale: 'The tan⁻¹ and sin⁻¹ results are inverse trigonometric derivatives read backwards.'
+        passes: [a]
+    relates_to: [INT.METHOD.PARTIAL-FRACTIONS]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: INT.FORMS.LINEAR-OVER-QUADRATIC
+    name: Integrate a linear function over a quadratic or its square root
+    cluster: INT.FORMS
+    grade: 12
+    kind: procedure
+    description: 'Integrate (px + q)/(ax² + bx + c) and (px + q)/√(ax² + bx + c) by writing px + q = A(2ax + b) + B, so that one part is an f′/f (or f′/√f) form and the rest a standard quadratic form.'
+    gateway: false
+    tags: []
+    mastery_check: 'Integrates two such integrands, one over a quadratic and one over its square root, finding A and B correctly.'
+    misconceptions:
+      - id: MIS.INT.FORMS.LINEAR-OVER-QUADRATIC.WHOLE-AS-LOG
+        text: 'Writes the whole integral as A ln|quadratic| and drops the constant part B.'
+        remediation: 'After choosing A, check what is left of the numerator: the leftover constant B needs a quadratic form of its own.'
+      - id: MIS.INT.FORMS.LINEAR-OVER-QUADRATIC.MATCH-COEFFICIENTS
+        text: 'Finds A or B wrongly, for example taking A = p without dividing by 2a.'
+        remediation: 'Expand A(2ax + b) + B and compare the x coefficients and the constants separately.'
+    requires:
+      - skill: INT.FORMS.QUADRATIC
+        strength: essential
+        weight: 0.8
+        rationale: 'The constant part is integrated with a standard quadratic form.'
+        passes: [a]
+      - skill: ALG.LINSYS.SOLVE-PAIR
+        strength: helpful
+        weight: 0.3
+        rationale: 'A and B come from comparing coefficients, a pair of linear equations.'
+        passes: [a]
+    relates_to: [INT.FORMS.ROOTS]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: INT.FORMS.ROOTS
+    name: Integrate square roots of quadratics
+    cluster: INT.FORMS
+    grade: 12
+    kind: procedure
+    description: 'Use the results for ∫√(a² − x²) dx, ∫√(x² + a²) dx and ∫√(x² − a²) dx, completing the square for √(ax² + bx + c).'
+    gateway: false
+    tags: []
+    mastery_check: 'Integrates √(a² − x²) and one √(ax² + bx + c) after completing the square.'
+    misconceptions:
+      - id: MIS.INT.FORMS.ROOTS.POWER-RULE-ON-ROOT
+        text: 'Treats √(a² − x²) like a power of x and writes (2/3)(a² − x²)^(3/2) + C, ignoring the inner derivative.'
+        remediation: 'Differentiate (2/3)(a² − x²)^(3/2): the chain rule brings out −2x, so it is not the integrand.'
+      - id: MIS.INT.FORMS.ROOTS.FORMULA-SIGN
+        text: 'Mixes the signs or the functions in the formula, using + for − or sin⁻¹ for √(x² + a²).'
+        remediation: 'Learn the three as a set: only √(a² − x²) has sin⁻¹; the other two have ± (a²/2) ln|x + √(x² ± a²)|.'
+    requires:
+      - skill: INT.FORMS.QUADRATIC
+        strength: essential
+        weight: 0.7
+        rationale: 'The second term of each result is a standard quadratic form, and completing the square is the same step.'
+        passes: [a]
+      - skill: INT.METHOD.PARTS
+        strength: helpful
+        weight: 0.4
+        rationale: 'The three results are derived by integrating by parts.'
+        passes: [a]
+    relates_to: [INT.FORMS.LINEAR-OVER-QUADRATIC]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── INT.DEF: Definite integrals ────────────────────────────────────────────────
+
+  - id: INT.DEF.EVALUATE
+    name: Evaluate a definite integral
+    cluster: INT.DEF
+    grade: 12
+    kind: procedure
+    description: 'Evaluate ∫ₐᵇ f(x) dx as F(b) − F(a) for an antiderivative F (the fundamental theorem of calculus), with no constant needed, and with exact values of trigonometric and logarithmic functions.'
+    gateway: true
+    tags: []
+    mastery_check: 'Evaluates three definite integrals exactly, of a polynomial, a trigonometric function and an exponential or reciprocal function, and one in context.'
+    misconceptions:
+      - id: MIS.INT.DEF.EVALUATE.ORDER
+        text: 'Computes F(a) − F(b), the lower limit minus the upper.'
+        remediation: 'Upper minus lower, always: [F]ₐᵇ = F(b) − F(a).'
+      - id: MIS.INT.DEF.EVALUATE.LOWER-LIMIT-ZERO
+        text: 'Assumes F(lower limit) = 0 and leaves out the lower limit''s contribution.'
+        remediation: 'Substitute the lower limit every time; F(1) for x² + x is 2, not 0.'
+      - id: MIS.INT.DEF.EVALUATE.SUBSTITUTE-INTEGRAND
+        text: 'Substitutes the limits into the integrand f instead of the antiderivative F.'
+        remediation: 'Integrate first, write the square bracket [F(x)], and only then substitute.'
+    requires:
+      - skill: INT.INDEF.STANDARD
+        strength: essential
+        weight: 0.8
+        rationale: 'The antiderivative F is found with the standard integrals.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: INT.DEF.SUBSTITUTION
+    name: Evaluate a definite integral by substitution
+    cluster: INT.DEF
+    grade: 12
+    kind: procedure
+    description: 'Evaluate a definite integral by substitution, changing the limits to values of the new variable (or changing back to x before using the old limits), never mixing the two.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates three definite integrals by substitution with the limits changed, one trigonometric where the new limits come out in reverse order.'
+    misconceptions:
+      - id: MIS.INT.DEF.SUBSTITUTION.OLD-LIMITS
+        text: 'Keeps the x-limits after changing to u.'
+        remediation: 'Write the new limits beside the substitution: x = 0 → u = …, x = π/2 → u = ….'
+      - id: MIS.INT.DEF.SUBSTITUTION.REVERSED-LIMITS
+        text: 'When the new lower limit is larger than the upper (as with u = cos x), swaps them without changing the sign.'
+        remediation: '∫₁⁰ = −∫₀¹: either keep the order the substitution gives, or swap and put a minus sign in front.'
+    requires:
+      - skill: INT.DEF.EVALUATE
+        strength: essential
+        weight: 0.7
+        rationale: 'The integral in u is evaluated with the fundamental theorem.'
+        passes: [a]
+      - skill: INT.METHOD.SUBSTITUTION
+        strength: essential
+        weight: 0.8
+        rationale: 'The substitution itself is the indefinite method.'
+        passes: [a]
+    relates_to: [INT.DEF.PROPERTIES]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: INT.DEF.PROPERTIES
+    name: Use the properties of definite integrals
+    cluster: INT.DEF
+    grade: 12
+    kind: procedure
+    description: 'Simplify definite integrals with their properties: additivity over [a, c] and [c, b] (for |x − c| or piecewise integrands), ∫₀ᵃ f(x) dx = ∫₀ᵃ f(a − x) dx, and over [−a, a] zero for an odd function or twice ∫₀ᵃ for an even one.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates an odd-function integral without integrating, splits an integral of |x − c|, and evaluates one integral with the f(a − x) property.'
+    misconceptions:
+      - id: MIS.INT.DEF.PROPERTIES.ABS-WITHOUT-SPLIT
+        text: 'Integrates |x − 1| as (x − 1)²/2 across the point where x − 1 changes sign.'
+        remediation: 'Split at x = 1 and write |x − 1| as 1 − x on the left and x − 1 on the right.'
+      - id: MIS.INT.DEF.PROPERTIES.ODD-EVEN-MIXUP
+        text: 'Doubles the integral of an odd function, or sets an even function''s integral to zero.'
+        remediation: 'Sketch it: an odd function''s areas cancel across 0; an even function''s two halves are equal.'
+      - id: MIS.INT.DEF.PROPERTIES.PARTIAL-REPLACEMENT
+        text: 'Replaces x by a − x in only part of the integrand when using ∫₀ᵃ f(x) dx = ∫₀ᵃ f(a − x) dx.'
+        remediation: 'Replace every x, including the one multiplying the rest, then add the two forms of the integral.'
+    requires:
+      - skill: INT.DEF.EVALUATE
+        strength: essential
+        weight: 0.8
+        rationale: 'The properties rewrite an integral that is then evaluated as usual.'
+        passes: [a]
+      - skill: FUN.GRAPH.EVEN-ODD
+        strength: essential
+        weight: 0.6
+        rationale: 'The rule over [−a, a] depends on recognising even and odd functions.'
+        passes: [a]
+    relates_to: [INT.DEF.SUBSTITUTION]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: INT.DEF.IMPROPER
+    name: Evaluate an improper integral over an infinite interval
+    cluster: INT.DEF
+    grade: 13
+    kind: procedure
+    description: 'Write an integral with an infinite limit as the limit of ∫ₐᵗ f(x) dx as t → ∞, decide whether it converges, and evaluate it, as the gamma function and the Laplace transform need.'
+    gateway: false
+    tags: []
+    mastery_check: 'Decides whether three integrals over [a, ∞) converge and evaluates the convergent ones, including ∫₀^∞ x e^(−x) dx.'
+    misconceptions:
+      - id: MIS.INT.DEF.IMPROPER.INFINITY-AS-NUMBER
+        text: 'Substitutes ∞ into the antiderivative as if it were a number, for example writing ln ∞ − ln 1 = ∞ − 0 and then treating ∞ − ∞ as 0.'
+        remediation: 'Replace ∞ by t, evaluate, and then take the limit as t → ∞ as a separate step.'
+      - id: MIS.INT.DEF.IMPROPER.DECAY-MEANS-CONVERGES
+        text: 'Assumes the integral converges because f(x) → 0, as for 1/x.'
+        remediation: 'Compare ∫₁^t dx/x = ln t → ∞ with ∫₁^t dx/x² = 1 − 1/t → 1: f must shrink fast enough.'
+    requires:
+      - skill: INT.DEF.EVALUATE
+        strength: essential
+        weight: 0.8
+        rationale: '∫ₐᵗ f(x) dx is an ordinary definite integral.'
+        passes: [a]
+      - skill: LIM.EVAL.INFINITY
+        strength: essential
+        weight: 0.6
+        rationale: 'The integral is defined as a limit as the upper limit t → ∞.'
+        passes: [a]
+      - skill: INT.METHOD.PARTS
+        strength: helpful
+        weight: 0.3
+        rationale: 'Integrals such as ∫₀^∞ x e^(−x) dx are done by parts first.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # ── INT.AREA: Areas and volumes by integration ────────────────────────────────
+
+  - id: INT.AREA.UNDER-CURVE
+    name: Find the area under a curve
+    cluster: INT.AREA
+    grade: 12
+    kind: procedure
+    description: 'Find the area between y = f(x), the x-axis and two ordinates by integrating, splitting the interval where the curve crosses the axis and adding the sizes of the pieces; and the area against the y-axis by integrating in y.'
+    gateway: false
+    tags: [applied, sketch]
+    mastery_check: 'Finds the area under a curve that stays above the axis, one that crosses it (splitting at the root), and one bounded by the y-axis.'
+    misconceptions:
+      - id: MIS.INT.AREA.UNDER-CURVE.NET-AREA
+        text: 'Integrates straight across a root, so the parts below the axis cancel the parts above.'
+        remediation: 'Sketch the curve, find where it crosses the axis, integrate each piece separately and add their sizes.'
+      - id: MIS.INT.AREA.UNDER-CURVE.NEGATIVE-AREA
+        text: 'Reports a negative number as an area.'
+        remediation: 'An area is a size; a negative integral means the region is below the axis, so take its absolute value.'
+    requires:
+      - skill: INT.DEF.EVALUATE
+        strength: essential
+        weight: 0.8
+        rationale: 'Each piece of area is a definite integral.'
+        passes: [a]
+      - skill: ALG.INEQ.SIGN-CHART
+        strength: essential
+        weight: 0.5
+        rationale: 'The interval is split where f changes sign, which is a sign-chart question.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: INT.AREA.BETWEEN-CURVES
+    name: Find the area between two curves
+    cluster: INT.AREA
+    grade: 12
+    kind: procedure
+    description: 'Find where two curves meet, decide which is on top on each interval, and integrate (upper − lower), splitting where they cross; includes a line and a parabola, and two parabolas.'
+    gateway: false
+    tags: [applied, sketch]
+    mastery_check: 'Finds the area between a parabola and a line, between two parabolas, and between two curves that cross inside the interval.'
+    misconceptions:
+      - id: MIS.INT.AREA.BETWEEN-CURVES.LOWER-MINUS-UPPER
+        text: 'Subtracts in the wrong order and gets a negative area.'
+        remediation: 'Test a point between the intersections to see which curve is higher, and subtract the lower from the upper.'
+      - id: MIS.INT.AREA.BETWEEN-CURVES.ONE-CURVE
+        text: 'Finds the area under only one of the curves, or uses its axis intercepts as the limits instead of the intersection points.'
+        remediation: 'The region is closed by the two curves, so its limits are where they meet: solve f(x) = g(x).'
+    requires:
+      - skill: INT.AREA.UNDER-CURVE
+        strength: essential
+        weight: 0.8
+        rationale: 'The area between curves is the difference of two areas under curves.'
+        passes: [a]
+      - skill: CG.CONIC.REGIONS
+        strength: essential
+        weight: 0.6
+        rationale: 'Sketching the region and finding where its boundaries meet comes first.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  - id: INT.AREA.REVOLUTION
+    name: Find the volume of a solid of revolution
+    cluster: INT.AREA
+    grade: 12
+    kind: procedure
+    description: 'Find the volume of the solid formed by rotating y = f(x), a ≤ x ≤ b, about the x-axis with V = π∫ₐᵇ y² dx, squaring y correctly before integrating.'
+    gateway: false
+    tags: [diploma-only, applied]
+    mastery_check: 'Finds the volumes generated by rotating three curves about the x-axis, one of them a line (a cone) and one a semicircle (a sphere), checked against the solid''s formula.'
+    misconceptions:
+      - id: MIS.INT.AREA.REVOLUTION.NO-SQUARE
+        text: 'Integrates πy instead of πy².'
+        remediation: 'Each slice is a disc of radius y, with area πy².'
+      - id: MIS.INT.AREA.REVOLUTION.SQUARE-AFTER
+        text: 'Squares the integral of y, writing π(∫y dx)², instead of integrating y².'
+        remediation: 'Square the radius of each disc first, then add the discs up.'
+      - id: MIS.INT.AREA.REVOLUTION.SQUARE-TERMS
+        text: 'Squares a sum term by term, writing (x + 1)² = x² + 1.'
+        remediation: '(x + 1)² = x² + 2x + 1; check with x = 1: 4, not 2.'
+    requires:
+      - skill: INT.DEF.EVALUATE
+        strength: essential
+        weight: 0.8
+        rationale: 'The volume is a definite integral of πy².'
+        passes: [a]
+      - skill: MENS.SOLID.ROUND
+        strength: helpful
+        weight: 0.4
+        rationale: 'The cone and sphere formulas give a check on the answer.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── INT.SPECIAL: Reduction formulae and special functions ─────────────────────
+
+  - id: INT.SPECIAL.REDUCTION
+    name: Use the reduction formulae for powers of sine and cosine
+    cluster: INT.SPECIAL
+    grade: 13
+    kind: procedure
+    description: 'Use the reduction formulae for ∫sinⁿx dx and ∫cosⁿx dx, and the resulting values of ∫₀^(π/2) sinⁿx dx, ∫₀^(π/2) cosⁿx dx and ∫₀^(π/2) sinᵐx cosⁿx dx as products such as (n − 1)/n · (n − 3)/(n − 2) · …, with the extra factor π/2 only when the powers are even.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates three integrals from 0 to π/2 with the formulae (an odd power, an even power and a sinᵐ cosⁿ product) and one over 0 to π using symmetry.'
+    misconceptions:
+      - id: MIS.INT.SPECIAL.REDUCTION.PI-OVER-2
+        text: 'Adds the factor π/2 for an odd power, or leaves it out for an even one.'
+        remediation: 'Check on n = 1: ∫₀^(π/2) sin x dx = 1, with no π; and on n = 2: π/4, which has π/2.'
+      - id: MIS.INT.SPECIAL.REDUCTION.STOP-EARLY
+        text: 'Stops the product too soon, for example ∫₀^(π/2) sin⁶x dx = 5/6 · 3/4 · π/2.'
+        remediation: 'Keep stepping down by 2 until the numerator reaches 1 (even n) or the denominator reaches 3 (odd n).'
+      - id: MIS.INT.SPECIAL.REDUCTION.LIMITS
+        text: 'Uses the 0 to π/2 value for other limits, such as 0 to π.'
+        remediation: 'The products are only for 0 to π/2; use symmetry first: ∫₀^π sinⁿx dx = 2∫₀^(π/2) sinⁿx dx.'
+    requires:
+      - skill: INT.METHOD.PARTS
+        strength: essential
+        weight: 0.6
+        rationale: 'The reduction formula is derived by integrating by parts.'
+        passes: [a]
+      - skill: INT.DEF.PROPERTIES
+        strength: essential
+        weight: 0.5
+        rationale: 'sin and cos give the same value over 0 to π/2, and other limits reduce to 0 to π/2, by the properties.'
+        passes: [a]
+      - skill: INT.INDEF.TRIG-IDENTITIES
+        strength: helpful
+        weight: 0.3
+        rationale: 'Low powers can be checked with the double-angle identities.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: INT.SPECIAL.GAMMA
+    name: Use the gamma function
+    cluster: INT.SPECIAL
+    grade: 14
+    kind: procedure
+    description: 'Use Γ(n) = ∫₀^∞ e^(−x) xⁿ⁻¹ dx for n > 0, the recurrence Γ(n + 1) = nΓ(n), Γ(n + 1) = n! for whole n and Γ(1/2) = √π, and evaluate ∫₀^∞ xᵐ e^(−ax) dx by the substitution t = ax.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates Γ at a whole number and at a half-integer, and two integrals of the form ∫₀^∞ xᵐ e^(−ax) dx by reducing them to gamma values.'
+    misconceptions:
+      - id: MIS.INT.SPECIAL.GAMMA.FACTORIAL-SHIFT
+        text: 'Takes Γ(n) = n! instead of (n − 1)!.'
+        remediation: 'Γ(1) = ∫₀^∞ e^(−x) dx = 1 = 0!, so Γ(n) = (n − 1)!.'
+      - id: MIS.INT.SPECIAL.GAMMA.EXPONENT-SHIFT
+        text: 'Reads ∫₀^∞ x⁴ e^(−x) dx as Γ(4) instead of Γ(5).'
+        remediation: 'The power in Γ(n) is n − 1, so x⁴ means n − 1 = 4.'
+      - id: MIS.INT.SPECIAL.GAMMA.SCALE
+        text: 'For e^(−ax), forgets the factor 1/a^(m+1) that the substitution t = ax brings.'
+        remediation: 'With t = ax both xᵐ = tᵐ/aᵐ and dx = dt/a change, giving 1/a^(m+1).'
+    requires:
+      - skill: INT.DEF.IMPROPER
+        strength: essential
+        weight: 0.8
+        rationale: 'Γ(n) is an improper integral over [0, ∞).'
+        passes: [a]
+      - skill: INT.DEF.SUBSTITUTION
+        strength: helpful
+        weight: 0.5
+        rationale: '∫₀^∞ xᵐ e^(−ax) dx becomes a gamma value after t = ax, with the limits changed.'
+        passes: [a]
+      - skill: CMB.COUNT.PERMUTATIONS
+        strength: helpful
+        weight: 0.3
+        rationale: 'Γ(n + 1) = n! needs factorial notation.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: INT.SPECIAL.BETA
+    name: Use the beta function and its relation to gamma
+    cluster: INT.SPECIAL
+    grade: 14
+    kind: procedure
+    description: 'Use B(m, n) = ∫₀¹ x^(m−1)(1 − x)^(n−1) dx, its symmetry, its trigonometric form 2∫₀^(π/2) sin^(2m−1)θ cos^(2n−1)θ dθ, and B(m, n) = Γ(m)Γ(n)/Γ(m + n) to evaluate integrals.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates two integrals over [0, 1] as beta values and one trigonometric integral through B(m, n) and gamma.'
+    misconceptions:
+      - id: MIS.INT.SPECIAL.BETA.EXPONENT-SHIFT
+        text: 'Reads ∫₀¹ x³(1 − x)² dx as B(3, 2) instead of B(4, 3).'
+        remediation: 'The powers in B(m, n) are m − 1 and n − 1, so add 1 to each power.'
+      - id: MIS.INT.SPECIAL.BETA.TRIG-FACTOR
+        text: 'Forgets the factor 1/2 in ∫₀^(π/2) sin^p θ cos^q θ dθ = (1/2) B((p + 1)/2, (q + 1)/2).'
+        remediation: 'Check on p = q = 1: ∫₀^(π/2) sin θ cos θ dθ = 1/2, and B(1, 1) = 1, so the half is needed.'
+    requires:
+      - skill: INT.SPECIAL.GAMMA
+        strength: essential
+        weight: 0.8
+        rationale: 'Beta values are computed through B(m, n) = Γ(m)Γ(n)/Γ(m + n).'
+        passes: [a]
+      - skill: INT.SPECIAL.REDUCTION
+        strength: helpful
+        weight: 0.4
+        rationale: 'The trigonometric form generalises the sinᵐ cosⁿ reduction results.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── SER.EXPAND: Power series expansions ────────────────────────────────────────
+
+  - id: SER.EXPAND.MACLAURIN
+    name: Expand a function in a Maclaurin series
+    cluster: SER.EXPAND
+    grade: 13
+    kind: procedure
+    description: 'Find the Maclaurin series f(0) + f′(0)x + f″(0)x²/2! + … of eˣ, sin x, cos x, ln(1 + x), (1 + x)ⁿ and functions built from them such as e^(2x), eˣ sin x or tan x, up to a stated power.'
+    gateway: false
+    tags: []
+    mastery_check: 'Expands three functions up to the x³ or x⁴ term, one of them a product or a composite.'
+    misconceptions:
+      - id: MIS.SER.EXPAND.MACLAURIN.NO-FACTORIAL
+        text: 'Leaves out the factorials, writing f″(0)x² for the x² term.'
+        remediation: 'The xⁿ term is f⁽ⁿ⁾(0)xⁿ/n!; check on eˣ, whose x² term must be x²/2.'
+      - id: MIS.SER.EXPAND.MACLAURIN.DERIVATIVE-NOT-AT-ZERO
+        text: 'Uses f⁽ⁿ⁾(x) instead of f⁽ⁿ⁾(0), leaving x inside the coefficients.'
+        remediation: 'Every coefficient is a number: evaluate each derivative at x = 0 before writing the term.'
+      - id: MIS.SER.EXPAND.MACLAURIN.SIGN-PATTERN
+        text: 'Gets the alternating signs of sin x, cos x or ln(1 + x) wrong.'
+        remediation: 'Write the derivatives at 0 in a column (for cos x: 1, 0, −1, 0, 1) and read the signs from it.'
+    requires:
+      - skill: DIF.RULE.SECOND
+        strength: essential
+        weight: 0.8
+        rationale: 'The coefficients are the derivatives f⁽ⁿ⁾(0), found by differentiating repeatedly.'
+        passes: [a]
+      - skill: DIF.IDEA.EXP-LOG
+        strength: helpful
+        weight: 0.5
+        rationale: 'The standard series are of eˣ and ln(1 + x), whose derivatives come from the exponential and logarithmic results.'
+        passes: [a]
+      - skill: CMB.COUNT.BINOMIAL
+        strength: helpful
+        weight: 0.4
+        rationale: 'The series of (1 + x)ⁿ extends the binomial theorem, and factorials appear in both.'
+        passes: [a]
+      - skill: SEQ.PATTERN.SIGMA
+        strength: helpful
+        weight: 0.3
+        rationale: 'The general term is written with Σ notation.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: SER.EXPAND.TAYLOR
+    name: Expand a function in a Taylor series about a point
+    cluster: SER.EXPAND
+    grade: 13
+    kind: procedure
+    description: 'Find the Taylor series of f about x = a in powers of (x − a), and use its first few terms to approximate a value such as √4.1 or ln 1.1 to a stated accuracy.'
+    gateway: false
+    tags: []
+    mastery_check: 'Expands two functions about points a ≠ 0 up to the (x − a)² or (x − a)³ term, and uses one to approximate a value to 4 decimal places.'
+    misconceptions:
+      - id: MIS.SER.EXPAND.TAYLOR.POWERS-OF-X
+        text: 'Writes powers of x instead of powers of (x − a).'
+        remediation: 'The series is built to be exact at x = a, so every term after the first must vanish there: (x − a)ⁿ does.'
+      - id: MIS.SER.EXPAND.TAYLOR.EVALUATE-AT-ZERO
+        text: 'Evaluates the derivatives at 0 instead of at a.'
+        remediation: 'About x = a every coefficient is f⁽ⁿ⁾(a)/n!; the Maclaurin series is only the case a = 0.'
+    requires:
+      - skill: SER.EXPAND.MACLAURIN
+        strength: essential
+        weight: 0.8
+        rationale: 'The Taylor series is the Maclaurin idea moved to the point x = a.'
+        passes: [a]
+      - skill: NUM.DEC.ROUND
+        strength: helpful
+        weight: 0.3
+        rationale: 'Approximations are given to a stated number of decimal places.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── SER.INDET: Indeterminate forms ─────────────────────────────────────────────
+
+  - id: SER.INDET.LHOPITAL
+    name: Evaluate 0/0 and ∞/∞ limits with L'Hôpital's rule
+    cluster: SER.INDET
+    grade: 13
+    kind: procedure
+    description: 'For a 0/0 or ∞/∞ form, replace the limit of f/g by the limit of f′/g′ (differentiating the numerator and the denominator separately), checking the form before each step and repeating while it stays indeterminate.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates three limits with L''Hôpital''s rule, one needing more than one application and one of the form ∞/∞, and declines to use it on a limit that is not indeterminate.'
+    misconceptions:
+      - id: MIS.SER.INDET.LHOPITAL.QUOTIENT-RULE
+        text: 'Differentiates f/g with the quotient rule instead of differentiating f and g separately.'
+        remediation: 'The rule compares the rates of the top and the bottom: write f′ over g′ as two separate derivatives.'
+      - id: MIS.SER.INDET.LHOPITAL.NOT-INDETERMINATE
+        text: 'Applies the rule when the form is not 0/0 or ∞/∞, which gives a wrong answer.'
+        remediation: 'Substitute first; if the result is an ordinary number, that is the limit.'
+      - id: MIS.SER.INDET.LHOPITAL.STOP-EARLY
+        text: 'Stops after one application while the form is still 0/0, and writes 0 or "does not exist".'
+        remediation: 'Substitute after every step; while it is still 0/0 or ∞/∞, apply the rule again.'
+    requires:
+      - skill: DIF.RULE.CHAIN
+        strength: essential
+        weight: 0.7
+        rationale: 'The numerators and denominators (e^(2x) − 1, sin 3x, ln(1 + x²)) are differentiated with the chain rule.'
+        passes: [a]
+      - skill: LIM.EVAL.FACTORISE
+        strength: essential
+        weight: 0.5
+        rationale: 'Recognising 0/0 as indeterminate, and why it needs work, comes from the factorising limits.'
+        passes: [a]
+      - skill: LIM.EVAL.INFINITY
+        strength: helpful
+        weight: 0.4
+        rationale: '∞/∞ forms are limits at infinity.'
+        passes: [a]
+    relates_to: [LIM.EVAL.TRIG]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: SER.INDET.OTHER-FORMS
+    name: Evaluate ∞ − ∞, 0·∞, 1^∞, 0⁰ and ∞⁰ forms
+    cluster: SER.INDET
+    grade: 13
+    kind: procedure
+    description: 'Rewrite 0·∞ as a quotient and ∞ − ∞ over a common denominator (or by rationalising) to reach 0/0 or ∞/∞; for 1^∞, 0⁰ and ∞⁰ set y = f^g, find the limit of ln y = g ln f, then exponentiate.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates one 0·∞, one ∞ − ∞ and two exponential forms (1^∞ and ∞⁰ or 0⁰), exponentiating at the end.'
+    misconceptions:
+      - id: MIS.SER.INDET.OTHER-FORMS.ONE-TO-INFINITY
+        text: 'Treats 1^∞ as 1 (or 0·∞ as 0, or ∞ − ∞ as 0) as if they were ordinary arithmetic.'
+        remediation: 'Compare (1 + 1/x)^x → e with 1^x = 1: the base is only close to 1, and the huge power matters.'
+      - id: MIS.SER.INDET.OTHER-FORMS.FORGET-EXPONENTIATE
+        text: 'Reports the limit of ln y as the answer, forgetting to exponentiate.'
+        remediation: 'Write "ln y → L, so y → e^L" as the last line every time.'
+    requires:
+      - skill: SER.INDET.LHOPITAL
+        strength: essential
+        weight: 0.9
+        rationale: 'Each form is rewritten into 0/0 or ∞/∞ and then finished with L''Hôpital''s rule.'
+        passes: [a]
+      - skill: FUN.EXPLOG.LAWS
+        strength: essential
+        weight: 0.6
+        rationale: '1^∞, 0⁰ and ∞⁰ are handled by taking logs: ln(f^g) = g ln f.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── PD.DERIV: Partial derivatives ──────────────────────────────────────────────
+
+  - id: PD.DERIV.FIRST
+    name: Find first-order partial derivatives
+    cluster: PD.DERIV
+    grade: 13
+    kind: procedure
+    description: 'For z = f(x, y) (or more variables), find ∂z/∂x by differentiating with respect to x while holding the other variables constant, and ∂z/∂y likewise, using all the single-variable rules.'
+    gateway: true
+    tags: []
+    mastery_check: 'Finds both first partial derivatives of three functions, one a product of x and y terms and one a composite such as e^(xy) or ln(x² + y²).'
+    misconceptions:
+      - id: MIS.PD.DERIV.FIRST.Y-AS-VARIABLE
+        text: 'Differentiates the y terms as well when finding ∂/∂x, for example ∂/∂x (x²y³) = 2x · 3y².'
+        remediation: 'While finding ∂/∂x, imagine y is a number such as 5: then x²y³ is 125x², with derivative 250x = 2x · 5³.'
+      - id: MIS.PD.DERIV.FIRST.CONSTANT-DROPPED
+        text: 'Drops a y-only factor as if it were a constant term, writing ∂/∂x (x²y³) = 2x.'
+        remediation: 'A constant multiplier stays (d/dx 7x² = 14x); only a constant added on disappears.'
+      - id: MIS.PD.DERIV.FIRST.CHAIN-INNER
+        text: 'Forgets the inner partial derivative of a composite, writing ∂/∂x e^(xy) = e^(xy).'
+        remediation: 'The chain rule still applies: the inner function xy has ∂/∂x = y.'
+    requires:
+      - skill: DIF.RULE.CHAIN
+        strength: essential
+        weight: 0.8
+        rationale: 'Partial derivatives of e^(xy), ln(x² + y²) and tan⁻¹(y/x) use the chain rule in one variable.'
+        passes: [a]
+      - skill: DIF.RULE.PRODUCT
+        strength: helpful
+        weight: 0.5
+        rationale: 'Products such as x sin(xy) need the product rule.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: PD.DERIV.HIGHER
+    name: Find higher-order and mixed partial derivatives
+    cluster: PD.DERIV
+    grade: 13
+    kind: procedure
+    description: 'Find second and higher partial derivatives (z_xx, z_yy and the mixed z_xy, z_yx), confirm that the mixed ones agree for smooth functions, and check that a function satisfies a relation such as Laplace''s equation u_xx + u_yy = 0.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds all four second partial derivatives of a function, confirms that z_xy = z_yx, and checks that a given function satisfies Laplace''s equation.'
+    misconceptions:
+      - id: MIS.PD.DERIV.HIGHER.MIXED-AS-PRODUCT
+        text: 'Takes z_xy as the product z_x · z_y.'
+        remediation: 'z_xy means differentiate z_x with respect to y; it is a derivative of a derivative, not a product.'
+      - id: MIS.PD.DERIV.HIGHER.WRONG-VARIABLE
+        text: 'Differentiates twice with respect to the same variable when a mixed derivative is asked.'
+        remediation: 'Read the denominator: ∂x ∂y names both variables, once each.'
+    requires:
+      - skill: PD.DERIV.FIRST
+        strength: essential
+        weight: 0.9
+        rationale: 'Each higher derivative is a first partial derivative of a first partial derivative.'
+        passes: [a]
+      - skill: DIF.RULE.SECOND
+        strength: helpful
+        weight: 0.4
+        rationale: 'The same idea of differentiating again, now one variable at a time.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: PD.DERIV.TOTAL
+    name: Find a total differential and a total derivative
+    cluster: PD.DERIV
+    grade: 13
+    kind: procedure
+    description: 'Write the total differential dz = z_x dx + z_y dy and use it to estimate small changes and percentage errors; find the total derivative dz/dt = z_x dx/dt + z_y dy/dt when x and y both depend on t.'
+    gateway: false
+    tags: []
+    mastery_check: 'Estimates a change in a formula such as the volume of a cylinder with the total differential, a percentage error in another, and finds dz/dt for z = f(x(t), y(t)).'
+    misconceptions:
+      - id: MIS.PD.DERIV.TOTAL.MISSING-TERM
+        text: 'Uses only one of the partial derivatives, writing dz = z_x dx.'
+        remediation: 'Every variable that changes contributes a term; list the variables and give each its own term.'
+      - id: MIS.PD.DERIV.TOTAL.MISSING-RATES
+        text: 'Adds the partial derivatives without multiplying by dx/dt and dy/dt (or by dx and dy).'
+        remediation: 'Each term is "how z changes with x" × "how x changes": z_x · dx/dt.'
+      - id: MIS.PD.DERIV.TOTAL.PERCENT-ERROR
+        text: 'Mixes up the change dV with the percentage change 100 dV/V, or ignores the powers when combining percentage errors.'
+        remediation: 'For V = k xᵃ yᵇ, 100 dV/V = a(100 dx/x) + b(100 dy/y): divide by V first.'
+    requires:
+      - skill: PD.DERIV.FIRST
+        strength: essential
+        weight: 0.9
+        rationale: 'The total differential and derivative are built from the first partial derivatives.'
+        passes: [a]
+      - skill: NUM.RATIO.PERCENT
+        strength: helpful
+        weight: 0.3
+        rationale: 'Error questions are asked as percentages.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: PD.DERIV.CHAIN
+    name: Differentiate composite functions of several variables
+    cluster: PD.DERIV
+    grade: 13
+    kind: procedure
+    description: 'When z = f(x, y) and x, y depend on u and v, find ∂z/∂u = z_x x_u + z_y y_u (and likewise for v) along every path of the dependency tree, and use this to prove identities for functions such as f(y/x).'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds ∂z/∂u and ∂z/∂v for a composite function, and checks an identity such as x z_x + y z_y = 0 for z = f(y/x).'
+    misconceptions:
+      - id: MIS.PD.DERIV.CHAIN.MISSING-PATH
+        text: 'Leaves out one path of the tree, using only z_x x_u.'
+        remediation: 'Draw the tree z → x, y → u, v and add one product for every route from z down to u.'
+      - id: MIS.PD.DERIV.CHAIN.WRONG-PARTNER
+        text: 'Pairs the factors across paths, multiplying z_x by y_u.'
+        remediation: 'Each product follows one route: z_x goes with x_u, z_y with y_u.'
+    requires:
+      - skill: PD.DERIV.TOTAL
+        strength: essential
+        weight: 0.8
+        rationale: 'It is the total derivative again, with partial derivatives in u and v in place of d/dt.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: PD.DERIV.IMPLICIT
+    name: Differentiate an implicit function with partial derivatives
+    cluster: PD.DERIV
+    grade: 13
+    kind: procedure
+    description: 'For a curve f(x, y) = 0, find dy/dx = −f_x/f_y from the partial derivatives, and use it for the slope at a point.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds dy/dx with −f_x/f_y for two curves, one with an exponential or trigonometric term, and the slope at a given point of a third.'
+    misconceptions:
+      - id: MIS.PD.DERIV.IMPLICIT.SIGN
+        text: 'Leaves out the minus sign in −f_x/f_y.'
+        remediation: 'Check on x + y = 1: the slope is −1, and f_x/f_y alone gives +1.'
+      - id: MIS.PD.DERIV.IMPLICIT.UPSIDE-DOWN
+        text: 'Writes −f_y/f_x.'
+        remediation: 'Check on y − 2x = 0: the slope is 2 = −f_x/f_y = −(−2)/1.'
+    requires:
+      - skill: PD.DERIV.FIRST
+        strength: essential
+        weight: 0.8
+        rationale: 'The formula needs f_x and f_y.'
+        passes: [a]
+      - skill: DIF.FORM.IMPLICIT
+        strength: helpful
+        weight: 0.5
+        rationale: 'The same result comes from single-variable implicit differentiation, which explains the formula.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # ── PD.APPLY: Jacobians, expansions and extrema ───────────────────────────────
+
+  - id: PD.APPLY.JACOBIAN
+    name: Compute a Jacobian
+    cluster: PD.APPLY
+    grade: 13
+    kind: procedure
+    description: 'Compute ∂(u, v)/∂(x, y) as the determinant of the first partial derivatives (and the 3 × 3 version), use it for polar, cylindrical and spherical coordinates, and use JJ′ = 1 to find the inverse Jacobian.'
+    gateway: false
+    tags: []
+    mastery_check: 'Computes a 2 × 2 Jacobian, the polar Jacobian and a 3 × 3 Jacobian, and uses JJ′ = 1 once.'
+    misconceptions:
+      - id: MIS.PD.APPLY.JACOBIAN.NOT-A-DETERMINANT
+        text: 'Combines the four partial derivatives wrongly, adding the cross terms (ad + bc) or multiplying only the diagonal.'
+        remediation: 'The Jacobian is a determinant: ad − bc for 2 × 2, expanded with signs for 3 × 3.'
+      - id: MIS.PD.APPLY.JACOBIAN.INVERSE
+        text: 'Thinks ∂(x, y)/∂(u, v) is the same as, or the negative of, ∂(u, v)/∂(x, y), instead of its reciprocal.'
+        remediation: 'The two Jacobians multiply to 1 (JJ′ = 1), like dx/du and du/dx in one variable.'
+    requires:
+      - skill: PD.DERIV.FIRST
+        strength: essential
+        weight: 0.8
+        rationale: 'The entries are first partial derivatives.'
+        passes: [a]
+      - skill: MAT.DET.ORDER-3
+        strength: essential
+        weight: 0.6
+        rationale: 'A Jacobian is a 2 × 2 or 3 × 3 determinant of those partial derivatives.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: PD.APPLY.TAYLOR-2VAR
+    name: Expand a function of two variables in a Taylor or Maclaurin series
+    cluster: PD.APPLY
+    grade: 13
+    kind: procedure
+    description: 'Expand f(x, y) about (a, b), or about (0, 0) for Maclaurin, up to second-degree terms: f + (h f_x + k f_y) + (h² f_xx + 2hk f_xy + k² f_yy)/2!, with h = x − a, k = y − b and every derivative evaluated at (a, b).'
+    gateway: false
+    tags: []
+    mastery_check: 'Writes the second-degree Maclaurin expansion of a function such as eˣ cos y and a Taylor expansion about a point other than the origin.'
+    misconceptions:
+      - id: MIS.PD.APPLY.TAYLOR-2VAR.MIXED-COEFFICIENT
+        text: 'Gets the second-degree coefficients wrong: leaves out the 2 in 2hk f_xy, or the 1/2! in front of the bracket.'
+        remediation: 'The second-degree bracket is (h ∂/∂x + k ∂/∂y)² f / 2!, which expands like (a + b)².'
+      - id: MIS.PD.APPLY.TAYLOR-2VAR.UNEVALUATED
+        text: 'Leaves the partial derivatives as functions of x and y instead of their values at (a, b).'
+        remediation: 'Every coefficient is a number: evaluate each derivative at the centre before writing the term.'
+    requires:
+      - skill: PD.DERIV.HIGHER
+        strength: essential
+        weight: 0.8
+        rationale: 'The coefficients are first and second partial derivatives at the centre.'
+        passes: [a]
+      - skill: SER.EXPAND.MACLAURIN
+        strength: helpful
+        weight: 0.5
+        rationale: 'The two-variable expansion extends the one-variable series (CSE students meet it without the one-variable topic).'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: PD.APPLY.EXTREMA
+    name: Find maxima and minima of a function of two variables
+    cluster: PD.APPLY
+    grade: 13
+    kind: procedure
+    description: 'Find the stationary points by solving f_x = 0 and f_y = 0 together, and classify each with r = f_xx, s = f_xy, t = f_yy: a maximum if rt − s² > 0 and r < 0, a minimum if rt − s² > 0 and r > 0, a saddle point if rt − s² < 0.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds and classifies all the stationary points of a cubic in two variables, including at least one saddle point, and gives the extreme values.'
+    misconceptions:
+      - id: MIS.PD.APPLY.EXTREMA.UNCOUPLED-EQUATIONS
+        text: 'Solves f_x = 0 and f_y = 0 separately and pairs every x-root with every y-root, even when the equations are coupled.'
+        remediation: 'Treat f_x = 0 and f_y = 0 as a system: substitute each case of one into the other.'
+      - id: MIS.PD.APPLY.EXTREMA.SADDLE
+        text: 'Classifies a point with rt − s² < 0 as a maximum or minimum by the sign of r.'
+        remediation: 'Check rt − s² first; only when it is positive does the sign of r decide max or min.'
+      - id: MIS.PD.APPLY.EXTREMA.REVERSED
+        text: 'Reads r > 0 as a maximum.'
+        remediation: 'As in one variable, a positive second derivative means the surface bends upwards: a minimum.'
+    requires:
+      - skill: PD.DERIV.HIGHER
+        strength: essential
+        weight: 0.8
+        rationale: 'The test needs the second partial derivatives r, s and t.'
+        passes: [a]
+      - skill: DIF.APPLY.EXTREMA
+        strength: essential
+        weight: 0.6
+        rationale: 'It is the one-variable stationary-point method extended to two variables.'
+        passes: [a]
+      - skill: ALG.LINSYS.SOLVE-PAIR
+        strength: helpful
+        weight: 0.4
+        rationale: 'f_x = 0 and f_y = 0 are solved together as a pair of equations.'
+        passes: [a]
+    relates_to: [PD.APPLY.LAGRANGE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: PD.APPLY.LAGRANGE
+    name: Find constrained extrema with Lagrange multipliers
+    cluster: PD.APPLY
+    grade: 13
+    kind: procedure
+    description: 'Find the extreme values of f(x, y) or f(x, y, z) subject to g = 0 by solving f_x = λg_x, f_y = λg_y (and f_z = λg_z) together with the constraint, then comparing the candidate points.'
+    gateway: false
+    tags: []
+    mastery_check: 'Solves two constrained problems with a multiplier, one a geometry problem such as the largest box of given surface area, and states which candidate is the maximum or minimum.'
+    misconceptions:
+      - id: MIS.PD.APPLY.LAGRANGE.DROP-CONSTRAINT
+        text: 'Solves the gradient equations but forgets the constraint, so the point or λ is left undetermined.'
+        remediation: 'There are as many unknowns (x, y, λ, …) as equations only when g = 0 is included.'
+      - id: MIS.PD.APPLY.LAGRANGE.LAMBDA-AS-ANSWER
+        text: 'Reports λ as the extreme value.'
+        remediation: 'λ is a helper; substitute the point into f for the extreme value.'
+      - id: MIS.PD.APPLY.LAGRANGE.MAX-MIN-MIXUP
+        text: 'Reports a candidate as the maximum without comparing the values of f at all the candidates.'
+        remediation: 'List f at every candidate point; the largest is the maximum and the smallest the minimum.'
+    requires:
+      - skill: PD.DERIV.FIRST
+        strength: essential
+        weight: 0.8
+        rationale: 'The equations f_x = λg_x and so on are built from first partial derivatives.'
+        passes: [a]
+      - skill: ALG.LINSYS.THREE-VARIABLES
+        strength: helpful
+        weight: 0.4
+        rationale: 'The equations in x, y, z and λ are solved together by elimination.'
+        passes: [a]
+      - skill: DIF.APPLY.OPTIMISE
+        strength: helpful
+        weight: 0.4
+        rationale: 'Word problems need the quantity and the constraint written from a description, as in one variable.'
+        passes: [a]
+    relates_to: [PD.APPLY.EXTREMA]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── PDE.FORM: Forming and solving first partial differential equations ────────
+
+  - id: PDE.FORM.CONSTANTS
+    name: Form a PDE by eliminating arbitrary constants
+    cluster: PDE.FORM
+    grade: 14
+    kind: procedure
+    description: 'Form a partial differential equation from a relation with two arbitrary constants by differentiating partially with respect to x and y (p = ∂z/∂x, q = ∂z/∂y, z depending on both) and eliminating the constants.'
+    gateway: false
+    tags: []
+    mastery_check: 'Forms the PDE for three families, one where z appears inside the relation, such as (x − a)² + (y − b)² + z² = 25.'
+    misconceptions:
+      - id: MIS.PDE.FORM.CONSTANTS.KEEP-CONSTANT
+        text: 'Leaves a or b in the final equation.'
+        remediation: 'The PDE must hold for every member of the family, so it can contain only x, y, z, p and q.'
+      - id: MIS.PDE.FORM.CONSTANTS.Z-AS-CONSTANT
+        text: 'Treats z as a constant when differentiating, writing ∂/∂x (z²) = 0 instead of 2zp.'
+        remediation: 'z depends on x and y, so differentiate it like y in implicit differentiation: ∂/∂x (z²) = 2z ∂z/∂x.'
+      - id: MIS.PDE.FORM.CONSTANTS.ELIMINATION-SLIP
+        text: 'Replaces a constant by p (or q) without the factor that came with it, for example a = p instead of a = p/(2x).'
+        remediation: 'Solve each derivative equation for the constant exactly, then substitute into the original relation.'
+    requires:
+      - skill: PD.DERIV.FIRST
+        strength: essential
+        weight: 0.8
+        rationale: 'p and q are first partial derivatives of the relation.'
+        passes: [a]
+      - skill: DIF.FORM.IMPLICIT
+        strength: helpful
+        weight: 0.4
+        rationale: 'A relation with z inside, such as z² + …, is differentiated implicitly.'
+        passes: [a]
+      - skill: ALG.LINSYS.SOLVE-PAIR
+        strength: helpful
+        weight: 0.4
+        rationale: 'Eliminating two constants means solving the derivative equations for them.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: PDE.FORM.FUNCTIONS
+    name: Form a PDE by eliminating an arbitrary function
+    cluster: PDE.FORM
+    grade: 14
+    kind: procedure
+    description: 'Form a first-order PDE from z = f(u) or z = g(x, y) f(u), with u a given function of x and y, by differentiating partially (with the chain rule through u) and eliminating f′ between the expressions for p and q.'
+    gateway: false
+    tags: []
+    mastery_check: 'Forms the PDE for three relations with an arbitrary function, one with a factor outside the function.'
+    misconceptions:
+      - id: MIS.PDE.FORM.FUNCTIONS.MISSING-INNER
+        text: 'Differentiates f(u) as f′ without the inner derivative ∂u/∂x, or treats f as a constant.'
+        remediation: 'It is the chain rule: ∂/∂x f(x² + y²) = f′(x² + y²) · 2x.'
+      - id: MIS.PDE.FORM.FUNCTIONS.SWAPPED-RATIO
+        text: 'Cross-multiplies wrongly when eliminating f′, for example writing yp = xq from p = y f′, q = x f′.'
+        remediation: 'Divide the two equations: p/q = y/x, then cross-multiply carefully to xp = yq.'
+    requires:
+      - skill: PD.DERIV.CHAIN
+        strength: essential
+        weight: 0.7
+        rationale: '∂/∂x f(x² + y²) = 2x f′ is the multivariable chain rule.'
+        passes: [a]
+      - skill: PDE.FORM.CONSTANTS
+        strength: helpful
+        weight: 0.5
+        rationale: 'The same idea of differentiating and eliminating, now with f′ as the unknown to remove.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: PDE.FORM.DIRECT
+    name: Solve a PDE by direct integration
+    cluster: PDE.FORM
+    grade: 14
+    kind: procedure
+    description: 'Solve a PDE that can be integrated directly, integrating with respect to one variable at a time and adding an arbitrary function of the other variable instead of a constant; solve equations with derivatives in one variable only (such as ∂²z/∂x² + z = 0) as ODEs whose constants are functions of the other variable; then use the given conditions.'
+    gateway: false
+    tags: []
+    mastery_check: 'Solves one equation by direct partial integration with given conditions, and one with derivatives in one variable only.'
+    misconceptions:
+      - id: MIS.PDE.FORM.DIRECT.CONSTANT-NOT-FUNCTION
+        text: 'Adds a constant C instead of an arbitrary function of the other variable.'
+        remediation: 'Anything depending only on y has ∂/∂x = 0, so the "constant" can be any f(y).'
+      - id: MIS.PDE.FORM.DIRECT.WRONG-VARIABLE
+        text: 'Integrates with respect to the wrong variable, or treats the other variable as changing.'
+        remediation: 'Read the derivative being undone (∂/∂x) and hold every other variable fixed.'
+    requires:
+      - skill: INT.INDEF.STANDARD
+        strength: essential
+        weight: 0.7
+        rationale: 'Each step is a standard integral in one variable.'
+        passes: [a]
+      - skill: PD.DERIV.FIRST
+        strength: essential
+        weight: 0.6
+        rationale: 'Reading and checking ∂/∂x needs partial derivatives.'
+        passes: [a]
+      - skill: ODE.CONST.CF-COMPLEX
+        strength: helpful
+        weight: 0.4
+        rationale: '∂²z/∂x² + z = 0 has the complex-root solution A cos x + B sin x.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: PDE.FORM.LAGRANGE
+    name: Solve Lagrange's linear equation
+    cluster: PDE.FORM
+    grade: 14
+    kind: procedure
+    description: 'Solve Pp + Qq = R by forming the subsidiary equations dx/P = dy/Q = dz/R, finding two independent integrals u = c₁ and v = c₂ (by grouping pairs or with multipliers), and writing the general solution φ(u, v) = 0.'
+    gateway: false
+    tags: []
+    mastery_check: 'Solves two Lagrange equations, one needing multipliers, giving both integrals and the general solution.'
+    misconceptions:
+      - id: MIS.PDE.FORM.LAGRANGE.ONE-INTEGRAL
+        text: 'Stops after one integral u = c₁, which is not the general solution.'
+        remediation: 'The general solution needs two independent integrals, combined as φ(u, v) = 0.'
+      - id: MIS.PDE.FORM.LAGRANGE.MIXED-VARIABLES
+        text: 'Integrates a pair such as dx/(yz) = dy/(xz) with a third variable still in it.'
+        remediation: 'Cancel or eliminate the third variable first, so each pair is an ODE in two variables.'
+    requires:
+      - skill: ODE.BASIC.SEPARABLE
+        strength: essential
+        weight: 0.7
+        rationale: 'Each pair of subsidiary equations is solved as a separable ODE.'
+        passes: [a]
+      - skill: PDE.FORM.FUNCTIONS
+        strength: helpful
+        weight: 0.4
+        rationale: 'The general solution φ(u, v) = 0 is the kind of relation that forms such a PDE.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── PDE.SEP: Separation of variables and the classical equations ──────────────
+
+  - id: PDE.SEP.METHOD
+    name: Solve a PDE by separation of variables
+    cluster: PDE.SEP
+    grade: 14
+    kind: procedure
+    description: 'Look for a solution u = X(x)T(t) (or X(x)Y(y)), substitute, divide so that each side depends on one variable only and set both equal to the same constant, and solve the two ODEs, choosing the sign of the constant to suit the conditions.'
+    gateway: false
+    tags: []
+    mastery_check: 'Separates a first-order PDE such as 3u_x + 2u_y = 0 and finds the separable solution meeting a given condition, and separates the heat equation into its two ODEs and solves them.'
+    misconceptions:
+      - id: MIS.PDE.SEP.METHOD.DIFFERENT-CONSTANTS
+        text: 'Sets the two separated sides equal to different constants.'
+        remediation: 'A function of x alone equal to a function of t alone must be one constant shared by both.'
+      - id: MIS.PDE.SEP.METHOD.PRODUCT-DERIVATIVE
+        text: 'Differentiates X(x)T(t) with respect to x using the product rule, as if T depended on x.'
+        remediation: 'T(t) is a constant as far as x is concerned: ∂/∂x (XT) = X′T.'
+      - id: MIS.PDE.SEP.METHOD.CONSTANT-PLACEMENT
+        text: 'Puts the equation''s coefficient on the wrong side when separating, for example getting T′ = −(p²/4)T from u_t = 4u_xx instead of T′ = −4p²T.'
+        remediation: 'Divide XT′ = 4X″T by 4XT so each side holds one variable, then read off T′/T = 4 × (the constant).'
+    requires:
+      - skill: PD.DERIV.FIRST
+        strength: essential
+        weight: 0.7
+        rationale: 'Substituting u = XT needs ∂u/∂x = X′T and ∂u/∂t = XT′.'
+        passes: [a]
+      - skill: ODE.BASIC.SEPARABLE
+        strength: essential
+        weight: 0.6
+        rationale: 'The first-order factor, such as T′ = kT, is solved by separating.'
+        passes: [a]
+      - skill: ODE.CONST.CF-COMPLEX
+        strength: essential
+        weight: 0.6
+        rationale: 'X″ + p²X = 0 (and, through it, the real-root case X″ − p²X = 0) gives the sines and cosines the boundary conditions need.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: PDE.SEP.DERIVE
+    name: Derive the one-dimensional heat and wave equations
+    cluster: PDE.SEP
+    grade: 14
+    kind: concept
+    description: 'Derive the wave equation u_tt = c²u_xx (c² = T/m) from Newton''s second law on a small piece of a stretched string, and the heat equation u_t = c²u_xx (c² = k/(ρs)) from the heat balance in a thin rod, stating the assumptions.'
+    gateway: false
+    tags: [proof]
+    mastery_check: 'Derives one of the two equations step by step, stating the assumptions, and works out c or c² from given physical constants.'
+    misconceptions:
+      - id: MIS.PDE.SEP.DERIVE.SMALL-SLOPE
+        text: 'Drops the small-slope assumption (sin θ ≈ tan θ = ∂u/∂x) or uses it without saying so.'
+        remediation: 'Write the vertical force T(sin θ₂ − sin θ₁) and say explicitly why it becomes T(u_x(x + δx) − u_x(x)).'
+      - id: MIS.PDE.SEP.DERIVE.HEAT-VS-WAVE
+        text: 'Confuses which equation has u_t and which u_tt.'
+        remediation: 'Heat flow is a rate (first order in time); a string obeys force = mass × acceleration (second order).'
+    requires:
+      - skill: PD.DERIV.HIGHER
+        strength: essential
+        weight: 0.7
+        rationale: 'Both equations are written with second partial derivatives.'
+        passes: [a]
+      - skill: DIF.APPLY.MOTION
+        strength: helpful
+        weight: 0.4
+        rationale: 'Acceleration as the second time derivative is the heart of the string model.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: PDE.SEP.CLASSICAL
+    name: Solve the heat, wave and Laplace equations by separation
+    cluster: PDE.SEP
+    grade: 14
+    kind: procedure
+    description: 'Solve u_t = c²u_xx and u_tt = c²u_xx on 0 ≤ x ≤ L with zero end values, and u_xx + u_yy = 0 on a rectangle, by separation of variables: impose the boundary conditions to get the sin(nπx/L) modes, and match an initial condition that is one mode or a sum of a few modes.'
+    gateway: false
+    tags: []
+    mastery_check: 'Solves a heat problem and a wave problem whose initial data are sums of sine modes, and checks each solution against the PDE and the conditions.'
+    misconceptions:
+      - id: MIS.PDE.SEP.CLASSICAL.TIME-FACTOR-RATE
+        text: 'Gets the rate in the time factor wrong, such as e^(−cnt) instead of e^(−c²n²t) for heat, or cos(c²nt) instead of cos(cnt) for waves (with L = π).'
+        remediation: 'Substitute the mode back into the PDE: X″ = −n²X forces T′ = −c²n²T (heat) or T″ = −c²n²T (waves).'
+      - id: MIS.PDE.SEP.CLASSICAL.WAVE-AS-HEAT
+        text: 'Gives the wave equation an exponential time factor, or the heat equation a cosine one.'
+        remediation: 'Heat dies away (first order in t, exponential); a string keeps oscillating (second order in t, cos and sin).'
+      - id: MIS.PDE.SEP.CLASSICAL.BOUNDARY-TERMS
+        text: 'Keeps cosine (or cosh) terms that do not vanish at the ends where u must be 0.'
+        remediation: 'Test each term at x = 0 and x = L; only sin(nπx/L) is zero at both.'
+    requires:
+      - skill: PDE.SEP.METHOD
+        strength: essential
+        weight: 0.9
+        rationale: 'Each classical problem is solved by separating variables.'
+        passes: [a]
+      - skill: TRIG.INV.EQUATIONS
+        strength: helpful
+        weight: 0.5
+        rationale: 'sin(pL) = 0 gives p = nπ/L, the general solution of a basic trigonometric equation.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1

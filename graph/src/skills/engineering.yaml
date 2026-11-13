@@ -1,0 +1,2723 @@
+# graph/src/skills/engineering.yaml: first-year BE linear algebra, differential equations and numerical methods
+# (knowledge graph v1, the lateral-entry route, plan section 4.2).
+#
+# Scope: First-year BE linear algebra from rank onwards (all VTU and RVCE semester-1 courses, VTU
+#   1BMATS201 module 2, Additional Mathematics I module 5), ordinary differential equations
+#   (CBSE class 12 first-order methods through VTU/RVCE higher-order equations, Additional
+#   Mathematics II modules 1-2), and numerical methods (VTU semester 2, RVCE MA211TA unit V and
+#   MA221T*, Additional Mathematics II modules 3-4). School matrices and determinants are in
+#   algebra.yaml; Laplace transforms in trigonometry.yaml; PDEs and partial derivatives in calculus.yaml.
+#
+# Conventions (shared by all six skill files):
+#   grade:      5-12 = school class; 13 = BE semester 1; 14 = BE semester 2. VTU's Additional
+#               Mathematics I/II (semesters 3-4) is a compressed first year, so its skills carry 13-14.
+#               Diploma-only skills carry the school-equivalent grade and the tag diploma-only.
+#               Numerical methods carry 14 (VTU semester 2) although RVCE's electronics stream meets
+#               interpolation and quadrature in semester 1 (MA211TA unit V).
+#   kind:       concept | procedure | representation (graphs, plots, changing between equivalent forms).
+#   gateway:    true for a hub that many later skills use (mastery needs p >= 0.98, plan section 6.2).
+#   confidence: our confidence in the skill as scoped here, before review:
+#               0.7 the topic is named in a syllabus we read for this route (goal, origin or CBSE);
+#               0.6 our own split of a named topic, or a prerequisite the route needs that no syllabus names;
+#               0.5 scope we could not confirm from a public syllabus.
+#   tags:       diploma-only, proof, sketch, applied, foundation-root (see graph/README.md).
+#
+# Edges (requires) are pass a: direct prerequisites only, at most 4 essential. They were written to
+# let the tutor walk down from a first-year failure to the school gap behind it: elimination rests
+# on class-11 three-variable systems and fraction arithmetic, eigenvalues on cubic factorising and
+# 3 x 3 determinants, ODE methods on class-12 integration and logarithm laws, and numerical methods
+# on substitution into formulas, rounding and the class-12 meaning of derivative and integral.
+# None of these skills requires a Laplace (LAP.*) or PDE skill: those files build on this one.
+#
+# Added to the skeleton (2026-11-13): ODE.BASIC.FORM (orthogonal trajectories and Clairaut's
+# singular solutions need it, and CBSE no longer teaches it) and NM.ODE.EULER (the predictor every
+# later ODE method builds on). Nothing was removed or renamed.
+# Sources, page references and the goal-unit -> cluster table: graph/sources/*.md.
+
+file: engineering
+
+strands:
+  - {id: LA, name: Linear algebra}
+  - {id: ODE, name: Ordinary differential equations}
+  - {id: NM, name: Numerical methods}
+
+clusters:
+  - {id: LA.ROW, name: Row reduction and rank, strand: LA}
+  - {id: LA.SYS, name: Consistency of linear systems, strand: LA}
+  - {id: LA.SOLVE, name: Solving linear systems, strand: LA}
+  - {id: LA.EIGEN, name: Eigenvalues and eigenvectors, strand: LA}
+  - {id: LA.ADVANCED, name: Matrix polynomials and the pseudoinverse, strand: LA}
+  - {id: LA.NUMERIC, name: Numerical linear algebra, strand: LA}
+  - {id: LA.SPACE, name: Vector spaces, strand: LA}
+  - {id: LA.MAP, name: Linear transformations, strand: LA}
+  - {id: ODE.BASIC, name: First-order equations, strand: ODE}
+  - {id: ODE.EXACT, name: Exact equations and first-order models, strand: ODE}
+  - {id: ODE.NONLINEAR, name: Equations of higher degree, strand: ODE}
+  - {id: ODE.CONST, name: Higher-order linear equations with constant coefficients, strand: ODE}
+  - {id: ODE.VARIABLE, name: Further methods and applications, strand: ODE}
+  - {id: NM.ROOT, name: Errors and roots of equations, strand: NM}
+  - {id: NM.DIFF, name: Finite differences and equal-interval interpolation, strand: NM}
+  - {id: NM.INTERP, name: Interpolation with unequal intervals, strand: NM}
+  - {id: NM.QUAD, name: Numerical integration, strand: NM}
+  - {id: NM.ODE, name: Numerical solution of ordinary differential equations, strand: NM}
+
+skills:
+
+  # LA.ROW: Row reduction and rank
+  - id: LA.ROW.OPERATIONS
+    name: 'Apply elementary row operations'
+    cluster: LA.ROW
+    grade: 13
+    kind: procedure
+    description: 'Swap two rows, multiply a row by a non-zero number, or add a multiple of one row to another, updating every entry, and know that these steps leave the rank and the solutions of a system unchanged.'
+    gateway: false
+    tags: []
+    mastery_check: 'Carries out a stated sequence of two or three row operations on a 3 × 4 matrix with negative entries without a slip, and names the operation that clears a given entry.'
+    misconceptions:
+      - id: MIS.LA.ROW.OPERATIONS.SIGN-SLIP
+        text: 'Subtracts a multiple of a negative entry as if it were positive, so 4 − 2(−1) comes out as 2.'
+        remediation: 'Put every negative entry in brackets and compute each new entry as old entry − k × (pivot-row entry), one column at a time.'
+      - id: MIS.LA.ROW.OPERATIONS.PARTIAL-ROW
+        text: 'Applies the operation to only some entries of the row, often forgetting the last column or the right-hand side.'
+        remediation: 'Write the operation (R2 → R2 − 3R1) beside the row and tick off every entry, including the augmented column, before moving on.'
+      - id: MIS.LA.ROW.OPERATIONS.WRONG-ROW
+        text: 'Writes the result of Ri → Ri + kRj into row j, changing the row that should have stayed fixed.'
+        remediation: 'Only the row named on the left of the arrow changes; copy every other row down unchanged.'
+    requires:
+      - skill: MAT.BASIC.ADD-SCALE
+        strength: essential
+        weight: 0.7
+        rationale: 'Each operation is a scalar multiple of one row added entry by entry to another.'
+        passes: [a]
+      - skill: ALG.LINSYS.THREE-VARIABLES
+        strength: helpful
+        weight: 0.5
+        rationale: 'Eliminating an unknown from a pair of equations is the same move written on rows.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.ROW.ECHELON-RANK
+    name: 'Reduce a matrix to echelon form and find its rank'
+    cluster: LA.ROW
+    grade: 13
+    kind: procedure
+    description: 'Row-reduce any matrix until each leading entry sits to the right of the one above and all-zero rows are at the bottom, then count the non-zero rows to get the rank.'
+    gateway: true
+    tags: []
+    mastery_check: 'Finds the rank of a singular 3 × 3 matrix, a 3 × 4 matrix and a 4 × 3 matrix by echelon form, and finds the value of a parameter that lowers the rank.'
+    misconceptions:
+      - id: MIS.LA.ROW.ECHELON-RANK.COUNT-ORDER
+        text: 'Gives the number of rows or columns of the matrix as its rank without reducing it.'
+        remediation: 'The rank is the number of non-zero rows left after reduction, and it can never exceed the smaller of the row and column counts; reduce first, then count.'
+      - id: MIS.LA.ROW.ECHELON-RANK.SIMULTANEOUS-OPS
+        text: 'Replaces two rows using each other''s old values in one step (R2 → R2 − R3 and R3 → R3 − R2 together), wiping out a row that should survive.'
+        remediation: 'Do one operation at a time and always use the current rows; when two rows become equal, clear only one of them.'
+      - id: MIS.LA.ROW.ECHELON-RANK.ZERO-DET-ZERO-RANK
+        text: 'Concludes that the rank is 0 because the determinant is 0.'
+        remediation: '|A| = 0 only says the rank of an n × n matrix is less than n; the rank is 0 only for the zero matrix. Find the largest non-zero minor or reduce and count.'
+    requires:
+      - skill: LA.ROW.OPERATIONS
+        strength: essential
+        weight: 0.9
+        rationale: 'Echelon form is reached by a sequence of row operations.'
+        passes: [a]
+      - skill: MAT.DET.ORDER-3
+        strength: helpful
+        weight: 0.3
+        rationale: 'A non-zero 3 × 3 determinant settles full rank at once, and minors are the textbook''s second definition of rank.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # LA.SYS: Consistency of linear systems
+  - id: LA.SYS.CONSISTENCY
+    name: 'Decide whether a linear system is consistent by rank'
+    cluster: LA.SYS
+    grade: 13
+    kind: concept
+    description: 'Reduce the augmented matrix [A | B] and compare rank A, rank [A | B] and the number of unknowns to decide between no solution, exactly one, and infinitely many, and write the infinite case with free parameters.'
+    gateway: true
+    tags: []
+    mastery_check: 'For a 3 × 3 system with two parameters, finds the values giving no solution, a unique solution and infinitely many solutions, and writes the general solution in the infinite case.'
+    misconceptions:
+      - id: MIS.LA.SYS.CONSISTENCY.RANK-A-ONLY
+        text: 'Looks only at the coefficient matrix and ignores the right-hand column when judging consistency.'
+        remediation: 'Reduce [A | B] as one matrix; a row 0 0 0 | c with c ≠ 0 is the equation 0 = c, so the system has no solution.'
+      - id: MIS.LA.SYS.CONSISTENCY.EQUAL-MEANS-UNIQUE
+        text: 'Thinks rank A = rank [A | B] always means a unique solution.'
+        remediation: 'Equal ranks mean consistent. The solution is unique only when that common rank equals the number of unknowns n; otherwise there are n − r free parameters.'
+      - id: MIS.LA.SYS.CONSISTENCY.ZERO-ROW-NO-SOLUTION
+        text: 'Reads an all-zero row 0 0 0 | 0 as "no solution".'
+        remediation: '0 = 0 is always true; a zero row means one equation depended on the others, which leaves a free unknown, not a contradiction.'
+    requires:
+      - skill: LA.ROW.ECHELON-RANK
+        strength: essential
+        weight: 0.9
+        rationale: 'The test compares two ranks found by echelon form.'
+        passes: [a]
+      - skill: ALG.LINSYS.CONSISTENCY
+        strength: helpful
+        weight: 0.5
+        rationale: 'The class-10 picture of intersecting, parallel and coincident lines is the two-unknown case of the same three outcomes.'
+        passes: [a]
+      - skill: MAT.BASIC.MULTIPLY
+        strength: helpful
+        weight: 0.3
+        rationale: 'Writing the system as AX = B needs the row-by-column product.'
+        passes: [a]
+    relates_to: [MAT.INV.SOLVE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.SYS.HOMOGENEOUS
+    name: 'Solve a homogeneous system'
+    cluster: LA.SYS
+    grade: 13
+    kind: procedure
+    description: 'Know that AX = 0 always has the zero solution, decide when it has others (rank A below the number of unknowns, or |A| = 0 for a square A), and write those solutions in terms of free parameters.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds the parameter value for which a 3 × 3 homogeneous system has non-trivial solutions and writes the solution family with one free parameter, checking it in all three equations.'
+    misconceptions:
+      - id: MIS.LA.SYS.HOMOGENEOUS.ONLY-TRIVIAL
+        text: 'Thinks AX = 0 has only the zero solution, or calls X = 0 "no solution".'
+        remediation: 'X = 0 always works. Non-trivial solutions exist exactly when the rank is less than the number of unknowns; for square A, when |A| = 0.'
+      - id: MIS.LA.SYS.HOMOGENEOUS.DET-NONZERO
+        text: 'Reverses the test and expects non-trivial solutions when |A| ≠ 0.'
+        remediation: 'If |A| ≠ 0 then A is invertible and X = A⁻¹0 = 0 is the only solution; non-trivial solutions need |A| = 0.'
+      - id: MIS.LA.SYS.HOMOGENEOUS.BACK-SUB-SIGN
+        text: 'Moves a term across the equals sign without changing its sign while expressing unknowns in terms of the parameter (x + y = 0 read as x = y).'
+        remediation: 'From x + y = 0 write x = −y; put the final vector back into every original equation before writing it down.'
+    requires:
+      - skill: LA.SYS.CONSISTENCY
+        strength: essential
+        weight: 0.7
+        rationale: 'Whether non-trivial solutions exist is the rank-versus-unknowns comparison with B = 0.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.SYS.NETWORK-FLOW
+    name: 'Model a traffic network as a linear system'
+    cluster: LA.SYS
+    grade: 13
+    kind: procedure
+    description: 'Write "flow in = flow out" at each junction of a road network, solve the system, express the flows with a free parameter, and use the fact that one-way flows are non-negative to bound it.'
+    gateway: false
+    tags: [applied]
+    mastery_check: 'From a word description of a four-junction network writes the balance equations, gives the general solution with one parameter, and finds the flows when one street''s flow is fixed.'
+    misconceptions:
+      - id: MIS.LA.SYS.NETWORK-FLOW.DIRECTION
+        text: 'Ignores the direction of each street and treats every flow as entering the junction.'
+        remediation: 'At each junction add the flows that arrive and set them equal to the flows that leave, reading each direction from the description.'
+      - id: MIS.LA.SYS.NETWORK-FLOW.NEGATIVE-FLOW
+        text: 'Accepts a negative flow on a one-way street when choosing the free parameter.'
+        remediation: 'Every one-way flow is at least 0; turn each flow expression into an inequality in the parameter and take the values that satisfy all of them.'
+    requires:
+      - skill: LA.SOLVE.GAUSS
+        strength: essential
+        weight: 0.8
+        rationale: 'The balance equations are solved by elimination.'
+        passes: [a]
+      - skill: LA.SYS.CONSISTENCY
+        strength: essential
+        weight: 0.6
+        rationale: 'Network systems are dependent, so the answer is a family with a free parameter.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # LA.SOLVE: Solving linear systems
+  - id: LA.SOLVE.GAUSS
+    name: 'Solve a system by Gauss elimination'
+    cluster: LA.SOLVE
+    grade: 13
+    kind: procedure
+    description: 'Reduce the augmented matrix [A | B] to upper-triangular form, swapping rows when a pivot is zero, then find the unknowns by back substitution from the last row up.'
+    gateway: true
+    tags: []
+    mastery_check: 'Solves two 3 × 3 systems by Gauss elimination, one needing a row swap, and checks the answer in the original equations.'
+    misconceptions:
+      - id: MIS.LA.SOLVE.GAUSS.FORGET-RHS
+        text: 'Applies the row operations to the coefficients but not to the constants on the right.'
+        remediation: 'Work on the augmented matrix [A | B] so each constant moves with its row.'
+      - id: MIS.LA.SOLVE.GAUSS.STOP-AT-ECHELON
+        text: 'Reads the right-hand column of the echelon form as the solution without back substituting.'
+        remediation: 'The last column is the solution only when the left block is the identity. From an echelon form, solve the bottom row first and substitute upwards.'
+      - id: MIS.LA.SOLVE.GAUSS.ZERO-PIVOT
+        text: 'Divides by a zero pivot, or gives up, instead of swapping rows.'
+        remediation: 'If the pivot position holds 0, swap with a lower row that has a non-zero entry in that column; a swap only reorders the equations.'
+    requires:
+      - skill: LA.ROW.ECHELON-RANK
+        strength: essential
+        weight: 0.8
+        rationale: 'The elimination phase is reduction to echelon form.'
+        passes: [a]
+    relates_to: [MAT.INV.SOLVE, MAT.INV.CRAMER]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.SOLVE.GAUSS-JORDAN
+    name: 'Solve a system and invert a matrix by Gauss–Jordan elimination'
+    cluster: LA.SOLVE
+    grade: 13
+    kind: procedure
+    description: 'Continue elimination above every pivot and scale each pivot to 1 until the left block is the identity, reading the solution from [I | X], or the inverse from [I | A⁻¹] after reducing [A | I].'
+    gateway: false
+    tags: []
+    mastery_check: 'Inverts a 3 × 3 matrix by reducing [A | I] and checks AA⁻¹ = I, and solves a 3 × 3 system by Gauss–Jordan.'
+    misconceptions:
+      - id: MIS.LA.SOLVE.GAUSS-JORDAN.ONLY-BELOW
+        text: 'Clears only below the pivots (stops at echelon form) and reads the right block as the inverse.'
+        remediation: 'Gauss–Jordan clears above each pivot as well and scales it to 1; the right block is A⁻¹ only once the left block is I.'
+      - id: MIS.LA.SOLVE.GAUSS-JORDAN.IDENTITY-SIDE
+        text: 'Applies the row operations only to A and not to the identity block, or reads the answer from the left block.'
+        remediation: 'Each operation acts on the whole row of [A | I]; when the left half becomes I the right half is A⁻¹.'
+    requires:
+      - skill: LA.SOLVE.GAUSS
+        strength: essential
+        weight: 0.8
+        rationale: 'Gauss–Jordan is Gauss elimination carried on above the pivots.'
+        passes: [a]
+      - skill: MAT.INV.INVERSE
+        strength: helpful
+        weight: 0.5
+        rationale: 'Knowing what A⁻¹ is (and checking AA⁻¹ = I) makes the [A | I] method meaningful.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.SOLVE.LU
+    name: 'Solve a system by LU decomposition'
+    cluster: LA.SOLVE
+    grade: 13
+    kind: procedure
+    description: 'Factor A as LU with L unit lower triangular (Doolittle) and U upper triangular, then solve LY = B by forward substitution and UX = Y by back substitution.'
+    gateway: false
+    tags: []
+    mastery_check: 'Factors a 3 × 3 matrix as LU, checks LU = A, and uses the factors to solve AX = B and to find |A|.'
+    misconceptions:
+      - id: MIS.LA.SOLVE.LU.ORDER
+        text: 'Solves UX = B first, or mixes the two triangular solves.'
+        remediation: 'AX = L(UX) = B. Put Y = UX; solve LY = B from the top down, then UX = Y from the bottom up.'
+      - id: MIS.LA.SOLVE.LU.MULTIPLIER-SIGN
+        text: 'Puts the negative of the elimination multiplier into L.'
+        remediation: 'If R2 → R2 − mR1 was used, then l21 = +m; multiply L by U to check that you get A back.'
+    requires:
+      - skill: LA.SOLVE.GAUSS
+        strength: essential
+        weight: 0.7
+        rationale: 'U is the matrix Gauss elimination produces and L stores its multipliers.'
+        passes: [a]
+      - skill: MAT.BASIC.MULTIPLY
+        strength: essential
+        weight: 0.7
+        rationale: 'Finding the entries of L and U means matching the product LU with A entry by entry.'
+        passes: [a]
+    relates_to: [LA.SOLVE.GAUSS-JORDAN]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.SOLVE.GAUSS-SEIDEL
+    name: 'Solve a system by Gauss–Seidel iteration'
+    cluster: LA.SOLVE
+    grade: 13
+    kind: procedure
+    description: 'Reorder the equations so each is diagonally dominant, make each unknown the subject of its own equation, and iterate from a starting guess, always using the newest values, until successive iterates agree to the stated accuracy.'
+    gateway: false
+    tags: []
+    mastery_check: 'Rearranges a 3 × 3 system for diagonal dominance and carries out Gauss–Seidel iterations until the values agree to 3 decimal places.'
+    misconceptions:
+      - id: MIS.LA.SOLVE.GAUSS-SEIDEL.OLD-VALUES
+        text: 'Uses only the previous iteration''s values in every equation (Jacobi''s method) instead of the newest ones.'
+        remediation: 'In Gauss–Seidel the x just found is used at once in the y-equation, and the new x and y in the z-equation.'
+      - id: MIS.LA.SOLVE.GAUSS-SEIDEL.NOT-DOMINANT
+        text: 'Iterates with the equations in the order given even when they are not diagonally dominant, so the iterates wander off.'
+        remediation: 'Reorder so each diagonal coefficient is larger in size than the sum of the others in its row before iterating.'
+      - id: MIS.LA.SOLVE.GAUSS-SEIDEL.SUBJECT-SIGN
+        text: 'Makes the unknown the subject with a sign slip, for example z = (31 + 2x + y)/9 from 2x + y + 9z = 31.'
+        remediation: 'Move each other term across with its sign changed, then divide the whole right side by the diagonal coefficient.'
+    requires:
+      - skill: EALG.LINEQ.REARRANGE
+        strength: essential
+        weight: 0.7
+        rationale: 'Each equation is rearranged to make its diagonal unknown the subject.'
+        passes: [a]
+      - skill: NUM.DEC.ROUND
+        strength: essential
+        weight: 0.5
+        rationale: 'The stopping rule compares iterates to a stated number of decimal places.'
+        passes: [a]
+    relates_to: [LA.SOLVE.GAUSS]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # LA.EIGEN: Eigenvalues and eigenvectors
+  - id: LA.EIGEN.CHARACTERISTIC
+    name: 'Form the characteristic equation of a square matrix'
+    cluster: LA.EIGEN
+    grade: 13
+    kind: procedure
+    description: 'Write A − λI by subtracting λ from the diagonal and expand |A − λI| as a polynomial in λ, using the trace and the sum of principal minors as a check for a 3 × 3.'
+    gateway: false
+    tags: []
+    mastery_check: 'Writes the characteristic polynomial of a 2 × 2 and a 3 × 3 matrix and checks its coefficients against the trace, the principal minors and |A|.'
+    misconceptions:
+      - id: MIS.LA.EIGEN.CHARACTERISTIC.LAMBDA-EVERYWHERE
+        text: 'Subtracts λ from every entry instead of only the diagonal.'
+        remediation: 'λI has λ only on the diagonal, so A − λI changes only the diagonal entries.'
+      - id: MIS.LA.EIGEN.CHARACTERISTIC.SIGN-TRACE
+        text: 'Gets the sign of the trace term or the constant term wrong, writing λ² + (a + d)λ + |A|.'
+        remediation: 'For a 2 × 2, |A − λI| = λ² − (a + d)λ + |A|; putting λ = 0 must give |A|.'
+      - id: MIS.LA.EIGEN.CHARACTERISTIC.MINORS
+        text: 'In λ³ − S₁λ² + S₂λ − |A|, takes S₂ from the minors of the first row instead of the three principal minors.'
+        remediation: 'S₂ is the sum of the minors you get by deleting row i and column i together, for i = 1, 2, 3.'
+    requires:
+      - skill: MAT.DET.ORDER-3
+        strength: essential
+        weight: 0.9
+        rationale: 'The characteristic polynomial is a 3 × 3 determinant with λ in it.'
+        passes: [a]
+      - skill: MAT.BASIC.ADD-SCALE
+        strength: essential
+        weight: 0.4
+        rationale: 'A − λI is a matrix difference with a scalar multiple of I.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.EIGEN.VALUES-VECTORS
+    name: 'Find eigenvalues and eigenvectors'
+    cluster: LA.EIGEN
+    grade: 13
+    kind: procedure
+    description: 'Solve the characteristic equation for the eigenvalues, then for each eigenvalue solve (A − λI)X = 0 for a non-zero eigenvector, and check AX = λX.'
+    gateway: true
+    tags: []
+    mastery_check: 'Finds all eigenvalues and an eigenvector for each of a 2 × 2 and a 3 × 3 matrix with distinct eigenvalues, checking AX = λX.'
+    misconceptions:
+      - id: MIS.LA.EIGEN.VALUES-VECTORS.DIAGONAL-ENTRIES
+        text: 'Takes the diagonal entries as the eigenvalues of a matrix that is not triangular.'
+        remediation: 'Only triangular (or diagonal) matrices have their eigenvalues on the diagonal; otherwise solve |A − λI| = 0.'
+      - id: MIS.LA.EIGEN.VALUES-VECTORS.ZERO-VECTOR
+        text: 'Gives X = 0 as an eigenvector, or says there is none when (A − λI)X = 0 collapses to a single equation.'
+        remediation: '|A − λI| = 0 guarantees non-zero solutions; one equation in two unknowns means choose the free unknown, say x₂ = 1, and solve for the other.'
+      - id: MIS.LA.EIGEN.VALUES-VECTORS.WRONG-SYSTEM
+        text: 'Solves AX = 0 or (A + λI)X = 0 instead of (A − λI)X = 0.'
+        remediation: 'Substitute the eigenvalue into A − λI first, then solve; finish by checking AX = λX.'
+    requires:
+      - skill: LA.EIGEN.CHARACTERISTIC
+        strength: essential
+        weight: 0.9
+        rationale: 'The eigenvalues are the roots of the characteristic equation.'
+        passes: [a]
+      - skill: ALG.POLY.CUBIC
+        strength: essential
+        weight: 0.8
+        rationale: 'A 3 × 3 matrix gives a cubic, factorised by the factor theorem.'
+        passes: [a]
+      - skill: LA.SYS.HOMOGENEOUS
+        strength: essential
+        weight: 0.8
+        rationale: 'Each eigenvector is a non-trivial solution of the homogeneous system (A − λI)X = 0.'
+        passes: [a]
+      - skill: ALG.QUAD.FACTOR
+        strength: helpful
+        weight: 0.5
+        rationale: 'A 2 × 2 matrix gives a quadratic characteristic equation.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.EIGEN.PROPERTIES
+    name: 'Use the properties of eigenvalues'
+    cluster: LA.EIGEN
+    grade: 13
+    kind: concept
+    description: 'Use the sum of the eigenvalues (the trace) and their product (the determinant), and get the eigenvalues of Aᵏ, A⁻¹, kA, A + kI, polynomials in A and triangular matrices without solving a new characteristic equation.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds a missing eigenvalue from the trace, |A| from the eigenvalues, and the eigenvalues of A⁻¹ and of a polynomial in A.'
+    misconceptions:
+      - id: MIS.LA.EIGEN.PROPERTIES.INVERSE-SAME
+        text: 'Thinks A⁻¹ has the same eigenvalues as A, or their negatives.'
+        remediation: 'From AX = λX, A⁻¹X = (1/λ)X, so the eigenvalues of A⁻¹ are the reciprocals.'
+      - id: MIS.LA.EIGEN.PROPERTIES.SUM-PRODUCT-SWAP
+        text: 'Uses the determinant for the sum of the eigenvalues and the trace for their product.'
+        remediation: 'Sum of eigenvalues = trace, product = |A|; check on diag(2, 3), whose trace is 5 and determinant 6.'
+      - id: MIS.LA.EIGEN.PROPERTIES.POWER-SCALE
+        text: 'Thinks the eigenvalues of A² are 2λ, or those of kA are λ + k.'
+        remediation: 'A²X = A(λX) = λ²X and (kA)X = kλX; apply the same polynomial to each eigenvalue.'
+    requires:
+      - skill: LA.EIGEN.VALUES-VECTORS
+        strength: essential
+        weight: 0.8
+        rationale: 'Every property is read from AX = λX.'
+        passes: [a]
+      - skill: ALG.POLY.ZEROS
+        strength: helpful
+        weight: 0.5
+        rationale: 'Trace and determinant are the sum and product of the roots of the characteristic polynomial.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.EIGEN.DIAGONALISE
+    name: 'Diagonalise a matrix with its modal matrix'
+    cluster: LA.EIGEN
+    grade: 13
+    kind: procedure
+    description: 'Build the modal matrix P with the eigenvectors as columns, find D = P⁻¹AP, and use Aⁿ = PDⁿP⁻¹ for powers of A.'
+    gateway: false
+    tags: []
+    mastery_check: 'Diagonalises a 2 × 2 matrix, checks P⁻¹AP = D with the eigenvalues in the same order as the columns of P, and uses it to find A⁵.'
+    misconceptions:
+      - id: MIS.LA.EIGEN.DIAGONALISE.ROWS-NOT-COLUMNS
+        text: 'Puts the eigenvectors into P as rows instead of columns.'
+        remediation: 'AP = PD holds column by column, so column j of P is the eigenvector for the jth diagonal entry of D.'
+      - id: MIS.LA.EIGEN.DIAGONALISE.ORDER-MISMATCH
+        text: 'Orders the eigenvalues in D differently from the eigenvector columns in P.'
+        remediation: 'Keep one order: if column 1 of P belongs to λ = 6, then the first diagonal entry of D is 6.'
+      - id: MIS.LA.EIGEN.DIAGONALISE.POWER-ENTRIES
+        text: 'Finds Aⁿ by raising each entry of A to the nth power.'
+        remediation: 'Only a diagonal matrix is powered entry by entry; for A use Aⁿ = PDⁿP⁻¹.'
+    requires:
+      - skill: LA.EIGEN.VALUES-VECTORS
+        strength: essential
+        weight: 0.9
+        rationale: 'The columns of P are eigenvectors and D holds the eigenvalues.'
+        passes: [a]
+      - skill: MAT.INV.INVERSE
+        strength: essential
+        weight: 0.7
+        rationale: 'D = P⁻¹AP needs the inverse of the modal matrix.'
+        passes: [a]
+      - skill: LA.SPACE.INDEPENDENCE
+        strength: helpful
+        weight: 0.4
+        rationale: 'P is invertible only when the eigenvectors are linearly independent.'
+        passes: [a]
+    relates_to: [LA.ADVANCED.CAYLEY-HAMILTON]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # LA.ADVANCED: Matrix polynomials and the pseudoinverse
+  - id: LA.ADVANCED.CAYLEY-HAMILTON
+    name: 'Use the Cayley–Hamilton theorem'
+    cluster: LA.ADVANCED
+    grade: 13
+    kind: procedure
+    description: 'Replace λ by A (and the constant term by a multiple of I) in the characteristic polynomial to get the zero matrix, and use that identity to find A⁻¹ and to reduce high powers of A.'
+    gateway: false
+    tags: []
+    mastery_check: 'Verifies the theorem for a 2 × 2 matrix, finds A⁻¹ of a 3 × 3 matrix from it, and writes A³ as a combination of A and I.'
+    misconceptions:
+      - id: MIS.LA.ADVANCED.CAYLEY-HAMILTON.SCALAR-CONSTANT
+        text: 'Leaves the constant term as a number, writing A² − 4A + 4 = 0 and subtracting 4 from every entry.'
+        remediation: 'In a matrix polynomial the constant c stands for cI, so the identity is A² − 4A + 4I = O.'
+      - id: MIS.LA.ADVANCED.CAYLEY-HAMILTON.SUBSTITUTE-LAMBDA
+        text: 'Claims to prove the theorem by putting λ = A straight into |A − λI| to get |A − A| = 0.'
+        remediation: 'Expand |A − λI| into a polynomial in λ first; only then replace λ by A, with the constant term times I.'
+      - id: MIS.LA.ADVANCED.CAYLEY-HAMILTON.INVERSE-DIVIDE
+        text: 'To find A⁻¹, multiplies the identity by A instead of A⁻¹, or forgets to divide by the constant term.'
+        remediation: 'Multiply A² − 5A + 5I = O by A⁻¹ to get A − 5I + 5A⁻¹ = O, then A⁻¹ = (5I − A)/5.'
+    requires:
+      - skill: LA.EIGEN.CHARACTERISTIC
+        strength: essential
+        weight: 0.9
+        rationale: 'The theorem is a statement about the characteristic polynomial.'
+        passes: [a]
+      - skill: MAT.BASIC.MULTIPLY
+        strength: essential
+        weight: 0.8
+        rationale: 'Verifying it needs A² and A³.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.ADVANCED.MINIMAL-POLYNOMIAL
+    name: 'Find the characteristic and minimal polynomials of block matrices'
+    cluster: LA.ADVANCED
+    grade: 13
+    kind: procedure
+    description: 'Multiply the characteristic polynomials of the diagonal blocks, then find the monic polynomial of least degree with m(A) = O by testing products of the factors (λ − λᵢ) with smaller powers.'
+    gateway: false
+    tags: []
+    mastery_check: 'For a block-diagonal 4 × 4 matrix, writes the characteristic polynomial, tests a candidate product of factors on A, and states the minimal polynomial.'
+    misconceptions:
+      - id: MIS.LA.ADVANCED.MINIMAL-POLYNOMIAL.CONFUSE-POLYNOMIALS
+        text: 'Writes down a minimal polynomial without testing it on A: takes the characteristic polynomial itself, or the product of the distinct factors, or confuses the two polynomials.'
+        remediation: 'The characteristic polynomial comes from |A − λI|; the minimal polynomial divides it and may have lower powers. Test the smaller products on A.'
+      - id: MIS.LA.ADVANCED.MINIMAL-POLYNOMIAL.DROP-EIGENVALUE
+        text: 'Leaves out a distinct eigenvalue''s factor to make the degree smaller.'
+        remediation: 'Every eigenvalue is a root of the minimal polynomial; only the powers of repeated factors can shrink.'
+      - id: MIS.LA.ADVANCED.MINIMAL-POLYNOMIAL.BLOCK-ADD
+        text: 'Adds the blocks'' characteristic polynomials instead of multiplying them.'
+        remediation: 'The determinant of a block-diagonal matrix is the product of the blocks'' determinants, so the polynomials multiply.'
+    requires:
+      - skill: LA.ADVANCED.CAYLEY-HAMILTON
+        strength: essential
+        weight: 0.7
+        rationale: 'The minimal polynomial divides the characteristic polynomial because p(A) = O.'
+        passes: [a]
+      - skill: LA.EIGEN.VALUES-VECTORS
+        strength: helpful
+        weight: 0.4
+        rationale: 'The factors are built from the eigenvalues of each block.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.ADVANCED.PSEUDOINVERSE
+    name: 'Compute the Moore–Penrose pseudoinverse'
+    cluster: LA.ADVANCED
+    grade: 13
+    kind: procedure
+    description: 'For a tall matrix with independent columns find A⁺ = (AᵀA)⁻¹Aᵀ (for a wide one Aᵀ(AAᵀ)⁻¹), and use x = A⁺b as the least-squares solution of an inconsistent system.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds A⁺ for a 3 × 2 matrix of full column rank and the least-squares solution of an inconsistent 3-equation, 2-unknown system.'
+    misconceptions:
+      - id: MIS.LA.ADVANCED.PSEUDOINVERSE.TRANSPOSE-ONLY
+        text: 'Takes A⁺ to be Aᵀ.'
+        remediation: 'Aᵀ is A⁺ only when the columns are orthonormal; in general divide out (AᵀA)⁻¹.'
+      - id: MIS.LA.ADVANCED.PSEUDOINVERSE.FORGET-INVERSE
+        text: 'Multiplies by AᵀA instead of its inverse, writing A⁺ = (AᵀA)Aᵀ.'
+        remediation: 'A⁺A must be I; that needs (AᵀA)⁻¹, not AᵀA.'
+      - id: MIS.LA.ADVANCED.PSEUDOINVERSE.WRONG-SIDE
+        text: 'Uses Aᵀ(AAᵀ)⁻¹ for a tall matrix, where AAᵀ is singular.'
+        remediation: 'For a tall A (more rows than columns) the small square product is AᵀA, so A⁺ = (AᵀA)⁻¹Aᵀ.'
+    requires:
+      - skill: MAT.INV.INVERSE
+        strength: essential
+        weight: 0.8
+        rationale: 'AᵀA must be inverted.'
+        passes: [a]
+      - skill: LA.ROW.ECHELON-RANK
+        strength: helpful
+        weight: 0.4
+        rationale: 'The formula needs full column rank.'
+        passes: [a]
+    relates_to: [DATA.FIT.LINE]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # LA.NUMERIC: Numerical linear algebra
+  - id: LA.NUMERIC.POWER-METHOD
+    name: 'Find the dominant eigenvalue by the power method'
+    cluster: LA.NUMERIC
+    grade: 13
+    kind: procedure
+    description: 'Multiply a starting vector by A repeatedly, scaling out the entry of largest size each time, so the scale factors approach the dominant eigenvalue and the vectors its eigenvector; apply the method to A⁻¹ for the smallest eigenvalue.'
+    gateway: false
+    tags: []
+    mastery_check: 'Runs the power method with scaling on a 2 × 2 and a 3 × 3 matrix until the estimate is stable to 2 decimal places, and finds the smallest eigenvalue through A⁻¹.'
+    misconceptions:
+      - id: MIS.LA.NUMERIC.POWER-METHOD.NO-SCALING
+        text: 'Doesn''t scale after each product, so the entries grow and the largest entry is mistaken for the eigenvalue.'
+        remediation: 'After each product AX take out the entry of largest absolute value; that factor is the estimate and the scaled vector is the next X.'
+      - id: MIS.LA.NUMERIC.POWER-METHOD.SMALLEST-DIRECT
+        text: 'Expects the power method on A to give the smallest eigenvalue.'
+        remediation: 'The iteration is pulled towards the eigenvalue of largest size; for the smallest, iterate with A⁻¹ and take the reciprocal.'
+      - id: MIS.LA.NUMERIC.POWER-METHOD.SIGN-LOST
+        text: 'Factors out the size of the largest entry and loses the sign of a negative dominant eigenvalue.'
+        remediation: 'Factor out the largest entry with its sign; if the vector''s signs flip each step, the dominant eigenvalue is negative.'
+    requires:
+      - skill: LA.EIGEN.VALUES-VECTORS
+        strength: essential
+        weight: 0.6
+        rationale: 'The student must know what the iteration converges to.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.NUMERIC.JACOBI
+    name: 'Find the eigenvalues of a symmetric matrix by Jacobi''s method'
+    cluster: LA.NUMERIC
+    grade: 14
+    kind: procedure
+    description: 'Choose the rotation angle from tan 2θ = 2aᵢⱼ/(aᵢᵢ − aⱼⱼ), form the plane rotation S, and replace A by SᵀAS so the chosen off-diagonal pair becomes zero, repeating until A is nearly diagonal.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds the rotation angle for a 2 × 2 and a 3 × 3 symmetric matrix and reads the eigenvalues from SᵀAS.'
+    misconceptions:
+      - id: MIS.LA.NUMERIC.JACOBI.ANGLE-FORMULA
+        text: 'Uses tan θ instead of tan 2θ, or forgets the factor ½, or uses π/4 when the diagonal entries differ.'
+        remediation: 'θ = ½ tan⁻¹(2aᵢⱼ/(aᵢᵢ − aⱼⱼ)), with |θ| ≤ π/4; θ = π/4 is only for aᵢᵢ = aⱼⱼ.'
+      - id: MIS.LA.NUMERIC.JACOBI.NON-SYMMETRIC
+        text: 'Applies Jacobi''s method to a matrix that is not symmetric.'
+        remediation: 'The method needs A = Aᵀ; rotations SᵀAS keep a symmetric matrix symmetric, which is why one pair can be cleared at a time.'
+      - id: MIS.LA.NUMERIC.JACOBI.ROTATION-TRANSPOSE
+        text: 'Computes SAS or S⁻¹AS with S⁻¹ found the long way, instead of SᵀAS.'
+        remediation: 'A rotation matrix is orthogonal, so S⁻¹ = Sᵀ and the new matrix is SᵀAS.'
+    requires:
+      - skill: LA.EIGEN.VALUES-VECTORS
+        strength: essential
+        weight: 0.6
+        rationale: 'The method is a way of finding eigenvalues.'
+        passes: [a]
+      - skill: TRIG.ID.DOUBLE
+        strength: essential
+        weight: 0.6
+        rationale: 'The angle condition is written with tan 2θ, and the new entries with sin 2θ and cos 2θ.'
+        passes: [a]
+      - skill: TRIG.INV.PRINCIPAL
+        strength: essential
+        weight: 0.5
+        rationale: 'θ is found as half a principal value of tan⁻¹.'
+        passes: [a]
+      - skill: MAT.BASIC.TRANSPOSE
+        strength: helpful
+        weight: 0.4
+        rationale: 'Symmetry and Sᵀ both use the transpose.'
+        passes: [a]
+    relates_to: [LA.NUMERIC.POWER-METHOD]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.NUMERIC.NORMS
+    name: 'Compute vector and matrix norms'
+    cluster: LA.NUMERIC
+    grade: 14
+    kind: procedure
+    description: 'Find the L1 (sum of sizes), L2 (length) and L∞ (largest size) norms of a vector, and the matching matrix norms ‖A‖₁ (largest absolute column sum) and ‖A‖∞ (largest absolute row sum).'
+    gateway: false
+    tags: []
+    mastery_check: 'Computes the three norms of a vector with negative entries and ‖A‖₁ and ‖A‖∞ of a 3 × 3 matrix.'
+    misconceptions:
+      - id: MIS.LA.NUMERIC.NORMS.SIGNED-SUM
+        text: 'Adds entries with their signs instead of their absolute values.'
+        remediation: 'Norms measure size, so every entry enters as |xᵢ|.'
+      - id: MIS.LA.NUMERIC.NORMS.ROW-COLUMN
+        text: 'Uses row sums for ‖A‖₁ and column sums for ‖A‖∞.'
+        remediation: '‖A‖₁ is the largest absolute column sum; ‖A‖∞ is the largest absolute row sum (∞ lies on its side, like a row).'
+      - id: MIS.LA.NUMERIC.NORMS.NO-ROOT
+        text: 'Forgets the square root in the L2 norm.'
+        remediation: '‖x‖₂ = √(x₁² + … + xₙ²), the length of the vector.'
+    requires:
+      - skill: VEC.ALGEBRA.COMPONENTS
+        strength: essential
+        weight: 0.6
+        rationale: 'The L2 norm is the magnitude of a vector from its components.'
+        passes: [a]
+      - skill: NUM.INT.ABSOLUTE
+        strength: essential
+        weight: 0.6
+        rationale: 'The L1 and L∞ norms are built from absolute values.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.NUMERIC.CONDITION
+    name: 'Judge conditioning with the condition number'
+    cluster: LA.NUMERIC
+    grade: 14
+    kind: procedure
+    description: 'Compute κ(A) = ‖A‖‖A⁻¹‖ in a stated norm, and explain and show with numbers why a large κ lets a tiny change in B produce a large change in the solution.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds κ∞ of a well-conditioned and an ill-conditioned 2 × 2 matrix and shows the effect of a small change in the right-hand side on the ill-conditioned system.'
+    misconceptions:
+      - id: MIS.LA.NUMERIC.CONDITION.DET-SMALL
+        text: 'Judges conditioning by the size of |A| alone.'
+        remediation: 'Multiplying A by 0.1 makes |A| tiny but leaves κ(A) unchanged; compare ‖A‖‖A⁻¹‖, not |A|.'
+      - id: MIS.LA.NUMERIC.CONDITION.NORM-OF-INVERSE
+        text: 'Takes ‖A⁻¹‖ to be 1/‖A‖, which makes κ = 1 for every matrix.'
+        remediation: 'Find A⁻¹ and take its own norm; ‖A⁻¹‖ ≥ 1/‖A‖ and is usually much larger for a nearly singular A.'
+      - id: MIS.LA.NUMERIC.CONDITION.LARGE-IS-GOOD
+        text: 'Reads a large condition number as a good sign.'
+        remediation: 'κ ≥ 1 always; close to 1 is well-conditioned, and a large κ means errors in B can be magnified by up to κ in X.'
+    requires:
+      - skill: LA.NUMERIC.NORMS
+        strength: essential
+        weight: 0.9
+        rationale: 'κ is a product of two matrix norms.'
+        passes: [a]
+      - skill: MAT.INV.INVERSE
+        strength: essential
+        weight: 0.8
+        rationale: 'The second factor is the norm of A⁻¹.'
+        passes: [a]
+      - skill: LA.SOLVE.GAUSS
+        strength: helpful
+        weight: 0.3
+        rationale: 'Showing the effect means solving the perturbed system.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # LA.SPACE: Vector spaces
+  - id: LA.SPACE.SUBSPACE
+    name: 'Recognise vector spaces and test subspaces'
+    cluster: LA.SPACE
+    grade: 13
+    kind: concept
+    description: 'Decide whether a subset of ℝⁿ is a subspace by checking that it contains the zero vector and is closed under addition and scalar multiplication, with a general argument or a counterexample.'
+    gateway: false
+    tags: [proof]
+    mastery_check: 'Proves that a plane through the origin is a subspace of ℝ³ and gives a counterexample for a set that is not closed.'
+    misconceptions:
+      - id: MIS.LA.SPACE.SUBSPACE.NO-ZERO-CHECK
+        text: 'Accepts a set that misses the zero vector, such as the plane x + y + z = 1.'
+        remediation: 'A subspace must contain 0; test it first, since it rules out most non-examples at once.'
+      - id: MIS.LA.SPACE.SUBSPACE.ONE-EXAMPLE
+        text: 'Checks closure with one or two numerical examples and calls it proved.'
+        remediation: 'Take general u and v in the set and a general scalar c, and show that u + v and cu satisfy the defining condition.'
+      - id: MIS.LA.SPACE.SUBSPACE.NONLINEAR-CONDITION
+        text: 'Accepts a set defined by a non-linear condition (xy = 0, y = x², x ≥ 0) because it contains 0.'
+        remediation: 'Containing 0 is necessary but not enough; (1, 0) and (0, 1) satisfy xy = 0 but their sum doesn''t.'
+    requires:
+      - skill: VEC.ALGEBRA.ADD-SCALE
+        strength: essential
+        weight: 0.8
+        rationale: 'Closure is about adding and scaling vectors.'
+        passes: [a]
+      - skill: FUN.SET.NOTATION
+        strength: essential
+        weight: 0.6
+        rationale: 'Subsets are described in set-builder notation, {(x, y, z) : …}.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.SPACE.SPAN
+    name: 'Write vectors as linear combinations and describe spans'
+    cluster: LA.SPACE
+    grade: 13
+    kind: procedure
+    description: 'Set up c₁v₁ + … + cₖvₖ = w as a linear system with the vectors as columns, solve it for the coefficients or show it is inconsistent, and decide whether a set spans ℝⁿ from the rank.'
+    gateway: false
+    tags: []
+    mastery_check: 'Writes a vector as a combination of three given vectors, finds the parameter that puts a vector in a given span, and decides whether three vectors span ℝ³.'
+    misconceptions:
+      - id: MIS.LA.SPACE.SPAN.COUNT-ONLY
+        text: 'Decides spanning by counting vectors, so any three vectors "span ℝ³".'
+        remediation: 'Three vectors in one plane span only that plane; three vectors span ℝ³ exactly when the matrix they form has rank 3.'
+      - id: MIS.LA.SPACE.SPAN.ROWS-AS-EQUATIONS
+        text: 'Uses each vector as a row of the coefficient matrix instead of a column.'
+        remediation: 'Each vector is a column; component i of every vector goes into equation i.'
+      - id: MIS.LA.SPACE.SPAN.INCONSISTENT-IGNORED
+        text: 'Gets an inconsistent system but still reports coefficients.'
+        remediation: 'If the system has no solution, w is not in the span; say so instead of forcing numbers.'
+    requires:
+      - skill: VEC.ALGEBRA.ADD-SCALE
+        strength: essential
+        weight: 0.7
+        rationale: 'A linear combination is a sum of scaled vectors.'
+        passes: [a]
+      - skill: LA.SYS.CONSISTENCY
+        strength: essential
+        weight: 0.8
+        rationale: 'w is in the span exactly when the system for the coefficients is consistent.'
+        passes: [a]
+      - skill: LA.SOLVE.GAUSS
+        strength: helpful
+        weight: 0.6
+        rationale: 'The coefficients are found by elimination.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.SPACE.INDEPENDENCE
+    name: 'Test vectors for linear independence'
+    cluster: LA.SPACE
+    grade: 13
+    kind: procedure
+    description: 'Decide whether c₁v₁ + … + cₖvₖ = 0 forces every c to be 0, by row reduction (rank equals the number of vectors) or, for n vectors in ℝⁿ, by a determinant, and write a dependence relation when there is one.'
+    gateway: false
+    tags: []
+    mastery_check: 'Tests three vectors in ℝ³ for independence, finds the parameter that makes them dependent, and writes a dependence relation.'
+    misconceptions:
+      - id: MIS.LA.SPACE.INDEPENDENCE.PAIRWISE
+        text: 'Concludes independence because no vector is a multiple of another.'
+        remediation: 'Independence is about the whole set: (1, 0, 1), (0, 1, 1) and (1, 1, 2) are pairwise non-parallel, yet the third is the sum of the first two.'
+      - id: MIS.LA.SPACE.INDEPENDENCE.DET-REVERSED
+        text: 'Reads |A| ≠ 0 as dependence.'
+        remediation: '|A| ≠ 0 means only the trivial combination gives 0, so the vectors are independent; |A| = 0 means dependent.'
+      - id: MIS.LA.SPACE.INDEPENDENCE.MORE-THAN-N
+        text: 'Expects four vectors in ℝ³ to be independent, or counts all of them as an independent set.'
+        remediation: 'In ℝⁿ any n + 1 vectors are dependent, because the rank can never exceed n.'
+    requires:
+      - skill: LA.SPACE.SPAN
+        strength: essential
+        weight: 0.6
+        rationale: 'Dependence means one vector lies in the span of the others.'
+        passes: [a]
+      - skill: LA.SYS.HOMOGENEOUS
+        strength: essential
+        weight: 0.8
+        rationale: 'The test is whether a homogeneous system has non-trivial solutions.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.SPACE.BASIS
+    name: 'Find a basis, the dimension and coordinate vectors'
+    cluster: LA.SPACE
+    grade: 13
+    kind: procedure
+    description: 'Extract an independent spanning set from a description or a list of vectors, count it to get the dimension, and find the coordinates of a vector relative to a given basis.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds a basis and the dimension of a span and of a solution space, and the coordinates of a vector relative to a non-standard basis of ℝ³.'
+    misconceptions:
+      - id: MIS.LA.SPACE.BASIS.DIM-IS-AMBIENT
+        text: 'Gives the dimension of a subspace as the n of ℝⁿ, so a plane in ℝ³ "has dimension 3".'
+        remediation: 'The dimension is the number of vectors in a basis, which is the number of free parameters in the description.'
+      - id: MIS.LA.SPACE.BASIS.KEEPS-DEPENDENT
+        text: 'Keeps every vector of a spanning set, dependent ones included, and counts them all.'
+        remediation: 'Row-reduce and keep only as many vectors as the rank; a dependent vector adds nothing to the span.'
+      - id: MIS.LA.SPACE.BASIS.COORD-STANDARD
+        text: 'Gives a vector''s standard components as its coordinates relative to another basis.'
+        remediation: 'The coordinates are the c''s in v = c₁b₁ + c₂b₂ (+ c₃b₃); solve for them.'
+    requires:
+      - skill: LA.SPACE.INDEPENDENCE
+        strength: essential
+        weight: 0.9
+        rationale: 'A basis is an independent spanning set.'
+        passes: [a]
+      - skill: LA.SPACE.SUBSPACE
+        strength: essential
+        weight: 0.5
+        rationale: 'Bases and dimension are found for subspaces.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.SPACE.ROW-COLUMN
+    name: 'Find the row space and column space of a matrix'
+    cluster: LA.SPACE
+    grade: 13
+    kind: procedure
+    description: 'Take the non-zero rows of an echelon form as a basis of the row space, and the columns of the original matrix in the pivot positions as a basis of the column space; both have dimension rank A.'
+    gateway: false
+    tags: []
+    mastery_check: 'Gives bases of the row and column spaces of a 3 × 4 matrix, states their common dimension, and decides whether a vector lies in the column space.'
+    misconceptions:
+      - id: MIS.LA.SPACE.ROW-COLUMN.ECHELON-COLUMNS
+        text: 'Takes the pivot columns of the echelon form, rather than of the original matrix, as a basis of the column space.'
+        remediation: 'Row operations change the column space; use the pivot positions to pick the matching columns of the original A.'
+      - id: MIS.LA.SPACE.ROW-COLUMN.DIFFERENT-DIMENSIONS
+        text: 'Thinks the column space of a 3 × 4 matrix has dimension 4, or that row and column spaces can differ in dimension.'
+        remediation: 'Row rank equals column rank: both spaces have dimension rank A.'
+    requires:
+      - skill: LA.SPACE.BASIS
+        strength: essential
+        weight: 0.8
+        rationale: 'The task is to find bases of two particular subspaces.'
+        passes: [a]
+      - skill: MAT.BASIC.TRANSPOSE
+        strength: helpful
+        weight: 0.3
+        rationale: 'The column space of A is the row space of Aᵀ.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.SPACE.INNER-PRODUCT
+    name: 'Use inner products and orthogonality'
+    cluster: LA.SPACE
+    grade: 13
+    kind: procedure
+    description: 'Compute the standard inner product, lengths and angles in ℝⁿ, test a set for orthogonality pair by pair, and normalise vectors.'
+    gateway: false
+    tags: []
+    mastery_check: 'Computes the angle between two vectors in ℝ⁴, finds the parameter that makes two vectors orthogonal, and completes an orthogonal set in ℝ³.'
+    misconceptions:
+      - id: MIS.LA.SPACE.INNER-PRODUCT.COMPONENTWISE
+        text: 'Writes the inner product as the vector of componentwise products instead of their sum.'
+        remediation: '⟨u, v⟩ = u₁v₁ + … + uₙvₙ is a single number.'
+      - id: MIS.LA.SPACE.INNER-PRODUCT.ORTHOGONAL-SET
+        text: 'Calls a set orthogonal after checking only some of the pairs.'
+        remediation: 'Every pair must have inner product 0; three vectors mean three checks.'
+      - id: MIS.LA.SPACE.INNER-PRODUCT.NORMALISE
+        text: 'Normalises by dividing by the sum of the entries or by ‖v‖² instead of ‖v‖.'
+        remediation: 'The unit vector is v/‖v‖ with ‖v‖ = √⟨v, v⟩.'
+    requires:
+      - skill: VEC.PRODUCT.PROJECTION
+        strength: essential
+        weight: 0.8
+        rationale: 'The inner product on ℝⁿ is the dot product in more components, and orthogonality is the same perpendicularity test.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # LA.MAP: Linear transformations
+  - id: LA.MAP.LINEARITY
+    name: 'Decide whether a map is a linear transformation'
+    cluster: LA.MAP
+    grade: 13
+    kind: concept
+    description: 'Check that T(u + v) = T(u) + T(v) and T(cu) = cT(u) for all inputs, recognise that a constant term or a product or power of variables breaks linearity, and use linearity to find images.'
+    gateway: false
+    tags: []
+    mastery_check: 'Shows which of three maps are linear, with a counterexample for the others, and uses linearity to find T(3u − 2v) from T(u) and T(v).'
+    misconceptions:
+      - id: MIS.LA.MAP.LINEARITY.TRANSLATION
+        text: 'Thinks a map like T(x, y) = (x + 1, y) is linear because its formula is "linear".'
+        remediation: 'A linear map sends 0 to 0; a constant term makes it affine, not linear.'
+      - id: MIS.LA.MAP.LINEARITY.PRODUCT-TERMS
+        text: 'Accepts maps with products or powers of the variables, or absolute values, such as (xy, x) or (|x|, y).'
+        remediation: 'Every output component must be a sum of constant multiples of the input variables; test T(2u) = 2T(u).'
+      - id: MIS.LA.MAP.LINEARITY.ONE-CONDITION
+        text: 'Checks only additivity or only homogeneity.'
+        remediation: 'Check both, or check T(au + bv) = aT(u) + bT(v) in one go.'
+    requires:
+      - skill: FUN.REL.FUNCTION
+        strength: essential
+        weight: 0.5
+        rationale: 'A transformation is a function from ℝⁿ to ℝᵐ.'
+        passes: [a]
+      - skill: LA.SPACE.SUBSPACE
+        strength: essential
+        weight: 0.6
+        rationale: 'Linearity is the same pair of closure tests, on sums and scalar multiples of vectors, that defines a subspace.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.MAP.MATRIX
+    name: 'Find the matrix of a linear transformation'
+    cluster: LA.MAP
+    grade: 13
+    kind: procedure
+    description: 'Put T(e₁), …, T(eₙ) as the columns of an m × n matrix so that T(x) = Ax, find it from a formula or from the images of a non-standard basis, and use it to compute images.'
+    gateway: false
+    tags: []
+    mastery_check: 'Writes the standard matrix of a map from ℝ³ to ℝ² given by a formula, and of a map given by the images of a non-standard basis of ℝ².'
+    misconceptions:
+      - id: MIS.LA.MAP.MATRIX.IMAGES-AS-ROWS
+        text: 'Writes the images of the basis vectors as rows instead of columns, so the matrix has the wrong shape.'
+        remediation: 'Column j of [T] is T(eⱼ); an m × n matrix has one column per input variable. Check by computing [T]e₁.'
+      - id: MIS.LA.MAP.MATRIX.SKIPS-ZERO
+        text: 'Leaves out the zero coefficient of a missing variable, so the entries slide into the wrong columns.'
+        remediation: 'Write each output with every variable, using 0 where one is missing (x + 2z = 1x + 0y + 2z).'
+    requires:
+      - skill: LA.MAP.LINEARITY
+        strength: essential
+        weight: 0.8
+        rationale: 'The matrix exists because T is linear, and images of combinations come from linearity.'
+        passes: [a]
+      - skill: LA.SPACE.BASIS
+        strength: helpful
+        weight: 0.4
+        rationale: 'Writing e₁ and e₂ in terms of another basis needs coordinates.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.MAP.ALGEBRA
+    name: 'Combine and invert linear transformations'
+    cluster: LA.MAP
+    grade: 13
+    kind: procedure
+    description: 'Find the matrices of sums, scalar multiples and compositions of transformations ([S ∘ T] = [S][T]), decide whether a transformation is singular or invertible from its determinant, and find the inverse transformation.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds [S ∘ T] and [T ∘ S] for two maps of ℝ², the inverse of an invertible map, and the parameter value that makes a map of ℝ³ singular.'
+    misconceptions:
+      - id: MIS.LA.MAP.ALGEBRA.COMPOSE-ORDER
+        text: 'Uses the wrong product or operation for a composition, such as [S][T] for T ∘ S, or [S] + [T].'
+        remediation: '(T ∘ S)(x) = T(S(x)): S acts first, so [T ∘ S] = [T][S]; the right-hand matrix acts first.'
+      - id: MIS.LA.MAP.ALGEBRA.INVERSE-ENTRIES
+        text: 'Inverts a transformation by taking reciprocals of its coefficients.'
+        remediation: '[T⁻¹] = [T]⁻¹, the matrix inverse; check that [T][T⁻¹] = I.'
+      - id: MIS.LA.MAP.ALGEBRA.SINGULAR-TEST
+        text: 'Calls a map invertible because none of its coefficients is zero.'
+        remediation: 'T is invertible exactly when det[T] ≠ 0, that is, when only 0 maps to 0.'
+    requires:
+      - skill: LA.MAP.MATRIX
+        strength: essential
+        weight: 0.9
+        rationale: 'Combinations are computed with the matrices of the maps.'
+        passes: [a]
+      - skill: FUN.OPS.COMPOSE
+        strength: essential
+        weight: 0.5
+        rationale: 'Composition order works as it does for real functions.'
+        passes: [a]
+      - skill: MAT.INV.INVERSE
+        strength: essential
+        weight: 0.6
+        rationale: 'The inverse transformation has the inverse matrix.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LA.MAP.RANK-NULLITY
+    name: 'Find the kernel and range and use the rank–nullity theorem'
+    cluster: LA.MAP
+    grade: 13
+    kind: procedure
+    description: 'Find the kernel (solutions of [T]x = 0) and the range (the column space of [T]) with bases, and use rank + nullity = dimension of the domain.'
+    gateway: false
+    tags: []
+    mastery_check: 'For a map from ℝ⁴ to ℝ³ finds the rank, a basis of the kernel and the nullity, and checks rank + nullity = 4.'
+    misconceptions:
+      - id: MIS.LA.MAP.RANK-NULLITY.CODOMAIN
+        text: 'Uses the dimension of the codomain instead of the domain in rank + nullity.'
+        remediation: 'rank + nullity = dimension of the domain = number of columns of [T].'
+      - id: MIS.LA.MAP.RANK-NULLITY.KERNEL-RANGE-SWAP
+        text: 'Gives the solutions of T(x) = 0 as the range, or the columns of [T] as the kernel.'
+        remediation: 'The kernel is the set of inputs sent to 0 (inside the domain); the range is the set of outputs, spanned by the columns of [T].'
+    requires:
+      - skill: LA.MAP.MATRIX
+        strength: essential
+        weight: 0.8
+        rationale: 'Kernel and range are computed from the matrix of T.'
+        passes: [a]
+      - skill: LA.SPACE.ROW-COLUMN
+        strength: essential
+        weight: 0.8
+        rationale: 'The range is the column space and its dimension is the rank.'
+        passes: [a]
+      - skill: FUN.REL.ONE-ONE-ONTO
+        strength: helpful
+        weight: 0.4
+        rationale: 'T is one-one exactly when the kernel is {0}, and onto when the range is the whole codomain.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+
+  # ODE.BASIC: First-order equations
+  - id: ODE.BASIC.ORDER-DEGREE
+    name: 'Describe a differential equation by its order, degree and solutions'
+    cluster: ODE.BASIC
+    grade: 12
+    kind: concept
+    description: 'Read the order (the highest derivative present) and the degree (its power once the equation is a polynomial in the derivatives), and tell a general solution, with as many arbitrary constants as the order, from a particular one fixed by a condition.'
+    gateway: false
+    tags: []
+    mastery_check: 'States the order and degree of three equations, one with a radical to clear and one whose degree is not defined, and picks the particular solution satisfying a given condition from a general solution.'
+    misconceptions:
+      - id: MIS.ODE.BASIC.ORDER-DEGREE.POWER-AS-ORDER
+        text: 'Reads the order from the highest power of a derivative, so (y′)³ is taken as order 3.'
+        remediation: 'Order counts how many times y is differentiated in the highest derivative; degree is the power that derivative is raised to.'
+      - id: MIS.ODE.BASIC.ORDER-DEGREE.RADICAL-DEGREE
+        text: 'Reads the degree before clearing a square root or fractional power of the derivatives.'
+        remediation: 'First make the equation a polynomial in the derivatives (square or cube both sides), then read the power of the highest-order derivative.'
+      - id: MIS.ODE.BASIC.ORDER-DEGREE.TRANSCENDENTAL-DEGREE
+        text: 'Gives a degree for an equation containing sin(y′) or e^(y″).'
+        remediation: 'If the equation can''t be written as a polynomial in the derivatives, its degree is not defined, though its order still is.'
+    requires:
+      - skill: DIF.RULE.SECOND
+        strength: essential
+        weight: 0.6
+        rationale: 'Order is about which derivatives appear, and checking a solution means differentiating twice.'
+        passes: [a]
+      - skill: ALG.POLY.TERMINOLOGY
+        strength: essential
+        weight: 0.5
+        rationale: 'Degree is read the way the degree of a polynomial is.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.BASIC.FORM
+    name: 'Form the differential equation of a family of curves'
+    cluster: ODE.BASIC
+    grade: 12
+    kind: procedure
+    description: 'Differentiate the equation of a family as many times as it has arbitrary constants and eliminate the constants, so the resulting equation holds for every member of the family.'
+    gateway: false
+    tags: []
+    mastery_check: 'Forms the differential equation of three one-parameter families, including one written implicitly, with the constant fully eliminated.'
+    misconceptions:
+      - id: MIS.ODE.BASIC.FORM.CONSTANT-LEFT
+        text: 'Differentiates but leaves the arbitrary constant in the "differential equation".'
+        remediation: 'The equation must hold for the whole family, so use the original equation to replace every constant before you stop.'
+      - id: MIS.ODE.BASIC.FORM.WRONG-ORDER
+        text: 'Differentiates too many or too few times for the number of constants.'
+        remediation: 'A family with n independent constants gives an equation of order n; differentiate n times, then eliminate.'
+    requires:
+      - skill: ODE.BASIC.ORDER-DEGREE
+        strength: essential
+        weight: 0.5
+        rationale: 'The number of constants fixes the order of the equation formed.'
+        passes: [a]
+      - skill: DIF.FORM.IMPLICIT
+        strength: essential
+        weight: 0.6
+        rationale: 'The family is differentiated with y as a function of x, often implicitly (circles, curves through the origin), and then the constant is eliminated.'
+        passes: [a]
+    relates_to: [PDE.FORM.CONSTANTS]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: ODE.BASIC.SEPARABLE
+    name: 'Solve a separable equation'
+    cluster: ODE.BASIC
+    grade: 12
+    kind: procedure
+    description: 'Write the equation as g(y) dy = f(x) dx, integrate both sides with one arbitrary constant, simplify the logarithms, and fix the constant from an initial condition when one is given.'
+    gateway: true
+    tags: []
+    mastery_check: 'Solves three separable equations, one needing a log-to-exponential step and one with an initial condition.'
+    misconceptions:
+      - id: MIS.ODE.BASIC.SEPARABLE.CONSTANT-PLACEMENT
+        text: 'From ln y = x² + C writes y = e^(x²) + C, adding the constant after exponentiating.'
+        remediation: 'e^(x² + C) = e^C · e^(x²) = Ae^(x²); the constant becomes a multiplier.'
+      - id: MIS.ODE.BASIC.SEPARABLE.SPLIT-SUM
+        text: 'Tries to separate a sum, turning dy/dx = x + y into dy/y = x dx.'
+        remediation: 'Only a product f(x)g(y) separates; x + y needs another method, such as the linear-equation method.'
+      - id: MIS.ODE.BASIC.SEPARABLE.FORGET-CONSTANT
+        text: 'Leaves out the constant of integration, or uses the initial condition before integrating.'
+        remediation: 'Integrate both sides, add one constant, and only then substitute the initial condition.'
+    requires:
+      - skill: ODE.BASIC.ORDER-DEGREE
+        strength: essential
+        weight: 0.4
+        rationale: 'The answer is a general solution with one constant, or a particular one.'
+        passes: [a]
+      - skill: INT.METHOD.SUBSTITUTION
+        strength: essential
+        weight: 0.7
+        rationale: 'Both sides are integrated, usually needing standard integrals and a substitution such as ∫2x/(1 + x²) dx, and ln-terms then simplified.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.BASIC.HOMOGENEOUS
+    name: 'Solve a homogeneous first-order equation'
+    cluster: ODE.BASIC
+    grade: 12
+    kind: procedure
+    description: 'Check that dy/dx = F(x, y) has every term of the same degree, substitute y = vx with dy/dx = v + x dv/dx, separate the variables in v and x, and replace v by y/x at the end.'
+    gateway: false
+    tags: []
+    mastery_check: 'Solves two homogeneous equations, one with an initial condition, and writes the answer in x and y.'
+    misconceptions:
+      - id: MIS.ODE.BASIC.HOMOGENEOUS.DERIVATIVE-V
+        text: 'Writes dy/dx = dv/dx (or dy/dx = v) after putting y = vx.'
+        remediation: 'y = vx is a product of two functions of x, so dy/dx = v + x dv/dx.'
+      - id: MIS.ODE.BASIC.HOMOGENEOUS.FORGET-BACK-SUB
+        text: 'Leaves the answer in terms of v.'
+        remediation: 'Finish by replacing v with y/x and simplifying.'
+      - id: MIS.ODE.BASIC.HOMOGENEOUS.NOT-HOMOGENEOUS
+        text: 'Uses y = vx on an equation that isn''t homogeneous, such as dy/dx = (x + y + 1)/(x − y).'
+        remediation: 'Check F(kx, ky) = F(x, y) first; a constant term means the substitution will not separate.'
+    requires:
+      - skill: ODE.BASIC.SEPARABLE
+        strength: essential
+        weight: 0.8
+        rationale: 'After the substitution the equation separates in v and x.'
+        passes: [a]
+      - skill: INT.METHOD.PARTIAL-FRACTIONS
+        strength: helpful
+        weight: 0.4
+        rationale: 'The v-integral is often a rational function.'
+        passes: [a]
+    relates_to: [ODE.BASIC.LINEAR]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.BASIC.LINEAR
+    name: 'Solve a linear first-order equation'
+    cluster: ODE.BASIC
+    grade: 12
+    kind: procedure
+    description: 'Put the equation in the form dy/dx + Py = Q, multiply by the integrating factor e^(∫P dx), integrate y · IF = ∫Q · IF dx + C, and divide through; treat dx/dy + Px = Q the same way with x and y swapped.'
+    gateway: true
+    tags: []
+    mastery_check: 'Solves three linear equations, one needing division by the coefficient of dy/dx first, one with an initial condition and one linear in x.'
+    misconceptions:
+      - id: MIS.ODE.BASIC.LINEAR.IF-SIGN
+        text: 'Takes P without its sign, or before putting the equation in standard form, so the integrating factor is upside down.'
+        remediation: 'First divide by the coefficient of dy/dx and move the y term to the left; P is the whole coefficient of y with its sign.'
+      - id: MIS.ODE.BASIC.LINEAR.FORGET-IF-ON-Q
+        text: 'Multiplies only the left side by the integrating factor, writing y · IF = ∫Q dx.'
+        remediation: 'The integrating factor multiplies both sides, so y · IF = ∫Q · IF dx + C.'
+      - id: MIS.ODE.BASIC.LINEAR.CONSTANT-NOT-DIVIDED
+        text: 'Divides ∫Q · IF dx by IF but leaves + C undivided.'
+        remediation: 'Divide every term by IF, so the constant becomes C/IF (for example Ce^(−x)).'
+    requires:
+      - skill: INT.METHOD.PARTS
+        strength: essential
+        weight: 0.6
+        rationale: '∫Q · IF dx is often a product such as x e^x.'
+        passes: [a]
+      - skill: ODE.BASIC.SEPARABLE
+        strength: helpful
+        weight: 0.4
+        rationale: 'The handling of the constant and of initial conditions is the same.'
+        passes: [a]
+    relates_to: [ODE.BASIC.HOMOGENEOUS]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.BASIC.BERNOULLI
+    name: 'Solve Bernoulli''s equation'
+    cluster: ODE.BASIC
+    grade: 13
+    kind: procedure
+    description: 'Divide dy/dx + Py = Qyⁿ by yⁿ, substitute z = y^(1−n) with dz/dx = (1 − n)y^(−n) dy/dx, solve the linear equation in z, and replace z by y^(1−n).'
+    gateway: false
+    tags: []
+    mastery_check: 'Solves two Bernoulli equations, with n = 2 and n = 3, and writes the answer in y.'
+    misconceptions:
+      - id: MIS.ODE.BASIC.BERNOULLI.SUBSTITUTION-POWER
+        text: 'Substitutes z = yⁿ instead of z = y^(1−n).'
+        remediation: 'After dividing by yⁿ the second term holds y^(1−n), so that is the quantity to call z.'
+      - id: MIS.ODE.BASIC.BERNOULLI.MISSING-FACTOR
+        text: 'Forgets the factor (1 − n) in dz/dx = (1 − n)y^(−n) dy/dx.'
+        remediation: 'Differentiate z = y^(1−n) with the chain rule and rewrite the whole equation in z before finding the integrating factor.'
+      - id: MIS.ODE.BASIC.BERNOULLI.FORGET-BACK
+        text: 'Leaves the answer in z, or writes y where z should be.'
+        remediation: 'Replace z by y^(1−n) at the end and check by substituting back.'
+    requires:
+      - skill: ODE.BASIC.LINEAR
+        strength: essential
+        weight: 0.9
+        rationale: 'The substitution turns the equation into a linear one.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ODE.EXACT: Exact equations and first-order models
+  - id: ODE.EXACT.TEST-SOLVE
+    name: 'Solve an exact equation'
+    cluster: ODE.EXACT
+    grade: 13
+    kind: procedure
+    description: 'Test M dx + N dy = 0 for exactness with ∂M/∂y = ∂N/∂x, integrate M with respect to x holding y constant, add the terms of ∫N dy that are free of x, and set the sum equal to a constant.'
+    gateway: false
+    tags: []
+    mastery_check: 'Tests and solves two exact equations, one with trigonometric or exponential terms and one with an initial condition.'
+    misconceptions:
+      - id: MIS.ODE.EXACT.TEST-SOLVE.TEST-SWAP
+        text: 'Compares ∂M/∂x with ∂N/∂y instead of ∂M/∂y with ∂N/∂x.'
+        remediation: 'Differentiate each coefficient with respect to the other variable; the test is ∂M/∂y = ∂N/∂x.'
+      - id: MIS.ODE.EXACT.TEST-SOLVE.DOUBLE-COUNT
+        text: 'Adds the whole of ∫N dy to ∫M dx, so terms with both x and y are counted twice.'
+        remediation: 'From ∫N dy keep only the terms that contain no x; the mixed terms are already in ∫M dx.'
+      - id: MIS.ODE.EXACT.TEST-SOLVE.DROP-N-TERMS
+        text: 'Stops at ∫M dx = C and forgets the terms of N that depend on y alone.'
+        remediation: 'Terms of N with no x (like 3y²) never appear in ∫M dx; integrate them with respect to y and add them.'
+    requires:
+      - skill: PD.DERIV.FIRST
+        strength: essential
+        weight: 0.9
+        rationale: 'The exactness test compares two partial derivatives.'
+        passes: [a]
+      - skill: ODE.BASIC.SEPARABLE
+        strength: essential
+        weight: 0.5
+        rationale: 'Solving means integrating each part and writing an implicit general solution with one constant, as for separable equations.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.EXACT.INTEGRATING-FACTOR
+    name: 'Make an equation exact with an integrating factor'
+    cluster: ODE.EXACT
+    grade: 13
+    kind: procedure
+    description: 'When M dx + N dy = 0 is not exact, use e^(∫f(x) dx) if (∂M/∂y − ∂N/∂x)/N is a function f(x) of x alone, or e^(∫g(y) dy) if (∂N/∂x − ∂M/∂y)/M is a function g(y) of y alone, then re-test and solve.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds an x-integrating factor and a y-integrating factor for two non-exact equations, re-tests exactness and solves both.'
+    misconceptions:
+      - id: MIS.ODE.EXACT.INTEGRATING-FACTOR.WRONG-DIVISOR
+        text: 'Divides by M when looking for a factor in x, or by N when looking for one in y.'
+        remediation: 'For a factor in x divide by N; for a factor in y divide by M. Use the quotient that is free of the other variable.'
+      - id: MIS.ODE.EXACT.INTEGRATING-FACTOR.SIGN-REVERSED
+        text: 'Uses (∂N/∂x − ∂M/∂y)/N for the x-factor, which gives the reciprocal of the right factor.'
+        remediation: 'The x-rule has ∂M/∂y first; re-test exactness after multiplying to catch a reversed factor.'
+      - id: MIS.ODE.EXACT.INTEGRATING-FACTOR.SKIPS-TEST
+        text: 'Integrates the equation as if it were exact without testing it.'
+        remediation: 'Test ∂M/∂y = ∂N/∂x before integrating; if it fails, find an integrating factor and test again.'
+    requires:
+      - skill: ODE.EXACT.TEST-SOLVE
+        strength: essential
+        weight: 0.9
+        rationale: 'After multiplying, the equation is solved as an exact one.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.EXACT.ORTHOGONAL
+    name: 'Find orthogonal trajectories'
+    cluster: ODE.EXACT
+    grade: 13
+    kind: procedure
+    description: 'Form the differential equation of the given family, replace dy/dx by −dx/dy (in polar form, dr/dθ by −r² dθ/dr), and solve the new equation for the family that cuts every curve at right angles.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds the orthogonal trajectories of a family of parabolas, a family of circles and a polar family.'
+    misconceptions:
+      - id: MIS.ODE.EXACT.ORTHOGONAL.KEEP-CONSTANT
+        text: 'Replaces dy/dx by −dx/dy before eliminating the family''s constant.'
+        remediation: 'First form the family''s differential equation free of the constant; only then replace dy/dx by −dx/dy.'
+      - id: MIS.ODE.EXACT.ORTHOGONAL.RECIPROCAL-SLIP
+        text: 'Replaces dy/dx by dx/dy (no minus sign) or by −dy/dx (no reciprocal).'
+        remediation: 'Perpendicular slopes multiply to −1, so the new slope is −1 divided by the old one.'
+      - id: MIS.ODE.EXACT.ORTHOGONAL.POLAR-RULE
+        text: 'In polar form replaces dr/dθ by −dθ/dr instead of −r² dθ/dr.'
+        remediation: 'The angle condition is on r dθ/dr, so r dθ/dr becomes −(1/r) dr/dθ, which means dr/dθ is replaced by −r² dθ/dr.'
+    requires:
+      - skill: ODE.BASIC.FORM
+        strength: essential
+        weight: 0.9
+        rationale: 'The first step is the differential equation of the given family.'
+        passes: [a]
+      - skill: ODE.BASIC.SEPARABLE
+        strength: essential
+        weight: 0.7
+        rationale: 'The new equation is usually separable or homogeneous.'
+        passes: [a]
+      - skill: CG.LINE.PARALLEL-PERPENDICULAR
+        strength: essential
+        weight: 0.6
+        rationale: 'The swap comes from m₁m₂ = −1 for perpendicular lines.'
+        passes: [a]
+      - skill: POL.TANGENT.ANGLE
+        strength: helpful
+        weight: 0.4
+        rationale: 'The polar rule comes from tan φ = r dθ/dr.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.EXACT.MODELS
+    name: 'Model growth, decay, cooling and simple circuits'
+    cluster: ODE.EXACT
+    grade: 13
+    kind: procedure
+    description: 'Set up and solve first-order equations for natural growth and decay (dN/dt = kN), Newton''s law of cooling (dT/dt = −k(T − Tₛ)), and L-R and C-R circuits, and answer "how much" and "how long" questions from the solution.'
+    gateway: false
+    tags: [applied]
+    mastery_check: 'Solves a cooling problem for a time, a growth problem for an amount, and a C-R circuit for the charge, from word descriptions.'
+    misconceptions:
+      - id: MIS.ODE.EXACT.MODELS.COOLING-ABSOLUTE
+        text: 'Applies Newton''s law to the body''s temperature T instead of the excess T − Tₛ over the surroundings.'
+        remediation: 'dT/dt = −k(T − Tₛ); it is the difference from the room that decays exponentially.'
+      - id: MIS.ODE.EXACT.MODELS.LINEAR-DECAY
+        text: 'Assumes the same amount is gained or lost in each unit of time, instead of the same fraction.'
+        remediation: 'dN/dt = kN means the rate is proportional to what is there, so N = N₀e^(kt) and equal times multiply N by the same factor.'
+      - id: MIS.ODE.EXACT.MODELS.CIRCUIT-SIGN
+        text: 'Writes L di/dt = E + Ri, with the wrong sign on the resistor''s voltage drop.'
+        remediation: 'Kirchhoff''s voltage law gives E = L di/dt + Ri, so the current rises towards E/R.'
+    requires:
+      - skill: ODE.BASIC.LINEAR
+        strength: essential
+        weight: 0.6
+        rationale: 'Circuit equations with a source are linear.'
+        passes: [a]
+      - skill: FUN.EXPLOG.EQUATIONS
+        strength: essential
+        weight: 0.6
+        rationale: 'Finding a time means solving an exponential equation with logarithms.'
+        passes: [a]
+      - skill: EALG.LINEQ.WORD
+        strength: helpful
+        weight: 0.4
+        rationale: 'The model is set up from a word description.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ODE.NONLINEAR: Equations of higher degree
+  - id: ODE.NONLINEAR.SOLVABLE-P
+    name: 'Solve a first-order equation solvable for p'
+    cluster: ODE.NONLINEAR
+    grade: 13
+    kind: procedure
+    description: 'Treat the equation as a polynomial in p = dy/dx, factorise it, solve each factor p = f(x, y) as a first-order equation, and combine the families with one arbitrary constant.'
+    gateway: false
+    tags: []
+    mastery_check: 'Factorises two equations of degree 2 in p, solves each factor, and writes the general solution as the product of the families with a single constant.'
+    misconceptions:
+      - id: MIS.ODE.NONLINEAR.SOLVABLE-P.ONE-FACTOR
+        text: 'Solves only one factor and reports it as the general solution.'
+        remediation: 'Each factor gives a family; the general solution is the product of all of them set equal to 0.'
+      - id: MIS.ODE.NONLINEAR.SOLVABLE-P.P-AS-NUMBER
+        text: 'Treats a root such as p = 3 as the answer y = 3, forgetting that p is dy/dx.'
+        remediation: 'Each factor p = f(x, y) is itself a differential equation; integrate it (p = 3 gives y = 3x + c).'
+      - id: MIS.ODE.NONLINEAR.SOLVABLE-P.TWO-CONSTANTS
+        text: 'Uses different constants c₁ and c₂ in the factors and calls the result a two-parameter solution.'
+        remediation: 'A first-order equation has one arbitrary constant, so use the same c in every factor.'
+    requires:
+      - skill: ALG.QUAD.FACTOR
+        strength: essential
+        weight: 0.7
+        rationale: 'The equation is factorised as a quadratic in p.'
+        passes: [a]
+      - skill: ODE.BASIC.SEPARABLE
+        strength: essential
+        weight: 0.7
+        rationale: 'Each factor is a first-order, first-degree equation, usually separable.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.NONLINEAR.CLAIRAUT
+    name: 'Solve Clairaut''s equation and equations reducible to it'
+    cluster: ODE.NONLINEAR
+    grade: 13
+    kind: procedure
+    description: 'Recognise y = px + f(p), write the general solution y = cx + f(c), find the singular solution by eliminating p between y = px + f(p) and x + f′(p) = 0, and reduce other equations to this form by a substitution such as X = x², Y = y².'
+    gateway: false
+    tags: []
+    mastery_check: 'Gives the general and singular solutions of two Clairaut equations and solves one equation that a given substitution reduces to Clairaut''s form.'
+    misconceptions:
+      - id: MIS.ODE.NONLINEAR.CLAIRAUT.MISSING-SINGULAR
+        text: 'Gives only the general solution y = cx + f(c) and misses the singular solution.'
+        remediation: 'Differentiating gives (x + f′(p)) dp/dx = 0; the factor x + f′(p) = 0, with p eliminated, gives the singular solution, the envelope of the lines.'
+      - id: MIS.ODE.NONLINEAR.CLAIRAUT.SINGULAR-WITH-C
+        text: 'Writes the singular solution with an arbitrary constant.'
+        remediation: 'The singular solution is one curve with no constant; it touches every line of the family.'
+      - id: MIS.ODE.NONLINEAR.CLAIRAUT.REDUCE-SUBSTITUTION
+        text: 'Substitutes X = x², Y = y² but keeps p unchanged instead of writing it in terms of P = dY/dX.'
+        remediation: 'Use the chain rule, p = dy/dx = (dY/dX)(dX/dx)/(dY/dy) = Px/y, before substituting.'
+    requires:
+      - skill: ODE.BASIC.FORM
+        strength: essential
+        weight: 0.6
+        rationale: 'The singular solution comes from eliminating a parameter between two equations.'
+        passes: [a]
+      - skill: ODE.NONLINEAR.SOLVABLE-P
+        strength: helpful
+        weight: 0.4
+        rationale: 'The idea of general and singular solutions of an equation of higher degree in p is met there first.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ODE.CONST: Higher-order linear equations with constant coefficients
+  - id: ODE.CONST.CF-REAL
+    name: 'Find the complementary function for real roots'
+    cluster: ODE.CONST
+    grade: 13
+    kind: procedure
+    description: 'Write the auxiliary equation by replacing D with m, solve it, and write the complementary function, using e^(mx) for each distinct real root and (c₁ + c₂x + …)e^(mx) for a repeated one.'
+    gateway: true
+    tags: []
+    mastery_check: 'Writes the complementary function for a second-order equation with distinct roots, one with a repeated root and a third-order equation, with as many constants as the order.'
+    misconceptions:
+      - id: MIS.ODE.CONST.CF-REAL.REPEATED-ROOT
+        text: 'For a repeated root m writes c₁e^(mx) + c₂e^(mx), which is really one constant.'
+        remediation: 'A repeated root gives (c₁ + c₂x)e^(mx); the factor x makes the second solution independent.'
+      - id: MIS.ODE.CONST.CF-REAL.ROOT-SIGN
+        text: 'Reads the root off the factor with the wrong sign, writing e^(−3x) for the factor (m − 3).'
+        remediation: 'Solve the auxiliary equation: m − 3 = 0 gives m = 3, so the term is e^(3x).'
+      - id: MIS.ODE.CONST.CF-REAL.CONSTANT-COUNT
+        text: 'Writes fewer arbitrary constants than the order of the equation.'
+        remediation: 'An nth-order equation has n roots counted with repetition, and each brings one constant.'
+    requires:
+      - skill: ODE.BASIC.ORDER-DEGREE
+        strength: essential
+        weight: 0.5
+        rationale: 'The order fixes how many arbitrary constants the solution has.'
+        passes: [a]
+      - skill: ALG.QUAD.FACTOR
+        strength: essential
+        weight: 0.7
+        rationale: 'A second-order equation gives a quadratic auxiliary equation.'
+        passes: [a]
+      - skill: ALG.POLY.CUBIC
+        strength: essential
+        weight: 0.5
+        rationale: 'Third-order equations give cubics, factorised by the factor theorem.'
+        passes: [a]
+      - skill: FUN.EXPLOG.NATURAL
+        strength: helpful
+        weight: 0.4
+        rationale: 'The solutions are built from e^(mx), whose derivatives are multiples of itself.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.CONST.CF-COMPLEX
+    name: 'Find the complementary function for complex roots'
+    cluster: ODE.CONST
+    grade: 13
+    kind: procedure
+    description: 'For a pair of roots α ± iβ of the auxiliary equation write e^(αx)(c₁ cos βx + c₂ sin βx), with x-multiples for repeated pairs, alongside any real-root terms.'
+    gateway: false
+    tags: []
+    mastery_check: 'Writes the complementary function for equations with roots ±iβ, with roots α ± iβ, and with a repeated complex pair.'
+    misconceptions:
+      - id: MIS.ODE.CONST.CF-COMPLEX.BETA-ALPHA-SWAP
+        text: 'For roots α ± iβ writes e^(βx)(c₁ cos αx + c₂ sin αx).'
+        remediation: 'The real part goes in the exponential and the imaginary part inside cos and sin.'
+      - id: MIS.ODE.CONST.CF-COMPLEX.DROP-EXPONENTIAL
+        text: 'Drops the factor e^(αx) when α ≠ 0 and writes only c₁ cos βx + c₂ sin βx.'
+        remediation: 'Only roots ±iβ with no real part give plain cos and sin; otherwise multiply by e^(αx).'
+      - id: MIS.ODE.CONST.CF-COMPLEX.DISCRIMINANT
+        text: 'Treats √(b² − 4ac) as real when b² − 4ac < 0, writing real roots such as 2 ± 3 for m² − 4m + 13 = 0.'
+        remediation: 'If b² − 4ac < 0 then √(b² − 4ac) = i√(4ac − b²), so the roots are complex.'
+    requires:
+      - skill: ODE.CONST.CF-REAL
+        strength: essential
+        weight: 0.8
+        rationale: 'The method and the bookkeeping of constants are those of the real-root case.'
+        passes: [a]
+      - skill: CPX.ALGEBRA.QUADRATIC
+        strength: essential
+        weight: 0.8
+        rationale: 'The roots come from a quadratic with negative discriminant.'
+        passes: [a]
+      - skill: CPX.FORM.EXPONENTIAL
+        strength: helpful
+        weight: 0.4
+        rationale: 'Euler''s formula explains why e^((α ± iβ)x) becomes e^(αx) times cos and sin.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.CONST.PI-EXPONENTIAL
+    name: 'Find a particular integral for an exponential input'
+    cluster: ODE.CONST
+    grade: 13
+    kind: procedure
+    description: 'For φ(D)y = ke^(ax) put D = a to get ke^(ax)/φ(a), multiply by x and use φ′(a) when φ(a) = 0 (x²/φ″(a) for a double root), treat a constant input as the case a = 0, and add the particular integral to the complementary function.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds the particular integral for an exponential input, a constant input and an input that makes φ(a) = 0, and writes one complete general solution.'
+    misconceptions:
+      - id: MIS.ODE.CONST.PI-EXPONENTIAL.FAILURE-CASE
+        text: 'When φ(a) = 0, multiplies by x but forgets to divide by φ′(a), or divides by zero.'
+        remediation: 'If φ(a) = 0 the particular integral is x e^(ax)/φ′(a); if φ′(a) is also 0 it is x² e^(ax)/φ″(a).'
+      - id: MIS.ODE.CONST.PI-EXPONENTIAL.SUBSTITUTE-X
+        text: 'Replaces D by x instead of by the number a.'
+        remediation: 'For e^(ax) the operator D acts as multiplication by a, so φ(D) becomes the number φ(a).'
+      - id: MIS.ODE.CONST.PI-EXPONENTIAL.CF-MIXUP
+        text: 'Gives the complementary function as the particular integral, or gives only the particular integral as the general solution.'
+        remediation: 'The particular integral has no arbitrary constants; the general solution is CF + PI.'
+    requires:
+      - skill: ODE.CONST.CF-REAL
+        strength: essential
+        weight: 0.7
+        rationale: 'The operator φ(D) and its roots come from the complementary-function work.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.CONST.PI-TRIG
+    name: 'Find a particular integral for a sine or cosine input'
+    cluster: ODE.CONST
+    grade: 13
+    kind: procedure
+    description: 'For sin(ax + b) or cos(ax + b) replace D² by −a², rationalise any remaining odd power of D with its conjugate, apply the operator, and use the failure-case formula when D² + a² is a factor.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds the particular integral for a sine input with only D², a cosine input that needs rationalising, and an input that hits the failure case.'
+    misconceptions:
+      - id: MIS.ODE.CONST.PI-TRIG.REPLACE-D
+        text: 'Replaces D itself by −a² (or by −a), or replaces D² by +a².'
+        remediation: 'Only even powers are replaced, D² → −a²; an odd D that is left is cleared by multiplying by its conjugate.'
+      - id: MIS.ODE.CONST.PI-TRIG.RATIONALISE-SIGN
+        text: 'After rationalising, applies D to sin ax or cos ax with the wrong sign.'
+        remediation: 'D sin ax = a cos ax and D cos ax = −a sin ax; write these out before collecting terms.'
+      - id: MIS.ODE.CONST.PI-TRIG.FAILURE-CASE
+        text: 'Divides by zero when the input is sin ax or cos ax and D² + a² is a factor of φ(D).'
+        remediation: 'Use 1/(D² + a²) sin ax = −(x/2a) cos ax and 1/(D² + a²) cos ax = (x/2a) sin ax.'
+    requires:
+      - skill: ODE.CONST.CF-COMPLEX
+        strength: essential
+        weight: 0.5
+        rationale: 'The failure case occurs exactly when cos ax and sin ax are already in the complementary function.'
+        passes: [a]
+      - skill: ODE.CONST.PI-EXPONENTIAL
+        strength: helpful
+        weight: 0.5
+        rationale: 'The inverse-operator idea is the same as for e^(ax).'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.CONST.PI-POLYNOMIAL
+    name: 'Find a particular integral for a polynomial input'
+    cluster: ODE.CONST
+    grade: 13
+    kind: procedure
+    description: 'Take out the lowest-degree term of φ(D) so the operator is c(1 ± z), expand (1 ± z)⁻¹ as a series in D up to Dⁿ for an input of degree n, and apply it term by term; take out a factor 1/D as integration when φ(0) = 0.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds the particular integral for inputs x and x² with φ(0) ≠ 0, and for a quadratic input when φ(D) has a factor D.'
+    misconceptions:
+      - id: MIS.ODE.CONST.PI-POLYNOMIAL.STOP-EARLY
+        text: 'Stops the series in D before the power that the input still needs.'
+        remediation: 'Keep terms up to Dⁿ for an input of degree n; higher powers give 0 and can be dropped.'
+      - id: MIS.ODE.CONST.PI-POLYNOMIAL.NO-FACTOR-OUT
+        text: 'Expands (2 + 3D + D²)⁻¹ as if the constant term were 1.'
+        remediation: 'First take out the constant: (2 + 3D + D²)⁻¹ = ½(1 + (3D + D²)/2)⁻¹, then expand.'
+      - id: MIS.ODE.CONST.PI-POLYNOMIAL.SERIES-SIGN
+        text: 'Uses (1 + z)⁻¹ = 1 + z + z² + … with every sign positive.'
+        remediation: '(1 + z)⁻¹ = 1 − z + z² − …; it is (1 − z)⁻¹ that has all plus signs.'
+    requires:
+      - skill: ODE.CONST.CF-REAL
+        strength: essential
+        weight: 0.6
+        rationale: 'The operator φ(D) is read from the equation as in the complementary function.'
+        passes: [a]
+      - skill: SEQ.PROG.GP-INFINITE
+        strength: essential
+        weight: 0.6
+        rationale: '(1 − z)⁻¹ = 1 + z + z² + … is the geometric series.'
+        passes: [a]
+      - skill: SER.EXPAND.MACLAURIN
+        strength: helpful
+        weight: 0.3
+        rationale: 'Expansions of (1 + z)⁻¹ and (1 + z)⁻² are Maclaurin series.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.CONST.INITIAL-VALUES
+    name: 'Solve an initial-value problem'
+    cluster: ODE.CONST
+    grade: 13
+    kind: procedure
+    description: 'Write the full general solution (complementary function plus particular integral), differentiate it, and use y(x₀) and y′(x₀) to find the constants.'
+    gateway: false
+    tags: []
+    mastery_check: 'Solves two second-order initial-value problems, one with a non-zero input, and checks both conditions in the answer.'
+    misconceptions:
+      - id: MIS.ODE.CONST.INITIAL-VALUES.IC-ON-CF
+        text: 'Applies the initial conditions to the complementary function before adding the particular integral, or leaves the particular integral out.'
+        remediation: 'Write the complete general solution first; the conditions apply to y = CF + PI.'
+      - id: MIS.ODE.CONST.INITIAL-VALUES.DERIVATIVE-SLIP
+        text: 'Differentiates the general solution wrongly for y′(0), for example dropping the factor 2 from d/dx sin 2x.'
+        remediation: 'Differentiate term by term with the chain rule, then put x = 0 into y and into y′ separately.'
+    requires:
+      - skill: ALG.LINSYS.SOLVE-PAIR
+        strength: essential
+        weight: 0.7
+        rationale: 'Two conditions give two linear equations in c₁ and c₂.'
+        passes: [a]
+      - skill: ODE.CONST.PI-EXPONENTIAL
+        strength: essential
+        weight: 0.6
+        rationale: 'The constants are fixed in the full solution CF + PI, so both parts must be found first.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ODE.VARIABLE: Further methods and applications
+  - id: ODE.VARIABLE.PARAMETERS
+    name: 'Solve by variation of parameters'
+    cluster: ODE.VARIABLE
+    grade: 13
+    kind: procedure
+    description: 'From the complementary solutions y₁ and y₂ of y″ + Py′ + Qy = X, compute the Wronskian W = y₁y₂′ − y₂y₁′ and the particular integral −y₁∫y₂X/W dx + y₂∫y₁X/W dx, for inputs such as sec x or eˣ/x that the operator rules can''t handle.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds the particular integral by variation of parameters for a sec-type input and an eˣ/x-type input, and checks it in the equation.'
+    misconceptions:
+      - id: MIS.ODE.VARIABLE.PARAMETERS.WRONSKIAN-ORDER
+        text: 'Computes the Wronskian as y₂y₁′ − y₁y₂′, so the particular integral comes out with the wrong sign.'
+        remediation: 'W is the determinant with y₁, y₂ in the first row and y₁′, y₂′ in the second, so W = y₁y₂′ − y₂y₁′.'
+      - id: MIS.ODE.VARIABLE.PARAMETERS.NOT-STANDARD-FORM
+        text: 'Uses the right-hand side before dividing by the coefficient of y″.'
+        remediation: 'Write the equation as y″ + Py′ + Qy = X first; X is the right-hand side after that division.'
+    requires:
+      - skill: ODE.CONST.CF-COMPLEX
+        strength: essential
+        weight: 0.7
+        rationale: 'The usual inputs sit on a complementary function of cosines and sines.'
+        passes: [a]
+      - skill: MAT.DET.ORDER-2
+        strength: essential
+        weight: 0.6
+        rationale: 'The Wronskian is a 2 × 2 determinant.'
+        passes: [a]
+      - skill: INT.METHOD.SUBSTITUTION
+        strength: essential
+        weight: 0.6
+        rationale: 'Integrals such as ∫tan 3x dx appear in every problem.'
+        passes: [a]
+      - skill: INT.METHOD.PARTS
+        strength: helpful
+        weight: 0.4
+        rationale: 'Some inputs lead to integrals by parts.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.VARIABLE.CAUCHY
+    name: 'Solve a Cauchy–Euler equation'
+    cluster: ODE.VARIABLE
+    grade: 13
+    kind: procedure
+    description: 'Substitute x = e^z so that xD = θ and x²D² = θ(θ − 1), solve the constant-coefficient equation in z, including the right-hand side rewritten in z, and return to x with z = ln x.'
+    gateway: false
+    tags: []
+    mastery_check: 'Solves three Cauchy–Euler equations (distinct, repeated and complex roots) and one with a right-hand side, answering in x.'
+    misconceptions:
+      - id: MIS.ODE.VARIABLE.CAUCHY.THETA-SQUARE
+        text: 'Replaces x²D² by θ² instead of θ(θ − 1).'
+        remediation: 'With x = e^z, xD = θ, x²D² = θ(θ − 1) and x³D³ = θ(θ − 1)(θ − 2).'
+      - id: MIS.ODE.VARIABLE.CAUCHY.FORGET-BACK-SUB
+        text: 'Leaves the answer in z, or turns e^(mz) into e^(mx).'
+        remediation: 'z = ln x, so e^(mz) = x^m and cos(βz) = cos(β ln x).'
+      - id: MIS.ODE.VARIABLE.CAUCHY.RHS-NOT-CONVERTED
+        text: 'Leaves the right-hand side in x while solving in z.'
+        remediation: 'Rewrite the input in z as well: xᵏ = e^(kz), ln x = z.'
+    requires:
+      - skill: ODE.CONST.PI-EXPONENTIAL
+        strength: essential
+        weight: 0.6
+        rationale: 'The reduced equation has constant coefficients, and inputs xᵏ become e^(kz).'
+        passes: [a]
+      - skill: ODE.CONST.CF-COMPLEX
+        strength: helpful
+        weight: 0.4
+        rationale: 'Complex roots give cos(β ln x) and sin(β ln x).'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.VARIABLE.LEGENDRE
+    name: 'Solve a Legendre linear equation'
+    cluster: ODE.VARIABLE
+    grade: 13
+    kind: procedure
+    description: 'Substitute ax + b = e^z so that (ax + b)D = aθ and (ax + b)²D² = a²θ(θ − 1), solve in z, and return to x with z = ln(ax + b).'
+    gateway: false
+    tags: []
+    mastery_check: 'Solves two Legendre equations, one with a = 2, and one with a right-hand side, answering in x.'
+    misconceptions:
+      - id: MIS.ODE.VARIABLE.LEGENDRE.FORGET-A
+        text: 'Uses (ax + b)D = θ without the factor a, so the coefficients lose their powers of a.'
+        remediation: 'With ax + b = e^z, (ax + b)D = aθ and (ax + b)²D² = a²θ(θ − 1).'
+      - id: MIS.ODE.VARIABLE.LEGENDRE.BACK-SUB
+        text: 'Back-substitutes with z = ln x instead of z = ln(ax + b).'
+        remediation: 'e^z = ax + b, so e^(mz) = (ax + b)^m.'
+    requires:
+      - skill: ODE.VARIABLE.CAUCHY
+        strength: essential
+        weight: 0.9
+        rationale: 'The method is the Cauchy–Euler substitution with ax + b in place of x.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ODE.VARIABLE.OSCILLATIONS
+    name: 'Model a mass–spring system or an L-C-R circuit'
+    cluster: ODE.VARIABLE
+    grade: 13
+    kind: procedure
+    description: 'Write m x″ + b x′ + k x = F(t) for a spring or L q″ + R q′ + q/C = E(t) for a series circuit, decide whether the motion is undamped, under-, critically or over-damped from the roots, and solve with the initial conditions.'
+    gateway: false
+    tags: [applied]
+    mastery_check: 'Solves an undamped spring released from rest, finds its period, finds the critical damping coefficient, and solves a damped L-C-R circuit for the charge.'
+    misconceptions:
+      - id: MIS.ODE.VARIABLE.OSCILLATIONS.OMEGA-SQUARED
+        text: 'Takes ω = k/m instead of √(k/m), or gives ω itself as the period.'
+        remediation: 'm x″ + kx = 0 gives x″ + (k/m)x = 0, so ω² = k/m and the period is 2π/ω.'
+      - id: MIS.ODE.VARIABLE.OSCILLATIONS.DAMPING-CASE
+        text: 'Judges the damping from the size of b alone rather than from b² − 4mk.'
+        remediation: 'The roots of mλ² + bλ + k = 0 decide it: b² > 4mk over-damped, b² = 4mk critical, b² < 4mk oscillating.'
+      - id: MIS.ODE.VARIABLE.OSCILLATIONS.LCR-ORDER
+        text: 'Puts the circuit terms with the wrong derivatives, such as R q″ or L q′.'
+        remediation: 'Inductor ↔ q″ (L), resistor ↔ q′ (R), capacitor ↔ q (1/C), just as mass ↔ x″, damping ↔ x′, spring ↔ x.'
+    requires:
+      - skill: ODE.CONST.CF-COMPLEX
+        strength: essential
+        weight: 0.8
+        rationale: 'Oscillating motion corresponds to complex roots.'
+        passes: [a]
+      - skill: ODE.CONST.INITIAL-VALUES
+        strength: essential
+        weight: 0.7
+        rationale: 'The motion is fixed by the initial displacement and velocity.'
+        passes: [a]
+      - skill: TRIG.ID.COMPOUND
+        strength: helpful
+        weight: 0.3
+        rationale: 'A cos ωt + B sin ωt is rewritten as one wave R cos(ωt − φ).'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # NM.ROOT: Errors and roots of equations
+  - id: NM.ROOT.ERRORS
+    name: 'Compute absolute, relative and percentage errors'
+    cluster: NM.ROOT
+    grade: 14
+    kind: procedure
+    description: 'Find the absolute error |true − approximate|, the relative error (divided by the true value) and the percentage error, and tell a round-off error (from keeping fewer digits) from a truncation error (from cutting a series or process short).'
+    gateway: false
+    tags: []
+    mastery_check: 'Computes all three errors for a rounded constant and a measurement, and the truncation error of a short series.'
+    misconceptions:
+      - id: MIS.NM.ROOT.ERRORS.RELATIVE-DIVISOR
+        text: 'Divides by the approximate value instead of the true value for the relative error.'
+        remediation: 'Relative error = |true − approximate| / |true|; percentage error = 100 × relative error.'
+      - id: MIS.NM.ROOT.ERRORS.SIGNED-ERROR
+        text: 'Reports a negative absolute or percentage error.'
+        remediation: 'The absolute error is |true − approximate|, which is never negative.'
+      - id: MIS.NM.ROOT.ERRORS.ROUND-VS-TRUNCATE
+        text: 'Calls the error of using 1 + x + x²/2 for eˣ a round-off error.'
+        remediation: 'Rounding 2/3 to 0.667 is round-off; leaving out the later terms of a series or the later steps of a process is truncation.'
+    requires:
+      - skill: NUM.DEC.ROUND
+        strength: essential
+        weight: 0.8
+        rationale: 'Round-off error is the effect of rounding to decimal places or significant figures.'
+        passes: [a]
+      - skill: NUM.INT.ABSOLUTE
+        strength: essential
+        weight: 0.6
+        rationale: 'The absolute error is an absolute value.'
+        passes: [a]
+      - skill: NUM.RATIO.PERCENT
+        strength: essential
+        weight: 0.6
+        rationale: 'The percentage error is a percentage of the true value.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.ROOT.BISECTION
+    name: 'Locate a root and refine it by bisection'
+    cluster: NM.ROOT
+    grade: 14
+    kind: procedure
+    description: 'Use a sign change of a continuous f between a and b (the intermediate value property) to trap a root, and halve the interval repeatedly, keeping the half whose end values still differ in sign, until it is as narrow as the accuracy asked for.'
+    gateway: false
+    tags: []
+    mastery_check: 'Brackets a root between consecutive integers, carries out bisections, and gives the root to 2 decimal places, with trigonometric functions in radians.'
+    misconceptions:
+      - id: MIS.NM.ROOT.BISECTION.WRONG-HALF
+        text: 'Keeps the half-interval where f has the same sign at both ends.'
+        remediation: 'Keep the sub-interval whose end values have opposite signs; that is where the root is trapped.'
+      - id: MIS.NM.ROOT.BISECTION.NO-SIGN-CHANGE
+        text: 'Starts from an interval with no sign change, or claims there is no root in an interval because f(a)f(b) > 0.'
+        remediation: 'Check f(a)·f(b) < 0 before starting; with no sign change bisection proves nothing either way.'
+      - id: MIS.NM.ROOT.BISECTION.RADIANS
+        text: 'Evaluates the trigonometric part of f in degrees.'
+        remediation: 'In equations like x = cos x, x is a number of radians; set the calculator to RAD.'
+    requires:
+      - skill: LIM.CONT.POINT
+        strength: essential
+        weight: 0.6
+        rationale: 'The sign-change argument needs f to be continuous on the interval.'
+        passes: [a]
+      - skill: NM.ROOT.ERRORS
+        strength: helpful
+        weight: 0.4
+        rationale: 'The stopping rule is an error bound.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.ROOT.REGULA-FALSI
+    name: 'Find a root by the regula falsi method'
+    cluster: NM.ROOT
+    grade: 14
+    kind: procedure
+    description: 'Replace the midpoint of bisection by the point where the chord through (a, f(a)) and (b, f(b)) crosses the x-axis, x = (a f(b) − b f(a))/(f(b) − f(a)), and keep the bracket that still has a sign change.'
+    gateway: false
+    tags: []
+    mastery_check: 'Carries out two regula falsi steps by hand and gives a root to 3 decimal places.'
+    misconceptions:
+      - id: MIS.NM.ROOT.REGULA-FALSI.FORMULA-SIGN
+        text: 'Writes the formula with sums, (a f(b) + b f(a))/(f(b) + f(a)), or swaps a and b in the numerator.'
+        remediation: 'x = (a f(b) − b f(a))/(f(b) − f(a)); the new x must lie between a and b, which catches most slips.'
+      - id: MIS.NM.ROOT.REGULA-FALSI.MIDPOINT
+        text: 'Takes the midpoint (bisection) instead of the chord''s crossing point.'
+        remediation: 'The chord crosses the axis nearer the end with the smaller |f|; the formula weights the ends by their f-values.'
+      - id: MIS.NM.ROOT.REGULA-FALSI.NO-REBRACKET
+        text: 'Always replaces the older end point, whatever the sign of f at the new point.'
+        remediation: 'Replace the end point whose f has the same sign as f at the new point, so the root stays bracketed.'
+    requires:
+      - skill: NM.ROOT.BISECTION
+        strength: essential
+        weight: 0.7
+        rationale: 'Bracketing and the sign test are the same as in bisection.'
+        passes: [a]
+      - skill: CG.LINE.EQUATION
+        strength: essential
+        weight: 0.6
+        rationale: 'The new estimate is the x-intercept of the line through two points.'
+        passes: [a]
+    relates_to: [NM.ROOT.SECANT]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.ROOT.SECANT
+    name: 'Find a root by the secant method'
+    cluster: NM.ROOT
+    grade: 14
+    kind: procedure
+    description: 'Iterate x_{n+1} = xₙ − f(xₙ)(xₙ − x_{n−1})/(f(xₙ) − f(x_{n−1})) with the secant through the two latest estimates, with no need for the starting points to bracket the root.'
+    gateway: false
+    tags: []
+    mastery_check: 'Carries out two secant steps from starting points on the same side of the root and gives a root to 4 decimal places.'
+    misconceptions:
+      - id: MIS.NM.ROOT.SECANT.BRACKET-REQUIRED
+        text: 'Thinks the two starting points must have opposite signs and refuses valid starts.'
+        remediation: 'The secant method needs no sign change; it always uses the latest two estimates, whatever their signs.'
+      - id: MIS.NM.ROOT.SECANT.WRONG-PAIR
+        text: 'Uses x₀ and x₂ (or keeps a bracket, as in regula falsi) instead of the two most recent estimates.'
+        remediation: 'x_{n+1} is built from xₙ and x_{n−1}; drop the oldest point at every step.'
+      - id: MIS.NM.ROOT.SECANT.FORMULA-SIGN
+        text: 'Adds the correction instead of subtracting it.'
+        remediation: 'x_{n+1} = xₙ − f(xₙ)(xₙ − x_{n−1})/(f(xₙ) − f(x_{n−1})); check that the new value moves towards where f changes sign.'
+    requires:
+      - skill: CG.LINE.EQUATION
+        strength: essential
+        weight: 0.6
+        rationale: 'Each estimate is the x-intercept of the secant line through two points.'
+        passes: [a]
+      - skill: NM.ROOT.ERRORS
+        strength: helpful
+        weight: 0.3
+        rationale: 'Iteration stops when successive estimates agree to the stated accuracy.'
+        passes: [a]
+    relates_to: [NM.ROOT.REGULA-FALSI]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.ROOT.NEWTON-RAPHSON
+    name: 'Find a root by the Newton–Raphson method'
+    cluster: NM.ROOT
+    grade: 14
+    kind: procedure
+    description: 'Choose a starting value near a sign change and iterate x_{n+1} = xₙ − f(xₙ)/f′(xₙ), following the tangent to the x-axis, until successive values agree to the required accuracy.'
+    gateway: false
+    tags: []
+    mastery_check: 'Carries out Newton–Raphson steps on a cubic and on an equation with exponential terms, giving each root to 4 decimal places.'
+    misconceptions:
+      - id: MIS.NM.ROOT.NEWTON-RAPHSON.PLUS-SIGN
+        text: 'Uses x_{n+1} = xₙ + f(xₙ)/f′(xₙ).'
+        remediation: 'The tangent at xₙ meets the axis at xₙ − f(xₙ)/f′(xₙ); subtract the correction.'
+      - id: MIS.NM.ROOT.NEWTON-RAPHSON.DERIVATIVE-SLIP
+        text: 'Differentiates f wrongly, for example dropping a term of f′ such as the −3 in 3x² − 3.'
+        remediation: 'Write f′ out separately and check it at one point before iterating.'
+      - id: MIS.NM.ROOT.NEWTON-RAPHSON.ZERO-DERIVATIVE
+        text: 'Starts where f′ is zero or tiny, so the next estimate jumps far away.'
+        remediation: 'Locate the root by a sign change first and start inside that interval, away from turning points.'
+    requires:
+      - skill: DIF.APPLY.TANGENT-NORMAL
+        strength: essential
+        weight: 0.6
+        rationale: 'Each step follows the tangent line to the x-axis.'
+        passes: [a]
+      - skill: NM.ROOT.BISECTION
+        strength: helpful
+        weight: 0.4
+        rationale: 'A sign change gives a safe starting value.'
+        passes: [a]
+    relates_to: [NM.ROOT.SECANT]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # NM.DIFF: Finite differences and equal-interval interpolation
+  - id: NM.DIFF.TABLES
+    name: 'Build forward and backward difference tables'
+    cluster: NM.DIFF
+    grade: 14
+    kind: procedure
+    description: 'For equally spaced data tabulate successive differences, read the forward differences Δᵏy₀ from the top diagonal and the backward differences ∇ᵏyₙ from the bottom one, and use the fact that the nth differences of a degree-n polynomial are constant.'
+    gateway: true
+    tags: []
+    mastery_check: 'Builds a difference table with negative entries, reads Δ²y₀ and ∇yₙ from it, and finds a missing entry using constant differences.'
+    misconceptions:
+      - id: MIS.NM.DIFF.TABLES.SUBTRACTION-ORDER
+        text: 'Subtracts the later entry from the earlier, so every difference has the wrong sign.'
+        remediation: 'Δyᵢ = yᵢ₊₁ − yᵢ, later minus earlier, in every column of the table.'
+      - id: MIS.NM.DIFF.TABLES.WRONG-DIAGONAL
+        text: 'Reads ∇yₙ from the top of the table instead of the bottom (or Δy₀ from the bottom).'
+        remediation: 'The forward differences of y₀ run down from the first entry; the backward differences of yₙ run up into the last one.'
+      - id: MIS.NM.DIFF.TABLES.UNEQUAL-SPACING
+        text: 'Builds an ordinary difference table for x-values that are not equally spaced.'
+        remediation: 'Δ and ∇ need a constant step h; for unequal spacing use divided differences.'
+    requires:
+      - skill: NUM.DEC.OPERATIONS
+        strength: essential
+        weight: 0.6
+        rationale: 'Tabulated data are decimals.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.DIFF.NEWTON-FORWARD
+    name: 'Interpolate with Newton''s forward difference formula'
+    cluster: NM.DIFF
+    grade: 14
+    kind: procedure
+    description: 'With p = (x − x₀)/h, estimate y = y₀ + pΔy₀ + p(p − 1)Δ²y₀/2! + …, using the leading diagonal, for points near the start of an equally spaced table, and write the interpolating polynomial when asked.'
+    gateway: false
+    tags: []
+    mastery_check: 'Estimates a value near the start of a four-point table and writes the interpolating polynomial through four points.'
+    misconceptions:
+      - id: MIS.NM.DIFF.NEWTON-FORWARD.P-DEFINITION
+        text: 'Uses p = x − x₀ without dividing by h.'
+        remediation: 'p = (x − x₀)/h counts steps from the first tabulated point; for x = 1986 with h = 10 years from 1981, p = 0.5.'
+      - id: MIS.NM.DIFF.NEWTON-FORWARD.FACTORIAL
+        text: 'Leaves out the factorials, using p(p − 1)Δ²y₀ instead of p(p − 1)Δ²y₀/2!.'
+        remediation: 'The coefficients are p(p − 1)…(p − k + 1)/k!, the same shape as binomial coefficients.'
+      - id: MIS.NM.DIFF.NEWTON-FORWARD.WRONG-DIAGONAL
+        text: 'Takes the differences from a row other than the first.'
+        remediation: 'The forward formula uses y₀, Δy₀, Δ²y₀, … from the top diagonal.'
+    requires:
+      - skill: NM.DIFF.TABLES
+        strength: essential
+        weight: 0.9
+        rationale: 'The formula uses the leading diagonal of the difference table.'
+        passes: [a]
+      - skill: EALG.EXPR.SUBSTITUTE
+        strength: essential
+        weight: 0.6
+        rationale: 'p is computed and substituted into products like p(p − 1)(p − 2)/3!.'
+        passes: [a]
+      - skill: CMB.COUNT.COMBINATIONS
+        strength: helpful
+        weight: 0.3
+        rationale: 'The coefficients have the shape of binomial coefficients.'
+        passes: [a]
+    relates_to: [NM.DIFF.NEWTON-BACKWARD]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.DIFF.NEWTON-BACKWARD
+    name: 'Interpolate with Newton''s backward difference formula'
+    cluster: NM.DIFF
+    grade: 14
+    kind: procedure
+    description: 'With p = (x − xₙ)/h, estimate y = yₙ + p∇yₙ + p(p + 1)∇²yₙ/2! + …, using the bottom diagonal, for points near the end of a table and just beyond it.'
+    gateway: false
+    tags: []
+    mastery_check: 'Estimates a value near the end of a four-point table and a value just beyond the last point.'
+    misconceptions:
+      - id: MIS.NM.DIFF.NEWTON-BACKWARD.P-SIGN
+        text: 'Uses p = (xₙ − x)/h, which is positive for points inside the table.'
+        remediation: 'p = (x − xₙ)/h is negative for points before xₙ; for t = 13 with xₙ = 15 and h = 5, p = −0.4.'
+      - id: MIS.NM.DIFF.NEWTON-BACKWARD.PRODUCT-TERMS
+        text: 'Uses p(p − 1), as in the forward formula, instead of p(p + 1).'
+        remediation: 'The backward coefficients are p(p + 1)(p + 2)…/k!.'
+    requires:
+      - skill: NM.DIFF.TABLES
+        strength: essential
+        weight: 0.9
+        rationale: 'The formula uses the bottom diagonal of the difference table.'
+        passes: [a]
+      - skill: EALG.EXPR.SUBSTITUTE
+        strength: essential
+        weight: 0.6
+        rationale: 'p is computed and substituted into products like p(p + 1)(p + 2)/3!.'
+        passes: [a]
+    relates_to: [NM.DIFF.NEWTON-FORWARD]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.DIFF.DERIVATIVES
+    name: 'Differentiate numerically from Newton''s formulas'
+    cluster: NM.DIFF
+    grade: 14
+    kind: procedure
+    description: 'Estimate dy/dx = (1/h)(Δy₀ − Δ²y₀/2 + Δ³y₀/3 − …) at the start of a table, the backward form (1/h)(∇yₙ + ∇²yₙ/2 + ∇³yₙ/3 + …) at the end, and d²y/dx² = (1/h²)(Δ²y₀ − Δ³y₀ + …), for example velocity and acceleration from distances.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds a velocity at the first tabulated time and at the last, and an acceleration at the first, from a distance table with h ≠ 1.'
+    misconceptions:
+      - id: MIS.NM.DIFF.DERIVATIVES.FORGET-H
+        text: 'Leaves out the factor 1/h (or 1/h² for the second derivative).'
+        remediation: 'dy/dx = (1/h) dy/dp because x = x₀ + ph; divide by h, and by h² for d²y/dx².'
+      - id: MIS.NM.DIFF.DERIVATIVES.FIRST-TERM-ONLY
+        text: 'Uses only Δy₀/h for the derivative.'
+        remediation: 'Δy₀/h is only the first term; at x₀ the derivative is (1/h)(Δy₀ − Δ²y₀/2 + Δ³y₀/3 − …).'
+      - id: MIS.NM.DIFF.DERIVATIVES.SIGN-SERIES
+        text: 'Uses plus signs throughout the forward formula.'
+        remediation: 'The forward formula at x₀ alternates, − Δ²/2 + Δ³/3 − …; the backward formula at xₙ has all plus signs.'
+    requires:
+      - skill: NM.DIFF.NEWTON-FORWARD
+        strength: essential
+        weight: 0.8
+        rationale: 'The formulas come from differentiating Newton''s forward polynomial.'
+        passes: [a]
+      - skill: DIF.IDEA.MEANING
+        strength: essential
+        weight: 0.6
+        rationale: 'Velocity and acceleration are rates of change of distance.'
+        passes: [a]
+      - skill: NM.DIFF.NEWTON-BACKWARD
+        strength: helpful
+        weight: 0.5
+        rationale: 'Derivatives at the end of a table come from the backward formula.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # NM.INTERP: Interpolation with unequal intervals
+  - id: NM.INTERP.DIVIDED
+    name: 'Interpolate with Newton''s divided differences'
+    cluster: NM.INTERP
+    grade: 14
+    kind: procedure
+    description: 'Build a divided-difference table, f[xᵢ, …, xᵢ₊ₖ] = (f[xᵢ₊₁, …] − f[xᵢ, …])/(xᵢ₊ₖ − xᵢ), and evaluate f(x₀) + (x − x₀)f[x₀, x₁] + (x − x₀)(x − x₁)f[x₀, x₁, x₂] + … for unequally spaced data.'
+    gateway: false
+    tags: []
+    mastery_check: 'Builds a divided-difference table for four unequally spaced points, estimates a value, and writes the interpolating quadratic through three points.'
+    misconceptions:
+      - id: MIS.NM.INTERP.DIVIDED.DENOMINATOR-SPAN
+        text: 'Divides by the gap between neighbouring x''s at every level instead of the span of the x''s used.'
+        remediation: 'A kth divided difference divides by the difference of its outermost x''s, xᵢ₊ₖ − xᵢ.'
+      - id: MIS.NM.INTERP.DIVIDED.PRODUCT-TERMS
+        text: 'Multiplies the second divided difference by (x − x₁)(x − x₂) instead of (x − x₀)(x − x₁).'
+        remediation: 'The kth term multiplies (x − x₀)(x − x₁)…(x − x_{k−1}), starting from the first point.'
+      - id: MIS.NM.INTERP.DIVIDED.EQUAL-STEP
+        text: 'Uses Newton''s forward formula on unequally spaced data.'
+        remediation: 'The forward formula assumes a constant h; with unequal gaps use divided differences or Lagrange.'
+    requires:
+      - skill: NM.DIFF.TABLES
+        strength: essential
+        weight: 0.6
+        rationale: 'The divided-difference table has the same layout as a difference table.'
+        passes: [a]
+      - skill: EALG.EXPR.SUBSTITUTE
+        strength: essential
+        weight: 0.6
+        rationale: 'The estimate substitutes x into products of (x − xᵢ).'
+        passes: [a]
+      - skill: NUM.FRAC.ADD
+        strength: helpful
+        weight: 0.4
+        rationale: 'Divided differences are often fractions.'
+        passes: [a]
+    relates_to: [NM.INTERP.LAGRANGE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.INTERP.LAGRANGE
+    name: 'Interpolate with Lagrange''s formula'
+    cluster: NM.INTERP
+    grade: 14
+    kind: procedure
+    description: 'Write y = Σ yᵢLᵢ(x) with Lᵢ(x) = Π_{j≠i}(x − xⱼ)/(xᵢ − xⱼ), so each Lᵢ is 1 at its own node and 0 at the others, and evaluate it or expand it as a polynomial.'
+    gateway: false
+    tags: []
+    mastery_check: 'Estimates a value from three and from four unequally spaced points, and writes the Lagrange polynomial through three points in expanded form.'
+    misconceptions:
+      - id: MIS.NM.INTERP.LAGRANGE.INCLUDES-OWN
+        text: 'Includes the factor (x − xᵢ) in Lᵢ(x).'
+        remediation: 'Lᵢ leaves out its own node; then Lᵢ(xᵢ) = 1, which is a quick check.'
+      - id: MIS.NM.INTERP.LAGRANGE.DENOMINATOR-SIGN
+        text: 'Writes the denominators as (xⱼ − xᵢ), which flips the sign of some or all terms.'
+        remediation: 'The denominator is the numerator of Lᵢ with x replaced by xᵢ, so its factors are (xᵢ − xⱼ).'
+    requires:
+      - skill: EALG.EXPR.SUBSTITUTE
+        strength: essential
+        weight: 0.8
+        rationale: 'Each Lᵢ is a product evaluated at the point.'
+        passes: [a]
+    relates_to: [NM.INTERP.DIVIDED]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.INTERP.PIECEWISE
+    name: 'Interpolate piecewise with linear and quadratic pieces'
+    cluster: NM.INTERP
+    grade: 14
+    kind: procedure
+    description: 'Join neighbouring points by straight lines, or consecutive triples (x₀–x₂, x₂–x₄, …) by quadratics, and estimate a value from the piece whose sub-interval contains it.'
+    gateway: false
+    tags: []
+    mastery_check: 'Gives piecewise linear estimates at two points in different sub-intervals and a piecewise quadratic estimate from the right panel.'
+    misconceptions:
+      - id: MIS.NM.INTERP.PIECEWISE.WRONG-PIECE
+        text: 'Uses the piece from the wrong sub-interval, or one polynomial through all the points.'
+        remediation: 'First find the sub-interval [xᵢ, xᵢ₊₁] that contains x, then use only that piece.'
+      - id: MIS.NM.INTERP.PIECEWISE.QUADRATIC-NODES
+        text: 'For piecewise quadratics, picks any three nearby nodes instead of the agreed panel.'
+        remediation: 'The quadratic pieces use the panels x₀–x₂, x₂–x₄, …; choose the panel that contains x.'
+    requires:
+      - skill: CG.LINE.EQUATION
+        strength: essential
+        weight: 0.7
+        rationale: 'Each linear piece is the line through two neighbouring points.'
+        passes: [a]
+      - skill: NM.INTERP.LAGRANGE
+        strength: essential
+        weight: 0.6
+        rationale: 'Each quadratic piece is the Lagrange quadratic through three points.'
+        passes: [a]
+      - skill: FUN.GRAPH.PIECEWISE
+        strength: essential
+        weight: 0.6
+        rationale: 'The interpolant is a piecewise-defined function.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # NM.QUAD: Numerical integration
+  - id: NM.QUAD.TRAPEZOIDAL
+    name: 'Integrate numerically with the trapezoidal rule'
+    cluster: NM.QUAD
+    grade: 14
+    kind: procedure
+    description: 'Divide [a, b] into n strips of width h = (b − a)/n, tabulate the n + 1 ordinates, and apply (h/2)[y₀ + yₙ + 2(y₁ + … + yₙ₋₁)] to a function or a table of measurements.'
+    gateway: false
+    tags: []
+    mastery_check: 'Applies the composite trapezoidal rule to a function with h = 0.25 and to a table of measurements, to 4 decimal places.'
+    misconceptions:
+      - id: MIS.NM.QUAD.TRAPEZOIDAL.ENDPOINT-WEIGHT
+        text: 'Doubles the end ordinates too, or doesn''t double the interior ones.'
+        remediation: 'Each interior ordinate is shared by two trapezia, so only y₁, …, yₙ₋₁ are doubled.'
+      - id: MIS.NM.QUAD.TRAPEZOIDAL.H-COUNT
+        text: 'Takes h = (b − a)/(number of ordinates) instead of (b − a)/(number of strips).'
+        remediation: 'n strips have n + 1 ordinates; h = (b − a)/n.'
+      - id: MIS.NM.QUAD.TRAPEZOIDAL.DEGREES
+        text: 'Evaluates a trigonometric integrand with the calculator in degree mode.'
+        remediation: 'In ∫ sin x dx the variable is in radians; tabulate with the calculator in RAD.'
+    requires:
+      - skill: INT.AREA.UNDER-CURVE
+        strength: essential
+        weight: 0.6
+        rationale: 'The rule approximates the area that the definite integral measures.'
+        passes: [a]
+      - skill: MENS.AREA.POLYGONS
+        strength: essential
+        weight: 0.5
+        rationale: 'Each strip is a trapezium.'
+        passes: [a]
+      - skill: NUM.DEC.ROUND
+        strength: helpful
+        weight: 0.4
+        rationale: 'Ordinates and answers are rounded to a stated accuracy.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.QUAD.SIMPSON-THIRD
+    name: 'Integrate numerically with Simpson''s 1/3 rule'
+    cluster: NM.QUAD
+    grade: 14
+    kind: procedure
+    description: 'With an even number of strips apply (h/3)[y₀ + yₙ + 4(y₁ + y₃ + …) + 2(y₂ + y₄ + …)], which fits a parabola to each pair of strips.'
+    gateway: false
+    tags: []
+    mastery_check: 'Applies Simpson''s 1/3 rule to a function with six strips and to a table of measurements, to 4 decimal places.'
+    misconceptions:
+      - id: MIS.NM.QUAD.SIMPSON-THIRD.WEIGHT-PATTERN
+        text: 'Swaps the 4s and 2s, giving 4 to the even-numbered interior ordinates.'
+        remediation: 'The pattern is 1 4 2 4 2 … 4 1: odd-numbered ordinates y₁, y₃, … get 4, even-numbered interior ones get 2.'
+      - id: MIS.NM.QUAD.SIMPSON-THIRD.ODD-STRIPS
+        text: 'Applies the rule with an odd number of strips.'
+        remediation: 'Simpson''s 1/3 rule needs an even number of strips (an odd number of ordinates); use the 3/8 rule for three strips.'
+      - id: MIS.NM.QUAD.SIMPSON-THIRD.FACTOR
+        text: 'Uses h/2 or h/6 in front instead of h/3.'
+        remediation: 'The factor is h/3; check on ∫₀² x² dx with h = 1, which must give exactly 8/3.'
+    requires:
+      - skill: NM.QUAD.TRAPEZOIDAL
+        strength: essential
+        weight: 0.6
+        rationale: 'The table of ordinates and the composite pattern are set up as for the trapezoidal rule.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.QUAD.SIMPSON-EIGHTH
+    name: 'Integrate numerically with Simpson''s 3/8 rule'
+    cluster: NM.QUAD
+    grade: 14
+    kind: procedure
+    description: 'With a multiple of three strips apply (3h/8)[y₀ + yₙ + 3(y₁ + y₂ + y₄ + y₅ + …) + 2(y₃ + y₆ + …)], fitting a cubic to each group of three strips.'
+    gateway: false
+    tags: []
+    mastery_check: 'Applies Simpson''s 3/8 rule with six strips to a function and to a table, to 4 decimal places.'
+    misconceptions:
+      - id: MIS.NM.QUAD.SIMPSON-EIGHTH.WEIGHT-PATTERN
+        text: 'Uses the 1 4 2 4 … weights of the 1/3 rule, or puts 3 on every interior ordinate.'
+        remediation: 'The pattern is 1 3 3 2 3 3 2 … 3 3 1; ordinates at multiples of three (y₃, y₆, …) get 2.'
+      - id: MIS.NM.QUAD.SIMPSON-EIGHTH.FACTOR
+        text: 'Uses h/3 in front with the 3/8 weights.'
+        remediation: 'The factor is 3h/8; the name of the rule is its factor.'
+      - id: MIS.NM.QUAD.SIMPSON-EIGHTH.STRIP-COUNT
+        text: 'Applies the rule when the number of strips is not a multiple of three.'
+        remediation: 'n must be a multiple of 3; otherwise combine with the 1/3 rule on the remaining strips.'
+    requires:
+      - skill: NM.QUAD.SIMPSON-THIRD
+        strength: essential
+        weight: 0.6
+        rationale: 'The 3/8 rule is taught as the three-strip companion of the 1/3 rule.'
+        passes: [a]
+    relates_to: [NM.QUAD.WEDDLE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.QUAD.WEDDLE
+    name: 'Integrate numerically with Weddle''s rule'
+    cluster: NM.QUAD
+    grade: 14
+    kind: procedure
+    description: 'With a multiple of six strips apply (3h/10)(y₀ + 5y₁ + y₂ + 6y₃ + y₄ + 5y₅ + y₆) to each panel of six, adding the panels so the shared ordinates count twice.'
+    gateway: false
+    tags: []
+    mastery_check: 'Applies Weddle''s rule with six strips to a function and a table, and with twelve strips to a function.'
+    misconceptions:
+      - id: MIS.NM.QUAD.WEDDLE.WEIGHT-PATTERN
+        text: 'Misremembers the pattern, for example as 1 5 6 1 6 5 1.'
+        remediation: 'The pattern is 1 5 1 6 1 5 1, symmetric about the middle ordinate y₃, which gets 6.'
+      - id: MIS.NM.QUAD.WEDDLE.FACTOR
+        text: 'Uses h/3 or 3h/8 in front instead of 3h/10.'
+        remediation: 'Weddle''s factor is 3h/10; with the weights 1 5 1 6 1 5 1 (which add to 20) it gives 6h times the average for a constant.'
+      - id: MIS.NM.QUAD.WEDDLE.PANEL-JOIN
+        text: 'With twelve strips, gives the shared ordinate y₆ weight 1 instead of 2.'
+        remediation: 'Neighbouring panels share y₆, so it is counted once in each: weight 1 + 1 = 2.'
+    requires:
+      - skill: NM.QUAD.SIMPSON-THIRD
+        strength: essential
+        weight: 0.6
+        rationale: 'Weddle''s rule uses the same composite set-up with a longer weight pattern.'
+        passes: [a]
+    relates_to: [NM.QUAD.SIMPSON-EIGHTH]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # NM.ODE: Numerical solution of ordinary differential equations
+  - id: NM.ODE.TAYLOR
+    name: 'Solve an initial-value problem by the Taylor series method'
+    cluster: NM.ODE
+    grade: 14
+    kind: procedure
+    description: 'From y′ = f(x, y) and y(x₀) = y₀ find y″, y‴, … by differentiating with y as a function of x, evaluate them at x₀, and sum y₀ + hy₀′ + h²y₀″/2! + … to estimate y(x₀ + h).'
+    gateway: false
+    tags: []
+    mastery_check: 'Writes the Taylor series of the solution up to the x⁴ term and uses it to estimate y at two nearby points.'
+    misconceptions:
+      - id: MIS.NM.ODE.TAYLOR.FACTORIAL
+        text: 'Leaves out the factorials, writing y₀ + hy₀′ + h²y₀″ + ….'
+        remediation: 'y(x₀ + h) = y₀ + hy₀′ + (h²/2!)y₀″ + (h³/3!)y₀‴ + ….'
+      - id: MIS.NM.ODE.TAYLOR.PARTIAL-Y
+        text: 'Differentiates y′ = f(x, y) treating y as a constant, so y″ = 2 for y′ = 2x − y.'
+        remediation: 'y is a function of x, so d/dx(−y) = −y′ and d/dx(y²) = 2yy′.'
+    requires:
+      - skill: SER.EXPAND.TAYLOR
+        strength: essential
+        weight: 0.8
+        rationale: 'The solution is approximated by its Taylor polynomial about x₀.'
+        passes: [a]
+      - skill: DIF.FORM.IMPLICIT
+        strength: essential
+        weight: 0.6
+        rationale: 'Higher derivatives come from differentiating an expression in x and y(x).'
+        passes: [a]
+      - skill: ODE.BASIC.ORDER-DEGREE
+        strength: essential
+        weight: 0.4
+        rationale: 'The initial condition picks one particular solution.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.ODE.EULER
+    name: 'Take steps with Euler''s method'
+    cluster: NM.ODE
+    grade: 14
+    kind: procedure
+    description: 'Step along the tangent with y_{n+1} = yₙ + h f(xₙ, yₙ), using the slope at the start of each step, to estimate the solution of y′ = f(x, y) at later points.'
+    gateway: false
+    tags: []
+    mastery_check: 'Takes two Euler steps for two different equations and gives the estimates to 4 decimal places.'
+    misconceptions:
+      - id: MIS.NM.ODE.EULER.SLOPE-AT-END
+        text: 'Uses the slope at the end of the step, f(xₙ₊₁, yₙ), instead of at the start.'
+        remediation: 'Euler''s step uses only what is known at the start: y_{n+1} = yₙ + h f(xₙ, yₙ).'
+      - id: MIS.NM.ODE.EULER.FORGET-H
+        text: 'Adds the slope f(xₙ, yₙ) without multiplying by h.'
+        remediation: 'Over a step of width h the rise is h × slope.'
+    requires:
+      - skill: DIF.APPLY.TANGENT-NORMAL
+        strength: essential
+        weight: 0.6
+        rationale: 'Each step moves along the tangent line.'
+        passes: [a]
+      - skill: ODE.BASIC.ORDER-DEGREE
+        strength: essential
+        weight: 0.4
+        rationale: 'The method approximates the particular solution fixed by the initial condition.'
+        passes: [a]
+      - skill: NUM.DEC.ROUND
+        strength: helpful
+        weight: 0.4
+        rationale: 'Estimates are carried and reported to a fixed number of decimal places.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: NM.ODE.MODIFIED-EULER
+    name: 'Solve an initial-value problem by the modified Euler method'
+    cluster: NM.ODE
+    grade: 14
+    kind: procedure
+    description: 'Predict y₁* = y₀ + h f(x₀, y₀), correct with y₁ = y₀ + (h/2)[f(x₀, y₀) + f(x₁, y₁*)], and repeat the corrector until it settles when asked, step by step.'
+    gateway: false
+    tags: []
+    mastery_check: 'Carries out two modified-Euler steps with one correction each, and one step with the corrector repeated until it settles to 4 decimal places.'
+    misconceptions:
+      - id: MIS.NM.ODE.MODIFIED-EULER.CORRECTOR-SLOPE
+        text: 'Uses only the slope at the predicted point in the corrector.'
+        remediation: 'The corrector averages the slopes at both ends: y₁ = y₀ + (h/2)[f(x₀, y₀) + f(x₁, y₁*)].'
+      - id: MIS.NM.ODE.MODIFIED-EULER.ADD-TO-PREDICTED
+        text: 'Adds the correction to the predicted value y₁* instead of to y₀.'
+        remediation: 'Every corrector step starts again from y₀; the prediction is only used inside f.'
+      - id: MIS.NM.ODE.MODIFIED-EULER.X-NOT-ADVANCED
+        text: 'Evaluates the second slope at x₀ instead of x₁.'
+        remediation: 'The second slope belongs to the end of the step, the point (x₁, y₁*).'
+    requires:
+      - skill: NM.ODE.EULER
+        strength: essential
+        weight: 0.9
+        rationale: 'The predictor is an Euler step.'
+        passes: [a]
+      - skill: NM.QUAD.TRAPEZOIDAL
+        strength: helpful
+        weight: 0.4
+        rationale: 'The corrector is the trapezoidal rule applied to the slope.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.ODE.RUNGE-KUTTA
+    name: 'Solve an initial-value problem by the fourth-order Runge–Kutta method'
+    cluster: NM.ODE
+    grade: 14
+    kind: procedure
+    description: 'Compute k₁ = h f(x₀, y₀), k₂ = h f(x₀ + h/2, y₀ + k₁/2), k₃ = h f(x₀ + h/2, y₀ + k₂/2), k₄ = h f(x₀ + h, y₀ + k₃), and take y₁ = y₀ + (k₁ + 2k₂ + 2k₃ + k₄)/6.'
+    gateway: false
+    tags: []
+    mastery_check: 'Carries out one Runge–Kutta step for two equations and gives y₁ to 4 decimal places.'
+    misconceptions:
+      - id: MIS.NM.ODE.RUNGE-KUTTA.WEIGHTS
+        text: 'Averages the four k''s equally, (k₁ + k₂ + k₃ + k₄)/4.'
+        remediation: 'The middle slopes count double: Δy = (k₁ + 2k₂ + 2k₃ + k₄)/6.'
+      - id: MIS.NM.ODE.RUNGE-KUTTA.HALF-STEP
+        text: 'Evaluates k₂ and k₃ at x₀ + h and adds the whole of k₁ or k₂ to y.'
+        remediation: 'k₂ and k₃ are taken at the middle of the step, x₀ + h/2, with y₀ + k₁/2 and y₀ + k₂/2; only k₄ is at x₀ + h.'
+      - id: MIS.NM.ODE.RUNGE-KUTTA.FORGET-H
+        text: 'Computes the k''s as slopes without multiplying by h.'
+        remediation: 'Each k is h × slope, a change in y.'
+    requires:
+      - skill: NM.ODE.EULER
+        strength: essential
+        weight: 0.6
+        rationale: 'k₁ is an Euler increment and every k is built the same way.'
+        passes: [a]
+    relates_to: [NM.ODE.MODIFIED-EULER]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.ODE.MILNE
+    name: 'Use Milne''s predictor–corrector method'
+    cluster: NM.ODE
+    grade: 14
+    kind: procedure
+    description: 'From four starting values predict y₄ = y₀ + (4h/3)(2y₁′ − y₂′ + 2y₃′), compute y₄′ from the prediction, and correct with y₄ = y₂ + (h/3)(y₂′ + 4y₃′ + y₄′).'
+    gateway: false
+    tags: []
+    mastery_check: 'Given four starting values, computes Milne''s predicted and corrected values for the next point.'
+    misconceptions:
+      - id: MIS.NM.ODE.MILNE.PREDICTOR-BASE
+        text: 'Adds the predictor increment to y₃ instead of y₀.'
+        remediation: 'Milne''s predictor spans four steps, from x₀ to x₄, so it starts from y₀; the corrector spans two steps and starts from y₂.'
+      - id: MIS.NM.ODE.MILNE.STALE-SLOPE
+        text: 'Uses y₃′ (or no slope at all) in place of y₄′ in the corrector.'
+        remediation: 'Compute y₄′ = f(x₄, y₄ᵖ) from the predicted value before correcting.'
+      - id: MIS.NM.ODE.MILNE.COEFFICIENTS
+        text: 'Uses the corrector''s weights 1, 4, 1 in the predictor.'
+        remediation: 'Predictor weights are 2, −1, 2 with 4h/3; corrector weights are Simpson''s 1, 4, 1 with h/3.'
+    requires:
+      - skill: NM.ODE.MODIFIED-EULER
+        strength: essential
+        weight: 0.6
+        rationale: 'The predict-then-correct pattern is met first in the modified Euler method.'
+        passes: [a]
+      - skill: NM.QUAD.SIMPSON-THIRD
+        strength: essential
+        weight: 0.5
+        rationale: 'The corrector is Simpson''s rule applied to y′ over two steps.'
+        passes: [a]
+      - skill: NM.ODE.RUNGE-KUTTA
+        strength: helpful
+        weight: 0.4
+        rationale: 'The starting values usually come from Runge–Kutta or Taylor series.'
+        passes: [a]
+    relates_to: [NM.ODE.ADAMS-BASHFORTH]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NM.ODE.ADAMS-BASHFORTH
+    name: 'Use the Adams–Bashforth predictor–corrector method'
+    cluster: NM.ODE
+    grade: 14
+    kind: procedure
+    description: 'From four starting values predict y₄ = y₃ + (h/24)(55y₃′ − 59y₂′ + 37y₁′ − 9y₀′), compute y₄′, and correct with y₄ = y₃ + (h/24)(9y₄′ + 19y₃′ − 5y₂′ + y₁′).'
+    gateway: false
+    tags: []
+    mastery_check: 'Given four starting values, computes the Adams–Bashforth predicted and corrected values for the next point.'
+    misconceptions:
+      - id: MIS.NM.ODE.ADAMS-BASHFORTH.COEFFICIENTS
+        text: 'Attaches the coefficients to the wrong slopes (55 to y₀′) or drops their signs.'
+        remediation: 'The largest weight goes on the newest slope: 55y₃′ − 59y₂′ + 37y₁′ − 9y₀′; the corrector has 9y₄′ + 19y₃′ − 5y₂′ + y₁′.'
+      - id: MIS.NM.ODE.ADAMS-BASHFORTH.BASE-POINT
+        text: 'Adds the increment to y₀, as in Milne''s predictor, instead of to y₃.'
+        remediation: 'Both Adams formulas step from the latest value y₃ across one step h.'
+    requires:
+      - skill: NM.ODE.MODIFIED-EULER
+        strength: essential
+        weight: 0.6
+        rationale: 'The predict-then-correct pattern is met first in the modified Euler method.'
+        passes: [a]
+      - skill: NM.DIFF.NEWTON-BACKWARD
+        strength: helpful
+        weight: 0.3
+        rationale: 'The formulas come from integrating the backward-difference polynomial of y′.'
+        passes: [a]
+      - skill: NM.ODE.RUNGE-KUTTA
+        strength: helpful
+        weight: 0.4
+        rationale: 'The starting values usually come from Runge–Kutta or Taylor series.'
+        passes: [a]
+    relates_to: [NM.ODE.MILNE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1

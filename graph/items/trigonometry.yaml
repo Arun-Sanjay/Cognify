@@ -1,0 +1,3610 @@
+# graph/items/trigonometry.yaml: practice items for graph/src/skills/trigonometry.yaml.
+#
+# Every question, number and context here is our own (plan section 4.5): none is copied or
+# reworded from NCERT, KTBS, DTE, VTU or RVCE material. Every answer is proven by the verify
+# block (graph/README.md, "Verify types"); `npm run graph:check -- --item <id>` shows the check.
+#
+# Conventions in this file:
+# - Angles in degrees are written with ^\circ in answers, so the CAS reads them as degrees.
+# - Polar curves: phi is taken in (0, pi), computed as pi/2 - arctan((dr/dtheta)/r), which is
+#   arccot((1/r) dr/dtheta) without relying on a particular arccot convention.
+# - Pedal equations are checked by asking for the constant k in p = k r^n (or p^2 = k r^3): the
+#   verify block computes p/r^n along the curve from 1/p^2 = 1/r^2 + (dr/dtheta)^2/r^4 and checks it
+#   is that constant at every sampled theta.
+# - Second derivatives are written out by hand in curvature checks (Compute Engine's D operator
+#   handles first derivatives only inside an evaluate); each was checked separately.
+
+file: trigonometry
+
+items:
+
+  # ── TRIG.RATIO.DEFINE ────────────────────────────────────────────────────────────────────────
+  - id: TRIG.RATIO.DEFINE.I1
+    skill: TRIG.RATIO.DEFINE
+    kind: numeric
+    difficulty: 1
+    prompt: 'In triangle $ABC$, $\angle B = 90^\circ$, $AB = 8$ cm and $BC = 15$ cm. Find $\sin A$.'
+    answer: '\frac{15}{17}'
+    solution:
+      - '$AC = \sqrt{8^2 + 15^2} = 17$ cm, by Pythagoras'' theorem.'
+      - 'The side opposite $A$ is $BC$, so $\sin A = \frac{BC}{AC} = \frac{15}{17}$.'
+    verify: {type: evaluate, expression: '\frac{15}{\sqrt{8^2 + 15^2}}'}
+    misconceptions: [MIS.TRIG.RATIO.DEFINE.OPPOSITE-ADJACENT]
+    provenance: llm
+
+  - id: TRIG.RATIO.DEFINE.I2
+    skill: TRIG.RATIO.DEFINE
+    kind: mcq
+    difficulty: 2
+    prompt: 'A right triangle has an acute angle $\theta$ whose opposite side is 6 cm and whose hypotenuse is 10 cm. A photocopier enlarges the drawing so that every side becomes 3 times as long. What is $\sin\theta$ in the enlarged triangle?'
+    choices:
+      - {latex: '\frac{3}{5}', correct: true}
+      - {latex: '\frac{9}{5}', misconception: MIS.TRIG.RATIO.DEFINE.SIZE-DEPENDS}
+      - {latex: '\frac{4}{5}', misconception: MIS.TRIG.RATIO.DEFINE.OPPOSITE-ADJACENT}
+    solution:
+      - 'Every side is multiplied by 3: the opposite side becomes 18 cm and the hypotenuse 30 cm.'
+      - '$\sin\theta = \frac{18}{30} = \frac{3}{5}$, the same as before, because the angle has not changed.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\frac{3 \cdot 6}{3 \cdot 10}'}
+    misconceptions: [MIS.TRIG.RATIO.DEFINE.SIZE-DEPENDS, MIS.TRIG.RATIO.DEFINE.OPPOSITE-ADJACENT]
+    provenance: llm
+
+  - id: TRIG.RATIO.DEFINE.I3
+    skill: TRIG.RATIO.DEFINE
+    kind: numeric
+    difficulty: 2
+    prompt: 'In triangle $XYZ$, $\angle Y = 90^\circ$, $XY = 7$ and $XZ = 25$. Find $\cos Z + \sin X$.'
+    answer: '\frac{48}{25}'
+    solution:
+      - '$YZ = \sqrt{25^2 - 7^2} = 24$.'
+      - 'For $Z$ the adjacent side is $YZ$, so $\cos Z = \frac{24}{25}$. For $X$ the opposite side is $YZ$, so $\sin X = \frac{24}{25}$.'
+      - 'The sum is $\frac{48}{25}$. The two ratios are equal because $X + Z = 90^\circ$.'
+    verify: {type: evaluate, expression: '\frac{\sqrt{25^2 - 7^2}}{25} + \frac{\sqrt{25^2 - 7^2}}{25}'}
+    misconceptions: [MIS.TRIG.RATIO.DEFINE.OPPOSITE-ADJACENT]
+    provenance: llm
+
+  - id: TRIG.RATIO.DEFINE.I4
+    skill: TRIG.RATIO.DEFINE
+    kind: numeric
+    difficulty: 2
+    prompt: 'The sides of a right triangle are 20 cm, 21 cm and 29 cm. Let $\theta$ be its smallest angle. Find $\cot\theta$.'
+    answer: '\frac{21}{20}'
+    solution:
+      - 'The smallest angle is opposite the shortest side, 20 cm, and the hypotenuse is the longest side, 29 cm.'
+      - 'The side next to $\theta$ is the remaining 21 cm, so $\cot\theta = \frac{\text{adjacent}}{\text{opposite}} = \frac{21}{20}$.'
+    verify: {type: evaluate, expression: '\frac{\sqrt{29^2 - 20^2}}{20}'}
+    misconceptions: [MIS.TRIG.RATIO.DEFINE.RECIPROCAL-PAIRS, MIS.TRIG.RATIO.DEFINE.OPPOSITE-ADJACENT]
+    provenance: llm
+
+  # ── TRIG.RATIO.STANDARD-ANGLES ───────────────────────────────────────────────────────────────
+  - id: TRIG.RATIO.STANDARD-ANGLES.I1
+    skill: TRIG.RATIO.STANDARD-ANGLES
+    kind: numeric
+    difficulty: 1
+    prompt: 'Evaluate exactly: $4\cos^2 45^\circ + 3\tan^2 30^\circ - \sec^2 60^\circ$.'
+    answer: '-1'
+    solution:
+      - '$\cos 45^\circ = \frac{1}{\sqrt{2}}$, $\tan 30^\circ = \frac{1}{\sqrt{3}}$ and $\sec 60^\circ = \frac{1}{\cos 60^\circ} = 2$.'
+      - '$4 \cdot \frac{1}{2} + 3 \cdot \frac{1}{3} - 4 = 2 + 1 - 4 = -1$'
+    verify: {type: evaluate, expression: '4\cos^2 45^\circ + 3\tan^2 30^\circ - \sec^2 60^\circ'}
+    misconceptions: []
+    provenance: llm
+
+  - id: TRIG.RATIO.STANDARD-ANGLES.I2
+    skill: TRIG.RATIO.STANDARD-ANGLES
+    kind: mcq
+    difficulty: 1
+    prompt: 'Evaluate $\tan 60^\circ - \tan 30^\circ$ exactly.'
+    choices:
+      - {latex: '\frac{2\sqrt{3}}{3}', correct: true}
+      - {latex: '-\frac{2\sqrt{3}}{3}', misconception: MIS.TRIG.RATIO.STANDARD-ANGLES.TAN-SWAP}
+      - {latex: '\frac{\sqrt{3}}{3}', misconception: MIS.TRIG.RATIO.STANDARD-ANGLES.LINEAR-IN-ANGLE}
+    solution:
+      - '$\tan 60^\circ = \sqrt{3}$ and $\tan 30^\circ = \frac{1}{\sqrt{3}} = \frac{\sqrt{3}}{3}$.'
+      - '$\sqrt{3} - \frac{\sqrt{3}}{3} = \frac{2\sqrt{3}}{3}$'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\tan 60^\circ - \tan 30^\circ'}
+    misconceptions: [MIS.TRIG.RATIO.STANDARD-ANGLES.TAN-SWAP, MIS.TRIG.RATIO.STANDARD-ANGLES.LINEAR-IN-ANGLE]
+    provenance: llm
+
+  - id: TRIG.RATIO.STANDARD-ANGLES.I3
+    skill: TRIG.RATIO.STANDARD-ANGLES
+    kind: mcq
+    difficulty: 2
+    prompt: 'Evaluate $\sin 60^\circ - 2\sin 30^\circ$ exactly.'
+    choices:
+      - {latex: '\frac{\sqrt{3}}{2} - 1', correct: true}
+      - {latex: '0', misconception: MIS.TRIG.RATIO.STANDARD-ANGLES.LINEAR-IN-ANGLE}
+      - {latex: '\frac{1}{2} - \sqrt{3}', misconception: MIS.TRIG.RATIO.STANDARD-ANGLES.SIN-COS-SWAP}
+    solution:
+      - '$\sin 60^\circ = \frac{\sqrt{3}}{2}$ and $\sin 30^\circ = \frac{1}{2}$.'
+      - '$\frac{\sqrt{3}}{2} - 2 \cdot \frac{1}{2} = \frac{\sqrt{3}}{2} - 1$, which is not 0: doubling the angle does not double the sine.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\sin 60^\circ - 2\sin 30^\circ'}
+    misconceptions: [MIS.TRIG.RATIO.STANDARD-ANGLES.LINEAR-IN-ANGLE, MIS.TRIG.RATIO.STANDARD-ANGLES.SIN-COS-SWAP]
+    provenance: llm
+
+  - id: TRIG.RATIO.STANDARD-ANGLES.I4
+    skill: TRIG.RATIO.STANDARD-ANGLES
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find the acute angle $\theta$, in degrees, for which $2\cos\theta = \sqrt{3}$.'
+    answer: '30'
+    solution:
+      - '$\cos\theta = \frac{\sqrt{3}}{2}$.'
+      - 'Among the standard angles, $\cos 30^\circ = \frac{\sqrt{3}}{2}$, so $\theta = 30^\circ$.'
+    verify: {type: evaluate, expression: '\cos^{-1}\frac{\sqrt{3}}{2}', angle: degrees}
+    misconceptions: [MIS.TRIG.RATIO.STANDARD-ANGLES.SIN-COS-SWAP]
+    provenance: llm
+
+  - id: TRIG.RATIO.STANDARD-ANGLES.I5
+    skill: TRIG.RATIO.STANDARD-ANGLES
+    kind: solutions
+    difficulty: 3
+    prompt: 'If $\sin(A + B) = 1$ and $\sin(A - B) = \frac{1}{2}$, where $A$ and $B$ are acute angles, find $A$ and $B$ in degrees.'
+    answer: 'A = 60^\circ, B = 30^\circ'
+    solution:
+      - '$A + B$ lies between $0^\circ$ and $180^\circ$, so $\sin(A + B) = 1$ gives $A + B = 90^\circ$. $A - B$ lies between $-90^\circ$ and $90^\circ$, so $\sin(A - B) = \frac{1}{2}$ gives $A - B = 30^\circ$.'
+      - 'Adding, $2A = 120^\circ$, so $A = 60^\circ$ and $B = 30^\circ$.'
+    verify: {type: substitute, equations: ['\sin(A + B) = 1', '\sin(A - B) = \frac{1}{2}'], variables: [A, B]}
+    misconceptions: []
+    provenance: llm
+
+  # ── TRIG.RATIO.FROM-ONE ──────────────────────────────────────────────────────────────────────
+  - id: TRIG.RATIO.FROM-ONE.I1
+    skill: TRIG.RATIO.FROM-ONE
+    kind: numeric
+    difficulty: 1
+    prompt: 'For an acute angle $\theta$, $\sin\theta = \frac{8}{17}$. Find $\tan\theta$.'
+    answer: '\frac{8}{15}'
+    solution:
+      - 'Draw a right triangle with opposite side 8 and hypotenuse 17.'
+      - 'The adjacent side is $\sqrt{17^2 - 8^2} = 15$, so $\tan\theta = \frac{8}{15}$.'
+    verify: {type: evaluate, expression: '\frac{8}{\sqrt{17^2 - 8^2}}'}
+    misconceptions: [MIS.TRIG.RATIO.FROM-ONE.BOTH-LEGS]
+    provenance: llm
+
+  - id: TRIG.RATIO.FROM-ONE.I2
+    skill: TRIG.RATIO.FROM-ONE
+    kind: mcq
+    difficulty: 2
+    prompt: 'For an acute angle $\theta$, $\sin\theta = \frac{3}{5}$. Which is $\cos\theta$?'
+    choices:
+      - {latex: '\frac{4}{5}', correct: true}
+      - {latex: '\frac{5}{\sqrt{34}}', misconception: MIS.TRIG.RATIO.FROM-ONE.BOTH-LEGS}
+      - {latex: '\frac{2}{5}', misconception: MIS.TRIG.RATIO.FROM-ONE.SUBTRACT-SIDES}
+      - {latex: '\frac{5}{3}', misconception: MIS.TRIG.RATIO.FROM-ONE.RECIPROCAL-AS-COS}
+    solution:
+      - 'Opposite side 3, hypotenuse 5.'
+      - 'Adjacent side $= \sqrt{5^2 - 3^2} = 4$, so $\cos\theta = \frac{4}{5}$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\frac{\sqrt{5^2 - 3^2}}{5}'}
+    misconceptions: [MIS.TRIG.RATIO.FROM-ONE.BOTH-LEGS, MIS.TRIG.RATIO.FROM-ONE.SUBTRACT-SIDES, MIS.TRIG.RATIO.FROM-ONE.RECIPROCAL-AS-COS]
+    provenance: llm
+
+  - id: TRIG.RATIO.FROM-ONE.I3
+    skill: TRIG.RATIO.FROM-ONE
+    kind: numeric
+    difficulty: 2
+    prompt: 'If $3\cot\theta = 4$ for an acute angle $\theta$, find $\dfrac{5\sin\theta - 3\cos\theta}{5\sin\theta + 3\cos\theta}$.'
+    answer: '\frac{1}{9}'
+    solution:
+      - '$\cot\theta = \frac{4}{3}$: adjacent side 4, opposite side 3, hypotenuse 5.'
+      - '$\sin\theta = \frac{3}{5}$ and $\cos\theta = \frac{4}{5}$, so $5\sin\theta = 3$ and $3\cos\theta = \frac{12}{5}$.'
+      - '$\frac{3 - \frac{12}{5}}{3 + \frac{12}{5}} = \frac{3/5}{27/5} = \frac{1}{9}$'
+    verify: {type: evaluate, expression: '\frac{5\sin\theta - 3\cos\theta}{5\sin\theta + 3\cos\theta}', at: {theta: '\tan^{-1}\frac{3}{4}'}}
+    misconceptions: [MIS.TRIG.RATIO.FROM-ONE.BOTH-LEGS]
+    provenance: llm
+
+  - id: TRIG.RATIO.FROM-ONE.I4
+    skill: TRIG.RATIO.FROM-ONE
+    kind: numeric
+    difficulty: 3
+    prompt: 'For an acute angle $\theta$, $\sin\theta = \frac{3}{4}$. Find $\sec\theta + \tan\theta$ exactly.'
+    answer: '\sqrt{7}'
+    solution:
+      - 'The adjacent side is $\sqrt{4^2 - 3^2} = \sqrt{7}$.'
+      - '$\sec\theta = \frac{4}{\sqrt{7}}$ and $\tan\theta = \frac{3}{\sqrt{7}}$, so the sum is $\frac{7}{\sqrt{7}} = \sqrt{7}$.'
+    verify: {type: evaluate, expression: '\sec\theta + \tan\theta', at: {theta: '\sin^{-1}\frac{3}{4}'}}
+    misconceptions: [MIS.TRIG.RATIO.FROM-ONE.SUBTRACT-SIDES]
+    provenance: llm
+
+  # ── TRIG.RATIO.HEIGHTS ───────────────────────────────────────────────────────────────────────
+  - id: TRIG.RATIO.HEIGHTS.I1
+    skill: TRIG.RATIO.HEIGHTS
+    kind: numeric
+    difficulty: 1
+    prompt: 'From a point on level ground 30 m from the foot of a mobile tower, the angle of elevation of the top of the tower is $60^\circ$. Find the height of the tower in metres, in exact form.'
+    answer: '30\sqrt{3}'
+    solution:
+      - 'The height is opposite the $60^\circ$ angle and the 30 m is adjacent to it, so use tan.'
+      - '$h = 30\tan 60^\circ = 30\sqrt{3}$ m'
+    verify: {type: evaluate, expression: '30\tan 60^\circ'}
+    misconceptions: [MIS.TRIG.RATIO.HEIGHTS.WRONG-RATIO]
+    provenance: llm
+
+  - id: TRIG.RATIO.HEIGHTS.I2
+    skill: TRIG.RATIO.HEIGHTS
+    kind: mcq
+    difficulty: 2
+    prompt: 'A student whose eyes are 1.5 m above the ground stands 20 m from a college building and sees the top of the building at an angle of elevation of $60^\circ$. How tall is the building, in metres?'
+    choices:
+      - {latex: '20\sqrt{3} + 1.5', correct: true}
+      - {latex: '20\sqrt{3}', misconception: MIS.TRIG.RATIO.HEIGHTS.FORGET-BASE-HEIGHT}
+      - {latex: '10\sqrt{3} + 1.5', misconception: MIS.TRIG.RATIO.HEIGHTS.WRONG-RATIO}
+      - {latex: '\frac{20}{\sqrt{3}} + 1.5', misconception: MIS.TRIG.RATIO.HEIGHTS.FROM-VERTICAL}
+    solution:
+      - 'Above eye level the height is $20\tan 60^\circ = 20\sqrt{3}$ m.'
+      - 'Add the 1.5 m from the ground to the eyes: $20\sqrt{3} + 1.5$ m.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '20\tan 60^\circ + 1.5'}
+    misconceptions: [MIS.TRIG.RATIO.HEIGHTS.FORGET-BASE-HEIGHT, MIS.TRIG.RATIO.HEIGHTS.WRONG-RATIO, MIS.TRIG.RATIO.HEIGHTS.FROM-VERTICAL]
+    provenance: llm
+
+  - id: TRIG.RATIO.HEIGHTS.I3
+    skill: TRIG.RATIO.HEIGHTS
+    kind: numeric
+    difficulty: 2
+    prompt: 'From the top of a 40 m lighthouse, the angle of depression of a fishing boat is $30^\circ$. How far is the boat from the foot of the lighthouse, in metres? Give the exact value.'
+    answer: '40\sqrt{3}'
+    solution:
+      - 'The angle of depression is measured down from the horizontal; by alternate angles the angle of elevation of the lighthouse top from the boat is also $30^\circ$.'
+      - '$\tan 30^\circ = \frac{40}{d}$, so $d = \frac{40}{\tan 30^\circ} = 40\sqrt{3}$ m.'
+    verify: {type: evaluate, expression: '\frac{40}{\tan 30^\circ}'}
+    misconceptions: [MIS.TRIG.RATIO.HEIGHTS.FROM-VERTICAL]
+    provenance: llm
+
+  - id: TRIG.RATIO.HEIGHTS.I4
+    skill: TRIG.RATIO.HEIGHTS
+    kind: numeric
+    difficulty: 3
+    prompt: 'A surveyor walks straight towards a temple tower on level ground. At first the angle of elevation of its top is $30^\circ$; after she walks 50 m closer it is $60^\circ$. Find the height of the tower in metres, to two decimal places.'
+    answer: '43.30'
+    solution:
+      - 'Let $h$ be the height and $d$ the final distance from the foot: $h = d\tan 60^\circ = \sqrt{3}\,d$ and $h = (d + 50)\tan 30^\circ = \frac{d + 50}{\sqrt{3}}$.'
+      - 'So $3d = d + 50$, which gives $d = 25$ m and $h = 25\sqrt{3} \approx 43.30$ m.'
+    verify: {type: evaluate, expression: '\frac{50\tan 30^\circ \cdot \tan 60^\circ}{\tan 60^\circ - \tan 30^\circ}', decimals: 2}
+    misconceptions: [MIS.TRIG.RATIO.HEIGHTS.WRONG-RATIO]
+    provenance: llm
+
+  - id: TRIG.RATIO.HEIGHTS.I5
+    skill: TRIG.RATIO.HEIGHTS
+    kind: numeric
+    difficulty: 3
+    prompt: 'From the top of a 12 m building, the angle of elevation of the top of a water-tank tower is $60^\circ$ and the angle of depression of its foot is $45^\circ$. Find the height of the tower in metres, exactly.'
+    answer: '12 + 12\sqrt{3}'
+    solution:
+      - 'The depression of $45^\circ$ to the foot gives the horizontal distance: $\frac{12}{\tan 45^\circ} = 12$ m.'
+      - 'Above the observer''s level the tower rises $12\tan 60^\circ = 12\sqrt{3}$ m; add the 12 m below that level: $12 + 12\sqrt{3}$ m.'
+    verify: {type: evaluate, expression: '12 + \frac{12}{\tan 45^\circ} \cdot \tan 60^\circ'}
+    misconceptions: [MIS.TRIG.RATIO.HEIGHTS.FORGET-BASE-HEIGHT, MIS.TRIG.RATIO.HEIGHTS.FROM-VERTICAL]
+    provenance: llm
+
+  # ── TRIG.CIRCLE.RADIAN ───────────────────────────────────────────────────────────────────────
+  - id: TRIG.CIRCLE.RADIAN.I1
+    skill: TRIG.CIRCLE.RADIAN
+    kind: numeric
+    difficulty: 1
+    prompt: 'Convert $135^\circ$ to radians, in terms of $\pi$.'
+    answer: '\frac{3\pi}{4}'
+    solution:
+      - '$135 \times \frac{\pi}{180} = \frac{3\pi}{4}$'
+    verify: {type: evaluate, expression: '135^\circ'}
+    misconceptions: [MIS.TRIG.CIRCLE.RADIAN.INVERTED-FACTOR]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.RADIAN.I2
+    skill: TRIG.CIRCLE.RADIAN
+    kind: mcq
+    difficulty: 2
+    prompt: 'Convert $22^\circ 30''$ (22 degrees 30 minutes) to radians.'
+    choices:
+      - {latex: '\frac{\pi}{8}', correct: true}
+      - {latex: '\frac{223\pi}{1800}', misconception: MIS.TRIG.CIRCLE.RADIAN.MINUTES-AS-DECIMAL}
+      - {latex: '\frac{4050}{\pi}', misconception: MIS.TRIG.CIRCLE.RADIAN.INVERTED-FACTOR}
+    solution:
+      - '$30'' = \frac{30}{60}$ of a degree $= 0.5^\circ$, so the angle is $22.5^\circ$.'
+      - '$22.5 \times \frac{\pi}{180} = \frac{\pi}{8}$'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\left(22 + \frac{30}{60}\right)^\circ'}
+    misconceptions: [MIS.TRIG.CIRCLE.RADIAN.MINUTES-AS-DECIMAL, MIS.TRIG.CIRCLE.RADIAN.INVERTED-FACTOR]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.RADIAN.I3
+    skill: TRIG.CIRCLE.RADIAN
+    kind: numeric
+    difficulty: 2
+    prompt: 'The tip of a 45 cm windscreen wiper sweeps through $120^\circ$. Find the length of the arc it traces, in cm, in terms of $\pi$.'
+    answer: '30\pi'
+    solution:
+      - '$120^\circ = \frac{2\pi}{3}$ rad.'
+      - '$s = r\theta = 45 \cdot \frac{2\pi}{3} = 30\pi$ cm'
+    verify: {type: evaluate, expression: '45 \cdot 120^\circ'}
+    misconceptions: [MIS.TRIG.CIRCLE.RADIAN.ARC-IN-DEGREES]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.RADIAN.I4
+    skill: TRIG.CIRCLE.RADIAN
+    kind: numeric
+    difficulty: 2
+    prompt: 'A metro line curves along a circular arc of radius 1.5 km. Through how many degrees does a train turn while it travels 0.5 km along the arc? Give the answer to one decimal place.'
+    answer: '19.1'
+    solution:
+      - '$\theta = \frac{s}{r} = \frac{0.5}{1.5} = \frac{1}{3}$ rad.'
+      - '$\frac{1}{3} \times \frac{180^\circ}{\pi} \approx 19.1^\circ$'
+    verify: {type: evaluate, expression: '\frac{0.5}{1.5}', angle: degrees, tolerance: 0.00087}
+    misconceptions: [MIS.TRIG.CIRCLE.RADIAN.ARC-IN-DEGREES, MIS.TRIG.CIRCLE.RADIAN.INVERTED-FACTOR]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.RADIAN.I5
+    skill: TRIG.CIRCLE.RADIAN
+    kind: numeric
+    difficulty: 3
+    prompt: 'A sector of a circle of radius 6 cm has area 15 cm². Find the angle of the sector in radians.'
+    answer: '\frac{5}{6}'
+    solution:
+      - 'The area of a sector is $\frac{1}{2}r^2\theta$ with $\theta$ in radians.'
+      - '$\frac{1}{2} \cdot 36 \cdot \theta = 15$, so $\theta = \frac{5}{6}$ rad.'
+    verify: {type: solutions, equation: '\frac{1}{2} \cdot 6^2 \cdot x = 15', variable: x, expected_count: 1}
+    misconceptions: []
+    provenance: llm
+
+  # ── TRIG.CIRCLE.UNIT ─────────────────────────────────────────────────────────────────────────
+  - id: TRIG.CIRCLE.UNIT.I1
+    skill: TRIG.CIRCLE.UNIT
+    kind: solutions
+    difficulty: 1
+    prompt: 'Start at $(1, 0)$ and turn anticlockwise through $\frac{2\pi}{3}$ around the unit circle to reach the point $P$. Give the coordinates of $P$.'
+    answer: '\left(-\frac{1}{2}, \frac{\sqrt{3}}{2}\right)'
+    solution:
+      - '$\frac{2\pi}{3} = 120^\circ$ is in the second quadrant, $60^\circ$ short of the negative $x$-axis.'
+      - '$P = (\cos 120^\circ, \sin 120^\circ) = \left(-\frac{1}{2}, \frac{\sqrt{3}}{2}\right)$'
+    verify: {type: solutions, equations: ['x = \cos\frac{2\pi}{3}', 'y = \sin\frac{2\pi}{3}'], variables: [x, y], expected_count: 1}
+    misconceptions: [MIS.TRIG.CIRCLE.UNIT.SIN-IS-X]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.UNIT.I2
+    skill: TRIG.CIRCLE.UNIT
+    kind: mcq
+    difficulty: 1
+    prompt: 'Which is $\sin\left(-\frac{\pi}{2}\right)$?'
+    choices:
+      - {latex: '-1', correct: true}
+      - {latex: '1', misconception: MIS.TRIG.CIRCLE.UNIT.NEGATIVE-DIRECTION}
+      - {latex: '0', misconception: MIS.TRIG.CIRCLE.UNIT.SIN-IS-X}
+    solution:
+      - 'A negative angle turns clockwise: a quarter turn clockwise from $(1, 0)$ reaches $(0, -1)$.'
+      - 'sin is the $y$-coordinate, so $\sin\left(-\frac{\pi}{2}\right) = -1$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\sin\left(-\frac{\pi}{2}\right)'}
+    misconceptions: [MIS.TRIG.CIRCLE.UNIT.NEGATIVE-DIRECTION, MIS.TRIG.CIRCLE.UNIT.SIN-IS-X]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.UNIT.I3
+    skill: TRIG.CIRCLE.UNIT
+    kind: mcq
+    difficulty: 2
+    prompt: 'The point $P$ on the unit circle is at angle $210^\circ$. Which is $\sin 210^\circ$?'
+    choices:
+      - {latex: '-\frac{1}{2}', correct: true}
+      - {latex: '\frac{1}{2}', misconception: MIS.TRIG.CIRCLE.UNIT.ACUTE-ONLY}
+      - {latex: '-\frac{\sqrt{3}}{2}', misconception: MIS.TRIG.CIRCLE.UNIT.SIN-IS-X}
+    solution:
+      - '$210^\circ$ is $30^\circ$ past the negative $x$-axis, in the third quadrant, so $P = \left(-\frac{\sqrt{3}}{2}, -\frac{1}{2}\right)$.'
+      - 'sin is the $y$-coordinate: $\sin 210^\circ = -\frac{1}{2}$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\sin 210^\circ'}
+    misconceptions: [MIS.TRIG.CIRCLE.UNIT.ACUTE-ONLY, MIS.TRIG.CIRCLE.UNIT.SIN-IS-X]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.UNIT.I4
+    skill: TRIG.CIRCLE.UNIT
+    kind: numeric
+    difficulty: 2
+    prompt: 'Evaluate $\cos 3\pi + \sin\frac{5\pi}{2} + \tan(-\pi)$.'
+    answer: '0'
+    solution:
+      - '$3\pi$ is $\pi$ plus a full turn, at $(-1, 0)$, so $\cos 3\pi = -1$.'
+      - '$\frac{5\pi}{2}$ is $\frac{\pi}{2}$ plus a full turn, at $(0, 1)$, so $\sin\frac{5\pi}{2} = 1$.'
+      - '$-\pi$ is at $(-1, 0)$, so $\tan(-\pi) = \frac{0}{-1} = 0$. The sum is $0$.'
+    verify: {type: evaluate, expression: '\cos 3\pi + \sin\frac{5\pi}{2} + \tan(-\pi)'}
+    misconceptions: [MIS.TRIG.CIRCLE.UNIT.SIN-IS-X]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.UNIT.I5
+    skill: TRIG.CIRCLE.UNIT
+    kind: numeric
+    difficulty: 3
+    prompt: 'An angle $\theta$, measured from the positive $x$-axis, has its arm passing through the point $(-5, 12)$. Find $\sin\theta + \cos\theta$.'
+    answer: '\frac{7}{13}'
+    solution:
+      - '$r = \sqrt{25 + 144} = 13$; scaling the point down to the unit circle gives $\left(-\frac{5}{13}, \frac{12}{13}\right)$.'
+      - '$\cos\theta = -\frac{5}{13}$ and $\sin\theta = \frac{12}{13}$, so the sum is $\frac{7}{13}$.'
+    verify: {type: evaluate, expression: '\frac{12}{\sqrt{(-5)^2 + 12^2}} + \frac{-5}{\sqrt{(-5)^2 + 12^2}}'}
+    misconceptions: [MIS.TRIG.CIRCLE.UNIT.SIN-IS-X]
+    provenance: llm
+
+  # ── TRIG.CIRCLE.SIGNS ────────────────────────────────────────────────────────────────────────
+  - id: TRIG.CIRCLE.SIGNS.I1
+    skill: TRIG.CIRCLE.SIGNS
+    kind: mcq
+    difficulty: 1
+    prompt: '$\theta$ lies in the third quadrant and $\cos\theta = -\frac{4}{5}$. Which is $\tan\theta$?'
+    choices:
+      - {latex: '\frac{3}{4}', correct: true}
+      - {latex: '-\frac{3}{4}', misconception: MIS.TRIG.CIRCLE.SIGNS.WRONG-QUADRANT}
+      - {latex: '\frac{4}{3}', misconception: MIS.TRIG.RATIO.DEFINE.OPPOSITE-ADJACENT}
+    solution:
+      - 'In the third quadrant both $x$ and $y$ are negative: $\cos\theta = -\frac{4}{5}$ and $\sin\theta = -\frac{3}{5}$.'
+      - '$\tan\theta = \frac{-3/5}{-4/5} = \frac{3}{4}$, positive, as ASTC says for quadrant III.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\tan\left(\pi + \cos^{-1}\frac{4}{5}\right)'}
+    misconceptions: [MIS.TRIG.CIRCLE.SIGNS.WRONG-QUADRANT, MIS.TRIG.RATIO.DEFINE.OPPOSITE-ADJACENT]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.SIGNS.I2
+    skill: TRIG.CIRCLE.SIGNS
+    kind: mcq
+    difficulty: 2
+    prompt: '$\theta$ lies in the second quadrant and $\sin\theta = \frac{5}{13}$. Which is $\sec\theta$?'
+    choices:
+      - {latex: '-\frac{13}{12}', correct: true}
+      - {latex: '\frac{13}{12}', misconception: MIS.TRIG.CIRCLE.SIGNS.RECIPROCAL-OPPOSITE}
+      - {latex: '\frac{13}{5}', misconception: MIS.TRIG.RATIO.DEFINE.RECIPROCAL-PAIRS}
+    solution:
+      - 'In the second quadrant $x < 0$, so $\cos\theta = -\frac{12}{13}$.'
+      - '$\sec\theta = \frac{1}{\cos\theta} = -\frac{13}{12}$; a ratio and its reciprocal share a sign.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\sec\left(\pi - \sin^{-1}\frac{5}{13}\right)'}
+    misconceptions: [MIS.TRIG.CIRCLE.SIGNS.RECIPROCAL-OPPOSITE, MIS.TRIG.RATIO.DEFINE.RECIPROCAL-PAIRS]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.SIGNS.I3
+    skill: TRIG.CIRCLE.SIGNS
+    kind: numeric
+    difficulty: 2
+    prompt: '$\theta$ lies in the fourth quadrant and $\tan\theta = -\frac{5}{12}$. Find $\sin\theta$.'
+    answer: '-\frac{5}{13}'
+    solution:
+      - 'In the fourth quadrant $x > 0$ and $y < 0$; take $x = 12$, $y = -5$, so $r = 13$.'
+      - '$\sin\theta = \frac{y}{r} = -\frac{5}{13}$'
+    verify: {type: evaluate, expression: '\sin\left(2\pi - \tan^{-1}\frac{5}{12}\right)'}
+    misconceptions: [MIS.TRIG.CIRCLE.SIGNS.WRONG-QUADRANT]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.SIGNS.I4
+    skill: TRIG.CIRCLE.SIGNS
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find the angle $\theta$, with $0^\circ < \theta < 360^\circ$, for which $\sin\theta = -\frac{1}{2}$ and $\cos\theta < 0$. Give it in degrees.'
+    answer: '210^\circ'
+    solution:
+      - 'sin and cos are both negative only in the third quadrant.'
+      - 'The acute angle with sine $\frac{1}{2}$ is $30^\circ$, so $\theta = 180^\circ + 30^\circ = 210^\circ$.'
+    verify: {type: solutions, equation: '\sin x = -\frac{1}{2}', variable: x, expected_count: 1, domain: '\left(\frac{\pi}{2}, \frac{3\pi}{2}\right)'}
+    misconceptions: [MIS.TRIG.CIRCLE.SIGNS.WRONG-QUADRANT]
+    provenance: llm
+
+  # ── TRIG.CIRCLE.ALLIED ───────────────────────────────────────────────────────────────────────
+  - id: TRIG.CIRCLE.ALLIED.I1
+    skill: TRIG.CIRCLE.ALLIED
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find $\cos 135^\circ$ exactly.'
+    answer: '-\frac{1}{\sqrt{2}}'
+    solution:
+      - '$135^\circ = 180^\circ - 45^\circ$ lies in the second quadrant, where cos is negative.'
+      - '$\cos 135^\circ = -\cos 45^\circ = -\frac{1}{\sqrt{2}}$'
+    verify: {type: evaluate, expression: '\cos 135^\circ'}
+    misconceptions: [MIS.TRIG.CIRCLE.ALLIED.SIGN-FROM-RESULT]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.ALLIED.I2
+    skill: TRIG.CIRCLE.ALLIED
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which expression equals $\cos(90^\circ + \theta)$?'
+    choices:
+      - {latex: '-\sin\theta', correct: true}
+      - {latex: '\sin\theta', misconception: MIS.TRIG.CIRCLE.ALLIED.SIGN-FROM-RESULT}
+      - {latex: '-\cos\theta', misconception: MIS.TRIG.CIRCLE.ALLIED.NO-COFUNCTION}
+    solution:
+      - 'At $90^\circ$ the function changes: cos becomes sin.'
+      - 'For a small acute $\theta$, $90^\circ + \theta$ is in the second quadrant, where the original function, cos, is negative: $\cos(90^\circ + \theta) = -\sin\theta$.'
+    verify:
+      type: mcq
+      check: {type: equivalent, expected: '\cos\left(\frac{\pi}{2} + \theta\right)'}
+    misconceptions: [MIS.TRIG.CIRCLE.ALLIED.SIGN-FROM-RESULT, MIS.TRIG.CIRCLE.ALLIED.NO-COFUNCTION]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.ALLIED.I3
+    skill: TRIG.CIRCLE.ALLIED
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which expression equals $\cos(180^\circ - \theta)$?'
+    choices:
+      - {latex: '-\cos\theta', correct: true}
+      - {latex: '-\sin\theta', misconception: MIS.TRIG.CIRCLE.ALLIED.COFUNCTION-AT-180}
+      - {latex: '\cos\theta', misconception: MIS.TRIG.CIRCLE.ALLIED.SIGN-FROM-RESULT}
+    solution:
+      - 'At $180^\circ$ the function stays the same.'
+      - '$180^\circ - \theta$ is in the second quadrant, where cos is negative: $\cos(180^\circ - \theta) = -\cos\theta$.'
+    verify:
+      type: mcq
+      check: {type: equivalent, expected: '\cos(\pi - \theta)'}
+    misconceptions: [MIS.TRIG.CIRCLE.ALLIED.COFUNCTION-AT-180, MIS.TRIG.CIRCLE.ALLIED.SIGN-FROM-RESULT]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.ALLIED.I4
+    skill: TRIG.CIRCLE.ALLIED
+    kind: numeric
+    difficulty: 2
+    prompt: 'Evaluate $\sin 480^\circ + \cos(-300^\circ)$ exactly.'
+    answer: '\frac{\sqrt{3} + 1}{2}'
+    solution:
+      - '$480^\circ = 360^\circ + 120^\circ$, and $\sin 120^\circ = \sin(180^\circ - 60^\circ) = \frac{\sqrt{3}}{2}$.'
+      - '$\cos(-300^\circ) = \cos 300^\circ = \cos(360^\circ - 60^\circ) = \frac{1}{2}$.'
+      - 'The sum is $\frac{\sqrt{3} + 1}{2}$.'
+    verify: {type: evaluate, expression: '\sin 480^\circ + \cos(-300^\circ)'}
+    misconceptions: [MIS.TRIG.CIRCLE.ALLIED.SIGN-FROM-RESULT]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.ALLIED.I5
+    skill: TRIG.CIRCLE.ALLIED
+    kind: expression
+    difficulty: 3
+    prompt: 'Simplify $\dfrac{\cos(\pi + \theta)\,\sin\left(\frac{\pi}{2} + \theta\right)}{\sin(-\theta)\,\cos\left(\frac{3\pi}{2} - \theta\right)}$.'
+    answer: '-\cot^2\theta'
+    solution:
+      - '$\cos(\pi + \theta) = -\cos\theta$ and $\sin\left(\frac{\pi}{2} + \theta\right) = \cos\theta$.'
+      - '$\sin(-\theta) = -\sin\theta$ and $\cos\left(\frac{3\pi}{2} - \theta\right) = -\sin\theta$.'
+      - '$\frac{-\cos^2\theta}{\sin^2\theta} = -\cot^2\theta$'
+    verify: {type: equivalent, expected: '\frac{\cos(\pi + \theta) \cdot \sin\left(\frac{\pi}{2} + \theta\right)}{\sin(-\theta) \cdot \cos\left(\frac{3\pi}{2} - \theta\right)}'}
+    misconceptions: [MIS.TRIG.CIRCLE.ALLIED.NO-COFUNCTION, MIS.TRIG.CIRCLE.ALLIED.COFUNCTION-AT-180]
+    provenance: llm
+
+  # ── TRIG.CIRCLE.GRAPHS ───────────────────────────────────────────────────────────────────────
+  - id: TRIG.CIRCLE.GRAPHS.I1
+    skill: TRIG.CIRCLE.GRAPHS
+    kind: numeric
+    difficulty: 1
+    prompt: 'The graph of $y = 3\cos 2x$ is at its highest point, $y = 3$, when $x = 0$. At which smallest positive $x$ does it reach $y = 3$ again? (This is its period.)'
+    answer: '\pi'
+    solution:
+      - '$3\cos 2x = 3$ needs $\cos 2x = 1$, which happens next when $2x = 2\pi$.'
+      - '$x = \pi$, so the period is $\frac{2\pi}{2} = \pi$.'
+    verify: {type: solutions, equation: '3\cos 2x = 3', variable: x, expected_count: 1, domain: '(0, 4)'}
+    misconceptions: [MIS.TRIG.CIRCLE.GRAPHS.PERIOD-MULTIPLY]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.GRAPHS.I2
+    skill: TRIG.CIRCLE.GRAPHS
+    kind: mcq
+    difficulty: 2
+    prompt: 'What is the period of $y = \tan 3x$?'
+    choices:
+      - {latex: '\frac{\pi}{3}', correct: true}
+      - {latex: '\frac{2\pi}{3}', misconception: MIS.TRIG.CIRCLE.GRAPHS.TAN-PERIOD}
+      - {latex: '3\pi', misconception: MIS.TRIG.CIRCLE.GRAPHS.PERIOD-MULTIPLY}
+    solution:
+      - 'tan repeats every $\pi$, so $\tan 3x$ repeats when $3x$ grows by $\pi$, that is when $x$ grows by $\frac{\pi}{3}$.'
+      - 'Check: the zeros of $\tan 3x$ are $0, \frac{\pi}{3}, \frac{2\pi}{3}, \dots$, spaced $\frac{\pi}{3}$ apart.'
+    verify:
+      type: mcq
+      check: {type: solutions, equation: '\tan 3x = 0', variable: x, expected_count: 1, domain: '(0, 1.2)'}
+    misconceptions: [MIS.TRIG.CIRCLE.GRAPHS.TAN-PERIOD, MIS.TRIG.CIRCLE.GRAPHS.PERIOD-MULTIPLY]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.GRAPHS.I3
+    skill: TRIG.CIRCLE.GRAPHS
+    kind: interval
+    difficulty: 2
+    prompt: 'Find the range of $y = 2 - 3\sin x$.'
+    answer: '[-1, 5]'
+    solution:
+      - '$\sin x$ takes every value in $[-1, 1]$.'
+      - 'At $\sin x = 1$, $y = -1$; at $\sin x = -1$, $y = 5$. So the range is $[-1, 5]$.'
+    verify: {type: interval, variable: y, defined_for: '\sin^{-1}\left(\frac{2 - y}{3}\right)'}
+    misconceptions: []
+    provenance: llm
+
+  - id: TRIG.CIRCLE.GRAPHS.I4
+    skill: TRIG.CIRCLE.GRAPHS
+    kind: solutions
+    difficulty: 2
+    prompt: 'Find the vertical asymptotes of $y = \tan 2x$ for $0 < x < \pi$.'
+    answer: 'x = \frac{\pi}{4}, \frac{3\pi}{4}'
+    solution:
+      - '$\tan 2x = \frac{\sin 2x}{\cos 2x}$ is undefined where $\cos 2x = 0$.'
+      - '$2x = \frac{\pi}{2}$ or $\frac{3\pi}{2}$, so $x = \frac{\pi}{4}$ and $x = \frac{3\pi}{4}$. Near each, tan grows without bound: it is not limited to $[-1, 1]$.'
+    verify: {type: solutions, equation: '\cos 2x = 0', variable: x, expected_count: 2, domain: '(0, \pi)'}
+    misconceptions: [MIS.TRIG.CIRCLE.GRAPHS.TAN-PERIOD, MIS.TRIG.CIRCLE.GRAPHS.TAN-BOUNDED]
+    provenance: llm
+
+  - id: TRIG.CIRCLE.GRAPHS.I5
+    skill: TRIG.CIRCLE.GRAPHS
+    kind: interval
+    difficulty: 3
+    prompt: 'Using the graphs of $\sin x$ and $\cos x$, find where $\sin x > \cos x$ for $0 \le x \le 2\pi$.'
+    answer: '\left(\frac{\pi}{4}, \frac{5\pi}{4}\right)'
+    solution:
+      - 'The graphs cross where $\tan x = 1$: at $x = \frac{\pi}{4}$ and $x = \frac{5\pi}{4}$.'
+      - 'Between those points sine is above cosine (check $x = \frac{\pi}{2}$: $1 > 0$); outside them it is below.'
+    verify: {type: interval, variable: x, predicate: '\sin x > \cos x \land 0 \le x \le 2\pi'}
+    misconceptions: []
+    provenance: llm
+
+  # ── TRIG.ID.PYTHAGOREAN ──────────────────────────────────────────────────────────────────────
+  - id: TRIG.ID.PYTHAGOREAN.I1
+    skill: TRIG.ID.PYTHAGOREAN
+    kind: expression
+    difficulty: 1
+    prompt: 'Simplify $(1 - \sin^2\theta)\sec^2\theta$.'
+    answer: '1'
+    solution:
+      - '$1 - \sin^2\theta = \cos^2\theta$.'
+      - '$\cos^2\theta \cdot \frac{1}{\cos^2\theta} = 1$'
+    verify: {type: equivalent, expected: '(1 - \sin^2\theta) \cdot \sec^2\theta'}
+    misconceptions: [MIS.TRIG.ID.PYTHAGOREAN.SQUARE-INSIDE]
+    provenance: llm
+
+  - id: TRIG.ID.PYTHAGOREAN.I2
+    skill: TRIG.ID.PYTHAGOREAN
+    kind: mcq
+    difficulty: 2
+    prompt: 'For an acute angle $\theta$, which expression equals $\cos\theta$?'
+    choices:
+      - {latex: '\frac{1}{\sqrt{1 + \tan^2\theta}}', correct: true}
+      - {latex: '\frac{1}{\sqrt{\tan^2\theta - 1}}', misconception: MIS.TRIG.ID.PYTHAGOREAN.SEC-TAN-ORDER}
+      - {latex: '\frac{1}{1 + \tan\theta}', misconception: MIS.TRIG.ID.PYTHAGOREAN.UNSQUARED}
+    solution:
+      - '$\sec^2\theta = 1 + \tan^2\theta$, so $\sec\theta = \sqrt{1 + \tan^2\theta}$ for an acute angle.'
+      - '$\cos\theta = \frac{1}{\sec\theta} = \frac{1}{\sqrt{1 + \tan^2\theta}}$'
+    verify:
+      type: mcq
+      check: {type: equivalent, expected: '\cos\theta', domain: {theta: '\left(0, \frac{\pi}{2}\right)'}}
+    misconceptions: [MIS.TRIG.ID.PYTHAGOREAN.SEC-TAN-ORDER, MIS.TRIG.ID.PYTHAGOREAN.UNSQUARED]
+    provenance: llm
+
+  - id: TRIG.ID.PYTHAGOREAN.I3
+    skill: TRIG.ID.PYTHAGOREAN
+    kind: expression
+    difficulty: 2
+    prompt: 'Simplify $\dfrac{1}{1 - \sin\theta} + \dfrac{1}{1 + \sin\theta}$ to a single term.'
+    answer: '2\sec^2\theta'
+    solution:
+      - 'Common denominator: $\frac{(1 + \sin\theta) + (1 - \sin\theta)}{(1 - \sin\theta)(1 + \sin\theta)} = \frac{2}{1 - \sin^2\theta}$.'
+      - '$\frac{2}{\cos^2\theta} = 2\sec^2\theta$'
+    verify: {type: equivalent, expected: '\frac{1}{1 - \sin\theta} + \frac{1}{1 + \sin\theta}'}
+    misconceptions: []
+    provenance: llm
+
+  - id: TRIG.ID.PYTHAGOREAN.I4
+    skill: TRIG.ID.PYTHAGOREAN
+    kind: worked
+    difficulty: 3
+    prompt: 'Prove that $\cos\theta\,(\sec\theta + \tan\theta)(1 - \sin\theta) = \cos^2\theta$, working from the left side only. Show your working.'
+    answer: '\cos^2\theta'
+    solution:
+      - '$\cos\theta\,(\sec\theta + \tan\theta) = \cos\theta \cdot \frac{1}{\cos\theta} + \cos\theta \cdot \frac{\sin\theta}{\cos\theta} = 1 + \sin\theta$.'
+      - '$(1 + \sin\theta)(1 - \sin\theta) = 1 - \sin^2\theta = \cos^2\theta$, which is the right side.'
+    verify: {type: equivalent, expected: '\cos(\theta) \cdot (\sec(\theta) + \tan(\theta)) \cdot (1 - \sin(\theta))'}
+    misconceptions: []
+    provenance: llm
+
+  - id: TRIG.ID.PYTHAGOREAN.I5
+    skill: TRIG.ID.PYTHAGOREAN
+    kind: numeric
+    difficulty: 3
+    prompt: 'If $\sec\theta + \tan\theta = 3$, find $\sec\theta - \tan\theta$.'
+    answer: '\frac{1}{3}'
+    solution:
+      - '$\sec^2\theta - \tan^2\theta = 1$ factorises as $(\sec\theta - \tan\theta)(\sec\theta + \tan\theta) = 1$.'
+      - 'So $\sec\theta - \tan\theta = \frac{1}{3}$.'
+    verify: {type: evaluate, expression: '\sec\theta - \tan\theta', at: {theta: '2\tan^{-1}3 - \frac{\pi}{2}'}}
+    misconceptions: [MIS.TRIG.ID.PYTHAGOREAN.SEC-TAN-ORDER]
+    provenance: llm
+
+  # ── TRIG.ID.COMPOUND ─────────────────────────────────────────────────────────────────────────
+  - id: TRIG.ID.COMPOUND.I1
+    skill: TRIG.ID.COMPOUND
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find $\sin 75^\circ$ exactly.'
+    answer: '\frac{\sqrt{6} + \sqrt{2}}{4}'
+    solution:
+      - '$\sin(45^\circ + 30^\circ) = \sin 45^\circ\cos 30^\circ + \cos 45^\circ\sin 30^\circ$'
+      - '$= \frac{1}{\sqrt{2}} \cdot \frac{\sqrt{3}}{2} + \frac{1}{\sqrt{2}} \cdot \frac{1}{2} = \frac{\sqrt{3} + 1}{2\sqrt{2}} = \frac{\sqrt{6} + \sqrt{2}}{4}$'
+    verify: {type: evaluate, expression: '\sin 75^\circ'}
+    misconceptions: [MIS.TRIG.ID.COMPOUND.DISTRIBUTE]
+    provenance: llm
+
+  - id: TRIG.ID.COMPOUND.I2
+    skill: TRIG.ID.COMPOUND
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which is the exact value of $\cos 15^\circ$?'
+    choices:
+      - {latex: '\frac{\sqrt{6} + \sqrt{2}}{4}', correct: true}
+      - {latex: '\frac{\sqrt{6} - \sqrt{2}}{4}', misconception: MIS.TRIG.ID.COMPOUND.COS-SIGN}
+      - {latex: '\frac{\sqrt{2} - \sqrt{3}}{2}', misconception: MIS.TRIG.ID.COMPOUND.DISTRIBUTE}
+    solution:
+      - '$\cos(45^\circ - 30^\circ) = \cos 45^\circ\cos 30^\circ + \sin 45^\circ\sin 30^\circ$ (a difference gives a plus).'
+      - '$= \frac{\sqrt{3}}{2\sqrt{2}} + \frac{1}{2\sqrt{2}} = \frac{\sqrt{6} + \sqrt{2}}{4}$'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\cos 15^\circ'}
+    misconceptions: [MIS.TRIG.ID.COMPOUND.COS-SIGN, MIS.TRIG.ID.COMPOUND.DISTRIBUTE]
+    provenance: llm
+
+  - id: TRIG.ID.COMPOUND.I3
+    skill: TRIG.ID.COMPOUND
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find $\tan 105^\circ$ exactly.'
+    choices:
+      - {latex: '-2 - \sqrt{3}', correct: true}
+      - {latex: '1', misconception: MIS.TRIG.ID.COMPOUND.TAN-DENOMINATOR}
+      - {latex: '\sqrt{3} + 1', misconception: MIS.TRIG.ID.COMPOUND.DISTRIBUTE}
+      - {latex: '2 + \sqrt{3}', misconception: MIS.TRIG.CIRCLE.SIGNS.WRONG-QUADRANT}
+    solution:
+      - '$\tan(60^\circ + 45^\circ) = \frac{\tan 60^\circ + \tan 45^\circ}{1 - \tan 60^\circ\tan 45^\circ} = \frac{\sqrt{3} + 1}{1 - \sqrt{3}}$.'
+      - 'Multiply top and bottom by $1 + \sqrt{3}$: $\frac{(\sqrt{3} + 1)^2}{1 - 3} = \frac{4 + 2\sqrt{3}}{-2} = -2 - \sqrt{3}$. It is negative, as tan must be in the second quadrant.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\tan 105^\circ'}
+    misconceptions: [MIS.TRIG.ID.COMPOUND.TAN-DENOMINATOR, MIS.TRIG.ID.COMPOUND.DISTRIBUTE, MIS.TRIG.CIRCLE.SIGNS.WRONG-QUADRANT]
+    provenance: llm
+
+  - id: TRIG.ID.COMPOUND.I4
+    skill: TRIG.ID.COMPOUND
+    kind: numeric
+    difficulty: 3
+    prompt: 'Given $\sin A = \frac{3}{5}$ with $A$ in the second quadrant, and $\cos B = \frac{5}{13}$ with $B$ in the fourth quadrant, find $\sin(A + B)$.'
+    answer: '\frac{63}{65}'
+    solution:
+      - '$\cos A = -\frac{4}{5}$ (second quadrant) and $\sin B = -\frac{12}{13}$ (fourth quadrant).'
+      - '$\sin(A + B) = \sin A\cos B + \cos A\sin B = \frac{3}{5} \cdot \frac{5}{13} + \left(-\frac{4}{5}\right)\left(-\frac{12}{13}\right) = \frac{15 + 48}{65} = \frac{63}{65}$'
+    verify: {type: evaluate, expression: '\sin\left(\left(\pi - \sin^{-1}\frac{3}{5}\right) - \cos^{-1}\frac{5}{13}\right)'}
+    misconceptions: [MIS.TRIG.CIRCLE.SIGNS.WRONG-QUADRANT]
+    provenance: llm
+
+  - id: TRIG.ID.COMPOUND.I5
+    skill: TRIG.ID.COMPOUND
+    kind: expression
+    difficulty: 2
+    prompt: 'Simplify $\cos\left(x + \frac{\pi}{3}\right) + \cos\left(x - \frac{\pi}{3}\right)$.'
+    answer: '\cos x'
+    solution:
+      - 'Expanding both, the $\sin x\sin\frac{\pi}{3}$ terms cancel, leaving $2\cos x\cos\frac{\pi}{3}$.'
+      - '$2\cos x \cdot \frac{1}{2} = \cos x$'
+    verify: {type: equivalent, expected: '\cos\left(x + \frac{\pi}{3}\right) + \cos\left(x - \frac{\pi}{3}\right)'}
+    misconceptions: [MIS.TRIG.ID.COMPOUND.COS-SIGN]
+    provenance: llm
+
+  # ── TRIG.ID.DOUBLE ───────────────────────────────────────────────────────────────────────────
+  - id: TRIG.ID.DOUBLE.I1
+    skill: TRIG.ID.DOUBLE
+    kind: numeric
+    difficulty: 1
+    prompt: 'If $\sin A = \frac{3}{5}$ and $A$ is acute, find $\sin 2A$.'
+    answer: '\frac{24}{25}'
+    solution:
+      - '$\cos A = \frac{4}{5}$.'
+      - '$\sin 2A = 2\sin A\cos A = 2 \cdot \frac{3}{5} \cdot \frac{4}{5} = \frac{24}{25}$'
+    verify: {type: evaluate, expression: '\sin\left(2\sin^{-1}\frac{3}{5}\right)'}
+    misconceptions: [MIS.TRIG.ID.DOUBLE.TWO-OUTSIDE]
+    provenance: llm
+
+  - id: TRIG.ID.DOUBLE.I2
+    skill: TRIG.ID.DOUBLE
+    kind: mcq
+    difficulty: 2
+    prompt: 'If $\cos A = \frac{1}{3}$, find $\cos 2A$.'
+    choices:
+      - {latex: '-\frac{7}{9}', correct: true}
+      - {latex: '\frac{7}{9}', misconception: MIS.TRIG.ID.DOUBLE.COS-FORM}
+      - {latex: '\frac{2}{3}', misconception: MIS.TRIG.ID.DOUBLE.TWO-OUTSIDE}
+    solution:
+      - 'Use the form in cos only: $\cos 2A = 2\cos^2 A - 1$.'
+      - '$2 \cdot \frac{1}{9} - 1 = -\frac{7}{9}$'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\cos\left(2\cos^{-1}\frac{1}{3}\right)'}
+    misconceptions: [MIS.TRIG.ID.DOUBLE.COS-FORM, MIS.TRIG.ID.DOUBLE.TWO-OUTSIDE]
+    provenance: llm
+
+  - id: TRIG.ID.DOUBLE.I3
+    skill: TRIG.ID.DOUBLE
+    kind: expression
+    difficulty: 2
+    prompt: 'Simplify $\dfrac{1 - \cos 2x}{\sin 2x}$ to a single ratio.'
+    answer: '\tan x'
+    solution:
+      - '$1 - \cos 2x = 2\sin^2 x$ and $\sin 2x = 2\sin x\cos x$.'
+      - '$\frac{2\sin^2 x}{2\sin x\cos x} = \frac{\sin x}{\cos x} = \tan x$'
+    verify: {type: equivalent, expected: '\frac{1 - \cos 2x}{\sin 2x}'}
+    misconceptions: [MIS.TRIG.ID.DOUBLE.COS-FORM]
+    provenance: llm
+
+  - id: TRIG.ID.DOUBLE.I4
+    skill: TRIG.ID.DOUBLE
+    kind: expression
+    difficulty: 2
+    prompt: 'Write $\cos^2 3x$ without any squares or higher powers.'
+    answer: '\frac{1 + \cos 6x}{2}'
+    solution:
+      - '$\cos 2A = 2\cos^2 A - 1$ gives $\cos^2 A = \frac{1 + \cos 2A}{2}$.'
+      - 'With $A = 3x$: $\cos^2 3x = \frac{1 + \cos 6x}{2}$.'
+    verify: {type: equivalent, expected: '\cos^2 3x'}
+    misconceptions: [MIS.TRIG.ID.DOUBLE.POWER-SWAP]
+    provenance: llm
+
+  - id: TRIG.ID.DOUBLE.I5
+    skill: TRIG.ID.DOUBLE
+    kind: numeric
+    difficulty: 3
+    prompt: 'Find $\tan 22.5^\circ$ exactly.'
+    answer: '\sqrt{2} - 1'
+    solution:
+      - '$\frac{\sin 2A}{1 + \cos 2A} = \frac{2\sin A\cos A}{2\cos^2 A} = \tan A$; take $2A = 45^\circ$.'
+      - '$\tan 22.5^\circ = \frac{1/\sqrt{2}}{1 + 1/\sqrt{2}} = \frac{1}{\sqrt{2} + 1} = \sqrt{2} - 1$'
+    verify: {type: evaluate, expression: '\tan 22.5^\circ'}
+    misconceptions: []
+    provenance: llm
+
+  # ── TRIG.ID.TRIPLE ───────────────────────────────────────────────────────────────────────────
+  - id: TRIG.ID.TRIPLE.I1
+    skill: TRIG.ID.TRIPLE
+    kind: numeric
+    difficulty: 1
+    prompt: 'If $\sin A = \frac{1}{3}$, find $\sin 3A$.'
+    answer: '\frac{23}{27}'
+    solution:
+      - '$\sin 3A = 3\sin A - 4\sin^3 A$'
+      - '$= 1 - \frac{4}{27} = \frac{23}{27}$'
+    verify: {type: evaluate, expression: '\sin\left(3\sin^{-1}\frac{1}{3}\right)'}
+    misconceptions: [MIS.TRIG.ID.TRIPLE.THREE-OUTSIDE]
+    provenance: llm
+
+  - id: TRIG.ID.TRIPLE.I2
+    skill: TRIG.ID.TRIPLE
+    kind: mcq
+    difficulty: 2
+    prompt: 'If $\cos A = \frac{2}{3}$, find $\cos 3A$.'
+    choices:
+      - {latex: '-\frac{22}{27}', correct: true}
+      - {latex: '\frac{22}{27}', misconception: MIS.TRIG.ID.TRIPLE.ORDER-SWAP}
+      - {latex: '2', misconception: MIS.TRIG.ID.TRIPLE.THREE-OUTSIDE}
+    solution:
+      - '$\cos 3A = 4\cos^3 A - 3\cos A$'
+      - '$= 4 \cdot \frac{8}{27} - 2 = \frac{32}{27} - \frac{54}{27} = -\frac{22}{27}$'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\cos\left(3\cos^{-1}\frac{2}{3}\right)'}
+    misconceptions: [MIS.TRIG.ID.TRIPLE.ORDER-SWAP, MIS.TRIG.ID.TRIPLE.THREE-OUTSIDE]
+    provenance: llm
+
+  - id: TRIG.ID.TRIPLE.I3
+    skill: TRIG.ID.TRIPLE
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which expression equals $\sin^3 x$?'
+    choices:
+      - {latex: '\frac{3\sin x - \sin 3x}{4}', correct: true}
+      - {latex: '\frac{\sin 3x - 3\sin x}{4}', misconception: MIS.TRIG.ID.TRIPLE.CUBE-INVERT}
+      - {latex: '\frac{\sin 3x + 3\sin x}{4}', misconception: MIS.TRIG.ID.TRIPLE.ORDER-SWAP}
+    solution:
+      - 'From $\sin 3x = 3\sin x - 4\sin^3 x$: $4\sin^3 x = 3\sin x - \sin 3x$.'
+      - '$\sin^3 x = \frac{3\sin x - \sin 3x}{4}$'
+    verify:
+      type: mcq
+      check: {type: equivalent, expected: '\sin^3 x'}
+    misconceptions: [MIS.TRIG.ID.TRIPLE.CUBE-INVERT, MIS.TRIG.ID.TRIPLE.ORDER-SWAP]
+    provenance: llm
+
+  - id: TRIG.ID.TRIPLE.I4
+    skill: TRIG.ID.TRIPLE
+    kind: numeric
+    difficulty: 2
+    prompt: 'Evaluate $4\cos^3 20^\circ - 3\cos 20^\circ$.'
+    answer: '\frac{1}{2}'
+    solution:
+      - 'The expression is $\cos 3A$ with $A = 20^\circ$.'
+      - '$\cos 60^\circ = \frac{1}{2}$'
+    verify: {type: evaluate, expression: '4\cos^3 20^\circ - 3\cos 20^\circ'}
+    misconceptions: [MIS.TRIG.ID.TRIPLE.ORDER-SWAP]
+    provenance: llm
+
+  - id: TRIG.ID.TRIPLE.I5
+    skill: TRIG.ID.TRIPLE
+    kind: numeric
+    difficulty: 3
+    prompt: 'If $\tan A = \frac{1}{2}$, find $\tan 3A$.'
+    answer: '\frac{11}{2}'
+    solution:
+      - '$\tan 3A = \frac{3\tan A - \tan^3 A}{1 - 3\tan^2 A} = \frac{\frac{3}{2} - \frac{1}{8}}{1 - \frac{3}{4}}$'
+      - '$= \frac{11/8}{1/4} = \frac{11}{2}$'
+    verify: {type: evaluate, expression: '\tan\left(3\tan^{-1}\frac{1}{2}\right)'}
+    misconceptions: []
+    provenance: llm
+
+  # ── TRIG.ID.SUM-PRODUCT ──────────────────────────────────────────────────────────────────────
+  - id: TRIG.ID.SUM-PRODUCT.I1
+    skill: TRIG.ID.SUM-PRODUCT
+    kind: expression
+    difficulty: 2
+    prompt: 'Simplify $\dfrac{\sin 5x + \sin 3x}{\cos 5x + \cos 3x}$ to a single ratio.'
+    answer: '\tan 4x'
+    solution:
+      - '$\sin 5x + \sin 3x = 2\sin 4x\cos x$ and $\cos 5x + \cos 3x = 2\cos 4x\cos x$.'
+      - '$\frac{2\sin 4x\cos x}{2\cos 4x\cos x} = \tan 4x$'
+    verify: {type: equivalent, expected: '\frac{\sin 5x + \sin 3x}{\cos 5x + \cos 3x}'}
+    misconceptions: [MIS.TRIG.ID.SUM-PRODUCT.NO-HALVES]
+    provenance: llm
+
+  - id: TRIG.ID.SUM-PRODUCT.I2
+    skill: TRIG.ID.SUM-PRODUCT
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which product equals $\cos 7x - \cos 3x$?'
+    choices:
+      - {latex: '-2\sin 5x\sin 2x', correct: true}
+      - {latex: '2\sin 5x\sin 2x', misconception: MIS.TRIG.ID.SUM-PRODUCT.COS-DIFFERENCE-SIGN}
+      - {latex: '-2\sin 10x\sin 4x', misconception: MIS.TRIG.ID.SUM-PRODUCT.NO-HALVES}
+    solution:
+      - '$\cos C - \cos D = -2\sin\frac{C + D}{2}\sin\frac{C - D}{2}$'
+      - 'With $C = 7x$ and $D = 3x$: $-2\sin 5x\sin 2x$.'
+    verify:
+      type: mcq
+      check: {type: equivalent, expected: '\cos 7x - \cos 3x'}
+    misconceptions: [MIS.TRIG.ID.SUM-PRODUCT.COS-DIFFERENCE-SIGN, MIS.TRIG.ID.SUM-PRODUCT.NO-HALVES]
+    provenance: llm
+
+  - id: TRIG.ID.SUM-PRODUCT.I3
+    skill: TRIG.ID.SUM-PRODUCT
+    kind: expression
+    difficulty: 1
+    prompt: 'Write $2\sin 3x\cos x$ as a sum of sines.'
+    answer: '\sin 4x + \sin 2x'
+    solution:
+      - '$2\sin A\cos B = \sin(A + B) + \sin(A - B)$'
+      - 'With $A = 3x$ and $B = x$: $\sin 4x + \sin 2x$.'
+    verify: {type: equivalent, expected: '2\sin 3x \cdot \cos x'}
+    misconceptions: [MIS.TRIG.ID.SUM-PRODUCT.MISSING-TWO]
+    provenance: llm
+
+  - id: TRIG.ID.SUM-PRODUCT.I4
+    skill: TRIG.ID.SUM-PRODUCT
+    kind: numeric
+    difficulty: 2
+    prompt: 'Evaluate $\dfrac{\sin 70^\circ + \sin 50^\circ}{\cos 10^\circ}$ exactly.'
+    answer: '\sqrt{3}'
+    solution:
+      - '$\sin 70^\circ + \sin 50^\circ = 2\sin 60^\circ\cos 10^\circ$.'
+      - 'Dividing by $\cos 10^\circ$ leaves $2\sin 60^\circ = \sqrt{3}$.'
+    verify: {type: evaluate, expression: '\frac{\sin 70^\circ + \sin 50^\circ}{\cos 10^\circ}'}
+    misconceptions: [MIS.TRIG.ID.SUM-PRODUCT.NO-HALVES]
+    provenance: llm
+
+  - id: TRIG.ID.SUM-PRODUCT.I5
+    skill: TRIG.ID.SUM-PRODUCT
+    kind: expression
+    difficulty: 3
+    prompt: 'Simplify $\dfrac{\sin x + \sin 3x + \sin 5x}{\cos x + \cos 3x + \cos 5x}$ to a single ratio.'
+    answer: '\tan 3x'
+    solution:
+      - 'Pair the outer terms: $\sin x + \sin 5x = 2\sin 3x\cos 2x$ and $\cos x + \cos 5x = 2\cos 3x\cos 2x$.'
+      - 'The fraction is $\frac{\sin 3x\,(2\cos 2x + 1)}{\cos 3x\,(2\cos 2x + 1)} = \tan 3x$.'
+    verify: {type: equivalent, expected: '\frac{\sin x + \sin 3x + \sin 5x}{\cos x + \cos 3x + \cos 5x}'}
+    misconceptions: [MIS.TRIG.ID.SUM-PRODUCT.NO-HALVES]
+    provenance: llm
+
+  # ── TRIG.ID.HYPERBOLIC ───────────────────────────────────────────────────────────────────────
+  - id: TRIG.ID.HYPERBOLIC.I1
+    skill: TRIG.ID.HYPERBOLIC
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find $\cosh(\ln 2)$.'
+    answer: '\frac{5}{4}'
+    solution:
+      - '$\cosh(\ln 2) = \frac{e^{\ln 2} + e^{-\ln 2}}{2} = \frac{2 + \frac{1}{2}}{2}$'
+      - '$= \frac{5}{4}$'
+    verify: {type: evaluate, expression: '\cosh(\ln 2)'}
+    misconceptions: [MIS.TRIG.ID.HYPERBOLIC.DEFINITION-SWAP]
+    provenance: llm
+
+  - id: TRIG.ID.HYPERBOLIC.I2
+    skill: TRIG.ID.HYPERBOLIC
+    kind: mcq
+    difficulty: 2
+    prompt: 'If $\sinh x = \frac{3}{4}$, find $\cosh x$.'
+    choices:
+      - {latex: '\frac{5}{4}', correct: true}
+      - {latex: '\frac{\sqrt{7}}{4}', misconception: MIS.TRIG.ID.HYPERBOLIC.TRIG-SIGN}
+      - {latex: '\frac{7}{4}', misconception: MIS.TRIG.ID.PYTHAGOREAN.UNSQUARED}
+    solution:
+      - '$\cosh^2 x = 1 + \sinh^2 x = 1 + \frac{9}{16} = \frac{25}{16}$.'
+      - '$\cosh x$ is always positive, so $\cosh x = \frac{5}{4}$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\cosh\left(\sinh^{-1}\frac{3}{4}\right)'}
+    misconceptions: [MIS.TRIG.ID.HYPERBOLIC.TRIG-SIGN, MIS.TRIG.ID.PYTHAGOREAN.UNSQUARED]
+    provenance: llm
+
+  - id: TRIG.ID.HYPERBOLIC.I3
+    skill: TRIG.ID.HYPERBOLIC
+    kind: expression
+    difficulty: 2
+    prompt: 'Differentiate $y = x\cosh 2x$.'
+    answer: '\frac{dy}{dx} = \cosh 2x + 2x\sinh 2x'
+    solution:
+      - 'Product rule, with $\frac{d}{dx}\cosh 2x = 2\sinh 2x$ (no minus sign, unlike cos).'
+      - '$\frac{dy}{dx} = \cosh 2x + 2x\sinh 2x$'
+    verify: {type: derivative, of: 'x\cosh 2x', variable: x}
+    misconceptions: [MIS.TRIG.ID.HYPERBOLIC.DERIVATIVE-SIGN]
+    provenance: llm
+
+  - id: TRIG.ID.HYPERBOLIC.I4
+    skill: TRIG.ID.HYPERBOLIC
+    kind: expression
+    difficulty: 1
+    prompt: 'Simplify $\cosh x + \sinh x$.'
+    answer: 'e^{x}'
+    solution:
+      - '$\frac{e^x + e^{-x}}{2} + \frac{e^x - e^{-x}}{2} = \frac{2e^x}{2}$'
+      - '$= e^x$'
+    verify: {type: equivalent, expected: '\cosh x + \sinh x'}
+    misconceptions: [MIS.TRIG.ID.HYPERBOLIC.DEFINITION-SWAP]
+    provenance: llm
+
+  - id: TRIG.ID.HYPERBOLIC.I5
+    skill: TRIG.ID.HYPERBOLIC
+    kind: worked
+    difficulty: 3
+    prompt: 'Starting from the definitions of $\cosh x$ and $\sinh x$ in terms of $e^x$, show that $\cosh^2 x - \sinh^2 x = 1$. Show your working.'
+    answer: '1'
+    solution:
+      - '$\cosh^2 x = \frac{e^{2x} + 2 + e^{-2x}}{4}$ and $\sinh^2 x = \frac{e^{2x} - 2 + e^{-2x}}{4}$.'
+      - 'Subtracting, everything cancels except $\frac{2 - (-2)}{4} = 1$.'
+    verify: {type: equivalent, expected: '\cosh^2 x - \sinh^2 x'}
+    misconceptions: [MIS.TRIG.ID.HYPERBOLIC.TRIG-SIGN]
+    provenance: llm
+
+  # ── TRIG.INV.EQUATIONS ───────────────────────────────────────────────────────────────────────
+  - id: TRIG.INV.EQUATIONS.I1
+    skill: TRIG.INV.EQUATIONS
+    kind: solutions
+    difficulty: 1
+    prompt: 'Solve $2\sin x = \sqrt{3}$ for $0 \le x < 2\pi$.'
+    answer: 'x = \frac{\pi}{3}, \frac{2\pi}{3}'
+    solution:
+      - '$\sin x = \frac{\sqrt{3}}{2}$, which is positive in the first and second quadrants.'
+      - '$x = \frac{\pi}{3}$ and $x = \pi - \frac{\pi}{3} = \frac{2\pi}{3}$.'
+    verify: {type: solutions, equation: '2\sin x = \sqrt{3}', variable: x, expected_count: 2, domain: '[0, 2\pi)'}
+    misconceptions: [MIS.TRIG.INV.EQUATIONS.ONE-ROOT]
+    provenance: llm
+
+  - id: TRIG.INV.EQUATIONS.I2
+    skill: TRIG.INV.EQUATIONS
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which is the general solution of $\tan x = -1$?'
+    choices:
+      - {latex: 'x = n\pi - \frac{\pi}{4}, n \in \mathbb{Z}', correct: true}
+      - {latex: 'x = 2n\pi - \frac{\pi}{4}, n \in \mathbb{Z}', misconception: MIS.TRIG.INV.EQUATIONS.WRONG-PERIOD}
+      - {latex: 'x = -\frac{\pi}{4}', misconception: MIS.TRIG.INV.EQUATIONS.ONE-ROOT}
+    solution:
+      - '$\tan\left(-\frac{\pi}{4}\right) = -1$, and tan repeats every $\pi$.'
+      - '$x = n\pi - \frac{\pi}{4}$ for every integer $n$.'
+    verify:
+      type: mcq
+      check: {type: solutions, equation: '\tan x = -1', variable: x, expected_count: 1}
+    misconceptions: [MIS.TRIG.INV.EQUATIONS.WRONG-PERIOD, MIS.TRIG.INV.EQUATIONS.ONE-ROOT]
+    provenance: llm
+
+  - id: TRIG.INV.EQUATIONS.I3
+    skill: TRIG.INV.EQUATIONS
+    kind: solutions
+    difficulty: 2
+    prompt: 'Solve $2\cos^2 x + 3\sin x - 3 = 0$ for $0 \le x < 2\pi$.'
+    answer: 'x = \frac{\pi}{6}, \frac{\pi}{2}, \frac{5\pi}{6}'
+    solution:
+      - 'Replace $\cos^2 x$ by $1 - \sin^2 x$: $2\sin^2 x - 3\sin x + 1 = 0$, so $(2\sin x - 1)(\sin x - 1) = 0$.'
+      - '$\sin x = \frac{1}{2}$ gives $x = \frac{\pi}{6}, \frac{5\pi}{6}$; $\sin x = 1$ gives $x = \frac{\pi}{2}$.'
+    verify: {type: solutions, equation: '2\cos^2 x + 3\sin x - 3 = 0', variable: x, expected_count: 3, domain: '[0, 2\pi)'}
+    misconceptions: [MIS.TRIG.INV.EQUATIONS.ONE-ROOT]
+    provenance: llm
+
+  - id: TRIG.INV.EQUATIONS.I4
+    skill: TRIG.INV.EQUATIONS
+    kind: mcq
+    difficulty: 3
+    prompt: 'Which is the general solution of $\sin 2x = \sin x$?'
+    choices:
+      - {latex: 'x = n\pi \text{ or } x = 2n\pi \pm \frac{\pi}{3}, n \in \mathbb{Z}', correct: true}
+      - {latex: 'x = 2n\pi \pm \frac{\pi}{3}, n \in \mathbb{Z}', misconception: MIS.TRIG.INV.EQUATIONS.DIVIDE-BY-RATIO}
+      - {latex: 'x = n\pi \text{ or } x = n\pi \pm \frac{\pi}{3}, n \in \mathbb{Z}', misconception: MIS.TRIG.INV.EQUATIONS.WRONG-PERIOD}
+    solution:
+      - '$2\sin x\cos x - \sin x = 0$, so $\sin x\,(2\cos x - 1) = 0$; do not divide by $\sin x$.'
+      - '$\sin x = 0$ gives $x = n\pi$; $\cos x = \frac{1}{2}$ gives $x = 2n\pi \pm \frac{\pi}{3}$.'
+    verify:
+      type: mcq
+      check: {type: solutions, equation: '\sin 2x = \sin x', variable: x, expected_count: 3}
+    misconceptions: [MIS.TRIG.INV.EQUATIONS.DIVIDE-BY-RATIO, MIS.TRIG.INV.EQUATIONS.WRONG-PERIOD]
+    provenance: llm
+
+  - id: TRIG.INV.EQUATIONS.I5
+    skill: TRIG.INV.EQUATIONS
+    kind: solutions
+    difficulty: 2
+    prompt: 'Find the general solution of $\cos 3x = \frac{1}{2}$.'
+    answer: 'x = \frac{2n\pi}{3} \pm \frac{\pi}{9}, n \in \mathbb{Z}'
+    solution:
+      - '$\cos 3x = \cos\frac{\pi}{3}$, so $3x = 2n\pi \pm \frac{\pi}{3}$.'
+      - 'Divide by 3: $x = \frac{2n\pi}{3} \pm \frac{\pi}{9}$.'
+    verify: {type: solutions, equation: '\cos 3x = \frac{1}{2}', variable: x, expected_count: 2}
+    misconceptions: [MIS.TRIG.INV.EQUATIONS.WRONG-PERIOD]
+    provenance: llm
+
+  # ── TRIG.INV.PRINCIPAL ───────────────────────────────────────────────────────────────────────
+  - id: TRIG.INV.PRINCIPAL.I1
+    skill: TRIG.INV.PRINCIPAL
+    kind: mcq
+    difficulty: 1
+    prompt: 'Which is the principal value of $\sin^{-1}\frac{1}{2}$?'
+    choices:
+      - {latex: '\frac{\pi}{6}', correct: true}
+      - {latex: '2', misconception: MIS.TRIG.INV.PRINCIPAL.RECIPROCAL}
+      - {latex: '\frac{5\pi}{6}', misconception: MIS.TRIG.INV.PRINCIPAL.OUTSIDE-RANGE}
+    solution:
+      - '$\sin^{-1}\frac{1}{2}$ is the angle in $\left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$ whose sine is $\frac{1}{2}$.'
+      - 'That angle is $\frac{\pi}{6}$; $\frac{5\pi}{6}$ also has sine $\frac{1}{2}$ but lies outside the range.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\sin^{-1}\frac{1}{2}'}
+    misconceptions: [MIS.TRIG.INV.PRINCIPAL.RECIPROCAL, MIS.TRIG.INV.PRINCIPAL.OUTSIDE-RANGE]
+    provenance: llm
+
+  - id: TRIG.INV.PRINCIPAL.I2
+    skill: TRIG.INV.PRINCIPAL
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find $\cos^{-1}\left(-\frac{1}{2}\right)$.'
+    choices:
+      - {latex: '\frac{2\pi}{3}', correct: true}
+      - {latex: '\frac{4\pi}{3}', misconception: MIS.TRIG.INV.PRINCIPAL.OUTSIDE-RANGE}
+      - {latex: '-\frac{\pi}{3}', misconception: MIS.TRIG.INV.PRINCIPAL.COS-ODD}
+    solution:
+      - 'The answer must lie in $[0, \pi]$, and cosine is negative only in its second half.'
+      - '$\cos^{-1}\left(-\frac{1}{2}\right) = \pi - \cos^{-1}\frac{1}{2} = \pi - \frac{\pi}{3} = \frac{2\pi}{3}$'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\cos^{-1}\left(-\frac{1}{2}\right)'}
+    misconceptions: [MIS.TRIG.INV.PRINCIPAL.OUTSIDE-RANGE, MIS.TRIG.INV.PRINCIPAL.COS-ODD]
+    provenance: llm
+
+  - id: TRIG.INV.PRINCIPAL.I3
+    skill: TRIG.INV.PRINCIPAL
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find $\sin^{-1}\left(\sin\frac{5\pi}{6}\right)$.'
+    answer: '\frac{\pi}{6}'
+    solution:
+      - '$\sin\frac{5\pi}{6} = \frac{1}{2}$, but $\frac{5\pi}{6}$ is outside $\left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$.'
+      - 'The angle in the range with sine $\frac{1}{2}$ is $\frac{\pi}{6}$.'
+    verify: {type: evaluate, expression: '\sin^{-1}\left(\sin\frac{5\pi}{6}\right)'}
+    misconceptions: [MIS.TRIG.INV.PRINCIPAL.OUTSIDE-RANGE]
+    provenance: llm
+
+  - id: TRIG.INV.PRINCIPAL.I4
+    skill: TRIG.INV.PRINCIPAL
+    kind: numeric
+    difficulty: 2
+    prompt: 'Evaluate $\tan^{-1}(-1) + \cos^{-1}\left(-\frac{\sqrt{3}}{2}\right)$.'
+    answer: '\frac{7\pi}{12}'
+    solution:
+      - '$\tan^{-1}(-1) = -\frac{\pi}{4}$, in $\left(-\frac{\pi}{2}, \frac{\pi}{2}\right)$.'
+      - '$\cos^{-1}\left(-\frac{\sqrt{3}}{2}\right) = \pi - \frac{\pi}{6} = \frac{5\pi}{6}$, in $[0, \pi]$.'
+      - 'Sum: $-\frac{3\pi}{12} + \frac{10\pi}{12} = \frac{7\pi}{12}$'
+    verify: {type: evaluate, expression: '\tan^{-1}(-1) + \cos^{-1}\left(-\frac{\sqrt{3}}{2}\right)'}
+    misconceptions: [MIS.TRIG.INV.PRINCIPAL.COS-ODD]
+    provenance: llm
+
+  - id: TRIG.INV.PRINCIPAL.I5
+    skill: TRIG.INV.PRINCIPAL
+    kind: numeric
+    difficulty: 3
+    prompt: 'Find $\sin\left(\cos^{-1}\left(-\frac{5}{13}\right)\right)$.'
+    answer: '\frac{12}{13}'
+    solution:
+      - '$\theta = \cos^{-1}\left(-\frac{5}{13}\right)$ lies in $\left(\frac{\pi}{2}, \pi\right)$, where sine is positive.'
+      - '$\sin\theta = \sqrt{1 - \frac{25}{169}} = \frac{12}{13}$'
+    verify: {type: evaluate, expression: '\sin\left(\cos^{-1}\left(-\frac{5}{13}\right)\right)'}
+    misconceptions: [MIS.TRIG.INV.PRINCIPAL.OUTSIDE-RANGE]
+    provenance: llm
+
+  # ── TRIG.INV.GRAPHS ──────────────────────────────────────────────────────────────────────────
+  - id: TRIG.INV.GRAPHS.I1
+    skill: TRIG.INV.GRAPHS
+    kind: interval
+    difficulty: 1
+    prompt: 'Find the domain of $y = \sin^{-1}(2x - 1)$.'
+    answer: '[0, 1]'
+    solution:
+      - 'The input of $\sin^{-1}$ must lie in $[-1, 1]$: $-1 \le 2x - 1 \le 1$.'
+      - '$0 \le 2x \le 2$, so $0 \le x \le 1$.'
+    verify: {type: interval, variable: x, defined_for: '\sin^{-1}(2x - 1)'}
+    misconceptions: [MIS.TRIG.INV.GRAPHS.DOMAIN-RANGE-SWAP]
+    provenance: llm
+
+  - id: TRIG.INV.GRAPHS.I2
+    skill: TRIG.INV.GRAPHS
+    kind: mcq
+    difficulty: 1
+    prompt: 'What is the range of $y = \cos^{-1}x$?'
+    choices:
+      - {latex: '[0, \pi]', correct: true}
+      - {latex: '\left[-\frac{\pi}{2}, \frac{\pi}{2}\right]', misconception: MIS.TRIG.INV.GRAPHS.COS-RANGE}
+      - {latex: '[-1, 1]', misconception: MIS.TRIG.INV.GRAPHS.DOMAIN-RANGE-SWAP}
+    solution:
+      - 'The principal branch of cos is $[0, \pi]$, where it falls from 1 to $-1$ and is one-one.'
+      - 'Reflecting in $y = x$ makes $[0, \pi]$ the range of $\cos^{-1}$; $[-1, 1]$ is its domain.'
+    verify:
+      type: mcq
+      check: {type: interval, variable: y, predicate: '\cos^{-1}(\cos y) = y'}
+    misconceptions: [MIS.TRIG.INV.GRAPHS.COS-RANGE, MIS.TRIG.INV.GRAPHS.DOMAIN-RANGE-SWAP]
+    provenance: llm
+
+  - id: TRIG.INV.GRAPHS.I3
+    skill: TRIG.INV.GRAPHS
+    kind: interval
+    difficulty: 2
+    prompt: 'Find the range of $y = 2\sin^{-1}x + \frac{\pi}{2}$.'
+    answer: '\left[-\frac{\pi}{2}, \frac{3\pi}{2}\right]'
+    solution:
+      - '$\sin^{-1}x$ runs over $\left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$, so $2\sin^{-1}x$ runs over $[-\pi, \pi]$.'
+      - 'Adding $\frac{\pi}{2}$ gives $\left[-\frac{\pi}{2}, \frac{3\pi}{2}\right]$.'
+    verify: {type: interval, variable: y, predicate: '\sin^{-1}\left(\sin\frac{y - \frac{\pi}{2}}{2}\right) = \frac{y - \frac{\pi}{2}}{2}'}
+    misconceptions: [MIS.TRIG.INV.GRAPHS.DOMAIN-RANGE-SWAP]
+    provenance: llm
+
+  - id: TRIG.INV.GRAPHS.I4
+    skill: TRIG.INV.GRAPHS
+    kind: numeric
+    difficulty: 2
+    prompt: 'The graph of $y = \tan^{-1}x$ has two horizontal asymptotes, $y = c$ and $y = -c$. Find $c$.'
+    answer: '\frac{\pi}{2}'
+    solution:
+      - 'As $x \to \infty$, the angle whose tangent is $x$ approaches $\frac{\pi}{2}$ from below; as $x \to -\infty$ it approaches $-\frac{\pi}{2}$.'
+      - 'So $c = \frac{\pi}{2}$.'
+    verify: {type: limit, expression: '\tan^{-1}x', variable: x, to: '\infty'}
+    misconceptions: [MIS.TRIG.INV.GRAPHS.PERIODIC]
+    provenance: llm
+
+  - id: TRIG.INV.GRAPHS.I5
+    skill: TRIG.INV.GRAPHS
+    kind: interval
+    difficulty: 3
+    prompt: 'Find the domain of $y = \sin^{-1}(x^2 - 3)$.'
+    answer: '[-2, -\sqrt{2}] \cup [\sqrt{2}, 2]'
+    solution:
+      - 'Need $-1 \le x^2 - 3 \le 1$, that is $2 \le x^2 \le 4$.'
+      - '$\sqrt{2} \le |x| \le 2$: $x \in [-2, -\sqrt{2}] \cup [\sqrt{2}, 2]$.'
+    verify: {type: interval, variable: x, defined_for: '\sin^{-1}(x^2 - 3)'}
+    misconceptions: [MIS.TRIG.INV.GRAPHS.DOMAIN-RANGE-SWAP]
+    provenance: llm
+
+  # ── CPX.ALGEBRA.DEFINE ───────────────────────────────────────────────────────────────────────
+  - id: CPX.ALGEBRA.DEFINE.I1
+    skill: CPX.ALGEBRA.DEFINE
+    kind: numeric
+    difficulty: 1
+    prompt: 'Write $\sqrt{-49} + \sqrt{-16}$ in the form $a + ib$.'
+    answer: '11i'
+    solution:
+      - '$\sqrt{-49} = \sqrt{49}\,\sqrt{-1} = 7i$ and $\sqrt{-16} = 4i$.'
+      - '$7i + 4i = 11i$, that is $0 + 11i$.'
+    verify: {type: evaluate, expression: '\sqrt{-49} + \sqrt{-16}'}
+    misconceptions: []
+    provenance: llm
+
+  - id: CPX.ALGEBRA.DEFINE.I2
+    skill: CPX.ALGEBRA.DEFINE
+    kind: mcq
+    difficulty: 2
+    prompt: 'Evaluate $\sqrt{-4} \cdot \sqrt{-9}$.'
+    choices:
+      - {latex: '-6', correct: true}
+      - {latex: '6', misconception: MIS.CPX.ALGEBRA.DEFINE.ROOT-PRODUCT}
+      - {latex: '6i', misconception: MIS.CPX.ALGEBRA.DEFINE.I-SQUARED}
+    solution:
+      - 'Write each root with $i$ first: $\sqrt{-4} = 2i$ and $\sqrt{-9} = 3i$.'
+      - '$(2i)(3i) = 6i^2 = -6$. Multiplying under one root first ($\sqrt{36}$) is not allowed for negative numbers.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\sqrt{-4} \cdot \sqrt{-9}'}
+    misconceptions: [MIS.CPX.ALGEBRA.DEFINE.ROOT-PRODUCT, MIS.CPX.ALGEBRA.DEFINE.I-SQUARED]
+    provenance: llm
+
+  - id: CPX.ALGEBRA.DEFINE.I3
+    skill: CPX.ALGEBRA.DEFINE
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find the imaginary part of $3 - \sqrt{-25}$.'
+    answer: '-5'
+    solution:
+      - '$\sqrt{-25} = 5i$, so the number is $3 - 5i$.'
+      - 'Its imaginary part is the real number $-5$ (not $-5i$).'
+    verify: {type: evaluate, expression: '\operatorname{Im}(3 - \sqrt{-25})'}
+    misconceptions: [MIS.CPX.ALGEBRA.DEFINE.IM-WITH-I]
+    provenance: llm
+
+  - id: CPX.ALGEBRA.DEFINE.I4
+    skill: CPX.ALGEBRA.DEFINE
+    kind: solutions
+    difficulty: 2
+    prompt: 'Find the real numbers $x$ and $y$ for which $(x + y) + i(x - y) = 6 + 2i$.'
+    answer: 'x = 4, y = 2'
+    solution:
+      - 'Equate real parts and imaginary parts: $x + y = 6$ and $x - y = 2$.'
+      - 'Adding, $2x = 8$, so $x = 4$ and $y = 2$.'
+    verify: {type: substitute, equations: ['(x + y) + i(x - y) = 6 + 2i'], variables: [x, y]}
+    misconceptions: [MIS.CPX.ALGEBRA.DEFINE.IM-WITH-I]
+    provenance: llm
+
+  - id: CPX.ALGEBRA.DEFINE.I5
+    skill: CPX.ALGEBRA.DEFINE
+    kind: solutions
+    difficulty: 2
+    prompt: 'Find the real numbers $x$ and $y$ for which $x + 2i^2 + iy = 3 + 4i$.'
+    answer: 'x = 5, y = 4'
+    solution:
+      - '$2i^2 = -2$, so the left side is $(x - 2) + iy$.'
+      - 'Equating parts: $x - 2 = 3$ and $y = 4$, so $x = 5$, $y = 4$.'
+    verify: {type: substitute, equations: ['x + 2i^2 + iy = 3 + 4i'], variables: [x, y]}
+    misconceptions: [MIS.CPX.ALGEBRA.DEFINE.I-SQUARED]
+    provenance: llm
+
+  # ── CPX.ALGEBRA.ARITHMETIC ───────────────────────────────────────────────────────────────────
+  - id: CPX.ALGEBRA.ARITHMETIC.I1
+    skill: CPX.ALGEBRA.ARITHMETIC
+    kind: numeric
+    difficulty: 1
+    prompt: 'Simplify $(3 - 2i) + (-5 + 7i) - (1 + i)$.'
+    answer: '-3 + 4i'
+    solution:
+      - 'Real parts: $3 - 5 - 1 = -3$. Imaginary parts: $-2 + 7 - 1 = 4$.'
+      - 'The result is $-3 + 4i$.'
+    verify: {type: evaluate, expression: '(3 - 2i) + (-5 + 7i) - (1 + i)'}
+    misconceptions: []
+    provenance: llm
+
+  - id: CPX.ALGEBRA.ARITHMETIC.I2
+    skill: CPX.ALGEBRA.ARITHMETIC
+    kind: mcq
+    difficulty: 2
+    prompt: 'Simplify $(2 + 3i)(1 + i)$.'
+    choices:
+      - {latex: '-1 + 5i', correct: true}
+      - {latex: '5 + 5i', misconception: MIS.CPX.ALGEBRA.ARITHMETIC.I2-PLUS}
+      - {latex: '2 + 3i', misconception: MIS.CPX.ALGEBRA.ARITHMETIC.PARTS-ONLY}
+    solution:
+      - 'Expand all four terms: $2 + 2i + 3i + 3i^2$.'
+      - '$3i^2 = -3$, so the product is $-1 + 5i$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '(2 + 3i)(1 + i)'}
+    misconceptions: [MIS.CPX.ALGEBRA.ARITHMETIC.I2-PLUS, MIS.CPX.ALGEBRA.ARITHMETIC.PARTS-ONLY]
+    provenance: llm
+
+  - id: CPX.ALGEBRA.ARITHMETIC.I3
+    skill: CPX.ALGEBRA.ARITHMETIC
+    kind: numeric
+    difficulty: 2
+    prompt: 'Write $(2 - 3i)^2$ in the form $a + ib$.'
+    answer: '-5 - 12i'
+    solution:
+      - '$(2 - 3i)^2 = 4 - 12i + 9i^2$'
+      - '$= 4 - 12i - 9 = -5 - 12i$'
+    verify: {type: evaluate, expression: '(2 - 3i)^2'}
+    misconceptions: [MIS.CPX.ALGEBRA.ARITHMETIC.I2-PLUS]
+    provenance: llm
+
+  - id: CPX.ALGEBRA.ARITHMETIC.I4
+    skill: CPX.ALGEBRA.ARITHMETIC
+    kind: numeric
+    difficulty: 2
+    prompt: 'Simplify $i^{43} + i^{20}$.'
+    answer: '1 - i'
+    solution:
+      - 'The powers of $i$ repeat every 4. $43 = 4 \times 10 + 3$, so $i^{43} = i^3 = -i$.'
+      - '$20 = 4 \times 5$, so $i^{20} = 1$. The sum is $1 - i$.'
+    verify: {type: evaluate, expression: 'i^{43} + i^{20}'}
+    misconceptions: [MIS.CPX.ALGEBRA.ARITHMETIC.POWER-REMAINDER]
+    provenance: llm
+
+  - id: CPX.ALGEBRA.ARITHMETIC.I5
+    skill: CPX.ALGEBRA.ARITHMETIC
+    kind: numeric
+    difficulty: 3
+    prompt: 'Simplify $(1 + i)^4 + (1 - i)^4$.'
+    answer: '-8'
+    solution:
+      - '$(1 + i)^2 = 1 + 2i + i^2 = 2i$, so $(1 + i)^4 = (2i)^2 = -4$.'
+      - '$(1 - i)^2 = -2i$, so $(1 - i)^4 = (-2i)^2 = -4$. The sum is $-8$.'
+    verify: {type: evaluate, expression: '(1 + i)^4 + (1 - i)^4'}
+    misconceptions: [MIS.CPX.ALGEBRA.ARITHMETIC.I2-PLUS]
+    provenance: llm
+
+  # ── CPX.ALGEBRA.DIVIDE ───────────────────────────────────────────────────────────────────────
+  - id: CPX.ALGEBRA.DIVIDE.I1
+    skill: CPX.ALGEBRA.DIVIDE
+    kind: numeric
+    difficulty: 1
+    prompt: 'Write $\dfrac{1}{2 + i}$ in the form $a + ib$.'
+    answer: '\frac{2}{5} - \frac{1}{5}i'
+    solution:
+      - 'Multiply top and bottom by the conjugate $2 - i$: $\frac{2 - i}{(2 + i)(2 - i)} = \frac{2 - i}{4 + 1}$.'
+      - '$= \frac{2}{5} - \frac{1}{5}i$'
+    verify: {type: evaluate, expression: '\frac{1}{2 + i}'}
+    misconceptions: [MIS.CPX.ALGEBRA.DIVIDE.DENOMINATOR-MINUS]
+    provenance: llm
+
+  - id: CPX.ALGEBRA.DIVIDE.I2
+    skill: CPX.ALGEBRA.DIVIDE
+    kind: mcq
+    difficulty: 2
+    prompt: 'Write $\dfrac{3 + 2i}{1 - i}$ in the form $a + ib$.'
+    choices:
+      - {latex: '\frac{1}{2} + \frac{5}{2}i', correct: true}
+      - {latex: '3 - 2i', misconception: MIS.CPX.ALGEBRA.DIVIDE.PART-BY-PART}
+      - {latex: '\frac{3}{2} + i', misconception: MIS.CPX.ALGEBRA.DIVIDE.ONE-SIDE}
+    solution:
+      - 'Multiply top and bottom by $1 + i$: $\frac{(3 + 2i)(1 + i)}{(1 - i)(1 + i)} = \frac{3 + 3i + 2i + 2i^2}{2}$.'
+      - '$= \frac{1 + 5i}{2} = \frac{1}{2} + \frac{5}{2}i$'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\frac{3 + 2i}{1 - i}'}
+    misconceptions: [MIS.CPX.ALGEBRA.DIVIDE.PART-BY-PART, MIS.CPX.ALGEBRA.DIVIDE.ONE-SIDE]
+    provenance: llm
+
+  - id: CPX.ALGEBRA.DIVIDE.I3
+    skill: CPX.ALGEBRA.DIVIDE
+    kind: numeric
+    difficulty: 2
+    prompt: 'Write $\dfrac{4 + 3i}{i}$ in the form $a + ib$.'
+    answer: '3 - 4i'
+    solution:
+      - 'The conjugate of $i$ is $-i$, and $i \cdot (-i) = 1$.'
+      - '$(4 + 3i)(-i) = -4i - 3i^2 = 3 - 4i$'
+    verify: {type: evaluate, expression: '\frac{4 + 3i}{i}'}
+    misconceptions: [MIS.CPX.ALGEBRA.DIVIDE.PART-BY-PART]
+    provenance: llm
+
+  - id: CPX.ALGEBRA.DIVIDE.I4
+    skill: CPX.ALGEBRA.DIVIDE
+    kind: numeric
+    difficulty: 2
+    prompt: 'Simplify $\dfrac{1 + i}{1 - i} - \dfrac{1 - i}{1 + i}$.'
+    answer: '2i'
+    solution:
+      - '$\frac{1 + i}{1 - i} = \frac{(1 + i)^2}{2} = \frac{2i}{2} = i$, and in the same way $\frac{1 - i}{1 + i} = -i$.'
+      - '$i - (-i) = 2i$'
+    verify: {type: evaluate, expression: '\frac{1 + i}{1 - i} - \frac{1 - i}{1 + i}'}
+    misconceptions: [MIS.CPX.ALGEBRA.DIVIDE.DENOMINATOR-MINUS]
+    provenance: llm
+
+  - id: CPX.ALGEBRA.DIVIDE.I5
+    skill: CPX.ALGEBRA.DIVIDE
+    kind: numeric
+    difficulty: 3
+    prompt: 'Find the conjugate of $\dfrac{2 - 3i}{1 + 2i}$, in the form $a + ib$.'
+    answer: '-\frac{4}{5} + \frac{7}{5}i'
+    solution:
+      - '$\frac{(2 - 3i)(1 - 2i)}{(1 + 2i)(1 - 2i)} = \frac{2 - 4i - 3i + 6i^2}{5} = \frac{-4 - 7i}{5}$.'
+      - 'The conjugate changes the sign of the imaginary part: $-\frac{4}{5} + \frac{7}{5}i$.'
+    verify: {type: evaluate, expression: '\overline{\frac{2 - 3i}{1 + 2i}}'}
+    misconceptions: [MIS.CPX.ALGEBRA.DIVIDE.DENOMINATOR-MINUS]
+    provenance: llm
+
+  # ── CPX.ALGEBRA.QUADRATIC ────────────────────────────────────────────────────────────────────
+  - id: CPX.ALGEBRA.QUADRATIC.I1
+    skill: CPX.ALGEBRA.QUADRATIC
+    kind: solutions
+    difficulty: 1
+    prompt: 'Solve $x^2 + 9 = 0$.'
+    answer: 'x = \pm 3i'
+    solution:
+      - '$x^2 = -9$.'
+      - '$x = \pm\sqrt{-9} = \pm 3i$'
+    verify: {type: solutions, equation: 'x^2 + 9 = 0', variable: x, expected_count: 2}
+    misconceptions: [MIS.CPX.ALGEBRA.QUADRATIC.NO-REAL-STOP]
+    provenance: llm
+
+  - id: CPX.ALGEBRA.QUADRATIC.I2
+    skill: CPX.ALGEBRA.QUADRATIC
+    kind: mcq
+    difficulty: 2
+    prompt: 'Solve $x^2 - 4x + 13 = 0$.'
+    choices:
+      - {latex: 'x = 2 \pm 3i', correct: true}
+      - {latex: '\text{no solution}', misconception: MIS.CPX.ALGEBRA.QUADRATIC.NO-REAL-STOP}
+      - {latex: 'x = 2 \pm 3', misconception: MIS.CPX.ALGEBRA.QUADRATIC.DROP-I}
+      - {latex: 'x = 2 \pm 6i', misconception: MIS.CPX.ALGEBRA.QUADRATIC.HALF-DIVIDE}
+    solution:
+      - '$b^2 - 4ac = 16 - 52 = -36$, and $\sqrt{-36} = 6i$.'
+      - '$x = \frac{4 \pm 6i}{2} = 2 \pm 3i$'
+    verify:
+      type: mcq
+      check: {type: solutions, equation: 'x^2 - 4x + 13 = 0', variable: x, expected_count: 2}
+    misconceptions: [MIS.CPX.ALGEBRA.QUADRATIC.NO-REAL-STOP, MIS.CPX.ALGEBRA.QUADRATIC.DROP-I, MIS.CPX.ALGEBRA.QUADRATIC.HALF-DIVIDE]
+    provenance: llm
+
+  - id: CPX.ALGEBRA.QUADRATIC.I3
+    skill: CPX.ALGEBRA.QUADRATIC
+    kind: solutions
+    difficulty: 2
+    prompt: 'Solve $2x^2 + 2x + 5 = 0$.'
+    answer: 'x = -\frac{1}{2} \pm \frac{3}{2}i'
+    solution:
+      - '$b^2 - 4ac = 4 - 40 = -36$, so $\sqrt{b^2 - 4ac} = 6i$.'
+      - '$x = \frac{-2 \pm 6i}{4} = -\frac{1}{2} \pm \frac{3}{2}i$'
+    verify: {type: solutions, equation: '2x^2 + 2x + 5 = 0', variable: x, expected_count: 2}
+    misconceptions: [MIS.CPX.ALGEBRA.QUADRATIC.HALF-DIVIDE]
+    provenance: llm
+
+  - id: CPX.ALGEBRA.QUADRATIC.I4
+    skill: CPX.ALGEBRA.QUADRATIC
+    kind: solutions
+    difficulty: 3
+    prompt: 'Solve $3x^2 - 2x + 1 = 0$.'
+    answer: 'x = \frac{1}{3} \pm \frac{\sqrt{2}}{3}i'
+    solution:
+      - '$b^2 - 4ac = 4 - 12 = -8$, and $\sqrt{-8} = 2\sqrt{2}\,i$.'
+      - '$x = \frac{2 \pm 2\sqrt{2}\,i}{6} = \frac{1}{3} \pm \frac{\sqrt{2}}{3}i$'
+    verify: {type: solutions, equation: '3x^2 - 2x + 1 = 0', variable: x, expected_count: 2}
+    misconceptions: [MIS.CPX.ALGEBRA.QUADRATIC.DROP-I, MIS.CPX.ALGEBRA.QUADRATIC.HALF-DIVIDE]
+    provenance: llm
+
+  - id: CPX.ALGEBRA.QUADRATIC.I5
+    skill: CPX.ALGEBRA.QUADRATIC
+    kind: solutions
+    difficulty: 2
+    prompt: 'Solve $x^2 + 2\sqrt{2}\,x + 3 = 0$.'
+    answer: 'x = -\sqrt{2} \pm i'
+    solution:
+      - '$b^2 - 4ac = 8 - 12 = -4$, and $\sqrt{-4} = 2i$.'
+      - '$x = \frac{-2\sqrt{2} \pm 2i}{2} = -\sqrt{2} \pm i$'
+    verify: {type: solutions, equation: 'x^2 + 2\sqrt{2}x + 3 = 0', variable: x, expected_count: 2}
+    misconceptions: [MIS.CPX.ALGEBRA.QUADRATIC.NO-REAL-STOP]
+    provenance: llm
+
+  # ── CPX.FORM.ARGAND ──────────────────────────────────────────────────────────────────────────
+  - id: CPX.FORM.ARGAND.I1
+    skill: CPX.FORM.ARGAND
+    kind: numeric
+    difficulty: 1
+    prompt: 'On the Argand plane, $O$ is the origin, $A$ represents $2 + i$ and $B$ represents $1 + 3i$. Which complex number represents the fourth vertex $C$ of the parallelogram $OACB$?'
+    answer: '3 + 4i'
+    solution:
+      - 'In parallelogram $OACB$, $\vec{OC} = \vec{OA} + \vec{OB}$: adding complex numbers adds their arrows.'
+      - '$(2 + i) + (1 + 3i) = 3 + 4i$'
+    verify: {type: evaluate, expression: '(2 + i) + (1 + 3i)'}
+    misconceptions: []
+    provenance: llm
+
+  - id: CPX.FORM.ARGAND.I2
+    skill: CPX.FORM.ARGAND
+    kind: mcq
+    difficulty: 1
+    prompt: 'Which point of the Argand plane represents the conjugate of $z = -3 + 2i$?'
+    choices:
+      - {latex: '(-3, -2)', correct: true}
+      - {latex: '(3, 2)', misconception: MIS.CPX.FORM.ARGAND.CONJUGATE-REFLECTION}
+      - {latex: '(-2, -3)', misconception: MIS.CPX.FORM.ARGAND.SWAP-AXES}
+    solution:
+      - '$\bar{z} = -3 - 2i$: only the imaginary part changes sign.'
+      - 'Real part across, imaginary part up: the point $(-3, -2)$, the reflection of $(-3, 2)$ in the real axis.'
+    verify:
+      type: mcq
+      check: {type: solutions, equations: ['x = \operatorname{Re}(\overline{-3 + 2i})', 'y = \operatorname{Im}(\overline{-3 + 2i})'], variables: [x, y], expected_count: 1}
+    misconceptions: [MIS.CPX.FORM.ARGAND.CONJUGATE-REFLECTION, MIS.CPX.FORM.ARGAND.SWAP-AXES]
+    provenance: llm
+
+  - id: CPX.FORM.ARGAND.I3
+    skill: CPX.FORM.ARGAND
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find the distance between the points representing $4 + 2i$ and $1 - 2i$ on the Argand plane.'
+    answer: '5'
+    solution:
+      - 'The distance is $|(4 + 2i) - (1 - 2i)| = |3 + 4i|$.'
+      - '$\sqrt{3^2 + 4^2} = 5$'
+    verify: {type: evaluate, expression: '|(4 + 2i) - (1 - 2i)|'}
+    misconceptions: []
+    provenance: llm
+
+  - id: CPX.FORM.ARGAND.I4
+    skill: CPX.FORM.ARGAND
+    kind: mcq
+    difficulty: 2
+    prompt: 'The point representing $z = 3 + 2i$ is turned a quarter turn anticlockwise about the origin. Which complex number represents the new point?'
+    choices:
+      - {latex: '-2 + 3i', correct: true}
+      - {latex: '2 - 3i', misconception: MIS.CPX.FORM.ARGAND.ROTATION-DIRECTION}
+      - {latex: '2 + 3i', misconception: MIS.CPX.FORM.ARGAND.SWAP-AXES}
+    solution:
+      - 'A quarter turn anticlockwise is multiplication by $i$.'
+      - '$i(3 + 2i) = 3i + 2i^2 = -2 + 3i$'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: 'i(3 + 2i)'}
+    misconceptions: [MIS.CPX.FORM.ARGAND.ROTATION-DIRECTION, MIS.CPX.FORM.ARGAND.SWAP-AXES]
+    provenance: llm
+
+  - id: CPX.FORM.ARGAND.I5
+    skill: CPX.FORM.ARGAND
+    kind: numeric
+    difficulty: 2
+    prompt: 'Which complex number represents the midpoint of the segment joining the points $5 - i$ and $-1 + 7i$?'
+    answer: '2 + 3i'
+    solution:
+      - 'The midpoint is the average of the two numbers.'
+      - '$\frac{(5 - i) + (-1 + 7i)}{2} = \frac{4 + 6i}{2} = 2 + 3i$'
+    verify: {type: evaluate, expression: '\frac{(5 - i) + (-1 + 7i)}{2}'}
+    misconceptions: []
+    provenance: llm
+
+  # ── CPX.FORM.MODULUS-ARGUMENT ────────────────────────────────────────────────────────────────
+  - id: CPX.FORM.MODULUS-ARGUMENT.I1
+    skill: CPX.FORM.MODULUS-ARGUMENT
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find $|-5 + 12i|$.'
+    answer: '13'
+    solution:
+      - '$|a + ib| = \sqrt{a^2 + b^2}$ with the real numbers $a = -5$ and $b = 12$.'
+      - '$\sqrt{25 + 144} = \sqrt{169} = 13$'
+    verify: {type: evaluate, expression: '|-5 + 12i|'}
+    misconceptions: [MIS.CPX.FORM.MODULUS-ARGUMENT.MODULUS-WITH-I]
+    provenance: llm
+
+  - id: CPX.FORM.MODULUS-ARGUMENT.I2
+    skill: CPX.FORM.MODULUS-ARGUMENT
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find the principal argument of $-1 - i$.'
+    choices:
+      - {latex: '-\frac{3\pi}{4}', correct: true}
+      - {latex: '\frac{\pi}{4}', misconception: MIS.CPX.FORM.MODULUS-ARGUMENT.NO-QUADRANT}
+      - {latex: '\frac{5\pi}{4}', misconception: MIS.CPX.FORM.MODULUS-ARGUMENT.RANGE-0-2PI}
+    solution:
+      - '$-1 - i$ is in the third quadrant; the acute angle with $\tan\alpha = \left|\frac{-1}{-1}\right| = 1$ is $\alpha = \frac{\pi}{4}$.'
+      - 'In the third quadrant the principal argument is $-(\pi - \alpha) = -\frac{3\pi}{4}$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\arg(-1 - i)'}
+    misconceptions: [MIS.CPX.FORM.MODULUS-ARGUMENT.NO-QUADRANT, MIS.CPX.FORM.MODULUS-ARGUMENT.RANGE-0-2PI]
+    provenance: llm
+
+  - id: CPX.FORM.MODULUS-ARGUMENT.I3
+    skill: CPX.FORM.MODULUS-ARGUMENT
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find the principal argument of $-\sqrt{3} + i$.'
+    answer: '\frac{5\pi}{6}'
+    solution:
+      - 'Second quadrant; the acute angle has $\tan\alpha = \frac{1}{\sqrt{3}}$, so $\alpha = \frac{\pi}{6}$.'
+      - '$\arg z = \pi - \frac{\pi}{6} = \frac{5\pi}{6}$'
+    verify: {type: evaluate, expression: '\arg(-\sqrt{3} + i)'}
+    misconceptions: [MIS.CPX.FORM.MODULUS-ARGUMENT.NO-QUADRANT]
+    provenance: llm
+
+  - id: CPX.FORM.MODULUS-ARGUMENT.I4
+    skill: CPX.FORM.MODULUS-ARGUMENT
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find the principal argument of $-4i$.'
+    answer: '-\frac{\pi}{2}'
+    solution:
+      - '$-4i$ lies on the negative imaginary axis, straight down from the origin.'
+      - 'Its principal argument is $-\frac{\pi}{2}$ (not $\frac{3\pi}{2}$, which is outside $(-\pi, \pi]$).'
+    verify: {type: evaluate, expression: '\arg(-4i)'}
+    misconceptions: [MIS.CPX.FORM.MODULUS-ARGUMENT.RANGE-0-2PI]
+    provenance: llm
+
+  - id: CPX.FORM.MODULUS-ARGUMENT.I5
+    skill: CPX.FORM.MODULUS-ARGUMENT
+    kind: numeric
+    difficulty: 3
+    prompt: 'Find the principal argument of $\dfrac{1 + 3i}{1 - 2i}$.'
+    answer: '\frac{3\pi}{4}'
+    solution:
+      - '$\frac{(1 + 3i)(1 + 2i)}{(1 - 2i)(1 + 2i)} = \frac{1 + 2i + 3i - 6}{5} = -1 + i$.'
+      - '$-1 + i$ is in the second quadrant with $\alpha = \frac{\pi}{4}$, so $\arg z = \frac{3\pi}{4}$.'
+    verify: {type: evaluate, expression: '\arg\left(\frac{1 + 3i}{1 - 2i}\right)'}
+    misconceptions: [MIS.CPX.FORM.MODULUS-ARGUMENT.NO-QUADRANT]
+    provenance: llm
+
+  # ── CPX.FORM.POLAR ───────────────────────────────────────────────────────────────────────────
+  - id: CPX.FORM.POLAR.I1
+    skill: CPX.FORM.POLAR
+    kind: expression
+    difficulty: 1
+    prompt: 'Write $1 + i$ in polar form $r(\cos\theta + i\sin\theta)$, with $-\pi < \theta \le \pi$.'
+    answer: '\sqrt{2}\left(\cos\frac{\pi}{4} + i\sin\frac{\pi}{4}\right)'
+    solution:
+      - '$r = \sqrt{1 + 1} = \sqrt{2}$, and $1 + i$ is in the first quadrant with $\theta = \frac{\pi}{4}$.'
+      - '$1 + i = \sqrt{2}\left(\cos\frac{\pi}{4} + i\sin\frac{\pi}{4}\right)$'
+    verify: {type: evaluate, expression: '1 + i'}
+    misconceptions: [MIS.CPX.FORM.POLAR.SIN-COS-SWAP]
+    provenance: llm
+
+  - id: CPX.FORM.POLAR.I2
+    skill: CPX.FORM.POLAR
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which is the polar form of $-1 - \sqrt{3}\,i$?'
+    choices:
+      - {latex: '2\left(\cos\left(-\frac{2\pi}{3}\right) + i\sin\left(-\frac{2\pi}{3}\right)\right)', correct: true}
+      - {latex: '2\left(\sin\left(-\frac{2\pi}{3}\right) + i\cos\left(-\frac{2\pi}{3}\right)\right)', misconception: MIS.CPX.FORM.POLAR.SIN-COS-SWAP}
+      - {latex: '2\left(\cos\frac{\pi}{3} + i\sin\frac{\pi}{3}\right)', misconception: MIS.CPX.FORM.MODULUS-ARGUMENT.NO-QUADRANT}
+    solution:
+      - '$r = \sqrt{1 + 3} = 2$; the point is in the third quadrant with $\alpha = \frac{\pi}{3}$.'
+      - '$\theta = -\left(\pi - \frac{\pi}{3}\right) = -\frac{2\pi}{3}$, so $z = 2\left(\cos\left(-\frac{2\pi}{3}\right) + i\sin\left(-\frac{2\pi}{3}\right)\right)$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '-1 - \sqrt{3}i'}
+    misconceptions: [MIS.CPX.FORM.POLAR.SIN-COS-SWAP, MIS.CPX.FORM.MODULUS-ARGUMENT.NO-QUADRANT]
+    provenance: llm
+
+  - id: CPX.FORM.POLAR.I3
+    skill: CPX.FORM.POLAR
+    kind: numeric
+    difficulty: 1
+    prompt: 'Write $4\left(\cos\frac{5\pi}{6} + i\sin\frac{5\pi}{6}\right)$ in the form $a + ib$.'
+    answer: '-2\sqrt{3} + 2i'
+    solution:
+      - '$\cos\frac{5\pi}{6} = -\frac{\sqrt{3}}{2}$ and $\sin\frac{5\pi}{6} = \frac{1}{2}$.'
+      - '$4\left(-\frac{\sqrt{3}}{2} + \frac{1}{2}i\right) = -2\sqrt{3} + 2i$'
+    verify: {type: evaluate, expression: '4\left(\cos\frac{5\pi}{6} + i\sin\frac{5\pi}{6}\right)'}
+    misconceptions: [MIS.CPX.FORM.POLAR.SIN-COS-SWAP]
+    provenance: llm
+
+  - id: CPX.FORM.POLAR.I4
+    skill: CPX.FORM.POLAR
+    kind: numeric
+    difficulty: 2
+    prompt: 'Write $6\left(\cos\left(-\frac{\pi}{4}\right) + i\sin\left(-\frac{\pi}{4}\right)\right)$ in the form $a + ib$.'
+    answer: '3\sqrt{2} - 3\sqrt{2}i'
+    solution:
+      - '$\cos\left(-\frac{\pi}{4}\right) = \frac{1}{\sqrt{2}}$ and $\sin\left(-\frac{\pi}{4}\right) = -\frac{1}{\sqrt{2}}$.'
+      - '$\frac{6}{\sqrt{2}} - \frac{6}{\sqrt{2}}i = 3\sqrt{2} - 3\sqrt{2}i$'
+    verify: {type: evaluate, expression: '6\left(\cos\left(-\frac{\pi}{4}\right) + i\sin\left(-\frac{\pi}{4}\right)\right)'}
+    misconceptions: []
+    provenance: llm
+
+  - id: CPX.FORM.POLAR.I5
+    skill: CPX.FORM.POLAR
+    kind: expression
+    difficulty: 2
+    prompt: 'Write $-3i$ in polar form, with the argument in $(-\pi, \pi]$.'
+    answer: '3\left(\cos\left(-\frac{\pi}{2}\right) + i\sin\left(-\frac{\pi}{2}\right)\right)'
+    solution:
+      - '$r = 3$ (always positive), and $-3i$ points straight down, so $\theta = -\frac{\pi}{2}$.'
+      - '$-3i = 3\left(\cos\left(-\frac{\pi}{2}\right) + i\sin\left(-\frac{\pi}{2}\right)\right)$'
+    verify: {type: evaluate, expression: '-3i'}
+    misconceptions: [MIS.CPX.FORM.POLAR.NEGATIVE-R]
+    provenance: llm
+
+  # ── CPX.FORM.EXPONENTIAL ─────────────────────────────────────────────────────────────────────
+  - id: CPX.FORM.EXPONENTIAL.I1
+    skill: CPX.FORM.EXPONENTIAL
+    kind: expression
+    difficulty: 1
+    prompt: 'Write $-2$ in exponential form $re^{i\theta}$, with $-\pi < \theta \le \pi$.'
+    answer: '2e^{i\pi}'
+    solution:
+      - '$r = 2$, and $-2$ lies on the negative real axis, so $\theta = \pi$.'
+      - '$-2 = 2e^{i\pi}$, since $e^{i\pi} = \cos\pi + i\sin\pi = -1$.'
+    verify: {type: evaluate, expression: '-2'}
+    misconceptions: [MIS.CPX.FORM.EXPONENTIAL.EIPI-ONE]
+    provenance: llm
+
+  - id: CPX.FORM.EXPONENTIAL.I2
+    skill: CPX.FORM.EXPONENTIAL
+    kind: mcq
+    difficulty: 2
+    prompt: 'If $z = 3e^{i\pi/4}$, which is $\bar{z}$?'
+    choices:
+      - {latex: '3e^{-i\pi/4}', correct: true}
+      - {latex: '-3e^{i\pi/4}', misconception: MIS.CPX.FORM.EXPONENTIAL.CONJUGATE-SIGN}
+      - {latex: '3e^{3i\pi/4}', misconception: MIS.CPX.FORM.ARGAND.CONJUGATE-REFLECTION}
+    solution:
+      - 'The conjugate reflects $z$ in the real axis: same modulus, opposite argument.'
+      - '$\bar{z} = 3e^{-i\pi/4}$'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\overline{3e^{i\pi/4}}'}
+    misconceptions: [MIS.CPX.FORM.EXPONENTIAL.CONJUGATE-SIGN, MIS.CPX.FORM.ARGAND.CONJUGATE-REFLECTION]
+    provenance: llm
+
+  - id: CPX.FORM.EXPONENTIAL.I3
+    skill: CPX.FORM.EXPONENTIAL
+    kind: numeric
+    difficulty: 1
+    prompt: 'Evaluate $e^{i\pi} + 1$.'
+    answer: '0'
+    solution:
+      - '$e^{i\pi} = \cos\pi + i\sin\pi = -1 + 0i$.'
+      - '$e^{i\pi} + 1 = 0$'
+    verify: {type: evaluate, expression: 'e^{i\pi} + 1'}
+    misconceptions: [MIS.CPX.FORM.EXPONENTIAL.EIPI-ONE]
+    provenance: llm
+
+  - id: CPX.FORM.EXPONENTIAL.I4
+    skill: CPX.FORM.EXPONENTIAL
+    kind: numeric
+    difficulty: 2
+    prompt: 'Write $4e^{-i\pi/6}$ in the form $a + ib$.'
+    answer: '2\sqrt{3} - 2i'
+    solution:
+      - '$e^{-i\pi/6} = \cos\frac{\pi}{6} - i\sin\frac{\pi}{6} = \frac{\sqrt{3}}{2} - \frac{1}{2}i$.'
+      - '$4\left(\frac{\sqrt{3}}{2} - \frac{1}{2}i\right) = 2\sqrt{3} - 2i$'
+    verify: {type: evaluate, expression: '4e^{-i\pi/6}'}
+    misconceptions: [MIS.CPX.FORM.EXPONENTIAL.MODULUS-IN-EXPONENT]
+    provenance: llm
+
+  - id: CPX.FORM.EXPONENTIAL.I5
+    skill: CPX.FORM.EXPONENTIAL
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which is the exponential form of $-1 + i$?'
+    choices:
+      - {latex: '\sqrt{2}e^{3i\pi/4}', correct: true}
+      - {latex: 'e^{3\sqrt{2}i\pi/4}', misconception: MIS.CPX.FORM.EXPONENTIAL.MODULUS-IN-EXPONENT}
+      - {latex: '\sqrt{2}e^{-i\pi/4}', misconception: MIS.CPX.FORM.MODULUS-ARGUMENT.NO-QUADRANT}
+    solution:
+      - '$r = \sqrt{2}$; $-1 + i$ is in the second quadrant, so $\theta = \pi - \frac{\pi}{4} = \frac{3\pi}{4}$.'
+      - '$-1 + i = \sqrt{2}e^{3i\pi/4}$, with the modulus outside the exponential.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '-1 + i'}
+    misconceptions: [MIS.CPX.FORM.EXPONENTIAL.MODULUS-IN-EXPONENT, MIS.CPX.FORM.MODULUS-ARGUMENT.NO-QUADRANT]
+    provenance: llm
+
+  # ── CPX.FORM.MULTIPLY-POLAR ──────────────────────────────────────────────────────────────────
+  - id: CPX.FORM.MULTIPLY-POLAR.I1
+    skill: CPX.FORM.MULTIPLY-POLAR
+    kind: numeric
+    difficulty: 1
+    prompt: 'If $z_1 = 2\left(\cos\frac{\pi}{6} + i\sin\frac{\pi}{6}\right)$ and $z_2 = 3\left(\cos\frac{\pi}{3} + i\sin\frac{\pi}{3}\right)$, find $z_1 z_2$ in the form $a + ib$.'
+    answer: '6i'
+    solution:
+      - 'Multiply the moduli and add the arguments: $z_1 z_2 = 6\left(\cos\frac{\pi}{2} + i\sin\frac{\pi}{2}\right)$.'
+      - '$= 6(0 + i) = 6i$'
+    verify: {type: evaluate, expression: '2\left(\cos\frac{\pi}{6} + i\sin\frac{\pi}{6}\right) \cdot 3\left(\cos\frac{\pi}{3} + i\sin\frac{\pi}{3}\right)'}
+    misconceptions: [MIS.CPX.FORM.MULTIPLY-POLAR.MULTIPLY-ARGUMENTS]
+    provenance: llm
+
+  - id: CPX.FORM.MULTIPLY-POLAR.I2
+    skill: CPX.FORM.MULTIPLY-POLAR
+    kind: mcq
+    difficulty: 2
+    prompt: 'If $z_1 = 4e^{i\pi/3}$ and $z_2 = 2e^{i\pi/6}$, which is $z_1 z_2$?'
+    choices:
+      - {latex: '8e^{i\pi/2}', correct: true}
+      - {latex: '8e^{i\pi^2/18}', misconception: MIS.CPX.FORM.MULTIPLY-POLAR.MULTIPLY-ARGUMENTS}
+      - {latex: '6e^{i\pi/2}', misconception: MIS.CPX.FORM.MULTIPLY-POLAR.ADD-MODULI}
+    solution:
+      - 'Moduli multiply: $4 \times 2 = 8$. Arguments add: $\frac{\pi}{3} + \frac{\pi}{6} = \frac{\pi}{2}$.'
+      - '$z_1 z_2 = 8e^{i\pi/2}$, which is $8i$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '4e^{i\pi/3} \cdot 2e^{i\pi/6}'}
+    misconceptions: [MIS.CPX.FORM.MULTIPLY-POLAR.MULTIPLY-ARGUMENTS, MIS.CPX.FORM.MULTIPLY-POLAR.ADD-MODULI]
+    provenance: llm
+
+  - id: CPX.FORM.MULTIPLY-POLAR.I3
+    skill: CPX.FORM.MULTIPLY-POLAR
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find $(1 + i)^8$.'
+    answer: '16'
+    solution:
+      - '$1 + i = \sqrt{2}\,e^{i\pi/4}$.'
+      - '$(1 + i)^8 = (\sqrt{2})^8 e^{8i\pi/4} = 16e^{2\pi i} = 16$'
+    verify: {type: evaluate, expression: '(1 + i)^8'}
+    misconceptions: [MIS.CPX.FORM.MULTIPLY-POLAR.POWER-ARGUMENT]
+    provenance: llm
+
+  - id: CPX.FORM.MULTIPLY-POLAR.I4
+    skill: CPX.FORM.MULTIPLY-POLAR
+    kind: numeric
+    difficulty: 3
+    prompt: 'Write $(1 + \sqrt{3}\,i)^5$ in the form $a + ib$.'
+    answer: '16 - 16\sqrt{3}i'
+    solution:
+      - '$1 + \sqrt{3}i = 2e^{i\pi/3}$, so $(1 + \sqrt{3}i)^5 = 32e^{5i\pi/3}$.'
+      - '$32\left(\cos\frac{5\pi}{3} + i\sin\frac{5\pi}{3}\right) = 32\left(\frac{1}{2} - \frac{\sqrt{3}}{2}i\right) = 16 - 16\sqrt{3}i$'
+    verify: {type: evaluate, expression: '(1 + \sqrt{3}i)^5'}
+    misconceptions: [MIS.CPX.FORM.MULTIPLY-POLAR.POWER-ARGUMENT]
+    provenance: llm
+
+  - id: CPX.FORM.MULTIPLY-POLAR.I5
+    skill: CPX.FORM.MULTIPLY-POLAR
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find $\dfrac{6e^{5i\pi/6}}{2e^{i\pi/3}}$ in the form $a + ib$.'
+    answer: '3i'
+    solution:
+      - 'Divide the moduli and subtract the arguments: $3e^{i(5\pi/6 - \pi/3)} = 3e^{i\pi/2}$.'
+      - '$3e^{i\pi/2} = 3i$'
+    verify: {type: evaluate, expression: '\frac{6e^{5i\pi/6}}{2e^{i\pi/3}}'}
+    misconceptions: [MIS.CPX.FORM.MULTIPLY-POLAR.ADD-MODULI]
+    provenance: llm
+
+  # ── POL.COORD.CONVERT ────────────────────────────────────────────────────────────────────────
+  - id: POL.COORD.CONVERT.I1
+    skill: POL.COORD.CONVERT
+    kind: solutions
+    difficulty: 1
+    prompt: 'Find the Cartesian coordinates of the point with polar coordinates $\left(4, \frac{2\pi}{3}\right)$.'
+    answer: '(-2, 2\sqrt{3})'
+    solution:
+      - '$x = r\cos\theta = 4\cos\frac{2\pi}{3} = -2$.'
+      - '$y = r\sin\theta = 4\sin\frac{2\pi}{3} = 2\sqrt{3}$.'
+    verify: {type: solutions, equations: ['x = 4\cos\frac{2\pi}{3}', 'y = 4\sin\frac{2\pi}{3}'], variables: [x, y], expected_count: 1}
+    misconceptions: [MIS.POL.COORD.CONVERT.SIN-COS-SWAP]
+    provenance: llm
+
+  - id: POL.COORD.CONVERT.I2
+    skill: POL.COORD.CONVERT
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find polar coordinates $(r, \theta)$ of the point $(-1, 1)$, with $r > 0$ and $-\pi < \theta \le \pi$.'
+    choices:
+      - {latex: '\left(\sqrt{2}, \frac{3\pi}{4}\right)', correct: true}
+      - {latex: '\left(\sqrt{2}, -\frac{\pi}{4}\right)', misconception: MIS.POL.COORD.CONVERT.THETA-QUADRANT}
+      - {latex: '\left(2, \frac{3\pi}{4}\right)', misconception: MIS.POL.COORD.CONVERT.R-UNSQUARED}
+    solution:
+      - '$r = \sqrt{(-1)^2 + 1^2} = \sqrt{2}$.'
+      - 'The point is in the second quadrant, so $\theta = \pi - \frac{\pi}{4} = \frac{3\pi}{4}$, not the calculator value $\tan^{-1}(-1) = -\frac{\pi}{4}$.'
+    verify:
+      type: mcq
+      check: {type: solutions, equations: ['r\cos\theta = -1', 'r\sin\theta = 1'], variables: [r, theta], expected_count: 1}
+    misconceptions: [MIS.POL.COORD.CONVERT.THETA-QUADRANT, MIS.POL.COORD.CONVERT.R-UNSQUARED]
+    provenance: llm
+
+  - id: POL.COORD.CONVERT.I3
+    skill: POL.COORD.CONVERT
+    kind: expression
+    difficulty: 2
+    prompt: 'Write the curve $x^2 + y^2 = 6y$ in polar form, giving $r$ in terms of $\theta$.'
+    answer: 'r = 6\sin\theta'
+    solution:
+      - 'Put $x^2 + y^2 = r^2$ and $y = r\sin\theta$: $r^2 = 6r\sin\theta$.'
+      - 'Divide by $r$ (the pole is already on the curve at $\theta = 0$): $r = 6\sin\theta$.'
+    verify: {type: equivalent, expected: '\frac{(r\cos\theta)^2 + (r\sin\theta)^2}{r} = \frac{6r\sin\theta}{r}'}
+    misconceptions: [MIS.POL.COORD.CONVERT.SIN-COS-SWAP]
+    provenance: llm
+
+  - id: POL.COORD.CONVERT.I4
+    skill: POL.COORD.CONVERT
+    kind: expression
+    difficulty: 2
+    prompt: 'Write the polar curve $r = 4\cos\theta$ as a Cartesian equation.'
+    answer: 'x^2 + y^2 = 4x'
+    solution:
+      - 'Multiply by $r$: $r^2 = 4r\cos\theta$.'
+      - '$x^2 + y^2 = 4x$ (a circle with centre $(2, 0)$ and radius 2).'
+    verify: {type: equivalent, expected: '(x^2 + y^2) = 4\sqrt{x^2 + y^2} \cdot \frac{x}{\sqrt{x^2 + y^2}}'}
+    misconceptions: [MIS.POL.COORD.CONVERT.R-UNSQUARED]
+    provenance: llm
+
+  - id: POL.COORD.CONVERT.I5
+    skill: POL.COORD.CONVERT
+    kind: expression
+    difficulty: 3
+    prompt: 'Write the polar curve $r^2\sin 2\theta = 8$ as a Cartesian equation.'
+    answer: 'xy = 4'
+    solution:
+      - '$\sin 2\theta = 2\sin\theta\cos\theta$, so the equation is $2(r\cos\theta)(r\sin\theta) = 8$.'
+      - '$2xy = 8$, that is $xy = 4$ (a rectangular hyperbola).'
+    verify: {type: equivalent, expected: '(x^2 + y^2) \cdot 2 \cdot \frac{y}{\sqrt{x^2 + y^2}} \cdot \frac{x}{\sqrt{x^2 + y^2}} = 8'}
+    misconceptions: []
+    provenance: llm
+
+  # ── POL.COORD.CURVES ─────────────────────────────────────────────────────────────────────────
+  - id: POL.COORD.CURVES.I1
+    skill: POL.COORD.CURVES
+    kind: solutions
+    difficulty: 1
+    prompt: 'At which $\theta$, with $0 \le \theta < 2\pi$, does the cardioid $r = 3(1 + \cos\theta)$ pass through the pole?'
+    answer: '\theta = \pi'
+    solution:
+      - 'The curve is at the pole where $r = 0$: $1 + \cos\theta = 0$.'
+      - '$\cos\theta = -1$ gives $\theta = \pi$ (the cusp of the cardioid).'
+    verify: {type: solutions, equation: '3(1 + \cos\theta) = 0', variable: theta, expected_count: 1, domain: '[0, 2\pi)'}
+    misconceptions: []
+    provenance: llm
+
+  - id: POL.COORD.CURVES.I2
+    skill: POL.COORD.CURVES
+    kind: mcq
+    difficulty: 2
+    prompt: 'How many petals do the rose curves $r = 5\cos 2\theta$ and $r = 5\cos 3\theta$ have?'
+    choices:
+      - {latex: '\text{4 and 3}', correct: true}
+      - {latex: '\text{2 and 3}', misconception: MIS.POL.COORD.CURVES.PETAL-COUNT}
+      - {latex: '\text{4 and 6}', misconception: MIS.POL.COORD.CURVES.PETAL-COUNT}
+    solution:
+      - 'For $r = a\cos n\theta$ with $n$ odd, the negative values of $r$ retrace the same petals, so there are $n$: 3 for $\cos 3\theta$.'
+      - 'With $n$ even, the negative values draw new petals in the opposite direction, so there are $2n$: 4 for $\cos 2\theta$.'
+    verify: {type: manual, reason: 'conceptual: a petal count is read from the sketch, and code cannot check it'}
+    misconceptions: [MIS.POL.COORD.CURVES.PETAL-COUNT]
+    provenance: llm
+
+  - id: POL.COORD.CURVES.I3
+    skill: POL.COORD.CURVES
+    kind: interval
+    difficulty: 2
+    prompt: 'The lemniscate $r^2 = 9\cos 2\theta$ has points only where $r^2 \ge 0$. For which $\theta$ in $\left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$ does it have points?'
+    answer: '\left[-\frac{\pi}{4}, \frac{\pi}{4}\right]'
+    solution:
+      - 'Need $\cos 2\theta \ge 0$, that is $-\frac{\pi}{2} \le 2\theta \le \frac{\pi}{2}$ within this range.'
+      - 'So $-\frac{\pi}{4} \le \theta \le \frac{\pi}{4}$; this sector holds one loop of the lemniscate.'
+    verify: {type: interval, variable: theta, predicate: '9\cos 2\theta \ge 0 \land -\frac{\pi}{2} \le \theta \le \frac{\pi}{2}'}
+    misconceptions: [MIS.POL.COORD.CURVES.LEMNISCATE-DOMAIN]
+    provenance: llm
+
+  - id: POL.COORD.CURVES.I4
+    skill: POL.COORD.CURVES
+    kind: numeric
+    difficulty: 2
+    prompt: 'The rose $r = 2\sin 3\theta$ starts its first petal at the pole when $\theta = 0$. At which $\theta > 0$ does that petal return to the pole?'
+    answer: '\frac{\pi}{3}'
+    solution:
+      - 'The petal ends at the next zero of $r$: $\sin 3\theta = 0$ with $3\theta = \pi$.'
+      - '$\theta = \frac{\pi}{3}$'
+    verify: {type: solutions, equation: '2\sin 3\theta = 0', variable: theta, expected_count: 1, domain: '(0, 1.2)'}
+    misconceptions: []
+    provenance: llm
+
+  - id: POL.COORD.CURVES.I5
+    skill: POL.COORD.CURVES
+    kind: interval
+    difficulty: 3
+    prompt: 'For the limaçon $r = 1 + 2\cos\theta$, find the values of $\theta$ in $[0, 2\pi)$ for which $r < 0$. (These trace its inner loop.)'
+    answer: '\left(\frac{2\pi}{3}, \frac{4\pi}{3}\right)'
+    solution:
+      - '$1 + 2\cos\theta < 0$ means $\cos\theta < -\frac{1}{2}$.'
+      - 'That holds strictly between $\frac{2\pi}{3}$ and $\frac{4\pi}{3}$; there each point is plotted on the opposite ray.'
+    verify: {type: interval, variable: theta, predicate: '1 + 2\cos\theta < 0 \land 0 \le \theta < 2\pi'}
+    misconceptions: [MIS.POL.COORD.CURVES.NEGATIVE-R]
+    provenance: llm
+
+  # ── POL.TANGENT.ANGLE ────────────────────────────────────────────────────────────────────────
+  - id: POL.TANGENT.ANGLE.I1
+    skill: POL.TANGENT.ANGLE
+    kind: numeric
+    difficulty: 1
+    prompt: 'For the spiral $r = 2\theta$, find $\tan\phi$ at $\theta = \pi$, where $\phi$ is the angle between the radius vector and the tangent.'
+    answer: '\pi'
+    solution:
+      - '$\tan\phi = r\frac{d\theta}{dr} = \frac{r}{dr/d\theta} = \frac{2\theta}{2} = \theta$.'
+      - 'At $\theta = \pi$, $\tan\phi = \pi$.'
+    verify: {type: evaluate, expression: '\frac{2\theta}{\frac{d}{d\theta}(2\theta)}', at: {theta: '\pi'}}
+    misconceptions: [MIS.POL.TANGENT.ANGLE.INVERTED]
+    provenance: llm
+
+  - id: POL.TANGENT.ANGLE.I2
+    skill: POL.TANGENT.ANGLE
+    kind: mcq
+    difficulty: 2
+    prompt: 'For the cardioid $r = a(1 - \cos\theta)$ with $0 < \theta < \pi$, which gives the angle $\phi$ between the radius vector and the tangent?'
+    choices:
+      - {latex: '\frac{\theta}{2}', correct: true}
+      - {latex: '\frac{\pi}{2} - \frac{\theta}{2}', misconception: MIS.POL.TANGENT.ANGLE.INVERTED}
+      - {latex: '\frac{3\theta}{2}', misconception: MIS.POL.TANGENT.ANGLE.SLOPE-ANGLE}
+    solution:
+      - '$\tan\phi = \frac{r}{dr/d\theta} = \frac{a(1 - \cos\theta)}{a\sin\theta}$.'
+      - '$= \frac{2\sin^2(\theta/2)}{2\sin(\theta/2)\cos(\theta/2)} = \tan\frac{\theta}{2}$, so $\phi = \frac{\theta}{2}$.'
+    verify:
+      type: mcq
+      check: {type: equivalent, expected: '\frac{\pi}{2} - \tan^{-1}\left(\frac{\frac{d}{d\theta}(1 - \cos\theta)}{1 - \cos\theta}\right)', domain: {theta: '(0, \pi)'}}
+    misconceptions: [MIS.POL.TANGENT.ANGLE.INVERTED, MIS.POL.TANGENT.ANGLE.SLOPE-ANGLE]
+    provenance: llm
+
+  - id: POL.TANGENT.ANGLE.I3
+    skill: POL.TANGENT.ANGLE
+    kind: numeric
+    difficulty: 2
+    prompt: 'For the curve $r = 4\sin 2\theta$, find $\tan\phi$ at $\theta = \frac{\pi}{8}$.'
+    answer: '\frac{1}{2}'
+    solution:
+      - '$\frac{dr}{d\theta} = 8\cos 2\theta$, so $\tan\phi = \frac{4\sin 2\theta}{8\cos 2\theta} = \frac{1}{2}\tan 2\theta$.'
+      - 'At $\theta = \frac{\pi}{8}$: $\frac{1}{2}\tan\frac{\pi}{4} = \frac{1}{2}$.'
+    verify: {type: evaluate, expression: '\frac{4\sin 2\theta}{\frac{d}{d\theta}(4\sin 2\theta)}', at: {theta: '\frac{\pi}{8}'}}
+    misconceptions: [MIS.POL.TANGENT.ANGLE.INVERTED]
+    provenance: llm
+
+  - id: POL.TANGENT.ANGLE.I4
+    skill: POL.TANGENT.ANGLE
+    kind: numeric
+    difficulty: 3
+    prompt: 'Show that the angle $\phi$ between the radius vector and the tangent is the same at every point of the spiral $r = 3e^{2\theta}$, and find $\tan\phi$.'
+    answer: '\frac{1}{2}'
+    solution:
+      - '$\frac{dr}{d\theta} = 6e^{2\theta}$, so $\tan\phi = \frac{3e^{2\theta}}{6e^{2\theta}} = \frac{1}{2}$.'
+      - 'It does not depend on $\theta$: the spiral meets every radius vector at the same angle (an equiangular spiral).'
+    verify: {type: equivalent, expected: '\frac{3e^{2\theta}}{\frac{d}{d\theta}(3e^{2\theta})}'}
+    misconceptions: [MIS.POL.TANGENT.ANGLE.INVERTED]
+    provenance: llm
+
+  - id: POL.TANGENT.ANGLE.I5
+    skill: POL.TANGENT.ANGLE
+    kind: numeric
+    difficulty: 3
+    prompt: 'For the lemniscate $r^2 = a^2\cos 2\theta$, find the angle $\phi$ between the radius vector and the tangent at $\theta = \frac{\pi}{12}$, as an angle in $(0, \pi)$.'
+    answer: '\frac{2\pi}{3}'
+    solution:
+      - 'Take logs: $2\ln r = 2\ln a + \ln\cos 2\theta$, so $\frac{1}{r}\frac{dr}{d\theta} = -\tan 2\theta$, that is $\cot\phi = -\tan 2\theta = \cot\left(\frac{\pi}{2} + 2\theta\right)$.'
+      - '$\phi = \frac{\pi}{2} + 2\theta = \frac{\pi}{2} + \frac{\pi}{6} = \frac{2\pi}{3}$'
+    verify: {type: evaluate, expression: '\frac{\pi}{2} - \tan^{-1}\left(\frac{\frac{d}{d\theta}\sqrt{\cos 2\theta}}{\sqrt{\cos 2\theta}}\right)', at: {theta: '\frac{\pi}{12}'}}
+    misconceptions: [MIS.POL.TANGENT.ANGLE.SLOPE-ANGLE]
+    provenance: llm
+
+  # ── POL.TANGENT.INTERSECTION ─────────────────────────────────────────────────────────────────
+  - id: POL.TANGENT.INTERSECTION.I1
+    skill: POL.TANGENT.INTERSECTION
+    kind: mcq
+    difficulty: 3
+    prompt: 'The cardioid $r = 1 + \cos\theta$ and the circle $r = 3\cos\theta$ meet at $\theta = \frac{\pi}{3}$. What is the angle between the two curves there?'
+    choices:
+      - {latex: '\frac{\pi}{6}', correct: true}
+      - {latex: '\frac{3\pi}{2}', misconception: MIS.POL.TANGENT.INTERSECTION.ADD-ANGLES}
+      - {latex: '0', misconception: MIS.POL.TANGENT.INTERSECTION.NOT-AT-MEET}
+    solution:
+      - 'Cardioid: $\cot\phi_1 = \frac{-\sin\theta}{1 + \cos\theta} = -\tan\frac{\theta}{2}$, so $\phi_1 = \frac{\pi}{2} + \frac{\theta}{2} = \frac{2\pi}{3}$.'
+      - 'Circle: $\cot\phi_2 = \frac{-3\sin\theta}{3\cos\theta} = -\tan\theta$, so $\phi_2 = \frac{\pi}{2} + \theta = \frac{5\pi}{6}$.'
+      - 'The angle between them is $|\phi_1 - \phi_2| = \frac{\pi}{6}$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\left|\left(\frac{\pi}{2} - \tan^{-1}\frac{\frac{d}{d\theta}(1 + \cos\theta)}{1 + \cos\theta}\right) - \left(\frac{\pi}{2} - \tan^{-1}\frac{\frac{d}{d\theta}(3\cos\theta)}{3\cos\theta}\right)\right|', at: {theta: '\frac{\pi}{3}'}}
+    misconceptions: [MIS.POL.TANGENT.INTERSECTION.ADD-ANGLES, MIS.POL.TANGENT.INTERSECTION.NOT-AT-MEET]
+    provenance: llm
+
+  - id: POL.TANGENT.INTERSECTION.I2
+    skill: POL.TANGENT.INTERSECTION
+    kind: solutions
+    difficulty: 1
+    prompt: 'Find the value of $\theta$ in $[0, \pi]$ at which the curves $r = 1 + \cos\theta$ and $r = 3\cos\theta$ meet.'
+    answer: '\theta = \frac{\pi}{3}'
+    solution:
+      - 'Set the two values of $r$ equal: $1 + \cos\theta = 3\cos\theta$, so $\cos\theta = \frac{1}{2}$.'
+      - 'In $[0, \pi]$ that gives $\theta = \frac{\pi}{3}$.'
+    verify: {type: solutions, equation: '1 + \cos\theta = 3\cos\theta', variable: theta, expected_count: 1, domain: '[0, \pi]'}
+    misconceptions: [MIS.POL.TANGENT.INTERSECTION.NOT-AT-MEET]
+    provenance: llm
+
+  - id: POL.TANGENT.INTERSECTION.I3
+    skill: POL.TANGENT.INTERSECTION
+    kind: numeric
+    difficulty: 2
+    prompt: 'The circles $r = 2\sin\theta$ and $r = 2\cos\theta$ meet at $\theta = \frac{\pi}{4}$ (as well as at the pole). Find the angle between them at $\theta = \frac{\pi}{4}$.'
+    answer: '\frac{\pi}{2}'
+    solution:
+      - 'For $r = 2\sin\theta$: $\tan\phi_1 = \tan\theta$, so $\phi_1 = \theta = \frac{\pi}{4}$. For $r = 2\cos\theta$: $\tan\phi_2 = -\cot\theta$, so $\phi_2 = \frac{\pi}{2} + \theta = \frac{3\pi}{4}$.'
+      - 'The angle is $\frac{\pi}{2}$: the circles cut orthogonally (indeed $\tan\phi_1\tan\phi_2 = 1 \cdot (-1) = -1$).'
+    verify: {type: evaluate, expression: '\left|\left(\frac{\pi}{2} - \tan^{-1}\frac{\frac{d}{d\theta}(2\sin\theta)}{2\sin\theta}\right) - \left(\frac{\pi}{2} - \tan^{-1}\frac{\frac{d}{d\theta}(2\cos\theta)}{2\cos\theta}\right)\right|', at: {theta: '\frac{\pi}{4}'}}
+    misconceptions: [MIS.POL.TANGENT.INTERSECTION.ORTHOGONAL-TEST]
+    provenance: llm
+
+  - id: POL.TANGENT.INTERSECTION.I4
+    skill: POL.TANGENT.INTERSECTION
+    kind: numeric
+    difficulty: 3
+    prompt: 'At what angle does the circle $r = 2$ cut the cardioid $r = 2(1 + \cos\theta)$ at their common point with $0 < \theta < \pi$?'
+    answer: '\frac{\pi}{4}'
+    solution:
+      - 'They meet where $1 + \cos\theta = 1$, at $\theta = \frac{\pi}{2}$. The circle about the pole has $\phi_2 = \frac{\pi}{2}$ everywhere.'
+      - 'For the cardioid $\phi_1 = \frac{\pi}{2} + \frac{\theta}{2} = \frac{3\pi}{4}$, so the angle is $\frac{3\pi}{4} - \frac{\pi}{2} = \frac{\pi}{4}$.'
+    verify: {type: evaluate, expression: '\left|\left(\frac{\pi}{2} - \tan^{-1}\frac{\frac{d}{d\theta}(2(1 + \cos\theta))}{2(1 + \cos\theta)}\right) - \frac{\pi}{2}\right|', at: {theta: '\frac{\pi}{2}'}}
+    misconceptions: [MIS.POL.TANGENT.INTERSECTION.ADD-ANGLES]
+    provenance: llm
+
+  # ── POL.TANGENT.PEDAL ────────────────────────────────────────────────────────────────────────
+  - id: POL.TANGENT.PEDAL.I1
+    skill: POL.TANGENT.PEDAL
+    kind: numeric
+    difficulty: 2
+    prompt: 'For the cardioid $r = 2(1 + \cos\theta)$, find the length $p$ of the perpendicular from the pole to the tangent at $\theta = \frac{\pi}{3}$.'
+    answer: '\frac{3\sqrt{3}}{2}'
+    solution:
+      - 'For this cardioid $\phi = \frac{\pi}{2} + \frac{\theta}{2} = \frac{2\pi}{3}$, and $r = 2\left(1 + \frac{1}{2}\right) = 3$.'
+      - '$p = r\sin\phi = 3 \cdot \frac{\sqrt{3}}{2} = \frac{3\sqrt{3}}{2}$'
+    verify: {type: evaluate, expression: '\frac{(2(1 + \cos\theta))^2}{\sqrt{(2(1 + \cos\theta))^2 + \left(\frac{d}{d\theta}(2(1 + \cos\theta))\right)^2}}', at: {theta: '\frac{\pi}{3}'}}
+    misconceptions: [MIS.POL.TANGENT.PEDAL.COS-PHI]
+    provenance: llm
+
+  - id: POL.TANGENT.PEDAL.I2
+    skill: POL.TANGENT.PEDAL
+    kind: mcq
+    difficulty: 2
+    prompt: 'The spiral $r = 3e^{2\theta}$ has a pedal equation of the form $p = kr$. Find $k$.'
+    choices:
+      - {latex: '\frac{1}{\sqrt{5}}', correct: true}
+      - {latex: '\frac{2}{\sqrt{5}}', misconception: MIS.POL.TANGENT.PEDAL.COS-PHI}
+      - {latex: '\frac{1}{3}', misconception: MIS.POL.TANGENT.PEDAL.FORMULA-UNSQUARED}
+    solution:
+      - '$\tan\phi = \frac{r}{dr/d\theta} = \frac{1}{2}$, so $\sin\phi = \frac{1}{\sqrt{5}}$.'
+      - '$p = r\sin\phi = \frac{r}{\sqrt{5}}$, so $k = \frac{1}{\sqrt{5}}$.'
+    verify:
+      type: mcq
+      check: {type: equivalent, expected: '\frac{3e^{2\theta}}{\sqrt{(3e^{2\theta})^2 + \left(\frac{d}{d\theta}(3e^{2\theta})\right)^2}}'}
+    misconceptions: [MIS.POL.TANGENT.PEDAL.COS-PHI, MIS.POL.TANGENT.PEDAL.FORMULA-UNSQUARED]
+    provenance: llm
+
+  - id: POL.TANGENT.PEDAL.I3
+    skill: POL.TANGENT.PEDAL
+    kind: numeric
+    difficulty: 3
+    prompt: 'The cardioid $r = 2(1 + \cos\theta)$ has a pedal equation of the form $p^2 = kr^3$. Find $k$.'
+    answer: '\frac{1}{4}'
+    solution:
+      - '$\phi = \frac{\pi}{2} + \frac{\theta}{2}$, so $p = r\sin\phi = r\cos\frac{\theta}{2}$ and $p^2 = r^2\cos^2\frac{\theta}{2}$.'
+      - 'The curve gives $r = 4\cos^2\frac{\theta}{2}$, so $\cos^2\frac{\theta}{2} = \frac{r}{4}$ and $p^2 = \frac{r^3}{4}$: $k = \frac{1}{4}$.'
+    verify: {type: equivalent, expected: '\frac{2(1 + \cos\theta)}{(2(1 + \cos\theta))^2 + \left(\frac{d}{d\theta}(2(1 + \cos\theta))\right)^2}'}
+    misconceptions: [MIS.POL.TANGENT.PEDAL.THETA-LEFT]
+    provenance: llm
+
+  - id: POL.TANGENT.PEDAL.I4
+    skill: POL.TANGENT.PEDAL
+    kind: numeric
+    difficulty: 3
+    prompt: 'The lemniscate $r^2 = 9\cos 2\theta$ has a pedal equation of the form $p = kr^3$. Find $k$.'
+    answer: '\frac{1}{9}'
+    solution:
+      - 'For the lemniscate $\phi = \frac{\pi}{2} + 2\theta$, so $p = r\sin\phi = r\cos 2\theta$.'
+      - 'Its own equation gives $\cos 2\theta = \frac{r^2}{9}$, so $p = \frac{r^3}{9}$ and $k = \frac{1}{9}$.'
+    verify: {type: equivalent, expected: '\frac{1}{3\sqrt{\cos 2\theta} \cdot \sqrt{9\cos 2\theta + \left(\frac{d}{d\theta}\left(3\sqrt{\cos 2\theta}\right)\right)^2}}', domain: {theta: '\left(-\frac{\pi}{4}, \frac{\pi}{4}\right)'}}
+    misconceptions: [MIS.POL.TANGENT.PEDAL.THETA-LEFT]
+    provenance: llm
+
+  - id: POL.TANGENT.PEDAL.I5
+    skill: POL.TANGENT.PEDAL
+    kind: numeric
+    difficulty: 1
+    prompt: 'At a point of a polar curve, $r = 4$ and the angle between the radius vector and the tangent is $\phi = \frac{\pi}{6}$. Find the length $p$ of the perpendicular from the pole to the tangent.'
+    answer: '2'
+    solution:
+      - 'In the right triangle formed by the pole, the point and the foot of the perpendicular, $p$ is opposite $\phi$.'
+      - '$p = r\sin\phi = 4 \cdot \frac{1}{2} = 2$'
+    verify: {type: evaluate, expression: '4\sin\frac{\pi}{6}'}
+    misconceptions: [MIS.POL.TANGENT.PEDAL.COS-PHI]
+    provenance: llm
+
+  # ── POL.CURVATURE.CARTESIAN ──────────────────────────────────────────────────────────────────
+  - id: POL.CURVATURE.CARTESIAN.I1
+    skill: POL.CURVATURE.CARTESIAN
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find the radius of curvature of $y = x^3$ at the point $(1, 1)$.'
+    answer: '\frac{5\sqrt{10}}{3}'
+    solution:
+      - '$y'' = 3x^2 = 3$ and $y'''' = 6x = 6$ at $x = 1$.'
+      - '$\rho = \frac{(1 + 9)^{3/2}}{6} = \frac{10\sqrt{10}}{6} = \frac{5\sqrt{10}}{3}$'
+    verify: {type: evaluate, expression: '\frac{\left(1 + \left(\frac{d}{dx}(x^3)\right)^2\right)^{3/2}}{|6x|}', at: {x: '1'}}
+    misconceptions: [MIS.POL.CURVATURE.CARTESIAN.UNSQUARED-SLOPE]
+    provenance: llm
+
+  - id: POL.CURVATURE.CARTESIAN.I2
+    skill: POL.CURVATURE.CARTESIAN
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find the radius of curvature of $y = e^{2x}$ at the point where $x = 0$.'
+    choices:
+      - {latex: '\frac{5\sqrt{5}}{4}', correct: true}
+      - {latex: '\frac{3\sqrt{3}}{4}', misconception: MIS.POL.CURVATURE.CARTESIAN.UNSQUARED-SLOPE}
+      - {latex: '\frac{4}{5\sqrt{5}}', misconception: MIS.POL.CURVATURE.CARTESIAN.CURVATURE-FOR-RADIUS}
+    solution:
+      - '$y'' = 2e^{2x} = 2$ and $y'''' = 4e^{2x} = 4$ at $x = 0$.'
+      - '$\rho = \frac{(1 + 2^2)^{3/2}}{4} = \frac{5\sqrt{5}}{4}$'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\frac{\left(1 + \left(\frac{d}{dx}e^{2x}\right)^2\right)^{3/2}}{\left|4e^{2x}\right|}', at: {x: '0'}}
+    misconceptions: [MIS.POL.CURVATURE.CARTESIAN.UNSQUARED-SLOPE, MIS.POL.CURVATURE.CARTESIAN.CURVATURE-FOR-RADIUS]
+    provenance: llm
+
+  - id: POL.CURVATURE.CARTESIAN.I3
+    skill: POL.CURVATURE.CARTESIAN
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find the radius of curvature of $y = 4\sin x$ at $x = \frac{\pi}{2}$.'
+    answer: '\frac{1}{4}'
+    solution:
+      - '$y'' = 4\cos x = 0$ and $y'''' = -4\sin x = -4$ at $x = \frac{\pi}{2}$.'
+      - '$\rho = \frac{(1 + 0)^{3/2}}{|-4|} = \frac{1}{4}$ (a radius is never negative).'
+    verify: {type: evaluate, expression: '\frac{\left(1 + \left(\frac{d}{dx}(4\sin x)\right)^2\right)^{3/2}}{|-4\sin x|}', at: {x: '\frac{\pi}{2}'}}
+    misconceptions: [MIS.POL.CURVATURE.CARTESIAN.NEGATIVE-RHO]
+    provenance: llm
+
+  - id: POL.CURVATURE.CARTESIAN.I4
+    skill: POL.CURVATURE.CARTESIAN
+    kind: numeric
+    difficulty: 3
+    prompt: 'Find the radius of curvature of the curve $x^2 + xy + y^2 = 3$ at the point $(1, 1)$.'
+    answer: '3\sqrt{2}'
+    solution:
+      - 'Differentiating, $2x + y + xy'' + 2yy'' = 0$, so $y'' = -\frac{2x + y}{x + 2y} = -1$ at $(1, 1)$.'
+      - 'Differentiating again and putting $x = y = 1$, $y'' = -1$: $2 + 2y'' + 2(y'')^2 + 3y'''' = 0$, so $y'''' = -\frac{2}{3}$.'
+      - '$\rho = \frac{(1 + 1)^{3/2}}{2/3} = 2\sqrt{2} \cdot \frac{3}{2} = 3\sqrt{2}$'
+    verify: {type: evaluate, expression: '\frac{((2x + y)^2 + (x + 2y)^2)^{3/2}}{\left|2(x + 2y)^2 - 2(2x + y)(x + 2y) + 2(2x + y)^2\right|}', at: {x: '1', y: '1'}}
+    misconceptions: [MIS.POL.CURVATURE.CARTESIAN.NEGATIVE-RHO]
+    provenance: llm
+
+  - id: POL.CURVATURE.CARTESIAN.I5
+    skill: POL.CURVATURE.CARTESIAN
+    kind: numeric
+    difficulty: 3
+    prompt: 'A cable hangs in the shape of the catenary $y = 2\cosh\frac{x}{2}$ (in metres). Find its radius of curvature at $x = 2\ln 2$.'
+    answer: '\frac{25}{8}'
+    solution:
+      - '$y'' = \sinh\frac{x}{2}$ and $y'''' = \frac{1}{2}\cosh\frac{x}{2}$. At $x = 2\ln 2$: $\sinh(\ln 2) = \frac{3}{4}$ and $\cosh(\ln 2) = \frac{5}{4}$.'
+      - '$\rho = \frac{\left(1 + \frac{9}{16}\right)^{3/2}}{5/8} = \frac{125/64}{5/8} = \frac{25}{8}$ m'
+    verify: {type: evaluate, expression: '\frac{\left(1 + \left(\frac{d}{dx}\left(2\cosh\frac{x}{2}\right)\right)^2\right)^{3/2}}{\left|\frac{1}{2}\cosh\frac{x}{2}\right|}', at: {x: '2\ln 2'}}
+    misconceptions: [MIS.POL.CURVATURE.CARTESIAN.UNSQUARED-SLOPE]
+    provenance: llm
+
+  # ── POL.CURVATURE.PARAMETRIC ─────────────────────────────────────────────────────────────────
+  - id: POL.CURVATURE.PARAMETRIC.I1
+    skill: POL.CURVATURE.PARAMETRIC
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find the radius of curvature of the curve $x = t^2$, $y = t^3$ at $t = 1$.'
+    answer: '\frac{13\sqrt{13}}{6}'
+    solution:
+      - '$\dot{x} = 2t = 2$, $\dot{y} = 3t^2 = 3$, $\ddot{x} = 2$, $\ddot{y} = 6t = 6$ at $t = 1$.'
+      - '$\rho = \frac{(4 + 9)^{3/2}}{|2 \cdot 6 - 3 \cdot 2|} = \frac{13\sqrt{13}}{6}$'
+    verify: {type: evaluate, expression: '\frac{\left(\left(\frac{d}{dt}t^2\right)^2 + \left(\frac{d}{dt}t^3\right)^2\right)^{3/2}}{|2t \cdot 6t - 3t^2 \cdot 2|}', at: {t: '1'}}
+    misconceptions: [MIS.POL.CURVATURE.PARAMETRIC.DIVIDE-SECONDS]
+    provenance: llm
+
+  - id: POL.CURVATURE.PARAMETRIC.I2
+    skill: POL.CURVATURE.PARAMETRIC
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find the radius of curvature of the ellipse $x = 3\cos t$, $y = 2\sin t$ at $t = 0$.'
+    choices:
+      - {latex: '\frac{4}{3}', correct: true}
+      - {latex: '\frac{1}{3}', misconception: MIS.POL.CURVATURE.PARAMETRIC.SQUARE-ROOT-POWER}
+      - {latex: '\frac{3}{4}', misconception: MIS.POL.CURVATURE.CARTESIAN.CURVATURE-FOR-RADIUS}
+    solution:
+      - 'At $t = 0$: $\dot{x} = -3\sin t = 0$, $\dot{y} = 2\cos t = 2$, $\ddot{x} = -3\cos t = -3$, $\ddot{y} = -2\sin t = 0$.'
+      - '$\rho = \frac{(0 + 4)^{3/2}}{|0 \cdot 0 - 2 \cdot (-3)|} = \frac{8}{6} = \frac{4}{3}$'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\frac{\left((-3\sin t)^2 + (2\cos t)^2\right)^{3/2}}{\left|(-3\sin t)(-2\sin t) - (2\cos t)(-3\cos t)\right|}', at: {t: '0'}}
+    misconceptions: [MIS.POL.CURVATURE.PARAMETRIC.SQUARE-ROOT-POWER, MIS.POL.CURVATURE.CARTESIAN.CURVATURE-FOR-RADIUS]
+    provenance: llm
+
+  - id: POL.CURVATURE.PARAMETRIC.I3
+    skill: POL.CURVATURE.PARAMETRIC
+    kind: numeric
+    difficulty: 3
+    prompt: 'A point on the rim of a rolling wheel traces the cycloid $x = 2(t - \sin t)$, $y = 2(1 - \cos t)$. Find the radius of curvature at the top of the arch, $t = \pi$.'
+    answer: '8'
+    solution:
+      - '$\dot{x} = 2(1 - \cos t) = 4$, $\dot{y} = 2\sin t = 0$, $\ddot{x} = 2\sin t = 0$, $\ddot{y} = 2\cos t = -2$ at $t = \pi$.'
+      - '$\rho = \frac{(16 + 0)^{3/2}}{|4 \cdot (-2) - 0|} = \frac{64}{8} = 8$'
+    verify: {type: evaluate, expression: '\frac{\left((2 - 2\cos t)^2 + (2\sin t)^2\right)^{3/2}}{\left|(2 - 2\cos t)(2\cos t) - (2\sin t)(2\sin t)\right|}', at: {t: '\pi'}}
+    misconceptions: [MIS.POL.CURVATURE.PARAMETRIC.SQUARE-ROOT-POWER]
+    provenance: llm
+
+  - id: POL.CURVATURE.PARAMETRIC.I4
+    skill: POL.CURVATURE.PARAMETRIC
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find the radius of curvature of the curve $x = 3t^2$, $y = 6t$ at $t = 1$.'
+    answer: '12\sqrt{2}'
+    solution:
+      - '$\dot{x} = 6t = 6$, $\dot{y} = 6$, $\ddot{x} = 6$, $\ddot{y} = 0$ at $t = 1$.'
+      - '$\rho = \frac{(36 + 36)^{3/2}}{|6 \cdot 0 - 6 \cdot 6|} = \frac{72\sqrt{72}}{36} = 2\sqrt{72} = 12\sqrt{2}$'
+    verify: {type: evaluate, expression: '\frac{\left((6t)^2 + 6^2\right)^{3/2}}{\left|6t \cdot 0 - 6 \cdot 6\right|}', at: {t: '1'}}
+    misconceptions: [MIS.POL.CURVATURE.PARAMETRIC.DIVIDE-SECONDS]
+    provenance: llm
+
+  # ── POL.CURVATURE.POLAR ──────────────────────────────────────────────────────────────────────
+  - id: POL.CURVATURE.POLAR.I1
+    skill: POL.CURVATURE.POLAR
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find the radius of curvature of the cardioid $r = 2(1 + \cos\theta)$ at $\theta = 0$.'
+    answer: '\frac{8}{3}'
+    solution:
+      - 'At $\theta = 0$: $r = 4$, $r_1 = -2\sin\theta = 0$, $r_2 = -2\cos\theta = -2$.'
+      - '$\rho = \frac{(16 + 0)^{3/2}}{16 + 0 - 4 \cdot (-2)} = \frac{64}{24} = \frac{8}{3}$'
+    verify: {type: evaluate, expression: '\frac{\left((2 + 2\cos\theta)^2 + (2\sin\theta)^2\right)^{3/2}}{\left|(2 + 2\cos\theta)^2 + 2(2\sin\theta)^2 + (2 + 2\cos\theta)(2\cos\theta)\right|}', at: {theta: '0'}}
+    misconceptions: [MIS.POL.CURVATURE.POLAR.DENOMINATOR-SIGN]
+    provenance: llm
+
+  - id: POL.CURVATURE.POLAR.I2
+    skill: POL.CURVATURE.POLAR
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find the radius of curvature of the cardioid $r = 2(1 + \cos\theta)$ at $\theta = \frac{\pi}{3}$.'
+    choices:
+      - {latex: '\frac{4\sqrt{3}}{3}', correct: true}
+      - {latex: '2\sqrt{3}', misconception: MIS.POL.CURVATURE.POLAR.DENOMINATOR-SIGN}
+      - {latex: '\frac{8\sqrt{3}}{5}', misconception: MIS.POL.CURVATURE.POLAR.MISSING-TWO}
+    solution:
+      - 'At $\theta = \frac{\pi}{3}$: $r = 3$, $r_1 = -\sqrt{3}$, $r_2 = -1$.'
+      - '$\rho = \frac{(9 + 3)^{3/2}}{9 + 2 \cdot 3 - 3 \cdot (-1)} = \frac{24\sqrt{3}}{18} = \frac{4\sqrt{3}}{3}$'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\frac{\left((2 + 2\cos\theta)^2 + (2\sin\theta)^2\right)^{3/2}}{\left|(2 + 2\cos\theta)^2 + 2(2\sin\theta)^2 + (2 + 2\cos\theta)(2\cos\theta)\right|}', at: {theta: '\frac{\pi}{3}'}}
+    misconceptions: [MIS.POL.CURVATURE.POLAR.DENOMINATOR-SIGN, MIS.POL.CURVATURE.POLAR.MISSING-TWO]
+    provenance: llm
+
+  - id: POL.CURVATURE.POLAR.I3
+    skill: POL.CURVATURE.POLAR
+    kind: expression
+    difficulty: 3
+    prompt: 'For the cardioid $r = a(1 + \cos\theta)$, with $a > 0$ and $0 \le \theta < \pi$, find the radius of curvature as a function of $\theta$.'
+    answer: '\frac{4a}{3}\cos\frac{\theta}{2}'
+    solution:
+      - '$r_1 = -a\sin\theta$ and $r_2 = -a\cos\theta$, so $r^2 + r_1^2 = 2a^2(1 + \cos\theta)$ and $r^2 + 2r_1^2 - rr_2 = 3a^2(1 + \cos\theta)$.'
+      - '$\rho = \frac{\left(2a^2(1 + \cos\theta)\right)^{3/2}}{3a^2(1 + \cos\theta)} = \frac{2\sqrt{2}\,a}{3}\sqrt{1 + \cos\theta} = \frac{4a}{3}\cos\frac{\theta}{2}$, using $1 + \cos\theta = 2\cos^2\frac{\theta}{2}$.'
+    verify: {type: equivalent, expected: '\frac{\left(a^2(1 + \cos\theta)^2 + a^2\sin^2\theta\right)^{3/2}}{a^2(1 + \cos\theta)^2 + 2a^2\sin^2\theta + a^2(1 + \cos\theta)\cos\theta}', domain: {a: '(0, 5)', theta: '(0, \pi)'}}
+    misconceptions: [MIS.POL.CURVATURE.POLAR.MISSING-TWO]
+    provenance: llm
+
+  - id: POL.CURVATURE.POLAR.I4
+    skill: POL.CURVATURE.POLAR
+    kind: numeric
+    difficulty: 3
+    prompt: 'Find the radius of curvature of the lemniscate $r = 3\sqrt{\cos 2\theta}$ at $\theta = \frac{\pi}{6}$.'
+    answer: '\sqrt{2}'
+    solution:
+      - '$r_1 = -\frac{3\sin 2\theta}{\sqrt{\cos 2\theta}}$ and $r_2 = -6\sqrt{\cos 2\theta} - \frac{3\sin^2 2\theta}{(\cos 2\theta)^{3/2}}$. At $\theta = \frac{\pi}{6}$: $r = \frac{3}{\sqrt{2}}$, $r_1^2 = \frac{27}{2}$, $rr_2 = -\frac{45}{2}$.'
+      - '$\rho = \frac{\left(\frac{9}{2} + \frac{27}{2}\right)^{3/2}}{\frac{9}{2} + 27 + \frac{45}{2}} = \frac{54\sqrt{2}}{54} = \sqrt{2}$ (the known result $\rho = \frac{a^2}{3r}$ agrees).'
+    verify: {type: evaluate, expression: '\frac{\left(9\cos 2\theta + \frac{9\sin^2 2\theta}{\cos 2\theta}\right)^{3/2}}{\left|9\cos 2\theta + \frac{18\sin^2 2\theta}{\cos 2\theta} - 3\sqrt{\cos 2\theta} \cdot \left(-6\sqrt{\cos 2\theta} - \frac{3\sin^2 2\theta}{(\cos 2\theta)^{3/2}}\right)\right|}', at: {theta: '\frac{\pi}{6}'}}
+    misconceptions: [MIS.POL.CURVATURE.POLAR.DENOMINATOR-SIGN]
+    provenance: llm
+
+  # ── POL.CURVATURE.PEDAL ──────────────────────────────────────────────────────────────────────
+  - id: POL.CURVATURE.PEDAL.I1
+    skill: POL.CURVATURE.PEDAL
+    kind: expression
+    difficulty: 2
+    prompt: 'The cardioid has the pedal equation $p^2 = \frac{r^3}{2a}$, with $a > 0$. Find its radius of curvature in terms of $r$.'
+    answer: '\frac{2}{3}\sqrt{2ar}'
+    solution:
+      - '$p = \frac{r^{3/2}}{\sqrt{2a}}$, so $\frac{dp}{dr} = \frac{3}{2}\frac{\sqrt{r}}{\sqrt{2a}}$.'
+      - '$\rho = r\frac{dr}{dp} = r \cdot \frac{2\sqrt{2a}}{3\sqrt{r}} = \frac{2}{3}\sqrt{2ar}$'
+    verify: {type: equivalent, expected: '\frac{r}{\frac{d}{dr}\left(\frac{r^{3/2}}{\sqrt{2a}}\right)}', domain: {a: '(0, 5)', r: '(0, 5)'}}
+    misconceptions: [MIS.POL.CURVATURE.PEDAL.INVERTED]
+    provenance: llm
+
+  - id: POL.CURVATURE.PEDAL.I2
+    skill: POL.CURVATURE.PEDAL
+    kind: mcq
+    difficulty: 2
+    prompt: 'An equiangular spiral has the pedal equation $p = r\sin\alpha$, where $\alpha$ is a constant in $\left(0, \frac{\pi}{2}\right)$. Find its radius of curvature.'
+    choices:
+      - {latex: '\frac{r}{\sin\alpha}', correct: true}
+      - {latex: 'r\sin\alpha', misconception: MIS.POL.CURVATURE.PEDAL.INVERTED}
+      - {latex: 'r', misconception: MIS.POL.CURVATURE.PEDAL.P-FOR-R}
+    solution:
+      - '$\frac{dp}{dr} = \sin\alpha$, so $\frac{dr}{dp} = \frac{1}{\sin\alpha}$.'
+      - '$\rho = r\frac{dr}{dp} = \frac{r}{\sin\alpha}$'
+    verify:
+      type: mcq
+      check: {type: equivalent, expected: '\frac{r}{\frac{d}{dr}(r\sin\alpha)}', domain: {alpha: '\left(0, \frac{\pi}{2}\right)', r: '(0, 5)'}}
+    misconceptions: [MIS.POL.CURVATURE.PEDAL.INVERTED, MIS.POL.CURVATURE.PEDAL.P-FOR-R]
+    provenance: llm
+
+  - id: POL.CURVATURE.PEDAL.I3
+    skill: POL.CURVATURE.PEDAL
+    kind: numeric
+    difficulty: 1
+    prompt: 'A curve has the pedal equation $p = \frac{r^3}{4}$. Find its radius of curvature at the point where $r = 1$.'
+    answer: '\frac{4}{3}'
+    solution:
+      - '$\frac{dp}{dr} = \frac{3r^2}{4}$, so $\rho = r\frac{dr}{dp} = \frac{4r}{3r^2} = \frac{4}{3r}$.'
+      - 'At $r = 1$, $\rho = \frac{4}{3}$.'
+    verify: {type: evaluate, expression: '\frac{r}{\frac{d}{dr}\left(\frac{r^3}{4}\right)}', at: {r: '1'}}
+    misconceptions: [MIS.POL.CURVATURE.PEDAL.INVERTED]
+    provenance: llm
+
+  - id: POL.CURVATURE.PEDAL.I4
+    skill: POL.CURVATURE.PEDAL
+    kind: numeric
+    difficulty: 3
+    prompt: 'The ellipse $\frac{x^2}{4} + y^2 = 1$ has the pedal equation $\frac{1}{p^2} = \frac{5}{4} - \frac{r^2}{4}$. Find its radius of curvature at the ends of its minor axis, where $p = r = 1$.'
+    answer: '4'
+    solution:
+      - 'Differentiate the pedal equation: $-\frac{2}{p^3}\frac{dp}{dr} = -\frac{r}{2}$, so $\frac{dp}{dr} = \frac{rp^3}{4}$.'
+      - '$\rho = r\frac{dr}{dp} = r \cdot \frac{4}{rp^3} = \frac{4}{p^3} = 4$ at $p = 1$.'
+    verify: {type: evaluate, expression: '\frac{r}{\frac{d}{dr}\left(\frac{2}{\sqrt{5 - r^2}}\right)}', at: {r: '1'}}
+    misconceptions: [MIS.POL.CURVATURE.PEDAL.P-FOR-R]
+    provenance: llm
+
+  # ── POL.CURVATURE.CENTRE ─────────────────────────────────────────────────────────────────────
+  - id: POL.CURVATURE.CENTRE.I1
+    skill: POL.CURVATURE.CENTRE
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find the centre of curvature of $y = x^2$ at the point $(1, 1)$.'
+    choices:
+      - {latex: '\left(-4, \frac{7}{2}\right)', correct: true}
+      - {latex: '\left(6, \frac{7}{2}\right)', misconception: MIS.POL.CURVATURE.CENTRE.X-SIGN}
+      - {latex: '\left(6, -\frac{3}{2}\right)', misconception: MIS.POL.CURVATURE.CENTRE.WRONG-SIDE}
+    solution:
+      - '$y'' = 2x = 2$ and $y'''' = 2$ at $x = 1$, so $1 + y''^2 = 5$.'
+      - '$\bar{x} = 1 - \frac{2 \cdot 5}{2} = -4$ and $\bar{y} = 1 + \frac{5}{2} = \frac{7}{2}$: the centre is on the inner (concave) side.'
+    verify:
+      type: mcq
+      check: {type: solutions, equations: ['X = 1 - \frac{2(1 + 4)}{2}', 'Y = 1 + \frac{1 + 4}{2}'], variables: [X, Y], expected_count: 1}
+    misconceptions: [MIS.POL.CURVATURE.CENTRE.X-SIGN, MIS.POL.CURVATURE.CENTRE.WRONG-SIDE]
+    provenance: llm
+
+  - id: POL.CURVATURE.CENTRE.I2
+    skill: POL.CURVATURE.CENTRE
+    kind: expression
+    difficulty: 3
+    prompt: 'Write the equation of the circle of curvature of $y = x^2$ at the point $(1, 1)$.'
+    answer: '(x + 4)^2 + \left(y - \frac{7}{2}\right)^2 = \frac{125}{4}'
+    solution:
+      - 'The centre is $\left(-4, \frac{7}{2}\right)$ and $\rho = \frac{5^{3/2}}{2}$, so $\rho^2 = \frac{125}{4}$.'
+      - '$(x + 4)^2 + \left(y - \frac{7}{2}\right)^2 = \frac{125}{4}$'
+    verify: {type: equivalent, expected: '\left(x - \left(1 - \frac{2 \cdot 5}{2}\right)\right)^2 + \left(y - \left(1 + \frac{5}{2}\right)\right)^2 = \frac{5^3}{2^2}'}
+    misconceptions: [MIS.POL.CURVATURE.CENTRE.RADIUS-UNSQUARED]
+    provenance: llm
+
+  - id: POL.CURVATURE.CENTRE.I3
+    skill: POL.CURVATURE.CENTRE
+    kind: solutions
+    difficulty: 2
+    prompt: 'Find the centre of curvature of $y = x^3$ at the point $(1, 1)$.'
+    answer: '\left(-4, \frac{8}{3}\right)'
+    solution:
+      - '$y'' = 3$ and $y'''' = 6$ at $x = 1$, so $1 + y''^2 = 10$.'
+      - '$\bar{x} = 1 - \frac{3 \cdot 10}{6} = -4$ and $\bar{y} = 1 + \frac{10}{6} = \frac{8}{3}$.'
+    verify: {type: solutions, equations: ['X = 1 - \frac{3(1 + 9)}{6}', 'Y = 1 + \frac{1 + 9}{6}'], variables: [X, Y], expected_count: 1}
+    misconceptions: [MIS.POL.CURVATURE.CENTRE.X-SIGN]
+    provenance: llm
+
+  - id: POL.CURVATURE.CENTRE.I4
+    skill: POL.CURVATURE.CENTRE
+    kind: solutions
+    difficulty: 1
+    prompt: 'Find the centre of curvature of $y = e^{x}$ at the point $(0, 1)$.'
+    answer: '(-2, 3)'
+    solution:
+      - '$y'' = y'''' = e^x = 1$ at $x = 0$, so $1 + y''^2 = 2$.'
+      - '$\bar{x} = 0 - \frac{1 \cdot 2}{1} = -2$ and $\bar{y} = 1 + \frac{2}{1} = 3$.'
+    verify: {type: solutions, equations: ['X = 0 - \frac{1 \cdot (1 + 1)}{1}', 'Y = 1 + \frac{1 + 1}{1}'], variables: [X, Y], expected_count: 1}
+    misconceptions: [MIS.POL.CURVATURE.CENTRE.WRONG-SIDE]
+    provenance: llm
+
+  # ── LAP.BASIC.DEFINITION ─────────────────────────────────────────────────────────────────────
+  - id: LAP.BASIC.DEFINITION.I1
+    skill: LAP.BASIC.DEFINITION
+    kind: expression
+    difficulty: 1
+    prompt: 'Using the definition $\mathcal{L}\{f(t)\} = \int_0^\infty e^{-st}f(t)\,dt$, find $\mathcal{L}\{e^{-4t}\}$ for $s > -4$.'
+    answer: '\frac{1}{s + 4}'
+    solution:
+      - '$\int_0^\infty e^{-st}e^{-4t}\,dt = \int_0^\infty e^{-(s + 4)t}\,dt = \left[\frac{e^{-(s + 4)t}}{-(s + 4)}\right]_0^\infty$'
+      - 'For $s > -4$ the term at $\infty$ is 0, so the integral is $0 - \frac{1}{-(s + 4)} = \frac{1}{s + 4}$.'
+    verify: {type: laplace, of: 'e^{-4t}'}
+    misconceptions: [MIS.LAP.BASIC.DEFINITION.LIMIT-SIGN]
+    provenance: llm
+
+  - id: LAP.BASIC.DEFINITION.I2
+    skill: LAP.BASIC.DEFINITION
+    kind: expression
+    difficulty: 2
+    prompt: 'A 2 V supply is switched on at $t = 0$ and off at $t = 3$ s, so $f(t) = 2$ for $0 < t < 3$ and $f(t) = 0$ for $t > 3$. Find $\mathcal{L}\{f(t)\}$ from the definition.'
+    answer: '\frac{2(1 - e^{-3s})}{s}'
+    solution:
+      - 'Only $0 < t < 3$ contributes: $\int_0^3 2e^{-st}\,dt = \left[-\frac{2e^{-st}}{s}\right]_0^3$.'
+      - '$= \frac{2}{s} - \frac{2e^{-3s}}{s} = \frac{2(1 - e^{-3s})}{s}$'
+    verify: {type: laplace, of: '2(1 - u(t - 3))'}
+    misconceptions: [MIS.LAP.BASIC.DEFINITION.LIMIT-SIGN]
+    provenance: llm
+
+  - id: LAP.BASIC.DEFINITION.I3
+    skill: LAP.BASIC.DEFINITION
+    kind: mcq
+    difficulty: 2
+    prompt: 'From the definition, which is $\mathcal{L}\{e^{2t}\}$ (for $s > 2$)?'
+    choices:
+      - {latex: '\frac{1}{s - 2}', correct: true}
+      - {latex: '-\frac{1}{s - 2}', misconception: MIS.LAP.BASIC.DEFINITION.LIMIT-SIGN}
+      - {latex: '-\frac{1}{s + 2}', misconception: MIS.LAP.BASIC.DEFINITION.KERNEL-SIGN}
+    solution:
+      - '$\int_0^\infty e^{-st}e^{2t}\,dt = \int_0^\infty e^{-(s - 2)t}\,dt$, which converges only for $s > 2$.'
+      - '$\left[\frac{e^{-(s - 2)t}}{-(s - 2)}\right]_0^\infty = 0 + \frac{1}{s - 2} = \frac{1}{s - 2}$'
+    verify:
+      type: mcq
+      check: {type: laplace, of: 'e^{2t}', converges_for: '2'}
+    misconceptions: [MIS.LAP.BASIC.DEFINITION.LIMIT-SIGN, MIS.LAP.BASIC.DEFINITION.KERNEL-SIGN, MIS.LAP.BASIC.DEFINITION.ALL-S]
+    provenance: llm
+
+  - id: LAP.BASIC.DEFINITION.I4
+    skill: LAP.BASIC.DEFINITION
+    kind: expression
+    difficulty: 3
+    prompt: 'A ramp signal rises as $f(t) = t$ for $0 < t < 2$ and is cut off, $f(t) = 0$, for $t > 2$. Find $\mathcal{L}\{f(t)\}$ from the definition.'
+    answer: '\frac{1 - e^{-2s}}{s^2} - \frac{2e^{-2s}}{s}'
+    solution:
+      - 'By parts: $\int_0^2 te^{-st}\,dt = \left[-\frac{te^{-st}}{s} - \frac{e^{-st}}{s^2}\right]_0^2$.'
+      - '$= -\frac{2e^{-2s}}{s} - \frac{e^{-2s}}{s^2} + \frac{1}{s^2} = \frac{1 - e^{-2s}}{s^2} - \frac{2e^{-2s}}{s}$'
+    verify: {type: laplace, of: 't(1 - u(t - 2))'}
+    misconceptions: [MIS.LAP.BASIC.DEFINITION.LIMIT-SIGN]
+    provenance: llm
+
+  # ── LAP.BASIC.TABLE ──────────────────────────────────────────────────────────────────────────
+  - id: LAP.BASIC.TABLE.I1
+    skill: LAP.BASIC.TABLE
+    kind: expression
+    difficulty: 1
+    prompt: 'Find $\mathcal{L}\{t^3\}$.'
+    answer: '\frac{6}{s^4}'
+    solution:
+      - '$\mathcal{L}\{t^n\} = \frac{n!}{s^{n + 1}}$'
+      - 'With $n = 3$: $\frac{3!}{s^4} = \frac{6}{s^4}$'
+    verify: {type: laplace, of: 't^3'}
+    misconceptions: [MIS.LAP.BASIC.TABLE.FACTORIAL-POWER]
+    provenance: llm
+
+  - id: LAP.BASIC.TABLE.I2
+    skill: LAP.BASIC.TABLE
+    kind: mcq
+    difficulty: 1
+    prompt: 'Which is $\mathcal{L}\{\sin 4t\}$?'
+    choices:
+      - {latex: '\frac{4}{s^2 + 16}', correct: true}
+      - {latex: '\frac{s}{s^2 + 16}', misconception: MIS.LAP.BASIC.TABLE.SIN-COS-SWAP}
+      - {latex: '\frac{4}{s^2 - 16}', misconception: MIS.LAP.BASIC.TABLE.HYPERBOLIC-SIGN}
+    solution:
+      - '$\mathcal{L}\{\sin at\} = \frac{a}{s^2 + a^2}$'
+      - 'With $a = 4$: $\frac{4}{s^2 + 16}$'
+    verify:
+      type: mcq
+      check: {type: laplace, of: '\sin 4t'}
+    misconceptions: [MIS.LAP.BASIC.TABLE.SIN-COS-SWAP, MIS.LAP.BASIC.TABLE.HYPERBOLIC-SIGN]
+    provenance: llm
+
+  - id: LAP.BASIC.TABLE.I3
+    skill: LAP.BASIC.TABLE
+    kind: expression
+    difficulty: 1
+    prompt: 'Find $\mathcal{L}\{\cosh 2t\}$ for $s > 2$.'
+    answer: '\frac{s}{s^2 - 4}'
+    solution:
+      - '$\mathcal{L}\{\cosh at\} = \frac{s}{s^2 - a^2}$ for $s > |a|$.'
+      - 'With $a = 2$: $\frac{s}{s^2 - 4}$'
+    verify: {type: laplace, of: '\cosh 2t', converges_for: '2'}
+    misconceptions: [MIS.LAP.BASIC.TABLE.HYPERBOLIC-SIGN]
+    provenance: llm
+
+  - id: LAP.BASIC.TABLE.I4
+    skill: LAP.BASIC.TABLE
+    kind: expression
+    difficulty: 2
+    prompt: 'Find $\mathcal{L}\{t^5\}$.'
+    answer: '\frac{120}{s^6}'
+    solution:
+      - '$\mathcal{L}\{t^5\} = \frac{5!}{s^{6}}$'
+      - '$= \frac{120}{s^6}$'
+    verify: {type: laplace, of: 't^5'}
+    misconceptions: [MIS.LAP.BASIC.TABLE.FACTORIAL-POWER]
+    provenance: llm
+
+  - id: LAP.BASIC.TABLE.I5
+    skill: LAP.BASIC.TABLE
+    kind: expression
+    difficulty: 2
+    prompt: 'Find $\mathcal{L}\{\sinh 5t\}$ for $s > 5$.'
+    answer: '\frac{5}{s^2 - 25}'
+    solution:
+      - '$\sinh 5t = \frac{e^{5t} - e^{-5t}}{2}$, so the transform is $\frac{1}{2}\left(\frac{1}{s - 5} - \frac{1}{s + 5}\right)$.'
+      - '$= \frac{1}{2} \cdot \frac{10}{s^2 - 25} = \frac{5}{s^2 - 25}$'
+    verify: {type: laplace, of: '\sinh 5t', converges_for: '5'}
+    misconceptions: [MIS.LAP.BASIC.TABLE.HYPERBOLIC-SIGN]
+    provenance: llm
+
+  # ── LAP.BASIC.LINEARITY-SCALING ──────────────────────────────────────────────────────────────
+  - id: LAP.BASIC.LINEARITY-SCALING.I1
+    skill: LAP.BASIC.LINEARITY-SCALING
+    kind: expression
+    difficulty: 1
+    prompt: 'Find $\mathcal{L}\{3t^2 - 4e^{-2t} + 5\cos 3t\}$.'
+    answer: '\frac{6}{s^3} - \frac{4}{s + 2} + \frac{5s}{s^2 + 9}'
+    solution:
+      - 'Transform term by term: $\mathcal{L}\{t^2\} = \frac{2}{s^3}$, $\mathcal{L}\{e^{-2t}\} = \frac{1}{s + 2}$, $\mathcal{L}\{\cos 3t\} = \frac{s}{s^2 + 9}$.'
+      - '$\frac{6}{s^3} - \frac{4}{s + 2} + \frac{5s}{s^2 + 9}$'
+    verify: {type: laplace, of: '3t^2 - 4e^{-2t} + 5\cos 3t'}
+    misconceptions: []
+    provenance: llm
+
+  - id: LAP.BASIC.LINEARITY-SCALING.I2
+    skill: LAP.BASIC.LINEARITY-SCALING
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which is $\mathcal{L}\{\sin^2 t\}$?'
+    choices:
+      - {latex: '\frac{2}{s(s^2 + 4)}', correct: true}
+      - {latex: '\frac{1}{(s^2 + 1)^2}', misconception: MIS.LAP.BASIC.LINEARITY-SCALING.PRODUCT}
+      - {latex: '\frac{s^2 + 2}{s(s^2 + 4)}', misconception: MIS.TRIG.ID.DOUBLE.POWER-SWAP}
+    solution:
+      - '$\sin^2 t = \frac{1 - \cos 2t}{2}$, so the transform is $\frac{1}{2}\left(\frac{1}{s} - \frac{s}{s^2 + 4}\right)$.'
+      - '$= \frac{1}{2} \cdot \frac{4}{s(s^2 + 4)} = \frac{2}{s(s^2 + 4)}$'
+    verify:
+      type: mcq
+      check: {type: laplace, of: '\sin^2 t'}
+    misconceptions: [MIS.LAP.BASIC.LINEARITY-SCALING.PRODUCT, MIS.TRIG.ID.DOUBLE.POWER-SWAP]
+    provenance: llm
+
+  - id: LAP.BASIC.LINEARITY-SCALING.I3
+    skill: LAP.BASIC.LINEARITY-SCALING
+    kind: expression
+    difficulty: 2
+    prompt: 'Find $\mathcal{L}\{\sin 3t\cos t\}$.'
+    answer: '\frac{2}{s^2 + 16} + \frac{1}{s^2 + 4}'
+    solution:
+      - '$\sin 3t\cos t = \frac{1}{2}(\sin 4t + \sin 2t)$.'
+      - '$\frac{1}{2}\left(\frac{4}{s^2 + 16} + \frac{2}{s^2 + 4}\right) = \frac{2}{s^2 + 16} + \frac{1}{s^2 + 4}$'
+    verify: {type: laplace, of: '\sin 3t \cdot \cos t'}
+    misconceptions: [MIS.LAP.BASIC.LINEARITY-SCALING.PRODUCT, MIS.TRIG.ID.SUM-PRODUCT.MISSING-TWO]
+    provenance: llm
+
+  - id: LAP.BASIC.LINEARITY-SCALING.I4
+    skill: LAP.BASIC.LINEARITY-SCALING
+    kind: mcq
+    difficulty: 2
+    prompt: 'If $\mathcal{L}\{f(t)\} = \frac{1}{s(s + 1)}$, which is $\mathcal{L}\{f(3t)\}$?'
+    choices:
+      - {latex: '\frac{3}{s(s + 3)}', correct: true}
+      - {latex: '\frac{9}{s(s + 3)}', misconception: MIS.LAP.BASIC.LINEARITY-SCALING.SCALE-FACTOR}
+      - {latex: '\frac{1}{3s(3s + 1)}', misconception: MIS.LAP.BASIC.LINEARITY-SCALING.SCALE-FACTOR}
+    solution:
+      - '$\mathcal{L}\{f(at)\} = \frac{1}{a}F\left(\frac{s}{a}\right)$, so $\mathcal{L}\{f(3t)\} = \frac{1}{3} \cdot \frac{1}{\frac{s}{3}\left(\frac{s}{3} + 1\right)}$.'
+      - '$= \frac{1}{3} \cdot \frac{9}{s(s + 3)} = \frac{3}{s(s + 3)}$'
+    verify:
+      type: mcq
+      check: {type: laplace, of: '1 - e^{-3t}'}
+    misconceptions: [MIS.LAP.BASIC.LINEARITY-SCALING.SCALE-FACTOR]
+    provenance: llm
+
+  - id: LAP.BASIC.LINEARITY-SCALING.I5
+    skill: LAP.BASIC.LINEARITY-SCALING
+    kind: expression
+    difficulty: 3
+    prompt: 'Find $\mathcal{L}\{\cos^2 2t + \sinh^2 t\}$ for $s > 2$.'
+    answer: '\frac{s}{2(s^2 + 16)} + \frac{s}{2(s^2 - 4)}'
+    solution:
+      - '$\cos^2 2t = \frac{1 + \cos 4t}{2}$ and $\sinh^2 t = \frac{\cosh 2t - 1}{2}$, so the sum is $\frac{\cos 4t + \cosh 2t}{2}$.'
+      - '$\frac{1}{2}\left(\frac{s}{s^2 + 16} + \frac{s}{s^2 - 4}\right)$'
+    verify: {type: laplace, of: '\cos^2 2t + \sinh^2 t', converges_for: '2'}
+    misconceptions: [MIS.LAP.BASIC.LINEARITY-SCALING.PRODUCT]
+    provenance: llm
+
+  # ── LAP.PROP.FIRST-SHIFT ─────────────────────────────────────────────────────────────────────
+  - id: LAP.PROP.FIRST-SHIFT.I1
+    skill: LAP.PROP.FIRST-SHIFT
+    kind: expression
+    difficulty: 1
+    prompt: 'Find $\mathcal{L}\{e^{-3t}\cos 2t\}$.'
+    answer: '\frac{s + 3}{(s + 3)^2 + 4}'
+    solution:
+      - '$\mathcal{L}\{\cos 2t\} = \frac{s}{s^2 + 4}$.'
+      - 'Multiplying by $e^{-3t}$ replaces $s$ by $s + 3$: $\frac{s + 3}{(s + 3)^2 + 4}$.'
+    verify: {type: laplace, of: 'e^{-3t}\cos 2t'}
+    misconceptions: [MIS.LAP.PROP.FIRST-SHIFT.SHIFT-SIGN]
+    provenance: llm
+
+  - id: LAP.PROP.FIRST-SHIFT.I2
+    skill: LAP.PROP.FIRST-SHIFT
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which is $\mathcal{L}\{t^2e^{4t}\}$ (for $s > 4$)?'
+    choices:
+      - {latex: '\frac{2}{(s - 4)^3}', correct: true}
+      - {latex: '\frac{2}{(s + 4)^3}', misconception: MIS.LAP.PROP.FIRST-SHIFT.SHIFT-SIGN}
+      - {latex: '\frac{2}{s^3(s - 4)}', misconception: MIS.LAP.PROP.FIRST-SHIFT.MULTIPLY-TRANSFORMS}
+    solution:
+      - '$\mathcal{L}\{t^2\} = \frac{2}{s^3}$.'
+      - 'Replace $s$ by $s - 4$: $\frac{2}{(s - 4)^3}$.'
+    verify:
+      type: mcq
+      check: {type: laplace, of: 't^2 e^{4t}', converges_for: '4'}
+    misconceptions: [MIS.LAP.PROP.FIRST-SHIFT.SHIFT-SIGN, MIS.LAP.PROP.FIRST-SHIFT.MULTIPLY-TRANSFORMS]
+    provenance: llm
+
+  - id: LAP.PROP.FIRST-SHIFT.I3
+    skill: LAP.PROP.FIRST-SHIFT
+    kind: expression
+    difficulty: 2
+    prompt: 'Find $\mathcal{L}\{e^{2t}\sinh 3t\}$ for $s > 5$.'
+    answer: '\frac{3}{(s - 2)^2 - 9}'
+    solution:
+      - '$\mathcal{L}\{\sinh 3t\} = \frac{3}{s^2 - 9}$.'
+      - 'Replace $s$ by $s - 2$: $\frac{3}{(s - 2)^2 - 9}$.'
+    verify: {type: laplace, of: 'e^{2t}\sinh 3t', converges_for: '5'}
+    misconceptions: [MIS.LAP.PROP.FIRST-SHIFT.SHIFT-SIGN]
+    provenance: llm
+
+  - id: LAP.PROP.FIRST-SHIFT.I4
+    skill: LAP.PROP.FIRST-SHIFT
+    kind: expression
+    difficulty: 3
+    prompt: 'Find $\mathcal{L}\{e^{-t}(3\sin 2t - 4\cos 2t)\}$, as a single fraction.'
+    answer: '\frac{2 - 4s}{s^2 + 2s + 5}'
+    solution:
+      - '$\mathcal{L}\{3\sin 2t - 4\cos 2t\} = \frac{6 - 4s}{s^2 + 4}$.'
+      - 'Replace $s$ by $s + 1$: $\frac{6 - 4(s + 1)}{(s + 1)^2 + 4} = \frac{2 - 4s}{s^2 + 2s + 5}$.'
+    verify: {type: laplace, of: 'e^{-t}(3\sin 2t - 4\cos 2t)'}
+    misconceptions: [MIS.LAP.PROP.FIRST-SHIFT.SHIFT-SIGN]
+    provenance: llm
+
+  # ── LAP.PROP.MULTIPLY-T ──────────────────────────────────────────────────────────────────────
+  - id: LAP.PROP.MULTIPLY-T.I1
+    skill: LAP.PROP.MULTIPLY-T
+    kind: expression
+    difficulty: 1
+    prompt: 'Find $\mathcal{L}\{t\sin 3t\}$.'
+    answer: '\frac{6s}{(s^2 + 9)^2}'
+    solution:
+      - '$F(s) = \mathcal{L}\{\sin 3t\} = \frac{3}{s^2 + 9}$.'
+      - '$\mathcal{L}\{t\sin 3t\} = -F''(s) = -\frac{d}{ds}\left(3(s^2 + 9)^{-1}\right) = \frac{6s}{(s^2 + 9)^2}$'
+    verify: {type: laplace, of: 't\sin 3t'}
+    misconceptions: [MIS.LAP.PROP.MULTIPLY-T.SIGN]
+    provenance: llm
+
+  - id: LAP.PROP.MULTIPLY-T.I2
+    skill: LAP.PROP.MULTIPLY-T
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which is $\mathcal{L}\{t\cos t\}$?'
+    choices:
+      - {latex: '\frac{s^2 - 1}{(s^2 + 1)^2}', correct: true}
+      - {latex: '\frac{1 - s^2}{(s^2 + 1)^2}', misconception: MIS.LAP.PROP.MULTIPLY-T.SIGN}
+      - {latex: '\frac{1}{s(s^2 + 1)}', misconception: MIS.LAP.BASIC.LINEARITY-SCALING.PRODUCT}
+    solution:
+      - '$F(s) = \frac{s}{s^2 + 1}$, so $F''(s) = \frac{(s^2 + 1) - 2s^2}{(s^2 + 1)^2} = \frac{1 - s^2}{(s^2 + 1)^2}$.'
+      - '$\mathcal{L}\{t\cos t\} = -F''(s) = \frac{s^2 - 1}{(s^2 + 1)^2}$'
+    verify:
+      type: mcq
+      check: {type: laplace, of: 't\cos t'}
+    misconceptions: [MIS.LAP.PROP.MULTIPLY-T.SIGN, MIS.LAP.BASIC.LINEARITY-SCALING.PRODUCT]
+    provenance: llm
+
+  - id: LAP.PROP.MULTIPLY-T.I3
+    skill: LAP.PROP.MULTIPLY-T
+    kind: expression
+    difficulty: 2
+    prompt: 'Use differentiation in $s$ to find $\mathcal{L}\{t^2e^{-t}\}$.'
+    answer: '\frac{2}{(s + 1)^3}'
+    solution:
+      - '$F(s) = \mathcal{L}\{e^{-t}\} = \frac{1}{s + 1}$; for $t^2$ the rule is $(-1)^2F''''(s) = F''''(s)$.'
+      - '$F''''(s) = \frac{2}{(s + 1)^3}$'
+    verify: {type: laplace, of: 't^2 e^{-t}'}
+    misconceptions: [MIS.LAP.PROP.MULTIPLY-T.SQUARE-SIGN]
+    provenance: llm
+
+  - id: LAP.PROP.MULTIPLY-T.I4
+    skill: LAP.PROP.MULTIPLY-T
+    kind: numeric
+    difficulty: 3
+    prompt: 'Use a Laplace transform to evaluate $\int_0^\infty te^{-2t}\sin t\,dt$.'
+    answer: '\frac{4}{25}'
+    solution:
+      - 'The integral is $\mathcal{L}\{t\sin t\}$ at $s = 2$, and $\mathcal{L}\{t\sin t\} = -\frac{d}{ds}\frac{1}{s^2 + 1} = \frac{2s}{(s^2 + 1)^2}$.'
+      - 'At $s = 2$: $\frac{4}{25}$'
+    verify: {type: definite_integral, integrand: 't e^{-2t}\sin t', variable: t, lower: '0', upper: '\infty'}
+    misconceptions: [MIS.LAP.PROP.MULTIPLY-T.SIGN]
+    provenance: llm
+
+  # ── LAP.PROP.DIVIDE-T ────────────────────────────────────────────────────────────────────────
+  - id: LAP.PROP.DIVIDE-T.I1
+    skill: LAP.PROP.DIVIDE-T
+    kind: expression
+    difficulty: 1
+    prompt: 'Find $\mathcal{L}\left\{\frac{\sin t}{t}\right\}$.'
+    answer: '\tan^{-1}\frac{1}{s}'
+    solution:
+      - '$\mathcal{L}\left\{\frac{f(t)}{t}\right\} = \int_s^\infty F(u)\,du$ with $F(u) = \frac{1}{u^2 + 1}$.'
+      - '$\left[\tan^{-1}u\right]_s^\infty = \frac{\pi}{2} - \tan^{-1}s = \tan^{-1}\frac{1}{s}$'
+    verify: {type: laplace, of: '\frac{\sin t}{t}'}
+    misconceptions: [MIS.LAP.PROP.DIVIDE-T.LIMITS]
+    provenance: llm
+
+  - id: LAP.PROP.DIVIDE-T.I2
+    skill: LAP.PROP.DIVIDE-T
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which is $\mathcal{L}\left\{\frac{1 - e^{-t}}{t}\right\}$?'
+    choices:
+      - {latex: '\ln\frac{s + 1}{s}', correct: true}
+      - {latex: '\ln\frac{s}{s + 1}', misconception: MIS.LAP.PROP.DIVIDE-T.LIMITS}
+      - {latex: '\frac{1}{s^2(s + 1)}', misconception: MIS.LAP.PROP.DIVIDE-T.DIVIDE-BY-S}
+    solution:
+      - '$F(u) = \frac{1}{u} - \frac{1}{u + 1}$, so $\int_s^\infty F(u)\,du = \left[\ln\frac{u}{u + 1}\right]_s^\infty$.'
+      - 'At $\infty$ the log is $\ln 1 = 0$, so the result is $-\ln\frac{s}{s + 1} = \ln\frac{s + 1}{s}$.'
+    verify:
+      type: mcq
+      check: {type: laplace, of: '\frac{1 - e^{-t}}{t}'}
+    misconceptions: [MIS.LAP.PROP.DIVIDE-T.LIMITS, MIS.LAP.PROP.DIVIDE-T.DIVIDE-BY-S]
+    provenance: llm
+
+  - id: LAP.PROP.DIVIDE-T.I3
+    skill: LAP.PROP.DIVIDE-T
+    kind: numeric
+    difficulty: 3
+    prompt: 'Use a Laplace transform to evaluate $\int_0^\infty \frac{e^{-t}\sin t}{t}\,dt$.'
+    answer: '\frac{\pi}{4}'
+    solution:
+      - 'The integral is $\mathcal{L}\left\{\frac{\sin t}{t}\right\}$ at $s = 1$, and that transform is $\tan^{-1}\frac{1}{s}$.'
+      - 'At $s = 1$: $\tan^{-1}1 = \frac{\pi}{4}$'
+    verify: {type: definite_integral, integrand: '\frac{e^{-t}\sin t}{t}', variable: t, lower: '0', upper: '\infty'}
+    misconceptions: [MIS.LAP.PROP.DIVIDE-T.LIMITS]
+    provenance: llm
+
+  - id: LAP.PROP.DIVIDE-T.I4
+    skill: LAP.PROP.DIVIDE-T
+    kind: numeric
+    difficulty: 3
+    prompt: 'Use a Laplace transform to evaluate $\int_0^\infty \frac{e^{-t} - e^{-3t}}{t}\,dt$.'
+    answer: '\ln 3'
+    solution:
+      - '$\mathcal{L}\left\{\frac{e^{-t} - e^{-3t}}{t}\right\} = \int_s^\infty \left(\frac{1}{u + 1} - \frac{1}{u + 3}\right)du = \ln\frac{s + 3}{s + 1}$.'
+      - 'The integral is this transform at $s = 0$: $\ln 3$.'
+    verify: {type: evaluate, expression: '\int_0^{\infty} \frac{e^{-t} - e^{-3t}}{t}\,dt'}
+    misconceptions: [MIS.LAP.PROP.DIVIDE-T.LIMITS]
+    provenance: llm
+
+  # ── LAP.PROP.DERIVATIVE-INTEGRAL ─────────────────────────────────────────────────────────────
+  - id: LAP.PROP.DERIVATIVE-INTEGRAL.I1
+    skill: LAP.PROP.DERIVATIVE-INTEGRAL
+    kind: mcq
+    difficulty: 2
+    prompt: 'If $y(0) = 2$ and $y''(0) = -1$, which is $\mathcal{L}\{y'''' + 3y'' + 2y\}$ in terms of $Y = \mathcal{L}\{y\}$?'
+    choices:
+      - {latex: '(s^2 + 3s + 2)Y - 2s - 5', correct: true}
+      - {latex: '(s^2 + 3s + 2)Y', misconception: MIS.LAP.PROP.DERIVATIVE-INTEGRAL.DROP-INITIAL}
+      - {latex: '(s^2 + 3s + 2)Y + s - 8', misconception: MIS.LAP.PROP.DERIVATIVE-INTEGRAL.SECOND-ORDER-SWAP}
+    solution:
+      - '$\mathcal{L}\{y''''\} = s^2Y - sy(0) - y''(0) = s^2Y - 2s + 1$ and $\mathcal{L}\{y''\} = sY - 2$.'
+      - '$s^2Y - 2s + 1 + 3(sY - 2) + 2Y = (s^2 + 3s + 2)Y - 2s - 5$'
+    verify:
+      type: mcq
+      check: {type: equivalent, expected: 's^2 Y - 2s + 1 + 3(sY - 2) + 2Y'}
+    misconceptions: [MIS.LAP.PROP.DERIVATIVE-INTEGRAL.DROP-INITIAL, MIS.LAP.PROP.DERIVATIVE-INTEGRAL.SECOND-ORDER-SWAP]
+    provenance: llm
+
+  - id: LAP.PROP.DERIVATIVE-INTEGRAL.I2
+    skill: LAP.PROP.DERIVATIVE-INTEGRAL
+    kind: expression
+    difficulty: 2
+    prompt: 'Find $\mathcal{L}\left\{\int_0^t e^{-u}\cos u\,du\right\}$.'
+    answer: '\frac{s + 1}{s\left((s + 1)^2 + 1\right)}'
+    solution:
+      - '$\mathcal{L}\{e^{-t}\cos t\} = \frac{s + 1}{(s + 1)^2 + 1}$ by the first shifting theorem.'
+      - 'Integrating from 0 to $t$ divides the transform by $s$: $\frac{s + 1}{s\left((s + 1)^2 + 1\right)}$.'
+    verify: {type: laplace, of: '\frac{1}{2}\left(1 + e^{-t}(\sin t - \cos t)\right)'}
+    misconceptions: [MIS.LAP.PROP.DERIVATIVE-INTEGRAL.INTEGRAL-TIMES-S]
+    provenance: llm
+
+  - id: LAP.PROP.DERIVATIVE-INTEGRAL.I3
+    skill: LAP.PROP.DERIVATIVE-INTEGRAL
+    kind: expression
+    difficulty: 1
+    prompt: 'Let $f(t) = 3 + \sin t$. Use $\mathcal{L}\{f''(t)\} = sF(s) - f(0)$ to find $\mathcal{L}\{\cos t\}$.'
+    answer: '\frac{s}{s^2 + 1}'
+    solution:
+      - '$f''(t) = \cos t$, $F(s) = \frac{3}{s} + \frac{1}{s^2 + 1}$ and $f(0) = 3$.'
+      - '$sF(s) - f(0) = 3 + \frac{s}{s^2 + 1} - 3 = \frac{s}{s^2 + 1}$'
+    verify: {type: laplace, of: '\cos t'}
+    misconceptions: [MIS.LAP.PROP.DERIVATIVE-INTEGRAL.DROP-INITIAL]
+    provenance: llm
+
+  - id: LAP.PROP.DERIVATIVE-INTEGRAL.I4
+    skill: LAP.PROP.DERIVATIVE-INTEGRAL
+    kind: expression
+    difficulty: 3
+    prompt: 'Find $\mathcal{L}\left\{\int_0^t u\sin u\,du\right\}$.'
+    answer: '\frac{2}{(s^2 + 1)^2}'
+    solution:
+      - '$\mathcal{L}\{t\sin t\} = -\frac{d}{ds}\frac{1}{s^2 + 1} = \frac{2s}{(s^2 + 1)^2}$.'
+      - 'Dividing by $s$ for the integral: $\frac{2}{(s^2 + 1)^2}$.'
+    verify: {type: laplace, of: '\sin t - t\cos t'}
+    misconceptions: [MIS.LAP.PROP.DERIVATIVE-INTEGRAL.INTEGRAL-TIMES-S]
+    provenance: llm
+
+  # ── LAP.SPECIAL.UNIT-STEP ────────────────────────────────────────────────────────────────────
+  - id: LAP.SPECIAL.UNIT-STEP.I1
+    skill: LAP.SPECIAL.UNIT-STEP
+    kind: expression
+    difficulty: 1
+    prompt: 'Find $\mathcal{L}\{u(t - 3)\}$, where $u$ is the unit step function.'
+    answer: '\frac{e^{-3s}}{s}'
+    solution:
+      - '$\mathcal{L}\{u(t - 3)\} = \int_3^\infty e^{-st}\,dt$'
+      - '$= \frac{e^{-3s}}{s}$'
+    verify: {type: laplace, of: 'u(t - 3)'}
+    misconceptions: [MIS.LAP.SPECIAL.UNIT-STEP.EXPONENT-SIGN]
+    provenance: llm
+
+  - id: LAP.SPECIAL.UNIT-STEP.I2
+    skill: LAP.SPECIAL.UNIT-STEP
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which is $\mathcal{L}\{t\,u(t - 2)\}$?'
+    choices:
+      - {latex: 'e^{-2s}\left(\frac{1}{s^2} + \frac{2}{s}\right)', correct: true}
+      - {latex: '\frac{e^{-2s}}{s^2}', misconception: MIS.LAP.SPECIAL.UNIT-STEP.NO-REWRITE}
+      - {latex: 'e^{2s}\left(\frac{1}{s^2} + \frac{2}{s}\right)', misconception: MIS.LAP.SPECIAL.UNIT-STEP.EXPONENT-SIGN}
+    solution:
+      - 'Write $t = (t - 2) + 2$, so $t\,u(t - 2) = (t - 2)u(t - 2) + 2u(t - 2)$.'
+      - 'Second shifting theorem: $e^{-2s}\left(\frac{1}{s^2} + \frac{2}{s}\right)$.'
+    verify:
+      type: mcq
+      check: {type: laplace, of: 't\,u(t - 2)'}
+    misconceptions: [MIS.LAP.SPECIAL.UNIT-STEP.NO-REWRITE, MIS.LAP.SPECIAL.UNIT-STEP.EXPONENT-SIGN]
+    provenance: llm
+
+  - id: LAP.SPECIAL.UNIT-STEP.I3
+    skill: LAP.SPECIAL.UNIT-STEP
+    kind: expression
+    difficulty: 2
+    prompt: 'A signal is $f(t) = 1$ for $0 < t < 2$ and $f(t) = t$ for $t > 2$. Write it with unit steps and find $\mathcal{L}\{f(t)\}$.'
+    answer: '\frac{1}{s} + e^{-2s}\left(\frac{1}{s^2} + \frac{1}{s}\right)'
+    solution:
+      - '$f(t) = 1 + (t - 1)u(t - 2)$, and $t - 1 = (t - 2) + 1$.'
+      - '$\mathcal{L}\{f\} = \frac{1}{s} + e^{-2s}\left(\frac{1}{s^2} + \frac{1}{s}\right)$'
+    verify: {type: laplace, of: '1 + (t - 1)u(t - 2)'}
+    misconceptions: [MIS.LAP.SPECIAL.UNIT-STEP.PIECE-STEPS, MIS.LAP.SPECIAL.UNIT-STEP.NO-REWRITE]
+    provenance: llm
+
+  - id: LAP.SPECIAL.UNIT-STEP.I4
+    skill: LAP.SPECIAL.UNIT-STEP
+    kind: expression
+    difficulty: 3
+    prompt: 'Find $\mathcal{L}\{t^2u(t - 1)\}$.'
+    answer: 'e^{-s}\left(\frac{2}{s^3} + \frac{2}{s^2} + \frac{1}{s}\right)'
+    solution:
+      - '$t^2 = ((t - 1) + 1)^2 = (t - 1)^2 + 2(t - 1) + 1$.'
+      - '$\mathcal{L}\{t^2u(t - 1)\} = e^{-s}\left(\frac{2}{s^3} + \frac{2}{s^2} + \frac{1}{s}\right)$'
+    verify: {type: laplace, of: 't^2 u(t - 1)'}
+    misconceptions: [MIS.LAP.SPECIAL.UNIT-STEP.NO-REWRITE]
+    provenance: llm
+
+  - id: LAP.SPECIAL.UNIT-STEP.I5
+    skill: LAP.SPECIAL.UNIT-STEP
+    kind: expression
+    difficulty: 3
+    prompt: 'A single half-wave $f(t) = \sin t$ for $0 < t < \pi$ is followed by $f(t) = 0$ for $t > \pi$. Find $\mathcal{L}\{f(t)\}$.'
+    answer: '\frac{1 + e^{-\pi s}}{s^2 + 1}'
+    solution:
+      - '$f(t) = \sin t\,[1 - u(t - \pi)]$, and $\sin t = -\sin(t - \pi)$, so $f(t) = \sin t + \sin(t - \pi)\,u(t - \pi)$.'
+      - '$\mathcal{L}\{f\} = \frac{1}{s^2 + 1} + \frac{e^{-\pi s}}{s^2 + 1} = \frac{1 + e^{-\pi s}}{s^2 + 1}$'
+    verify: {type: laplace, of: '\sin t\,(1 - u(t - \pi))'}
+    misconceptions: [MIS.LAP.SPECIAL.UNIT-STEP.PIECE-STEPS]
+    provenance: llm
+
+  # ── LAP.SPECIAL.IMPULSE ──────────────────────────────────────────────────────────────────────
+  # The CAS can't integrate a Dirac delta, so these check against the impulse as the derivative
+  # of the unit step (s times the step's transform) and the sifting property f(a)e^(-as).
+  - id: LAP.SPECIAL.IMPULSE.I1
+    skill: LAP.SPECIAL.IMPULSE
+    kind: expression
+    difficulty: 1
+    prompt: 'Find $\mathcal{L}\{\delta(t - 4)\}$, where $\delta$ is the unit impulse.'
+    answer: 'e^{-4s}'
+    solution:
+      - '$\mathcal{L}\{\delta(t)\} = 1$, and a delay of 4 multiplies the transform by $e^{-4s}$.'
+      - '$\mathcal{L}\{\delta(t - 4)\} = e^{-4s}$'
+    verify: {type: equivalent, expected: 's \cdot \frac{e^{-4s}}{s}'}
+    misconceptions: [MIS.LAP.SPECIAL.IMPULSE.IGNORE-SHIFT]
+    provenance: llm
+
+  - id: LAP.SPECIAL.IMPULSE.I2
+    skill: LAP.SPECIAL.IMPULSE
+    kind: mcq
+    difficulty: 2
+    prompt: 'A circuit receives a voltage $v(t) = 3\delta(t - 2) - u(t - 1)$. Which is $\mathcal{L}\{v(t)\}$?'
+    choices:
+      - {latex: '3e^{-2s} - \frac{e^{-s}}{s}', correct: true}
+      - {latex: '\frac{3e^{-2s}}{s} - \frac{e^{-s}}{s}', misconception: MIS.LAP.SPECIAL.IMPULSE.STEP-TRANSFORM}
+      - {latex: '3 - \frac{e^{-s}}{s}', misconception: MIS.LAP.SPECIAL.IMPULSE.IGNORE-SHIFT}
+    solution:
+      - '$\mathcal{L}\{\delta(t - 2)\} = e^{-2s}$ and $\mathcal{L}\{u(t - 1)\} = \frac{e^{-s}}{s}$.'
+      - '$\mathcal{L}\{v\} = 3e^{-2s} - \frac{e^{-s}}{s}$'
+    verify:
+      type: mcq
+      check: {type: equivalent, expected: '3s \cdot \frac{e^{-2s}}{s} - \frac{e^{-s}}{s}'}
+    misconceptions: [MIS.LAP.SPECIAL.IMPULSE.STEP-TRANSFORM, MIS.LAP.SPECIAL.IMPULSE.IGNORE-SHIFT]
+    provenance: llm
+
+  - id: LAP.SPECIAL.IMPULSE.I3
+    skill: LAP.SPECIAL.IMPULSE
+    kind: expression
+    difficulty: 2
+    prompt: 'Find $\mathcal{L}\{e^{-t}\delta(t - 2)\}$.'
+    answer: 'e^{-2(s + 1)}'
+    solution:
+      - 'Sifting: $\int_0^\infty e^{-st}e^{-t}\delta(t - 2)\,dt$ picks out the value of $e^{-st}e^{-t}$ at $t = 2$.'
+      - '$e^{-2s}e^{-2} = e^{-2(s + 1)}$'
+    verify: {type: equivalent, expected: 'e^{-2} \cdot e^{-2s}'}
+    misconceptions: [MIS.LAP.SPECIAL.IMPULSE.IGNORE-SHIFT]
+    provenance: llm
+
+  - id: LAP.SPECIAL.IMPULSE.I4
+    skill: LAP.SPECIAL.IMPULSE
+    kind: expression
+    difficulty: 3
+    prompt: 'Find $\mathcal{L}\{t^2\delta(t - 3)\}$.'
+    answer: '9e^{-3s}'
+    solution:
+      - 'Sifting picks out $t^2e^{-st}$ at $t = 3$.'
+      - '$3^2e^{-3s} = 9e^{-3s}$'
+    verify: {type: equivalent, expected: '3^2 \cdot e^{-3s}'}
+    misconceptions: [MIS.LAP.SPECIAL.IMPULSE.STEP-TRANSFORM]
+    provenance: llm
+
+  # ── LAP.SPECIAL.PERIODIC ─────────────────────────────────────────────────────────────────────
+  - id: LAP.SPECIAL.PERIODIC.I1
+    skill: LAP.SPECIAL.PERIODIC
+    kind: expression
+    difficulty: 1
+    prompt: 'A square wave has $f(t) = 1$ for $0 < t < 1$, $f(t) = -1$ for $1 < t < 2$, and $f(t + 2) = f(t)$. Find $\mathcal{L}\{f(t)\}$ in terms of $\tanh$.'
+    answer: '\frac{1}{s}\tanh\frac{s}{2}'
+    solution:
+      - '$T = 2$: $\int_0^2 e^{-st}f(t)\,dt = \frac{1 - e^{-s}}{s} - \frac{e^{-s} - e^{-2s}}{s} = \frac{(1 - e^{-s})^2}{s}$.'
+      - 'Divide by $1 - e^{-2s} = (1 - e^{-s})(1 + e^{-s})$: $\frac{1 - e^{-s}}{s(1 + e^{-s})} = \frac{1}{s}\tanh\frac{s}{2}$.'
+    verify: {type: laplace, of: '\operatorname{sgn}(\sin(\pi t))'}
+    misconceptions: [MIS.LAP.SPECIAL.PERIODIC.HALF-PERIOD]
+    provenance: llm
+
+  - id: LAP.SPECIAL.PERIODIC.I2
+    skill: LAP.SPECIAL.PERIODIC
+    kind: mcq
+    difficulty: 2
+    prompt: 'A saw-tooth wave has $f(t) = t$ for $0 < t < 1$ and $f(t + 1) = f(t)$. Which is $\mathcal{L}\{f(t)\}$?'
+    choices:
+      - {latex: '\frac{1}{s^2} - \frac{e^{-s}}{s(1 - e^{-s})}', correct: true}
+      - {latex: '\frac{1 - e^{-s}}{s^2} - \frac{e^{-s}}{s}', misconception: MIS.LAP.SPECIAL.PERIODIC.NO-FACTOR}
+      - {latex: '\frac{1}{1 + e^{-s}}\left(\frac{1 - e^{-s}}{s^2} - \frac{e^{-s}}{s}\right)', misconception: MIS.LAP.SPECIAL.PERIODIC.PLUS-FACTOR}
+    solution:
+      - 'One period: $\int_0^1 te^{-st}\,dt = \frac{1 - e^{-s}}{s^2} - \frac{e^{-s}}{s}$ (by parts).'
+      - 'Divide by $1 - e^{-s}$: $\frac{1}{s^2} - \frac{e^{-s}}{s(1 - e^{-s})}$.'
+    verify:
+      type: mcq
+      check: {type: laplace, of: 't - \lfloor t \rfloor'}
+    misconceptions: [MIS.LAP.SPECIAL.PERIODIC.NO-FACTOR, MIS.LAP.SPECIAL.PERIODIC.PLUS-FACTOR]
+    provenance: llm
+
+  - id: LAP.SPECIAL.PERIODIC.I3
+    skill: LAP.SPECIAL.PERIODIC
+    kind: expression
+    difficulty: 3
+    prompt: 'A full-wave rectifier turns $\sin t$ into $f(t) = |\sin t|$, which has period $\pi$. Find $\mathcal{L}\{f(t)\}$ in terms of $\coth$.'
+    answer: '\frac{1}{s^2 + 1}\coth\frac{\pi s}{2}'
+    solution:
+      - '$\int_0^\pi e^{-st}\sin t\,dt = \frac{1 + e^{-\pi s}}{s^2 + 1}$ (by parts twice).'
+      - 'Divide by $1 - e^{-\pi s}$: $\frac{1}{s^2 + 1} \cdot \frac{1 + e^{-\pi s}}{1 - e^{-\pi s}} = \frac{1}{s^2 + 1}\coth\frac{\pi s}{2}$.'
+    verify: {type: laplace, of: '|\sin t|'}
+    misconceptions: [MIS.LAP.SPECIAL.PERIODIC.NO-FACTOR]
+    provenance: llm
+
+  - id: LAP.SPECIAL.PERIODIC.I4
+    skill: LAP.SPECIAL.PERIODIC
+    kind: expression
+    difficulty: 3
+    prompt: 'A half-wave rectifier gives $f(t) = \sin t$ for $0 < t < \pi$, $f(t) = 0$ for $\pi < t < 2\pi$, and $f(t + 2\pi) = f(t)$. Find $\mathcal{L}\{f(t)\}$.'
+    answer: '\frac{1}{(s^2 + 1)(1 - e^{-\pi s})}'
+    solution:
+      - '$T = 2\pi$, and only $(0, \pi)$ contributes: $\int_0^\pi e^{-st}\sin t\,dt = \frac{1 + e^{-\pi s}}{s^2 + 1}$.'
+      - 'Divide by $1 - e^{-2\pi s} = (1 - e^{-\pi s})(1 + e^{-\pi s})$: $\frac{1}{(s^2 + 1)(1 - e^{-\pi s})}$.'
+    verify: {type: laplace, of: '\frac{|\sin t| + \sin t}{2}'}
+    misconceptions: [MIS.LAP.SPECIAL.PERIODIC.HALF-PERIOD]
+    provenance: llm
+
+  - id: LAP.SPECIAL.PERIODIC.I5
+    skill: LAP.SPECIAL.PERIODIC
+    kind: expression
+    difficulty: 3
+    prompt: 'A triangular wave has $f(t) = t$ for $0 < t < 1$, $f(t) = 2 - t$ for $1 < t < 2$, and $f(t + 2) = f(t)$. Find $\mathcal{L}\{f(t)\}$ in terms of $\tanh$.'
+    answer: '\frac{1}{s^2}\tanh\frac{s}{2}'
+    solution:
+      - '$T = 2$: $\int_0^2 e^{-st}f(t)\,dt = \frac{(1 - e^{-s})^2}{s^2}$ (by parts on each piece).'
+      - 'Divide by $1 - e^{-2s}$: $\frac{1 - e^{-s}}{s^2(1 + e^{-s})} = \frac{1}{s^2}\tanh\frac{s}{2}$.'
+    verify: {type: laplace, of: '\left|t - 2\left\lfloor \frac{t + 1}{2} \right\rfloor\right|'}
+    misconceptions: [MIS.LAP.SPECIAL.PERIODIC.HALF-PERIOD]
+    provenance: llm
+
+  # ── LAP.INVERSE.TABLE ────────────────────────────────────────────────────────────────────────
+  - id: LAP.INVERSE.TABLE.I1
+    skill: LAP.INVERSE.TABLE
+    kind: mcq
+    difficulty: 1
+    prompt: 'Which is $\mathcal{L}^{-1}\left\{\frac{1}{s^2 + 9}\right\}$?'
+    choices:
+      - {latex: '\frac{1}{3}\sin 3t', correct: true}
+      - {latex: '\sin 3t', misconception: MIS.LAP.INVERSE.TABLE.MISSING-CONSTANT}
+      - {latex: '\frac{1}{3}\sinh 3t', misconception: MIS.LAP.BASIC.TABLE.HYPERBOLIC-SIGN}
+    solution:
+      - '$\mathcal{L}\{\sin 3t\} = \frac{3}{s^2 + 9}$.'
+      - 'So $\frac{1}{s^2 + 9} = \frac{1}{3} \cdot \frac{3}{s^2 + 9}$, whose inverse is $\frac{1}{3}\sin 3t$.'
+    verify:
+      type: mcq
+      check: {type: inverse_laplace, of: '\frac{1}{s^2 + 9}'}
+    misconceptions: [MIS.LAP.INVERSE.TABLE.MISSING-CONSTANT, MIS.LAP.BASIC.TABLE.HYPERBOLIC-SIGN]
+    provenance: llm
+
+  - id: LAP.INVERSE.TABLE.I2
+    skill: LAP.INVERSE.TABLE
+    kind: expression
+    difficulty: 2
+    prompt: 'Find $\mathcal{L}^{-1}\left\{\frac{s + 3}{s^2 + 4s + 5}\right\}$.'
+    answer: 'e^{-2t}(\cos t + \sin t)'
+    solution:
+      - '$s^2 + 4s + 5 = (s + 2)^2 + 1$ and $s + 3 = (s + 2) + 1$.'
+      - '$\frac{s + 2}{(s + 2)^2 + 1} + \frac{1}{(s + 2)^2 + 1}$ inverts to $e^{-2t}\cos t + e^{-2t}\sin t$.'
+    verify: {type: inverse_laplace, of: '\frac{s + 3}{s^2 + 4s + 5}'}
+    misconceptions: [MIS.LAP.INVERSE.TABLE.NUMERATOR-UNSHIFTED]
+    provenance: llm
+
+  - id: LAP.INVERSE.TABLE.I3
+    skill: LAP.INVERSE.TABLE
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which is $\mathcal{L}^{-1}\left\{\frac{1}{(s + 2)^2 + 1}\right\}$?'
+    choices:
+      - {latex: 'e^{-2t}\sin t', correct: true}
+      - {latex: 'e^{2t}\sin t', misconception: MIS.LAP.INVERSE.TABLE.SHIFT-SIGN}
+      - {latex: 'e^{-2t}\cos t', misconception: MIS.LAP.BASIC.TABLE.SIN-COS-SWAP}
+    solution:
+      - '$\frac{1}{s^2 + 1}$ inverts to $\sin t$.'
+      - '$s + 2 = s - (-2)$, so the shift brings a factor $e^{-2t}$: $e^{-2t}\sin t$.'
+    verify:
+      type: mcq
+      check: {type: inverse_laplace, of: '\frac{1}{(s + 2)^2 + 1}'}
+    misconceptions: [MIS.LAP.INVERSE.TABLE.SHIFT-SIGN, MIS.LAP.BASIC.TABLE.SIN-COS-SWAP]
+    provenance: llm
+
+  - id: LAP.INVERSE.TABLE.I4
+    skill: LAP.INVERSE.TABLE
+    kind: expression
+    difficulty: 2
+    prompt: 'Find $\mathcal{L}^{-1}\left\{\frac{e^{-3s}}{s^2}\right\}$, using the unit step $u$.'
+    answer: '(t - 3)u(t - 3)'
+    solution:
+      - '$\frac{1}{s^2}$ inverts to $t$.'
+      - 'The factor $e^{-3s}$ delays it by 3: $(t - 3)u(t - 3)$.'
+    verify: {type: inverse_laplace, of: '\frac{e^{-3s}}{s^2}'}
+    misconceptions: [MIS.LAP.SPECIAL.UNIT-STEP.NO-REWRITE]
+    provenance: llm
+
+  - id: LAP.INVERSE.TABLE.I5
+    skill: LAP.INVERSE.TABLE
+    kind: expression
+    difficulty: 1
+    prompt: 'Find $\mathcal{L}^{-1}\left\{\frac{4}{s^3} + \frac{3}{s - 2}\right\}$.'
+    answer: '2t^2 + 3e^{2t}'
+    solution:
+      - '$\frac{2}{s^3}$ inverts to $t^2$, so $\frac{4}{s^3}$ inverts to $2t^2$.'
+      - '$\frac{3}{s - 2}$ inverts to $3e^{2t}$.'
+    verify: {type: inverse_laplace, of: '\frac{4}{s^3} + \frac{3}{s - 2}', converges_for: '2'}
+    misconceptions: [MIS.LAP.INVERSE.TABLE.MISSING-CONSTANT]
+    provenance: llm
+
+  # ── LAP.INVERSE.PARTIAL-FRACTIONS ────────────────────────────────────────────────────────────
+  - id: LAP.INVERSE.PARTIAL-FRACTIONS.I1
+    skill: LAP.INVERSE.PARTIAL-FRACTIONS
+    kind: expression
+    difficulty: 1
+    prompt: 'Find $\mathcal{L}^{-1}\left\{\frac{1}{(s - 1)(s + 2)}\right\}$.'
+    answer: '\frac{e^{t} - e^{-2t}}{3}'
+    solution:
+      - '$\frac{1}{(s - 1)(s + 2)} = \frac{1/3}{s - 1} - \frac{1/3}{s + 2}$ (cover up each factor).'
+      - 'Inverse: $\frac{1}{3}e^{t} - \frac{1}{3}e^{-2t}$'
+    verify: {type: inverse_laplace, of: '\frac{1}{(s - 1)(s + 2)}', converges_for: '1'}
+    misconceptions: [MIS.LAP.INVERSE.PARTIAL-FRACTIONS.COVER-UP-SIGN]
+    provenance: llm
+
+  - id: LAP.INVERSE.PARTIAL-FRACTIONS.I2
+    skill: LAP.INVERSE.PARTIAL-FRACTIONS
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which is $\mathcal{L}^{-1}\left\{\frac{s + 3}{(s + 1)(s + 2)}\right\}$?'
+    choices:
+      - {latex: '2e^{-t} - e^{-2t}', correct: true}
+      - {latex: '\frac{4}{3}e^{-t} + \frac{5}{3}e^{-2t}', misconception: MIS.LAP.INVERSE.PARTIAL-FRACTIONS.COVER-UP-SIGN}
+      - {latex: '2e^{t} - e^{2t}', misconception: MIS.LAP.INVERSE.TABLE.SHIFT-SIGN}
+    solution:
+      - 'Cover up $(s + 1)$ and put $s = -1$: $A = \frac{2}{1} = 2$. Cover up $(s + 2)$ and put $s = -2$: $B = \frac{1}{-1} = -1$.'
+      - '$\frac{2}{s + 1} - \frac{1}{s + 2}$ inverts to $2e^{-t} - e^{-2t}$.'
+    verify:
+      type: mcq
+      check: {type: inverse_laplace, of: '\frac{s + 3}{(s + 1)(s + 2)}'}
+    misconceptions: [MIS.LAP.INVERSE.PARTIAL-FRACTIONS.COVER-UP-SIGN, MIS.LAP.INVERSE.TABLE.SHIFT-SIGN]
+    provenance: llm
+
+  - id: LAP.INVERSE.PARTIAL-FRACTIONS.I3
+    skill: LAP.INVERSE.PARTIAL-FRACTIONS
+    kind: expression
+    difficulty: 2
+    prompt: 'Find $\mathcal{L}^{-1}\left\{\frac{1}{s(s^2 + 4)}\right\}$ by partial fractions.'
+    answer: '\frac{1}{4} - \frac{1}{4}\cos 2t'
+    solution:
+      - '$\frac{1}{s(s^2 + 4)} = \frac{A}{s} + \frac{Bs + C}{s^2 + 4}$ gives $A = \frac{1}{4}$, $B = -\frac{1}{4}$, $C = 0$.'
+      - 'Inverse: $\frac{1}{4} - \frac{1}{4}\cos 2t$'
+    verify: {type: inverse_laplace, of: '\frac{1}{s(s^2 + 4)}'}
+    misconceptions: [MIS.LAP.INVERSE.PARTIAL-FRACTIONS.CONSTANT-OVER-QUADRATIC]
+    provenance: llm
+
+  - id: LAP.INVERSE.PARTIAL-FRACTIONS.I4
+    skill: LAP.INVERSE.PARTIAL-FRACTIONS
+    kind: expression
+    difficulty: 3
+    prompt: 'Find $\mathcal{L}^{-1}\left\{\frac{1}{(s + 1)^2(s + 2)}\right\}$.'
+    answer: 'te^{-t} - e^{-t} + e^{-2t}'
+    solution:
+      - '$\frac{1}{(s + 1)^2(s + 2)} = \frac{A}{s + 1} + \frac{B}{(s + 1)^2} + \frac{C}{s + 2}$: $B = 1$, $C = 1$, and comparing $s^2$ terms gives $A + C = 0$, so $A = -1$.'
+      - '$-\frac{1}{s + 1} + \frac{1}{(s + 1)^2} + \frac{1}{s + 2}$ inverts to $-e^{-t} + te^{-t} + e^{-2t}$.'
+    verify: {type: inverse_laplace, of: '\frac{1}{(s + 1)^2(s + 2)}'}
+    misconceptions: [MIS.LAP.INVERSE.PARTIAL-FRACTIONS.REPEATED-ONCE]
+    provenance: llm
+
+  - id: LAP.INVERSE.PARTIAL-FRACTIONS.I5
+    skill: LAP.INVERSE.PARTIAL-FRACTIONS
+    kind: expression
+    difficulty: 2
+    prompt: 'Find $\mathcal{L}^{-1}\left\{\frac{2s^2 + 1}{s(s^2 + 1)}\right\}$.'
+    answer: '1 + \cos t'
+    solution:
+      - '$\frac{2s^2 + 1}{s(s^2 + 1)} = \frac{A}{s} + \frac{Bs + C}{s^2 + 1}$: $A = 1$, then $B = 1$ and $C = 0$.'
+      - '$\frac{1}{s} + \frac{s}{s^2 + 1}$ inverts to $1 + \cos t$.'
+    verify: {type: inverse_laplace, of: '\frac{2s^2 + 1}{s(s^2 + 1)}'}
+    misconceptions: [MIS.LAP.INVERSE.PARTIAL-FRACTIONS.CONSTANT-OVER-QUADRATIC]
+    provenance: llm
+
+  # ── LAP.INVERSE.CONVOLUTION ──────────────────────────────────────────────────────────────────
+  - id: LAP.INVERSE.CONVOLUTION.I1
+    skill: LAP.INVERSE.CONVOLUTION
+    kind: expression
+    difficulty: 1
+    prompt: 'Use the convolution theorem to find $\mathcal{L}^{-1}\left\{\frac{1}{s(s^2 + 1)}\right\}$.'
+    answer: '1 - \cos t'
+    solution:
+      - '$\frac{1}{s}$ and $\frac{1}{s^2 + 1}$ invert to $1$ and $\sin t$.'
+      - '$\int_0^t 1 \cdot \sin u\,du = 1 - \cos t$'
+    verify: {type: inverse_laplace, of: '\frac{1}{s(s^2 + 1)}'}
+    misconceptions: [MIS.LAP.INVERSE.CONVOLUTION.PRODUCT]
+    provenance: llm
+
+  - id: LAP.INVERSE.CONVOLUTION.I2
+    skill: LAP.INVERSE.CONVOLUTION
+    kind: mcq
+    difficulty: 2
+    prompt: 'Use the convolution theorem: which is $\mathcal{L}^{-1}\left\{\frac{1}{(s + 1)(s + 2)}\right\}$?'
+    choices:
+      - {latex: 'e^{-t} - e^{-2t}', correct: true}
+      - {latex: 'e^{-3t}', misconception: MIS.LAP.INVERSE.CONVOLUTION.PRODUCT}
+      - {latex: '\frac{1 - e^{-3t}}{3}', misconception: MIS.LAP.INVERSE.CONVOLUTION.SHIFT-BOTH}
+    solution:
+      - '$\int_0^t e^{-u}e^{-2(t - u)}\,du = e^{-2t}\int_0^t e^{u}\,du = e^{-2t}(e^{t} - 1)$.'
+      - '$= e^{-t} - e^{-2t}$'
+    verify:
+      type: mcq
+      check: {type: inverse_laplace, of: '\frac{1}{(s + 1)(s + 2)}'}
+    misconceptions: [MIS.LAP.INVERSE.CONVOLUTION.PRODUCT, MIS.LAP.INVERSE.CONVOLUTION.SHIFT-BOTH]
+    provenance: llm
+
+  - id: LAP.INVERSE.CONVOLUTION.I3
+    skill: LAP.INVERSE.CONVOLUTION
+    kind: expression
+    difficulty: 3
+    prompt: 'Use the convolution theorem to find $\mathcal{L}^{-1}\left\{\frac{1}{(s^2 + 1)^2}\right\}$.'
+    answer: '\frac{1}{2}(\sin t - t\cos t)'
+    solution:
+      - 'Each factor inverts to $\sin t$, so the answer is $\int_0^t \sin u\,\sin(t - u)\,du$.'
+      - 'With $\sin A\sin B = \frac{1}{2}[\cos(A - B) - \cos(A + B)]$: $\frac{1}{2}\int_0^t [\cos(2u - t) - \cos t]\,du = \frac{1}{2}(\sin t - t\cos t)$.'
+    verify: {type: inverse_laplace, of: '\frac{1}{(s^2 + 1)^2}'}
+    misconceptions: [MIS.LAP.INVERSE.CONVOLUTION.PRODUCT]
+    provenance: llm
+
+  - id: LAP.INVERSE.CONVOLUTION.I4
+    skill: LAP.INVERSE.CONVOLUTION
+    kind: expression
+    difficulty: 3
+    prompt: 'Use the convolution theorem to find $\mathcal{L}^{-1}\left\{\frac{s}{(s^2 + 4)^2}\right\}$.'
+    answer: '\frac{t}{4}\sin 2t'
+    solution:
+      - 'Factor as $\frac{s}{s^2 + 4} \cdot \frac{1}{s^2 + 4}$, which invert to $\cos 2t$ and $\frac{1}{2}\sin 2t$.'
+      - '$\frac{1}{2}\int_0^t \cos 2u\,\sin(2t - 2u)\,du = \frac{1}{4}\int_0^t [\sin 2t + \sin(2t - 4u)]\,du = \frac{t}{4}\sin 2t$'
+    verify: {type: inverse_laplace, of: '\frac{s}{(s^2 + 4)^2}'}
+    misconceptions: [MIS.LAP.INVERSE.CONVOLUTION.INFINITE-LIMIT]
+    provenance: llm
+
+  # ── LAP.INVERSE.LOG-ARCTAN ───────────────────────────────────────────────────────────────────
+  - id: LAP.INVERSE.LOG-ARCTAN.I1
+    skill: LAP.INVERSE.LOG-ARCTAN
+    kind: expression
+    difficulty: 2
+    prompt: 'Find $\mathcal{L}^{-1}\left\{\ln\frac{s + 1}{s + 2}\right\}$.'
+    answer: '\frac{e^{-2t} - e^{-t}}{t}'
+    solution:
+      - '$F(s) = \ln(s + 1) - \ln(s + 2)$, so $F''(s) = \frac{1}{s + 1} - \frac{1}{s + 2}$, which inverts to $e^{-t} - e^{-2t}$.'
+      - 'Since $\mathcal{L}^{-1}\{F''(s)\} = -tf(t)$: $f(t) = -\frac{e^{-t} - e^{-2t}}{t} = \frac{e^{-2t} - e^{-t}}{t}$.'
+    verify: {type: inverse_laplace, of: '\ln\frac{s + 1}{s + 2}'}
+    misconceptions: [MIS.LAP.INVERSE.LOG-ARCTAN.SIGN]
+    provenance: llm
+
+  - id: LAP.INVERSE.LOG-ARCTAN.I2
+    skill: LAP.INVERSE.LOG-ARCTAN
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which is $\mathcal{L}^{-1}\left\{\tan^{-1}\frac{2}{s}\right\}$?'
+    choices:
+      - {latex: '\frac{\sin 2t}{t}', correct: true}
+      - {latex: '-\frac{\sin 2t}{t}', misconception: MIS.LAP.INVERSE.LOG-ARCTAN.SIGN}
+      - {latex: '\sin 2t', misconception: MIS.LAP.INVERSE.LOG-ARCTAN.NO-DIVIDE-T}
+    solution:
+      - '$F''(s) = \frac{1}{1 + 4/s^2} \cdot \left(-\frac{2}{s^2}\right) = -\frac{2}{s^2 + 4}$, which inverts to $-\sin 2t$.'
+      - '$-tf(t) = -\sin 2t$, so $f(t) = \frac{\sin 2t}{t}$.'
+    verify:
+      type: mcq
+      check: {type: inverse_laplace, of: '\tan^{-1}\frac{2}{s}'}
+    misconceptions: [MIS.LAP.INVERSE.LOG-ARCTAN.SIGN, MIS.LAP.INVERSE.LOG-ARCTAN.NO-DIVIDE-T]
+    provenance: llm
+
+  - id: LAP.INVERSE.LOG-ARCTAN.I3
+    skill: LAP.INVERSE.LOG-ARCTAN
+    kind: expression
+    difficulty: 3
+    prompt: 'Find $\mathcal{L}^{-1}\left\{\ln\left(1 + \frac{9}{s^2}\right)\right\}$.'
+    answer: '\frac{2(1 - \cos 3t)}{t}'
+    solution:
+      - '$F(s) = \ln(s^2 + 9) - 2\ln s$, so $F''(s) = \frac{2s}{s^2 + 9} - \frac{2}{s}$, which inverts to $2\cos 3t - 2$.'
+      - '$-tf(t) = 2\cos 3t - 2$, so $f(t) = \frac{2(1 - \cos 3t)}{t}$.'
+    verify: {type: inverse_laplace, of: '\ln\left(1 + \frac{9}{s^2}\right)'}
+    misconceptions: [MIS.LAP.INVERSE.LOG-ARCTAN.SIGN]
+    provenance: llm
+
+  - id: LAP.INVERSE.LOG-ARCTAN.I4
+    skill: LAP.INVERSE.LOG-ARCTAN
+    kind: expression
+    difficulty: 1
+    prompt: 'Find $\mathcal{L}^{-1}\left\{\ln\frac{s + 3}{s}\right\}$.'
+    answer: '\frac{1 - e^{-3t}}{t}'
+    solution:
+      - '$F''(s) = \frac{1}{s + 3} - \frac{1}{s}$, which inverts to $e^{-3t} - 1$.'
+      - '$f(t) = -\frac{e^{-3t} - 1}{t} = \frac{1 - e^{-3t}}{t}$'
+    verify: {type: inverse_laplace, of: '\ln\frac{s + 3}{s}'}
+    misconceptions: [MIS.LAP.INVERSE.LOG-ARCTAN.NO-DIVIDE-T]
+    provenance: llm
+
+  # ── LAP.INVERSE.SOLVE-ODE ────────────────────────────────────────────────────────────────────
+  - id: LAP.INVERSE.SOLVE-ODE.I1
+    skill: LAP.INVERSE.SOLVE-ODE
+    kind: worked
+    difficulty: 2
+    prompt: 'Use Laplace transforms to solve $y'''' + 3y'' + 2y = 0$ with $y(0) = 1$ and $y''(0) = 0$. Show your working.'
+    answer: 'y = 2e^{-t} - e^{-2t}'
+    solution:
+      - '$s^2Y - s + 3(sY - 1) + 2Y = 0$, so $(s^2 + 3s + 2)Y = s + 3$.'
+      - '$Y = \frac{s + 3}{(s + 1)(s + 2)} = \frac{2}{s + 1} - \frac{1}{s + 2}$'
+      - '$y = 2e^{-t} - e^{-2t}$'
+    verify:
+      type: ode
+      equation: 'y'''' + 3y'' + 2y = 0'
+      variable: t
+      function: y
+      initial:
+        - {at: '0', value: '1'}
+        - {at: '0', derivative: 1, value: '0'}
+    misconceptions: [MIS.LAP.INVERSE.SOLVE-ODE.DROP-INITIAL]
+    provenance: llm
+
+  - id: LAP.INVERSE.SOLVE-ODE.I2
+    skill: LAP.INVERSE.SOLVE-ODE
+    kind: mcq
+    difficulty: 1
+    prompt: 'Use Laplace transforms to solve $y'' + 2y = 4$ with $y(0) = 1$. Which is $y(t)$?'
+    choices:
+      - {latex: 'y = 2 - e^{-2t}', correct: true}
+      - {latex: 'y = 2 - 2e^{-2t}', misconception: MIS.LAP.INVERSE.SOLVE-ODE.DROP-INITIAL}
+      - {latex: 'y = 2 - 3e^{-2t}', misconception: MIS.LAP.PROP.DERIVATIVE-INTEGRAL.DROP-INITIAL}
+    solution:
+      - '$sY - 1 + 2Y = \frac{4}{s}$, so $Y = \frac{s + 4}{s(s + 2)} = \frac{2}{s} - \frac{1}{s + 2}$.'
+      - '$y = 2 - e^{-2t}$; check: $y(0) = 1$.'
+    verify:
+      type: mcq
+      check:
+        type: ode
+        equation: 'y'' + 2y = 4'
+        variable: t
+        function: y
+        initial:
+          - {at: '0', value: '1'}
+    misconceptions: [MIS.LAP.INVERSE.SOLVE-ODE.DROP-INITIAL, MIS.LAP.PROP.DERIVATIVE-INTEGRAL.DROP-INITIAL]
+    provenance: llm
+
+  - id: LAP.INVERSE.SOLVE-ODE.I3
+    skill: LAP.INVERSE.SOLVE-ODE
+    kind: worked
+    difficulty: 3
+    prompt: 'Use Laplace transforms to solve $y'''' - 3y'' + 2y = 4$ with $y(0) = 0$ and $y''(0) = 0$. Show your working.'
+    answer: 'y = 2 - 4e^{t} + 2e^{2t}'
+    solution:
+      - '$(s^2 - 3s + 2)Y = \frac{4}{s}$, so $Y = \frac{4}{s(s - 1)(s - 2)}$.'
+      - 'Partial fractions: $\frac{2}{s} - \frac{4}{s - 1} + \frac{2}{s - 2}$.'
+      - '$y = 2 - 4e^{t} + 2e^{2t}$'
+    verify:
+      type: ode
+      equation: 'y'''' - 3y'' + 2y = 4'
+      variable: t
+      function: y
+      initial:
+        - {at: '0', value: '0'}
+        - {at: '0', derivative: 1, value: '0'}
+    misconceptions: [MIS.LAP.INVERSE.SOLVE-ODE.FORCING-ONLY]
+    provenance: llm
+
+  - id: LAP.INVERSE.SOLVE-ODE.I4
+    skill: LAP.INVERSE.SOLVE-ODE
+    kind: worked
+    difficulty: 3
+    prompt: 'Use Laplace transforms to solve $y'''' + 2y'' + 5y = 0$ with $y(0) = 1$ and $y''(0) = 1$. Show your working.'
+    answer: 'y = e^{-t}(\cos 2t + \sin 2t)'
+    solution:
+      - '$s^2Y - s - 1 + 2(sY - 1) + 5Y = 0$, so $Y = \frac{s + 3}{s^2 + 2s + 5}$.'
+      - '$Y = \frac{(s + 1) + 2}{(s + 1)^2 + 4}$, which inverts to $e^{-t}\cos 2t + e^{-t}\sin 2t$.'
+    verify:
+      type: ode
+      equation: 'y'''' + 2y'' + 5y = 0'
+      variable: t
+      function: y
+      initial:
+        - {at: '0', value: '1'}
+        - {at: '0', derivative: 1, value: '1'}
+    misconceptions: [MIS.LAP.INVERSE.SOLVE-ODE.DROP-INITIAL]
+    provenance: llm
+
+  - id: LAP.INVERSE.SOLVE-ODE.I5
+    skill: LAP.INVERSE.SOLVE-ODE
+    kind: worked
+    difficulty: 3
+    prompt: 'A spring system obeys $y'''' + y = \sin 2t$ with $y(0) = 0$ and $y''(0) = 0$. Use Laplace transforms to find $y(t)$. Show your working.'
+    answer: 'y = \frac{2}{3}\sin t - \frac{1}{3}\sin 2t'
+    solution:
+      - '$(s^2 + 1)Y = \frac{2}{s^2 + 4}$, so $Y = \frac{2}{(s^2 + 1)(s^2 + 4)} = \frac{2}{3}\left(\frac{1}{s^2 + 1} - \frac{1}{s^2 + 4}\right)$.'
+      - '$y = \frac{2}{3}\sin t - \frac{1}{3}\sin 2t$'
+    verify:
+      type: ode
+      equation: 'y'''' + y = \sin 2t'
+      variable: t
+      function: y
+      initial:
+        - {at: '0', value: '0'}
+        - {at: '0', derivative: 1, value: '0'}
+    misconceptions: [MIS.LAP.INVERSE.SOLVE-ODE.FORCING-ONLY]
+    provenance: llm

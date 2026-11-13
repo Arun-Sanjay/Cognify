@@ -1,0 +1,1970 @@
+# graph/src/skills/trigonometry.yaml: knowledge graph v1 (lateral-entry route, plan section 4.2).
+#
+# Scope: Trigonometry (class 10-12 and diploma), hyperbolic functions, and complex numbers. Also polar
+#   coordinates, polar curves and curvature (VTU semester-1 module 1, RVCE MA211TA-TC unit II,
+#   Additional Mathematics I module 1) and Laplace transforms (VTU 1BMATE201 module 5, RVCE MA221TA
+#   units III-IV and MA221TD unit III): this file was otherwise the smallest, and both build on its
+#   trigonometric, periodic and complex-exponential material.
+#
+# Conventions (shared by all six skill files):
+#   grade:      5-12 = school class; 13 = BE semester 1; 14 = BE semester 2. VTU's Additional
+#               Mathematics I/II (semesters 3-4) is a compressed first year, so its skills carry 13-14.
+#               Diploma-only skills carry the school-equivalent grade and the tag diploma-only.
+#   kind:       concept | procedure | representation (graphs, plots, changing between equivalent forms).
+#   gateway:    true for a hub that many later skills use (mastery needs p >= 0.98, plan section 6.2).
+#   confidence: our confidence in the skill as scoped here, before review:
+#               0.7 the topic is named in a syllabus we read for this route (goal, origin or CBSE);
+#               0.6 our own split of a named topic, or a prerequisite the route needs that no syllabus names;
+#               0.5 scope we could not confirm from a public syllabus.
+#   tags:       diploma-only (taught in the Karnataka diploma, but in neither CBSE nor the BE goal courses),
+#               proof (mastered by proving or deriving), sketch (needs a drawn graph or region),
+#               applied (a modelling or word-problem skill), foundation-root (a starting point of the graph:
+#               no prerequisites by design until the classes 5-8 catch-up layer, plan section 4.2 v1.2).
+# Sources, page references and the goal-unit -> cluster table: graph/sources/*.md.
+#
+# Authoring notes (2026-11-13, pass a of the edges):
+# - The spine runs TRIG.RATIO (class 10) -> TRIG.CIRCLE (class 11: radians, unit circle, signs, allied
+#   angles) -> TRIG.ID (compound -> double/triple/sum-product). Allied angles are the hub of class 11:
+#   compound angles beyond 90 degrees, the argument of a complex number, polar coordinates and the
+#   second solution of every trigonometric equation all use the same quadrant reasoning, so it is a
+#   gateway here (the skeleton had it as an ordinary skill).
+# - Edges point at the gap a lateral entrant actually shows: a wrong argument of -1 - i usually traces
+#   to allied angles, a wrong tan(A + B) to the Pythagorean step that finds cos A, a failed curvature
+#   question to second derivatives rather than to curvature itself.
+# - Added LAP.INVERSE.LOG-ARCTAN: VTU 1BMATE201 module 5 asks for "inverse transforms by several
+#   methods" (Grewal 21.1-21.17), and inverting log and arctan transforms through L^-1{F'(s)} = -t f(t)
+#   is the one method no other skill held.
+# - Removed as redundant once the other files' edges were in (graph:check [redundant-edge], 2026-11-13);
+#   re-add one here if the chain that implies it goes away:
+#     TRIG.RATIO.DEFINE -> GEOM.ANGLE.TRIANGLE-SUM, NUM.RATIO.PROPORTION (both via GEOM.SHAPE.SIMILAR)
+#     TRIG.RATIO.HEIGHTS -> EALG.LINEQ.SOLVE, GEOM.ANGLE.PAIRS (via TRIG.RATIO.DEFINE -> GEOM.SHAPE.SIMILAR)
+#     TRIG.CIRCLE.RADIAN -> NUM.RATIO.PROPORTION (via MENS.AREA.SECTOR)
+#     TRIG.ID.PYTHAGOREAN -> EALG.FACTOR.SQUARE-IDENTITIES (via EALG.EXPR.RATIONAL)
+#     CPX.ALGEBRA.ARITHMETIC -> NUM.POW.LAWS (via EALG.EXPR.EXPAND)
+#     CPX.ALGEBRA.DIVIDE -> EALG.FACTOR.SQUARE-IDENTITIES (via NUM.REAL.SURDS)
+#     CPX.ALGEBRA.QUADRATIC kept ALG.QUAD.FORMULA and dropped ALG.QUAD.DISCRIMINANT (which requires it)
+#     POL.TANGENT.ANGLE kept DIF.RULE.CHAIN and dropped DIF.FORM.LOGARITHMIC (which leads to it)
+#     POL.CURVATURE.CARTESIAN -> NUM.POW.RATIONAL; LAP.BASIC.DEFINITION -> FUN.EXPLOG.EXPONENTIAL;
+#     LAP.PROP.DIVIDE-T and LAP.INVERSE.LOG-ARCTAN -> FUN.EXPLOG.LAWS (all via the calculus chain)
+#     LAP.SPECIAL.UNIT-STEP -> EALG.EXPR.EXPAND (via FUN.GRAPH.PIECEWISE)
+#     LAP.SPECIAL.IMPULSE -> LIM.IDEA.INTUITIVE (via LAP.BASIC.DEFINITION -> LIM.EVAL.INFINITY)
+#     LAP.INVERSE.PARTIAL-FRACTIONS -> ALG.PFRAC.LINEAR (via ALG.PFRAC.QUADRATIC, now essential)
+#   Two were dropped by choice instead: TRIG.CIRCLE.GRAPHS -> FUN.REL.DOMAIN-RANGE (a weak link that made
+#   TRIG.INV.EQUATIONS -> ALG.QUAD.FACTOR look redundant through the sign-chart chain) and
+#   CPX.ALGEBRA.DEFINE -> ALG.LINSYS.SOLVE-PAIR (it subsumed the like-terms and roots edges that matter more).
+
+file: trigonometry
+
+strands:
+  - {id: TRIG, name: Trigonometry}
+  - {id: CPX, name: Complex numbers}
+  - {id: POL, name: Polar curves and curvature}
+  - {id: LAP, name: Laplace transforms}
+
+clusters:
+  - {id: TRIG.RATIO, name: Trigonometric ratios of acute angles, strand: TRIG}
+  - {id: TRIG.CIRCLE, name: Trigonometric functions of any angle, strand: TRIG}
+  - {id: TRIG.ID, name: Trigonometric and hyperbolic identities, strand: TRIG}
+  - {id: TRIG.INV, name: Trigonometric equations and inverse functions, strand: TRIG}
+  - {id: CPX.ALGEBRA, name: Algebra of complex numbers, strand: CPX}
+  - {id: CPX.FORM, name: Polar and exponential forms, strand: CPX}
+  - {id: POL.COORD, name: Polar coordinates and curves, strand: POL}
+  - {id: POL.TANGENT, name: Tangents and pedal equations of polar curves, strand: POL}
+  - {id: POL.CURVATURE, name: Curvature, strand: POL}
+  - {id: LAP.BASIC, name: Laplace transforms of elementary functions, strand: LAP}
+  - {id: LAP.PROP, name: Properties of the Laplace transform, strand: LAP}
+  - {id: LAP.SPECIAL, name: "Step, impulse and periodic functions", strand: LAP}
+  - {id: LAP.INVERSE, name: Inverse transforms and applications, strand: LAP}
+
+skills:
+
+  # ── TRIG.RATIO: Trigonometric ratios of acute angles ─────────────────────────────────────────
+  - id: TRIG.RATIO.DEFINE
+    name: 'Define the trigonometric ratios in a right triangle'
+    cluster: TRIG.RATIO
+    grade: 10
+    kind: concept
+    description: 'Name the hypotenuse, the side opposite an acute angle and the side next to it, and define sin, cos, tan and their reciprocals as ratios of those sides. The ratios depend only on the angle, because every right triangle with that angle is a scaled copy of every other.'
+    gateway: true
+    tags: []
+    mastery_check: 'Given a right triangle with its sides marked, writes all six ratios of either acute angle, and explains why the ratios don''t change when the triangle is enlarged.'
+    misconceptions:
+      - id: MIS.TRIG.RATIO.DEFINE.OPPOSITE-ADJACENT
+        text: 'Labels opposite and adjacent from how the triangle is drawn instead of from the angle in the question, so the two get swapped, especially when the question moves to the other acute angle.'
+        remediation: 'Mark the angle first, then the hypotenuse; the side that touches the angle and isn''t the hypotenuse is adjacent, and the remaining side is opposite. Relabel for every new angle.'
+      - id: MIS.TRIG.RATIO.DEFINE.SIZE-DEPENDS
+        text: 'Thinks a bigger triangle has bigger trigonometric ratios, as if sin θ measured a length.'
+        remediation: 'Draw two similar right triangles with the same angle and compute opposite/hypotenuse in both; the lengths double but the ratio doesn''t move.'
+      - id: MIS.TRIG.RATIO.DEFINE.RECIPROCAL-PAIRS
+        text: 'Pairs the reciprocals wrongly, taking sec θ as 1/sin θ and cosec θ as 1/cos θ.'
+        remediation: 'Each pair has exactly one "co": cosec goes with sin, sec goes with cos, cot goes with tan.'
+    requires:
+      - skill: GEOM.SHAPE.PYTHAGORAS
+        strength: essential
+        weight: 0.7
+        rationale: 'Every ratio needs all three sides, and the third side comes from Pythagoras'' theorem.'
+        passes: [a]
+      - skill: GEOM.SHAPE.SIMILAR
+        strength: essential
+        weight: 0.6
+        rationale: 'The ratios belong to the angle only because all right triangles with that angle are similar.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: TRIG.RATIO.STANDARD-ANGLES
+    name: 'Recall exact ratios of the standard angles'
+    cluster: TRIG.RATIO
+    grade: 10
+    kind: procedure
+    description: 'Give the exact sin, cos and tan of 0°, 30°, 45°, 60° and 90°, rebuilt if needed from a half equilateral triangle and an isosceles right triangle, and evaluate expressions that combine them.'
+    gateway: true
+    tags: []
+    mastery_check: 'Evaluates two expressions mixing ratios of 30°, 45° and 60° exactly, with surds simplified, and finds an acute angle from an exact ratio such as tan θ = √3.'
+    misconceptions:
+      - id: MIS.TRIG.RATIO.STANDARD-ANGLES.SIN-COS-SWAP
+        text: 'Swaps the sine and cosine of 30° and 60°, writing sin 30° = √3/2.'
+        remediation: 'On 0° to 90° sine grows and cosine shrinks, so the smaller angle has the smaller sine; check against the half equilateral triangle, where the shortest side is opposite 30°.'
+      - id: MIS.TRIG.RATIO.STANDARD-ANGLES.TAN-SWAP
+        text: 'Swaps tan 30° and tan 60°, writing tan 30° = √3.'
+        remediation: 'tan = opposite/adjacent; in the 30°-60°-90° triangle the side opposite 30° is the short one, so tan 30° is less than 1.'
+      - id: MIS.TRIG.RATIO.STANDARD-ANGLES.LINEAR-IN-ANGLE
+        text: 'Treats the ratio as proportional to the angle, so sin 60° = 2 sin 30° = 1.'
+        remediation: 'Evaluate both sides from the table: sin 60° = √3/2 ≈ 0.87, but 2 sin 30° = 1. Doubling the angle doesn''t double the ratio.'
+    requires:
+      - skill: TRIG.RATIO.DEFINE
+        strength: essential
+        weight: 0.9
+        rationale: 'The exact values are the side ratios of two special right triangles.'
+        passes: [a]
+      - skill: NUM.REAL.SURDS
+        strength: essential
+        weight: 0.6
+        rationale: 'The values are surds such as √3/2 and 1/√2, and combining them needs simplifying and rationalising.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: TRIG.RATIO.FROM-ONE
+    name: 'Find all the ratios from one of them'
+    cluster: TRIG.RATIO
+    grade: 10
+    kind: procedure
+    description: 'Given one ratio of an acute angle, draw a right triangle with those two sides, find the third side by Pythagoras'' theorem and read off the other ratios.'
+    gateway: false
+    tags: []
+    mastery_check: 'From sin θ = 8/17 (or a similar ratio with an irrational third side), gives the other five ratios and evaluates an expression in them.'
+    misconceptions:
+      - id: MIS.TRIG.RATIO.FROM-ONE.BOTH-LEGS
+        text: 'Takes the two numbers of the given ratio as the two shorter sides even when one of them is the hypotenuse, so sin θ = 3/5 gives a hypotenuse of √34.'
+        remediation: 'Say the ratio in words first ("opposite over hypotenuse") and label the triangle from that; the larger number of sin or cos is always the hypotenuse.'
+      - id: MIS.TRIG.RATIO.FROM-ONE.SUBTRACT-SIDES
+        text: 'Finds the third side by subtracting the lengths (5 − 3 = 2) instead of subtracting their squares.'
+        remediation: 'Write hypotenuse² = side² + side² before putting numbers in, then take the square root last.'
+      - id: MIS.TRIG.RATIO.FROM-ONE.RECIPROCAL-AS-COS
+        text: 'Writes cos θ as the reciprocal of sin θ (sin θ = 3/5 so cos θ = 5/3).'
+        remediation: 'The reciprocal of sin is cosec. A cosine of an acute angle is never more than 1, which is a quick check.'
+    requires:
+      - skill: TRIG.RATIO.DEFINE
+        strength: essential
+        weight: 0.9
+        rationale: 'The method is to draw the triangle the ratio describes and read the other ratios from its sides.'
+        passes: [a]
+      - skill: NUM.REAL.SURDS
+        strength: helpful
+        weight: 0.4
+        rationale: 'The third side is often a surd, such as √7 from sin θ = 3/4.'
+        passes: [a]
+      - skill: NUM.FRAC.COMPOUND
+        strength: helpful
+        weight: 0.3
+        rationale: 'Expressions such as (sin θ + cos θ)/(sin θ − cos θ) are fractions of fractions.'
+        passes: [a]
+    relates_to: [TRIG.ID.PYTHAGOREAN]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: TRIG.RATIO.HEIGHTS
+    name: 'Solve heights-and-distances problems'
+    cluster: TRIG.RATIO
+    grade: 10
+    kind: procedure
+    description: 'Turn a description of a tower, a building or a kite into one or two right triangles, place the angles of elevation and depression correctly, and use tan (or sin and cos when a slant length is involved) to find the unknown height or distance.'
+    gateway: false
+    tags: [applied]
+    mastery_check: 'Draws and solves one single-triangle problem and one two-observation problem (an observer moving towards a tower, or a building and a tower seen from each other), giving the answer exactly or to the stated decimal places.'
+    misconceptions:
+      - id: MIS.TRIG.RATIO.HEIGHTS.FROM-VERTICAL
+        text: 'Measures the angle of elevation or depression from the vertical instead of from the horizontal; with depression this puts the angle inside the triangle at the observer.'
+        remediation: 'Draw the horizontal line through the observer''s eye first; depression is measured down from it. By alternate angles it equals the angle of elevation at the other end.'
+      - id: MIS.TRIG.RATIO.HEIGHTS.WRONG-RATIO
+        text: 'Uses sin when only the height and the horizontal distance are involved (the slant distance isn''t known or wanted).'
+        remediation: 'List the two sides the question involves before choosing a ratio; height and ground distance are opposite and adjacent, which is tan.'
+      - id: MIS.TRIG.RATIO.HEIGHTS.FORGET-BASE-HEIGHT
+        text: 'Forgets to add the observer''s height (or the height of the building they stand on) to the height found from the triangle.'
+        remediation: 'Mark on the diagram where the triangle''s horizontal side sits; the answer is the triangle''s height plus everything below that line.'
+    requires:
+      - skill: TRIG.RATIO.STANDARD-ANGLES
+        strength: essential
+        weight: 0.8
+        rationale: 'The angles in these problems are 30°, 45° and 60°, and the answers come from their exact ratios.'
+        passes: [a]
+      - skill: NUM.DEC.ROUND
+        strength: helpful
+        weight: 0.3
+        rationale: 'Answers are usually asked to one or two decimal places, with √3 ≈ 1.732.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── TRIG.CIRCLE: Trigonometric functions of any angle ────────────────────────────────────────
+  - id: TRIG.CIRCLE.RADIAN
+    name: 'Measure angles in radians'
+    cluster: TRIG.CIRCLE
+    grade: 11
+    kind: procedure
+    description: 'A radian is the angle that cuts off an arc as long as the radius, so a full turn is 2π radians. Convert between degrees and radians with π rad = 180°, and use arc length s = rθ and sector area ½r²θ with θ in radians.'
+    gateway: true
+    tags: []
+    mastery_check: 'Converts two angles each way exactly (in terms of π), and finds an arc length or a sector area with the angle given in degrees.'
+    misconceptions:
+      - id: MIS.TRIG.CIRCLE.RADIAN.INVERTED-FACTOR
+        text: 'Multiplies by 180/π to turn degrees into radians (and by π/180 the other way).'
+        remediation: 'Check the size: 180° must come out as π ≈ 3.14, not as a number in the thousands. Degrees to radians is × π/180.'
+      - id: MIS.TRIG.CIRCLE.RADIAN.ARC-IN-DEGREES
+        text: 'Uses s = rθ with θ still in degrees, so a 60° arc of a 3 cm circle comes out as 180 cm.'
+        remediation: 's = rθ is true only in radians, because that''s how the radian is defined. Convert first, or use (θ/360°) × 2πr.'
+      - id: MIS.TRIG.CIRCLE.RADIAN.MINUTES-AS-DECIMAL
+        text: 'Reads minutes as a decimal of a degree, so 22° 30′ becomes 22.3°.'
+        remediation: 'A degree has 60 minutes, so 30′ = 30/60 = 0.5°. Convert minutes to a fraction of a degree before converting to radians.'
+    requires:
+      - skill: MENS.AREA.SECTOR
+        strength: essential
+        weight: 0.6
+        rationale: 'A radian is defined by arc length, so the arc as a fraction of the circumference is the starting idea.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: TRIG.CIRCLE.UNIT
+    name: 'Define the trigonometric functions on the unit circle'
+    cluster: TRIG.CIRCLE
+    grade: 11
+    kind: concept
+    description: 'Turn the radius of a unit circle through θ from the positive x-axis (anticlockwise for positive θ); cos θ and sin θ are the x- and y-coordinates of the point reached, so they exist for every real θ, repeat every 2π and lie between −1 and 1.'
+    gateway: true
+    tags: []
+    mastery_check: 'Gives the coordinates of the point at a quadrantal angle and at a negative or reflex angle on the unit circle, and reads cos θ, sin θ and tan θ from them.'
+    misconceptions:
+      - id: MIS.TRIG.CIRCLE.UNIT.SIN-IS-X
+        text: 'Takes sin θ as the x-coordinate and cos θ as the y-coordinate.'
+        remediation: 'At θ = 0 the point is (1, 0), and cos 0 = 1; so cos is the x-coordinate. Check with θ = 90°, where the point is (0, 1).'
+      - id: MIS.TRIG.CIRCLE.UNIT.ACUTE-ONLY
+        text: 'Believes trigonometric ratios exist only for angles between 0° and 90° (because they were defined in a right triangle), or that sin 210° is the same as sin 30°.'
+        remediation: 'The unit-circle definition gives every angle a point; at 210° the point is in the third quadrant, so both coordinates are negative.'
+      - id: MIS.TRIG.CIRCLE.UNIT.NEGATIVE-DIRECTION
+        text: 'Turns anticlockwise for a negative angle, so −60° lands in the second quadrant.'
+        remediation: 'Positive angles turn anticlockwise and negative angles clockwise; −60° lands in the fourth quadrant, at the same point as 300°.'
+    requires:
+      - skill: TRIG.CIRCLE.RADIAN
+        strength: essential
+        weight: 0.6
+        rationale: 'The functions are defined for real numbers, which means angles measured in radians.'
+        passes: [a]
+      - skill: TRIG.RATIO.STANDARD-ANGLES
+        strength: essential
+        weight: 0.7
+        rationale: 'The coordinates of the standard points come from the exact ratios of 30°, 45° and 60°.'
+        passes: [a]
+      - skill: CG.PLANE.PLOT
+        strength: essential
+        weight: 0.6
+        rationale: 'sin θ and cos θ are read as the coordinates of a point, with their signs set by its quadrant.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: TRIG.CIRCLE.SIGNS
+    name: 'Find the sign of a ratio in each quadrant'
+    cluster: TRIG.CIRCLE
+    grade: 11
+    kind: procedure
+    description: 'Place an angle in its quadrant and decide the sign of each ratio from the signs of the coordinates there; the "All, Sin, Tan, Cos" (ASTC) rule summarises which ratios are positive in quadrants I to IV.'
+    gateway: false
+    tags: []
+    mastery_check: 'States the sign of three ratios of three angles in different quadrants, including one negative angle, and the quadrant in which sin θ < 0 and tan θ > 0.'
+    misconceptions:
+      - id: MIS.TRIG.CIRCLE.SIGNS.WRONG-QUADRANT
+        text: 'Places the angle in the wrong quadrant, for example 240° in the second quadrant, by counting from the wrong axis.'
+        remediation: 'Mark 90°, 180°, 270° and 360° on the axes first, then find which pair the angle lies between; 240° lies between 180° and 270°.'
+      - id: MIS.TRIG.CIRCLE.SIGNS.RECIPROCAL-OPPOSITE
+        text: 'Gives a reciprocal ratio the opposite sign to its partner, for example sec θ positive where cos θ is negative.'
+        remediation: '1 divided by a negative number is negative; a ratio and its reciprocal always share a sign.'
+    requires:
+      - skill: TRIG.CIRCLE.UNIT
+        strength: essential
+        weight: 0.9
+        rationale: 'The signs are the signs of the point''s coordinates on the unit circle.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: TRIG.CIRCLE.ALLIED
+    name: 'Reduce allied angles'
+    cluster: TRIG.CIRCLE
+    grade: 11
+    kind: procedure
+    description: 'Rewrite a ratio of −θ, 90° ± θ, 180° ± θ, 270° ± θ or 360° ± θ as ± a ratio of θ. The sign is the sign of the original ratio in the quadrant where the allied angle lies; the function changes to its co-function at 90° and 270° and stays the same at 180° and 360°. Used to find the ratios of any angle from an acute one.'
+    gateway: true
+    tags: []
+    mastery_check: 'Finds the exact value of ratios of two angles beyond 90° (one of them negative or above 360°) and simplifies an expression such as sin(180° − θ) cos(90° + θ) / tan(270° − θ).'
+    misconceptions:
+      - id: MIS.TRIG.CIRCLE.ALLIED.NO-COFUNCTION
+        text: 'Keeps the same function at 90° ± θ or 270° ± θ, writing sin(90° + θ) = sin θ.'
+        remediation: 'Check with θ = 0: sin 90° = 1 but sin 0 = 0, so the function must change to cos.'
+      - id: MIS.TRIG.CIRCLE.ALLIED.COFUNCTION-AT-180
+        text: 'Switches to the co-function at 180° ± θ or 360° ± θ, writing cos(180° − θ) = −sin θ.'
+        remediation: 'Check with θ = 0: cos 180° = −1, which is −cos 0, not −sin 0 = 0. Only odd multiples of 90° switch the function.'
+      - id: MIS.TRIG.CIRCLE.ALLIED.SIGN-FROM-RESULT
+        text: 'Takes the sign from the new ratio of θ, or from θ''s own quadrant, instead of from the original ratio in the allied angle''s quadrant, so cos(90° + θ) = +sin θ.'
+        remediation: 'Treat θ as small and acute, find the quadrant of the whole angle (90° + θ is in the second), and ask whether the ORIGINAL function (cos) is positive there; it isn''t, so cos(90° + θ) = −sin θ.'
+    requires:
+      - skill: TRIG.CIRCLE.SIGNS
+        strength: essential
+        weight: 0.9
+        rationale: 'The sign of each reduced ratio is the sign of the original ratio in the allied angle''s quadrant.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: TRIG.CIRCLE.GRAPHS
+    name: 'Sketch the graphs of sin, cos and tan'
+    cluster: TRIG.CIRCLE
+    grade: 11
+    kind: representation
+    description: 'Sketch y = sin x, cos x and tan x from the unit circle, and read off their domain, range, period, zeros and asymptotes; know that sin bx and cos bx have period 2π/b and tan bx has period π/b.'
+    gateway: false
+    tags: [sketch]
+    mastery_check: 'Sketches sin x and tan x on [−π, 2π] with zeros and asymptotes marked, and states the period and range of a function such as 3 cos 2x.'
+    misconceptions:
+      - id: MIS.TRIG.CIRCLE.GRAPHS.TAN-PERIOD
+        text: 'Gives tan x a period of 2π, like sin and cos.'
+        remediation: 'The points at θ and θ + π on the unit circle are opposite each other, so both coordinates change sign and their ratio doesn''t; tan repeats every π.'
+      - id: MIS.TRIG.CIRCLE.GRAPHS.PERIOD-MULTIPLY
+        text: 'Multiplies the period by b instead of dividing, so sin 2x gets period 4π.'
+        remediation: 'sin 2x completes a cycle when 2x runs from 0 to 2π, that is when x runs from 0 to π. A bigger b squeezes the graph.'
+      - id: MIS.TRIG.CIRCLE.GRAPHS.TAN-BOUNDED
+        text: 'Thinks tan x lies between −1 and 1, like sin and cos.'
+        remediation: 'tan x = sin x / cos x, and cos x gets close to 0 near 90°, so tan x grows without bound; tan 80° is already about 5.7.'
+    requires:
+      - skill: TRIG.CIRCLE.ALLIED
+        strength: essential
+        weight: 0.6
+        rationale: 'Plotting the graph needs values in all four quadrants, and its symmetries are the allied-angle rules.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── TRIG.ID: Trigonometric and hyperbolic identities ─────────────────────────────────────────
+  - id: TRIG.ID.PYTHAGOREAN
+    name: 'Use the Pythagorean identities'
+    cluster: TRIG.ID
+    grade: 10
+    kind: procedure
+    description: 'Use sin² θ + cos² θ = 1 and its two divided forms, 1 + tan² θ = sec² θ and 1 + cot² θ = cosec² θ, to simplify expressions, rewrite one ratio in terms of another, and prove identities by working on one side.'
+    gateway: true
+    tags: [proof]
+    mastery_check: 'Simplifies two expressions (one with a fraction to combine, one that factorises as a difference of squares) and proves one identity working from one side only.'
+    misconceptions:
+      - id: MIS.TRIG.ID.PYTHAGOREAN.UNSQUARED
+        text: 'Drops the squares, using sin θ + cos θ = 1.'
+        remediation: 'Test with θ = 45°: sin + cos = √2, but sin² + cos² = ½ + ½ = 1. The identity is Pythagoras'' theorem divided by the hypotenuse squared.'
+      - id: MIS.TRIG.ID.PYTHAGOREAN.SEC-TAN-ORDER
+        text: 'Writes the divided forms the wrong way round, such as tan² θ − sec² θ = 1 or 1 + sec² θ = tan² θ.'
+        remediation: 'Divide sin² θ + cos² θ = 1 by cos² θ term by term and watch where each term goes: tan² θ + 1 = sec² θ. Since sec² θ ≥ 1, it is the larger side.'
+      - id: MIS.TRIG.ID.PYTHAGOREAN.SQUARE-INSIDE
+        text: 'Reads sin² θ as sin(θ²) and so won''t combine sin² θ with cos² θ.'
+        remediation: 'sin² θ means (sin θ)², the square of the ratio. Write the brackets in until it feels natural.'
+    requires:
+      - skill: TRIG.RATIO.DEFINE
+        strength: essential
+        weight: 0.8
+        rationale: 'The identity is Pythagoras'' theorem written in terms of the ratios, so it needs their definitions.'
+        passes: [a]
+      - skill: EALG.EXPR.RATIONAL
+        strength: essential
+        weight: 0.6
+        rationale: 'Most identities combine fractions such as 1/(1 − sin θ) + 1/(1 + sin θ) before the identity applies.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: TRIG.ID.COMPOUND
+    name: 'Use the compound-angle formulas'
+    cluster: TRIG.ID
+    grade: 11
+    kind: procedure
+    description: 'Expand sin(A ± B), cos(A ± B) and tan(A ± B), use them to find exact values such as sin 15°, cos 75° and tan 105°, and combine two given ratios (finding the missing cosines first) into the ratio of a sum or difference.'
+    gateway: true
+    tags: []
+    mastery_check: 'Finds an exact value such as cos 105° or tan 15°, and finds sin(A + B) from sin A and cos B with A and B in stated quadrants.'
+    misconceptions:
+      - id: MIS.TRIG.ID.COMPOUND.DISTRIBUTE
+        text: 'Distributes the function over the sum, writing sin(A + B) = sin A + sin B.'
+        remediation: 'Test with A = B = 45°: sin 90° = 1, but sin 45° + sin 45° = √2. sin is a function, not a multiplier.'
+      - id: MIS.TRIG.ID.COMPOUND.COS-SIGN
+        text: 'Keeps the plus sign in the cosine formula, writing cos(A + B) = cos A cos B + sin A sin B.'
+        remediation: 'The cosine formulas flip the sign: cos(A + B) has a minus. Check with A = B = 45°: cos 90° = 0 = ½ − ½.'
+      - id: MIS.TRIG.ID.COMPOUND.TAN-DENOMINATOR
+        text: 'Writes tan(A + B) = (tan A + tan B)/(1 + tan A tan B), with the wrong sign in the denominator.'
+        remediation: 'For A + B the numerator has + and the denominator has −; for A − B both flip. Check with A = B = 45°: the denominator must be 0, because tan 90° is undefined.'
+    requires:
+      - skill: TRIG.CIRCLE.ALLIED
+        strength: essential
+        weight: 0.5
+        rationale: 'Angles like 105° and 165°, and A or B in other quadrants, need the signs of ratios beyond 90°.'
+        passes: [a]
+      - skill: TRIG.ID.PYTHAGOREAN
+        strength: essential
+        weight: 0.6
+        rationale: 'Given sin A, the formulas also need cos A, which comes from sin² A + cos² A = 1.'
+        passes: [a]
+      - skill: TRIG.RATIO.FROM-ONE
+        strength: helpful
+        weight: 0.5
+        rationale: 'Finding the other ratios of A and B from the given ones is the first step of most problems.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: TRIG.ID.DOUBLE
+    name: 'Use the double-angle formulas'
+    cluster: TRIG.ID
+    grade: 11
+    kind: procedure
+    description: 'Use sin 2A = 2 sin A cos A, the three forms of cos 2A, tan 2A = 2 tan A/(1 − tan² A) and the forms of sin 2A and cos 2A in tan A; read them backwards to lower powers (sin² A = (1 − cos 2A)/2) and to work with half angles.'
+    gateway: true
+    tags: []
+    mastery_check: 'Finds sin 2A and cos 2A from one ratio of A, chooses the right form of cos 2A to simplify (1 − cos 2A)/sin 2A, and rewrites cos² 3x without a square.'
+    misconceptions:
+      - id: MIS.TRIG.ID.DOUBLE.TWO-OUTSIDE
+        text: 'Takes the 2 outside, writing sin 2A = 2 sin A.'
+        remediation: 'Test with A = 90°: sin 180° = 0, but 2 sin 90° = 2. The formula comes from sin(A + A) = 2 sin A cos A.'
+      - id: MIS.TRIG.ID.DOUBLE.COS-FORM
+        text: 'Mixes up the forms of cos 2A, writing cos 2A = 1 − 2 cos² A or 2 sin² A − 1.'
+        remediation: 'Check with A = 0: cos 0 = 1, and only 2cos² A − 1 and 1 − 2sin² A give 1 there.'
+      - id: MIS.TRIG.ID.DOUBLE.POWER-SWAP
+        text: 'Swaps the power-lowering formulas, writing sin² A = (1 + cos 2A)/2.'
+        remediation: 'Check with A = 0: sin² 0 = 0, so the formula must have 1 − cos 2A.'
+    requires:
+      - skill: TRIG.ID.COMPOUND
+        strength: essential
+        weight: 0.9
+        rationale: 'Each double-angle formula is a compound-angle formula with B = A.'
+        passes: [a]
+    relates_to: [TRIG.ID.SUM-PRODUCT]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: TRIG.ID.TRIPLE
+    name: 'Use the triple-angle formulas'
+    cluster: TRIG.ID
+    grade: 11
+    kind: procedure
+    description: 'Use sin 3A = 3 sin A − 4 sin³ A, cos 3A = 4 cos³ A − 3 cos A and tan 3A = (3 tan A − tan³ A)/(1 − 3 tan² A), and read them backwards to write sin³ A and cos³ A in terms of sin 3A and cos 3A.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates sin 3A or cos 3A from one ratio of A, and rewrites sin³ x or cos³ x as a combination of first powers.'
+    misconceptions:
+      - id: MIS.TRIG.ID.TRIPLE.THREE-OUTSIDE
+        text: 'Takes the 3 outside, writing sin 3A = 3 sin A.'
+        remediation: 'Test with A = 60°: sin 180° = 0, but 3 sin 60° ≈ 2.6. The cube term corrects it.'
+      - id: MIS.TRIG.ID.TRIPLE.ORDER-SWAP
+        text: 'Swaps the order of the terms between the two formulas, writing cos 3A = 3 cos A − 4 cos³ A or sin 3A = 4 sin³ A − 3 sin A.'
+        remediation: 'Check each with an easy angle. At A = 0, cos 3A = 1 and 4cos³ A − 3cos A = 1, while the swapped order gives −1. At A = 90°, sin 3A = −1 and 3 sin A − 4 sin³ A = −1.'
+      - id: MIS.TRIG.ID.TRIPLE.CUBE-INVERT
+        text: 'Reverses the formula wrongly, writing sin³ A = (sin 3A − 3 sin A)/4.'
+        remediation: 'Rearrange sin 3A = 3 sin A − 4 sin³ A step by step: 4 sin³ A = 3 sin A − sin 3A.'
+    requires:
+      - skill: TRIG.ID.DOUBLE
+        strength: essential
+        weight: 0.9
+        rationale: 'The triple-angle formulas come from expanding sin(2A + A) with the double-angle formulas.'
+        passes: [a]
+      - skill: EALG.FACTOR.CUBE-IDENTITIES
+        strength: helpful
+        weight: 0.3
+        rationale: 'Rearranging cube terms and spotting 4cos³ A − 3cos A inside an expression is cube-identity algebra.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: TRIG.ID.SUM-PRODUCT
+    name: 'Convert between sums and products of sines and cosines'
+    cluster: TRIG.ID
+    grade: 11
+    kind: procedure
+    description: 'Turn sin C ± sin D and cos C ± cos D into products of a half-sum and a half-difference, and turn 2 sin A cos B, 2 cos A cos B and 2 sin A sin B into sums, to simplify expressions and to integrate or transform products.'
+    gateway: false
+    tags: []
+    mastery_check: 'Simplifies (sin 5x + sin 3x)/(cos 5x + cos 3x) to one ratio, and writes 2 sin 3x cos x as a sum.'
+    misconceptions:
+      - id: MIS.TRIG.ID.SUM-PRODUCT.NO-HALVES
+        text: 'Forgets to halve the angles, writing sin C + sin D = 2 sin(C + D) cos(C − D).'
+        remediation: 'Check with C = D: the left side is 2 sin C, which needs sin((C + C)/2) = sin C on the right.'
+      - id: MIS.TRIG.ID.SUM-PRODUCT.COS-DIFFERENCE-SIGN
+        text: 'Drops the minus sign in cos C − cos D = −2 sin((C + D)/2) sin((C − D)/2).'
+        remediation: 'Check with C = 90°, D = 0: cos 90° − cos 0 = −1, and −2 sin 45° sin 45° = −1 only with the minus.'
+      - id: MIS.TRIG.ID.SUM-PRODUCT.MISSING-TWO
+        text: 'Writes sin A cos B = sin(A + B) + sin(A − B), forgetting that the sum is twice the product.'
+        remediation: 'Add the expansions of sin(A + B) and sin(A − B): the cos A sin B terms cancel and 2 sin A cos B is left.'
+    requires:
+      - skill: TRIG.ID.COMPOUND
+        strength: essential
+        weight: 0.9
+        rationale: 'The product-to-sum formulas come from adding and subtracting two compound-angle expansions.'
+        passes: [a]
+    relates_to: [TRIG.ID.DOUBLE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: TRIG.ID.HYPERBOLIC
+    name: 'Define the hyperbolic functions and use their identities'
+    cluster: TRIG.ID
+    grade: 13
+    kind: concept
+    description: 'Define sinh x = (eˣ − e⁻ˣ)/2, cosh x = (eˣ + e⁻ˣ)/2 and tanh x = sinh x / cosh x, evaluate them, and use cosh² x − sinh² x = 1, the double-argument forms and the derivatives d/dx sinh x = cosh x, d/dx cosh x = sinh x.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates a hyperbolic function from its exponential definition, proves cosh² x − sinh² x = 1 from the definitions, and differentiates an expression such as x cosh 2x.'
+    misconceptions:
+      - id: MIS.TRIG.ID.HYPERBOLIC.TRIG-SIGN
+        text: 'Copies the trigonometric identity, writing cosh² x + sinh² x = 1.'
+        remediation: 'Put x = 1 into the definitions: cosh 1 ≈ 1.54 already exceeds 1, so the squares can''t add to 1. The identity is cosh² x − sinh² x = 1.'
+      - id: MIS.TRIG.ID.HYPERBOLIC.DERIVATIVE-SIGN
+        text: 'Copies the sign from cos, writing d/dx cosh x = −sinh x.'
+        remediation: 'Differentiate (eˣ + e⁻ˣ)/2 term by term: you get (eˣ − e⁻ˣ)/2 = sinh x, with no minus.'
+      - id: MIS.TRIG.ID.HYPERBOLIC.DEFINITION-SWAP
+        text: 'Swaps the definitions, writing sinh x = (eˣ + e⁻ˣ)/2.'
+        remediation: 'sinh, like sin, is odd and is 0 at x = 0; only (eˣ − e⁻ˣ)/2 is 0 at 0.'
+    requires:
+      - skill: FUN.EXPLOG.NATURAL
+        strength: essential
+        weight: 0.8
+        rationale: 'The hyperbolic functions are combinations of eˣ and e⁻ˣ.'
+        passes: [a]
+      - skill: DIF.IDEA.STANDARD
+        strength: essential
+        weight: 0.5
+        rationale: 'Their derivatives follow from the derivative of eˣ.'
+        passes: [a]
+      - skill: TRIG.ID.PYTHAGOREAN
+        strength: helpful
+        weight: 0.3
+        rationale: 'The hyperbolic identities are learnt by comparing them with the trigonometric ones, sign changes included.'
+        passes: [a]
+    relates_to: [CPX.FORM.EXPONENTIAL]
+    provenance: llm
+    confidence: 0.5
+    reviewed_by: null
+    version: 1
+
+  # ── TRIG.INV: Trigonometric equations and inverse functions ──────────────────────────────────
+  - id: TRIG.INV.EQUATIONS
+    name: 'Find the general solution of a basic trigonometric equation'
+    cluster: TRIG.INV
+    grade: 11
+    kind: procedure
+    description: 'Solve sin x = sin α, cos x = cos α and tan x = tan α in a given interval and in general (x = nπ + (−1)ⁿα, x = 2nπ ± α, x = nπ + α), including equations that become one of these after factorising or using an identity.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds all solutions in [0, 2π) of an equation that is quadratic in sin x, and the general solution of an equation such as cos 2x = cos x or tan 3x = 1.'
+    misconceptions:
+      - id: MIS.TRIG.INV.EQUATIONS.ONE-ROOT
+        text: 'Gives only the calculator''s (principal) value and misses the other solutions in the interval.'
+        remediation: 'After finding α, ask which other quadrant gives the same sign of the ratio, and add the solution there; then add multiples of the period until the interval ends.'
+      - id: MIS.TRIG.INV.EQUATIONS.WRONG-PERIOD
+        text: 'Uses the wrong family, such as x = 2nπ + α for tan x = tan α (missing half the solutions) or x = nπ + α for cos x = cos α.'
+        remediation: 'Mark the solutions of one equation on the unit circle: tan repeats every π, sin and cos every 2π, and sin and cos each give two points per turn.'
+      - id: MIS.TRIG.INV.EQUATIONS.DIVIDE-BY-RATIO
+        text: 'Cancels a trigonometric factor from both sides (sin 2x = sin x becomes 2 cos x = 1) and loses the solutions where that factor is 0.'
+        remediation: 'Bring everything to one side and factorise: sin x (2 cos x − 1) = 0 keeps sin x = 0 as well.'
+    requires:
+      - skill: TRIG.CIRCLE.GRAPHS
+        strength: essential
+        weight: 0.6
+        rationale: 'The general solution lists where the graph meets a horizontal line, period after period.'
+        passes: [a]
+      - skill: ALG.QUAD.FACTOR
+        strength: helpful
+        weight: 0.5
+        rationale: 'Equations such as 2 sin² x − sin x − 1 = 0 are quadratics in sin x.'
+        passes: [a]
+      - skill: TRIG.ID.DOUBLE
+        strength: helpful
+        weight: 0.4
+        rationale: 'Equations such as sin 2x = sin x or cos 2x + cos x = 0 need a double-angle identity first.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: TRIG.INV.PRINCIPAL
+    name: 'Find principal values of the inverse trigonometric functions'
+    cluster: TRIG.INV
+    grade: 12
+    kind: concept
+    description: 'Restrict sin, cos and tan to an interval where they are one-one (giving the principal branches [−π/2, π/2], [0, π] and (−π/2, π/2)), and evaluate sin⁻¹, cos⁻¹ and tan⁻¹ and compositions such as sin⁻¹(sin 2π/3) within those ranges.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates three principal values with negative arguments (one for each function) and one composition whose inner angle lies outside the principal range.'
+    misconceptions:
+      - id: MIS.TRIG.INV.PRINCIPAL.RECIPROCAL
+        text: 'Reads sin⁻¹ x as 1/sin x.'
+        remediation: 'The −1 means the inverse function: sin⁻¹ x is the angle whose sine is x. The reciprocal is (sin x)⁻¹ = cosec x.'
+      - id: MIS.TRIG.INV.PRINCIPAL.OUTSIDE-RANGE
+        text: 'Gives an angle with the right ratio but outside the principal range, such as cos⁻¹(−½) = −π/3 or sin⁻¹(sin 2π/3) = 2π/3.'
+        remediation: 'Write the range next to the question before answering ([0, π] for cos⁻¹), and pick the one angle in it with the required ratio.'
+      - id: MIS.TRIG.INV.PRINCIPAL.COS-ODD
+        text: 'Treats cos⁻¹ as odd, writing cos⁻¹(−x) = −cos⁻¹ x.'
+        remediation: 'sin⁻¹ and tan⁻¹ are odd, but cos⁻¹(−x) = π − cos⁻¹ x, because the answer must stay in [0, π].'
+    requires:
+      - skill: FUN.OPS.INVERSE
+        strength: essential
+        weight: 0.6
+        rationale: 'An inverse exists only for a one-one function, which is why the domains are restricted.'
+        passes: [a]
+      - skill: TRIG.CIRCLE.GRAPHS
+        strength: essential
+        weight: 0.7
+        rationale: 'The principal branches are the pieces of the graphs on which each function is one-one.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: TRIG.INV.GRAPHS
+    name: 'Sketch the inverse trigonometric functions'
+    cluster: TRIG.INV
+    grade: 12
+    kind: representation
+    description: 'Draw sin⁻¹ x, cos⁻¹ x and tan⁻¹ x by reflecting the principal branches in y = x, and read their domains, ranges, end points and asymptotes, including the domain of compositions such as sin⁻¹(2x − 1).'
+    gateway: false
+    tags: [sketch]
+    mastery_check: 'Sketches cos⁻¹ x with its end points, states the domain and range of all three functions, and finds the domain of sin⁻¹ or cos⁻¹ of a linear expression.'
+    misconceptions:
+      - id: MIS.TRIG.INV.GRAPHS.DOMAIN-RANGE-SWAP
+        text: 'Swaps the domain and the range, giving sin⁻¹ x the domain [−π/2, π/2].'
+        remediation: 'The input of sin⁻¹ is a sine, so it must lie in [−1, 1]; the output is an angle. Reflecting in y = x swaps the axes.'
+      - id: MIS.TRIG.INV.GRAPHS.COS-RANGE
+        text: 'Gives cos⁻¹ x the same range as sin⁻¹ x, [−π/2, π/2].'
+        remediation: 'cos is negative for angles in (−π/2, 0) too, so it isn''t one-one there; its principal branch is [0, π], where it falls from 1 to −1.'
+      - id: MIS.TRIG.INV.GRAPHS.PERIODIC
+        text: 'Draws sin⁻¹ x as a wave that repeats, like sin x.'
+        remediation: 'An inverse function passes the horizontal and the vertical line test once; sin⁻¹ x is a single rising arc from (−1, −π/2) to (1, π/2).'
+    requires:
+      - skill: TRIG.INV.PRINCIPAL
+        strength: essential
+        weight: 0.8
+        rationale: 'The graphs are the principal branches reflected in y = x.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── CPX.ALGEBRA: Algebra of complex numbers ──────────────────────────────────────────────────
+  - id: CPX.ALGEBRA.DEFINE
+    name: 'Describe a complex number by its real and imaginary parts'
+    cluster: CPX.ALGEBRA
+    grade: 11
+    kind: concept
+    description: 'Use i with i² = −1 to write square roots of negative numbers, read Re z and Im z of z = a + ib (Im z is the real number b), and use the fact that two complex numbers are equal only when both parts are equal.'
+    gateway: true
+    tags: []
+    mastery_check: 'Writes √−25 and −√−3 in terms of i, gives Re and Im of three numbers (one purely imaginary), and finds real x and y from an equation such as (x + y) + i(x − y) = 6 + 2i.'
+    misconceptions:
+      - id: MIS.CPX.ALGEBRA.DEFINE.IM-WITH-I
+        text: 'Gives the imaginary part with the i, writing Im(3 − 4i) = −4i.'
+        remediation: 'Re z and Im z are both real numbers: z = a + ib has Im z = b. The i only marks which part is which.'
+      - id: MIS.CPX.ALGEBRA.DEFINE.ROOT-PRODUCT
+        text: 'Uses √a √b = √(ab) for negative a and b, so √−4 √−9 = √36 = 6.'
+        remediation: 'Rewrite each root with i first: √−4 √−9 = (2i)(3i) = 6i² = −6. The product rule for roots holds only for non-negative numbers.'
+      - id: MIS.CPX.ALGEBRA.DEFINE.I-SQUARED
+        text: 'Mishandles i · i, treating i² as +1 or leaving it as i.'
+        remediation: 'i is defined by i² = −1; that is the whole point of it. Write every i · i as i² first, then replace it by −1.'
+    requires:
+      - skill: EALG.EXPR.TERMS
+        strength: essential
+        weight: 0.5
+        rationale: 'a + ib is handled like an expression with like terms; the real and the imaginary terms are collected separately.'
+        passes: [a]
+      - skill: NUM.POW.ROOTS
+        strength: helpful
+        weight: 0.4
+        rationale: '√−25 = 5i needs the real square root 5 first.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: CPX.ALGEBRA.ARITHMETIC
+    name: 'Add, subtract and multiply complex numbers'
+    cluster: CPX.ALGEBRA
+    grade: 11
+    kind: procedure
+    description: 'Add and subtract complex numbers part by part, multiply them by expanding the brackets and replacing i² by −1, and reduce any power of i using i⁴ = 1.'
+    gateway: false
+    tags: []
+    mastery_check: 'Simplifies a product of two complex numbers, a square such as (2 − 3i)², and a power such as i³⁷ to the form a + ib.'
+    misconceptions:
+      - id: MIS.CPX.ALGEBRA.ARITHMETIC.I2-PLUS
+        text: 'Replaces i² by +1 when expanding, so (2 + 3i)(1 + i) = 5 + 5i.'
+        remediation: 'Expand fully and write the i² term on its own before simplifying: 2 + 2i + 3i + 3i² = 2 + 5i − 3.'
+      - id: MIS.CPX.ALGEBRA.ARITHMETIC.PARTS-ONLY
+        text: 'Multiplies real part by real part and imaginary part by imaginary part only, so (a + ib)(c + id) = ac + ibd.'
+        remediation: 'A product of two binomials has four terms; draw the four arrows before simplifying.'
+      - id: MIS.CPX.ALGEBRA.ARITHMETIC.POWER-REMAINDER
+        text: 'Reduces a power of i with the wrong cycle, for example dividing the exponent by 2 instead of 4.'
+        remediation: 'The powers of i repeat every 4: i, −1, −i, 1. Divide the exponent by 4 and use the remainder.'
+    requires:
+      - skill: CPX.ALGEBRA.DEFINE
+        strength: essential
+        weight: 0.9
+        rationale: 'Arithmetic is done on the real and imaginary parts, with i² = −1.'
+        passes: [a]
+      - skill: EALG.EXPR.EXPAND
+        strength: essential
+        weight: 0.7
+        rationale: 'Multiplying complex numbers is expanding two binomials.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: CPX.ALGEBRA.DIVIDE
+    name: 'Divide complex numbers using the conjugate'
+    cluster: CPX.ALGEBRA
+    grade: 11
+    kind: procedure
+    description: 'Find the conjugate z̄ = a − ib, use z z̄ = a² + b², and write a quotient in the form a + ib by multiplying the numerator and the denominator by the conjugate of the denominator; find a reciprocal the same way.'
+    gateway: false
+    tags: []
+    mastery_check: 'Writes two quotients (one with a purely imaginary denominator) and one reciprocal in the form a + ib.'
+    misconceptions:
+      - id: MIS.CPX.ALGEBRA.DIVIDE.PART-BY-PART
+        text: 'Divides part by part, writing (a + ib)/(c + id) = a/c + i b/d.'
+        remediation: 'Multiply the claimed answer back by the denominator and compare with the numerator; it fails. Division needs the conjugate.'
+      - id: MIS.CPX.ALGEBRA.DIVIDE.ONE-SIDE
+        text: 'Multiplies only the denominator (or only the numerator) by the conjugate.'
+        remediation: 'Multiplying by z̄/z̄ is multiplying by 1; it only keeps the value if the top and the bottom are both multiplied.'
+      - id: MIS.CPX.ALGEBRA.DIVIDE.DENOMINATOR-MINUS
+        text: 'Computes (c + id)(c − id) as c² − d².'
+        remediation: '(c + id)(c − id) = c² − (id)² = c² − i²d² = c² + d². The i² turns the minus into a plus.'
+    requires:
+      - skill: CPX.ALGEBRA.ARITHMETIC
+        strength: essential
+        weight: 0.9
+        rationale: 'Division is a multiplication by the conjugate followed by simplifying.'
+        passes: [a]
+      - skill: NUM.REAL.SURDS
+        strength: helpful
+        weight: 0.5
+        rationale: 'Multiplying by the conjugate is the same move as rationalising a surd denominator.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: CPX.ALGEBRA.QUADRATIC
+    name: 'Solve a quadratic equation with complex roots'
+    cluster: CPX.ALGEBRA
+    grade: 11
+    kind: procedure
+    description: 'Use the quadratic formula when b² − 4ac < 0, write √(b² − 4ac) as i√(4ac − b²), and give the roots as a conjugate pair p ± iq.'
+    gateway: false
+    tags: []
+    mastery_check: 'Solves two quadratics with negative discriminant, one with a leading coefficient other than 1, and gives the roots in the form p ± iq.'
+    misconceptions:
+      - id: MIS.CPX.ALGEBRA.QUADRATIC.NO-REAL-STOP
+        text: 'Stops at "no solution" when the discriminant is negative, even though complex roots were asked for.'
+        remediation: 'A negative discriminant means no REAL roots. With i, its square root exists: √−16 = 4i, and the formula goes on as usual.'
+      - id: MIS.CPX.ALGEBRA.QUADRATIC.DROP-I
+        text: 'Takes the square root of a negative discriminant as a real number, writing √−16 = −4 or ±4.'
+        remediation: '√−16 = √16 · √−1 = 4i. Check: (4i)² = −16, but (−4)² = 16.'
+      - id: MIS.CPX.ALGEBRA.QUADRATIC.HALF-DIVIDE
+        text: 'Divides only −b by 2a and leaves the imaginary part undivided.'
+        remediation: 'The fraction bar is under the whole numerator: (−2 ± 4i)/2 = −1 ± 2i.'
+    requires:
+      - skill: ALG.QUAD.FORMULA
+        strength: essential
+        weight: 0.8
+        rationale: 'The roots come from the quadratic formula, used exactly as for real roots.'
+        passes: [a]
+      - skill: CPX.ALGEBRA.ARITHMETIC
+        strength: essential
+        weight: 0.6
+        rationale: 'The square root of the negative discriminant is written with i and the roots simplified to p ± iq.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── CPX.FORM: Polar and exponential forms ────────────────────────────────────────────────────
+  - id: CPX.FORM.ARGAND
+    name: 'Plot complex numbers on the Argand plane'
+    cluster: CPX.FORM
+    grade: 11
+    kind: representation
+    description: 'Represent z = a + ib as the point (a, b) or the arrow from the origin to it; see addition as adding arrows, the conjugate as a reflection in the real axis, |z₁ − z₂| as the distance between two points, and multiplying by i as a quarter turn anticlockwise.'
+    gateway: false
+    tags: []
+    mastery_check: 'Plots three numbers and their conjugates, finds the fourth vertex of a parallelogram from complex numbers, and gives the distance between two points as a modulus.'
+    misconceptions:
+      - id: MIS.CPX.FORM.ARGAND.SWAP-AXES
+        text: 'Plots a + ib at (b, a), putting the imaginary part on the horizontal axis.'
+        remediation: 'The real axis is horizontal, as the x-axis is: a + ib goes to (a, b), so 3 is on the horizontal axis and 3i on the vertical one.'
+      - id: MIS.CPX.FORM.ARGAND.CONJUGATE-REFLECTION
+        text: 'Reflects in the imaginary axis to get the conjugate, giving −a + ib.'
+        remediation: 'The conjugate changes the sign of the imaginary part only, so the point flips across the real (horizontal) axis.'
+      - id: MIS.CPX.FORM.ARGAND.ROTATION-DIRECTION
+        text: 'Thinks multiplying by i turns the point a quarter turn clockwise.'
+        remediation: 'Try z = 1: i × 1 = i, which is a quarter turn anticlockwise from 1. The same happens to every point.'
+    requires:
+      - skill: CPX.ALGEBRA.ARITHMETIC
+        strength: essential
+        weight: 0.6
+        rationale: 'The geometric pictures are pictures of addition, subtraction and multiplication by i.'
+        passes: [a]
+      - skill: CG.PLANE.PLOT
+        strength: essential
+        weight: 0.7
+        rationale: 'The Argand plane is the coordinate plane with the axes renamed real and imaginary.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: CPX.FORM.MODULUS-ARGUMENT
+    name: 'Find the modulus and argument of a complex number'
+    cluster: CPX.FORM
+    grade: 11
+    kind: procedure
+    description: 'Compute |z| = √(a² + b²) and the principal argument in (−π, π]: find the acute angle α with tan α = |b/a|, then use the quadrant of z to give α, π − α, −(π − α) or −α.'
+    gateway: false
+    tags: []
+    mastery_check: 'Gives the modulus and principal argument of four numbers, one in each quadrant, including one on an axis.'
+    misconceptions:
+      - id: MIS.CPX.FORM.MODULUS-ARGUMENT.NO-QUADRANT
+        text: 'Takes the argument straight from tan⁻¹(b/a), so −1 − i gets π/4 (the argument of 1 + i).'
+        remediation: 'Plot z first. −1 − i is in the third quadrant, so its principal argument is −(π − π/4) = −3π/4.'
+      - id: MIS.CPX.FORM.MODULUS-ARGUMENT.MODULUS-WITH-I
+        text: 'Squares the imaginary part with its i, so |3 + 4i| = √(9 + 16i²) = √−7.'
+        remediation: 'The modulus is a length: √(a² + b²) with the real numbers a and b. It is never negative or imaginary.'
+      - id: MIS.CPX.FORM.MODULUS-ARGUMENT.RANGE-0-2PI
+        text: 'Gives the argument in [0, 2π) when the principal argument (in (−π, π]) is asked, writing 5π/4 instead of −3π/4.'
+        remediation: 'Both name the same direction, but the principal argument is the one in (−π, π]; subtract 2π from any angle above π.'
+    requires:
+      - skill: CPX.FORM.ARGAND
+        strength: essential
+        weight: 0.7
+        rationale: 'The modulus is the arrow''s length and the argument its direction, read from the plotted point.'
+        passes: [a]
+      - skill: TRIG.CIRCLE.ALLIED
+        strength: essential
+        weight: 0.6
+        rationale: 'Turning the acute angle into the argument in the right quadrant (π − α, −α…) is allied-angle reasoning.'
+        passes: [a]
+      - skill: CG.PLANE.DISTANCE
+        strength: helpful
+        weight: 0.4
+        rationale: '|z| is the distance of the point from the origin, and |z₁ − z₂| the distance between two points.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: CPX.FORM.POLAR
+    name: 'Convert between Cartesian and polar forms'
+    cluster: CPX.FORM
+    grade: 11
+    kind: representation
+    description: 'Write z = r(cos θ + i sin θ) with r = |z| and θ = arg z, and expand a polar form back to a + ib using exact values.'
+    gateway: false
+    tags: []
+    mastery_check: 'Writes two numbers (one with a negative real part) in polar form and expands two polar forms into a + ib exactly.'
+    misconceptions:
+      - id: MIS.CPX.FORM.POLAR.SIN-COS-SWAP
+        text: 'Writes the polar form as r(sin θ + i cos θ).'
+        remediation: 'The real part is r cos θ, the x-coordinate, just as on the unit circle; so cos comes first, without the i.'
+      - id: MIS.CPX.FORM.POLAR.NEGATIVE-R
+        text: 'Leaves a minus sign in front, writing −1 − i√3 as −2(cos π/3 + i sin π/3), which isn''t polar form.'
+        remediation: 'In polar form r > 0; any minus sign is absorbed into the angle. Find the quadrant and use the argument −2π/3.'
+    requires:
+      - skill: CPX.FORM.MODULUS-ARGUMENT
+        strength: essential
+        weight: 0.9
+        rationale: 'The polar form is just the modulus and argument written into r(cos θ + i sin θ).'
+        passes: [a]
+    relates_to: [POL.COORD.CONVERT]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: CPX.FORM.EXPONENTIAL
+    name: 'Use Euler''s formula and the exponential form'
+    cluster: CPX.FORM
+    grade: 12
+    kind: representation
+    description: 'Use e^(iθ) = cos θ + i sin θ to write z = re^(iθ), convert between the exponential, polar and Cartesian forms, and read the conjugate as re^(−iθ).'
+    gateway: false
+    tags: []
+    mastery_check: 'Writes two numbers in exponential form, expands an exponential form such as 4e^(−iπ/6) into a + ib, and evaluates e^(iπ) and |e^(iθ)|.'
+    misconceptions:
+      - id: MIS.CPX.FORM.EXPONENTIAL.MODULUS-IN-EXPONENT
+        text: 'Puts the modulus into the exponent, writing 2e^(iπ/3) as e^(2iπ/3).'
+        remediation: 'In re^(iθ) the r multiplies; e^(2iπ/3) has modulus 1 and a different angle. Check by expanding both.'
+      - id: MIS.CPX.FORM.EXPONENTIAL.CONJUGATE-SIGN
+        text: 'Takes the conjugate of re^(iθ) as −re^(iθ).'
+        remediation: 'The conjugate flips the sign of the imaginary part, sin θ, which is the same as replacing θ by −θ: re^(−iθ).'
+      - id: MIS.CPX.FORM.EXPONENTIAL.EIPI-ONE
+        text: 'Thinks e^(iπ) = 1 (or e^(iπ) = e^π i).'
+        remediation: 'e^(iπ) = cos π + i sin π = −1. Euler''s formula turns the exponent into an angle, not a size.'
+    requires:
+      - skill: CPX.FORM.POLAR
+        strength: essential
+        weight: 0.9
+        rationale: 'The exponential form is the polar form with cos θ + i sin θ written as e^(iθ).'
+        passes: [a]
+      - skill: FUN.EXPLOG.NATURAL
+        strength: helpful
+        weight: 0.4
+        rationale: 'The base e and the rule eᵃeᵇ = eᵃ⁺ᵇ carry over to complex exponents.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: CPX.FORM.MULTIPLY-POLAR
+    name: 'Multiply and divide in polar or exponential form'
+    cluster: CPX.FORM
+    grade: 12
+    kind: procedure
+    description: 'Multiply two complex numbers by multiplying their moduli and adding their arguments, divide by dividing and subtracting, and raise one to a whole-number power the same way, bringing the argument back into (−π, π].'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds a product and a quotient of two polar forms, and evaluates a power such as (1 + i)⁸ or (1 + i√3)⁵ in the form a + ib.'
+    misconceptions:
+      - id: MIS.CPX.FORM.MULTIPLY-POLAR.MULTIPLY-ARGUMENTS
+        text: 'Multiplies the arguments instead of adding them.'
+        remediation: 'Multiplying by e^(iβ) turns the point through β, so the angles add, just as exponents add: e^(iα)e^(iβ) = e^(i(α + β)).'
+      - id: MIS.CPX.FORM.MULTIPLY-POLAR.ADD-MODULI
+        text: 'Adds the moduli instead of multiplying them.'
+        remediation: '|z₁z₂| = |z₁||z₂|. Check with 3 and 2i: the product 6i has modulus 6, not 3 + 2 = 5.'
+      - id: MIS.CPX.FORM.MULTIPLY-POLAR.POWER-ARGUMENT
+        text: 'Raises the argument to the power, writing (re^(iθ))ⁿ = rⁿe^(iθⁿ).'
+        remediation: '(e^(iθ))ⁿ = e^(inθ): the exponent rule multiplies the angle by n.'
+    requires:
+      - skill: CPX.FORM.POLAR
+        strength: essential
+        weight: 0.8
+        rationale: 'The method works on the moduli and arguments of the polar forms.'
+        passes: [a]
+      - skill: TRIG.ID.COMPOUND
+        strength: essential
+        weight: 0.5
+        rationale: 'The arguments add because cos(α + β) and sin(α + β) appear when two polar forms are multiplied out.'
+        passes: [a]
+    relates_to: [CPX.FORM.EXPONENTIAL]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # ── POL.COORD: Polar coordinates and curves ──────────────────────────────────────────────────
+  - id: POL.COORD.CONVERT
+    name: 'Convert between Cartesian and polar coordinates'
+    cluster: POL.COORD
+    grade: 13
+    kind: representation
+    description: 'Change points between (x, y) and (r, θ) with x = r cos θ, y = r sin θ, r = √(x² + y²) and θ in the right quadrant, and change curves between Cartesian and polar equations, using r² = x² + y² and identities such as cos 2θ = cos² θ − sin² θ.'
+    gateway: true
+    tags: []
+    mastery_check: 'Converts two points each way (one with x < 0), writes one Cartesian equation in polar form and one polar equation in Cartesian form.'
+    misconceptions:
+      - id: MIS.POL.COORD.CONVERT.THETA-QUADRANT
+        text: 'Takes θ = tan⁻¹(y/x) without looking at the quadrant, so (−1, 1) gets θ = −π/4.'
+        remediation: 'Plot the point first. (−1, 1) is in the second quadrant, so θ = π − π/4 = 3π/4.'
+      - id: MIS.POL.COORD.CONVERT.R-UNSQUARED
+        text: 'Writes r = x² + y², forgetting the square root.'
+        remediation: 'r is the distance from the origin, √(x² + y²); it is r² that equals x² + y².'
+      - id: MIS.POL.COORD.CONVERT.SIN-COS-SWAP
+        text: 'Uses x = r sin θ and y = r cos θ.'
+        remediation: 'θ is measured from the x-axis, so the x-coordinate is the adjacent side: x = r cos θ. Check with θ = 0, where the point is (r, 0).'
+    requires:
+      - skill: TRIG.CIRCLE.ALLIED
+        strength: essential
+        weight: 0.7
+        rationale: 'θ must be placed in the right quadrant, which is allied-angle reasoning about the signs of x and y.'
+        passes: [a]
+      - skill: CG.PLANE.DISTANCE
+        strength: helpful
+        weight: 0.4
+        rationale: 'r is the distance of the point from the origin.'
+        passes: [a]
+      - skill: TRIG.ID.PYTHAGOREAN
+        strength: helpful
+        weight: 0.4
+        rationale: 'Converting equations collects (r cos θ)² + (r sin θ)² into r² with cos² θ + sin² θ = 1.'
+        passes: [a]
+    relates_to: [CPX.FORM.POLAR]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: POL.COORD.CURVES
+    name: 'Recognise and sketch standard polar curves'
+    cluster: POL.COORD
+    grade: 13
+    kind: representation
+    description: 'Recognise and sketch circles through the pole, cardioids, rose curves, lemniscates and spirals from their polar equations by tabulating r against θ, testing symmetry, and finding where r = 0, where r is largest and where r² < 0 rules a curve out.'
+    gateway: false
+    tags: [sketch]
+    mastery_check: 'Sketches a cardioid and a rose curve from their equations, giving the largest r, the angles at the pole and the number of petals.'
+    misconceptions:
+      - id: MIS.POL.COORD.CURVES.PETAL-COUNT
+        text: 'Thinks r = a cos nθ always has n petals, so r = a cos 2θ gets 2.'
+        remediation: 'For odd n there are n petals; for even n the negative values of r draw n more, so r = a cos 2θ has 4. Tabulate r from 0 to 2π to see it.'
+      - id: MIS.POL.COORD.CURVES.NEGATIVE-R
+        text: 'Plots a negative r in the direction θ, as if it were positive (or leaves those values out).'
+        remediation: 'A negative r means going |r| along the opposite ray, at θ + π. Mark both cases on the table before sketching.'
+      - id: MIS.POL.COORD.CURVES.LEMNISCATE-DOMAIN
+        text: 'Plots the lemniscate r² = a² cos 2θ at every angle, ignoring that r² can''t be negative.'
+        remediation: 'The curve exists only where cos 2θ ≥ 0, that is for |θ| ≤ π/4 and the opposite pair of sectors; outside them there is no point.'
+    requires:
+      - skill: POL.COORD.CONVERT
+        strength: essential
+        weight: 0.7
+        rationale: 'Plotting a polar curve means turning each (r, θ) into a point.'
+        passes: [a]
+      - skill: TRIG.CIRCLE.GRAPHS
+        strength: essential
+        weight: 0.6
+        rationale: 'How r rises, falls, changes sign and repeats is read from the graphs of sin and cos.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # ── POL.TANGENT: Tangents and pedal equations of polar curves ────────────────────────────────
+  - id: POL.TANGENT.ANGLE
+    name: 'Find the angle between the radius vector and the tangent'
+    cluster: POL.TANGENT
+    grade: 13
+    kind: procedure
+    description: 'Use tan φ = r dθ/dr (equivalently cot φ = (1/r) dr/dθ, often quickest after taking logs) to find the angle φ between the radius vector and the tangent at a point of a polar curve, either at a given θ or as a formula in θ.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds φ as a function of θ for a cardioid or an equiangular spiral and its value at a given point of another curve.'
+    misconceptions:
+      - id: MIS.POL.TANGENT.ANGLE.INVERTED
+        text: 'Inverts the formula, using tan φ = (1/r) dr/dθ.'
+        remediation: 'Check with a circle r = a about the pole: the tangent is perpendicular to the radius, so φ = 90° and tan φ must be infinite; r dθ/dr is infinite there because dr/dθ = 0.'
+      - id: MIS.POL.TANGENT.ANGLE.SLOPE-ANGLE
+        text: 'Gives the angle the tangent makes with the initial line (ψ = θ + φ) when φ is asked, or the other way round.'
+        remediation: 'φ is measured from the radius vector to the tangent; ψ from the initial line. Draw the radius vector at the point before naming any angle.'
+    requires:
+      - skill: POL.COORD.CONVERT
+        strength: essential
+        weight: 0.6
+        rationale: 'The radius vector and θ at the point come from the polar description of the curve.'
+        passes: [a]
+      - skill: DIF.RULE.CHAIN
+        strength: essential
+        weight: 0.7
+        rationale: 'dr/dθ of curves such as a(1 − cos θ) or a e^(θ cot α) needs the chain rule.'
+        passes: [a]
+      - skill: TRIG.ID.DOUBLE
+        strength: helpful
+        weight: 0.5
+        rationale: 'Results such as φ = θ/2 for a cardioid come from simplifying with half-angle forms.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: POL.TANGENT.INTERSECTION
+    name: 'Find the angle between two polar curves'
+    cluster: POL.TANGENT
+    grade: 13
+    kind: procedure
+    description: 'Find where two polar curves meet, find φ₁ and φ₂ there, and take |φ₁ − φ₂| as the angle between them; show two curves cut orthogonally by tan φ₁ tan φ₂ = −1.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds the angle of intersection of two curves such as r = a(1 + cos θ) and r = b(1 − cos θ), or shows that a pair of curves is orthogonal.'
+    misconceptions:
+      - id: MIS.POL.TANGENT.INTERSECTION.ADD-ANGLES
+        text: 'Adds φ₁ and φ₂ instead of taking their difference.'
+        remediation: 'Both angles are measured from the same radius vector, so the angle between the two tangents is the gap between them, |φ₁ − φ₂|.'
+      - id: MIS.POL.TANGENT.INTERSECTION.ORTHOGONAL-TEST
+        text: 'Tests orthogonality with tan φ₁ tan φ₂ = 1.'
+        remediation: 'The tangents are perpendicular when φ₁ − φ₂ = ±π/2, and then tan φ₁ = −cot φ₂, so the product is −1, as with perpendicular slopes.'
+      - id: MIS.POL.TANGENT.INTERSECTION.NOT-AT-MEET
+        text: 'Evaluates φ₁ and φ₂ at a convenient θ instead of solving for the point where the curves meet.'
+        remediation: 'The angle between curves only makes sense at a common point; set r₁(θ) = r₂(θ) and solve first.'
+    requires:
+      - skill: POL.TANGENT.ANGLE
+        strength: essential
+        weight: 0.9
+        rationale: 'The angle between the curves is the difference of each curve''s φ at the common point.'
+        passes: [a]
+      - skill: TRIG.INV.EQUATIONS
+        strength: essential
+        weight: 0.6
+        rationale: 'The curves meet where r₁(θ) = r₂(θ), which is a trigonometric equation.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: POL.TANGENT.PEDAL
+    name: 'Find the pedal equation of a polar curve'
+    cluster: POL.TANGENT
+    grade: 13
+    kind: procedure
+    description: 'Find the length p of the perpendicular from the pole to the tangent with p = r sin φ (or 1/p² = 1/r² + (1/r⁴)(dr/dθ)²), and eliminate θ to get the pedal (p–r) equation of the curve.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds p at a given point of a curve, and the pedal equation of a cardioid or an equiangular spiral with θ fully eliminated.'
+    misconceptions:
+      - id: MIS.POL.TANGENT.PEDAL.COS-PHI
+        text: 'Uses p = r cos φ.'
+        remediation: 'p is the side opposite φ in the right triangle formed by the pole, the point and the foot of the perpendicular, so p = r sin φ.'
+      - id: MIS.POL.TANGENT.PEDAL.THETA-LEFT
+        text: 'Leaves θ in the answer, giving p in terms of r and θ.'
+        remediation: 'A pedal equation links p and r only. Use the curve''s own equation to replace the remaining cos θ or θ by an expression in r.'
+      - id: MIS.POL.TANGENT.PEDAL.FORMULA-UNSQUARED
+        text: 'Uses 1/p = 1/r + (1/r²) dr/dθ, dropping the squares.'
+        remediation: 'The formula comes from 1/p² = cosec² φ / r² = (1 + cot² φ)/r²; every term is a square.'
+    requires:
+      - skill: POL.TANGENT.ANGLE
+        strength: essential
+        weight: 0.9
+        rationale: 'p = r sin φ needs φ at the point, or cot φ in terms of θ.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── POL.CURVATURE: Curvature ─────────────────────────────────────────────────────────────────
+  - id: POL.CURVATURE.CARTESIAN
+    name: 'Find the radius of curvature of y = f(x)'
+    cluster: POL.CURVATURE
+    grade: 13
+    kind: procedure
+    description: 'Use ρ = (1 + y′²)^(3/2) / |y″| (and the form in dx/dy where the tangent is vertical) to find the radius of curvature at a point of an explicit or implicit curve; the curvature κ = 1/ρ measures how fast the tangent turns.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds ρ at a point of an explicit curve and at a point of an implicit curve such as x³ + y³ = 3axy, simplifying the surd.'
+    misconceptions:
+      - id: MIS.POL.CURVATURE.CARTESIAN.UNSQUARED-SLOPE
+        text: 'Uses (1 + y′)^(3/2) in the numerator, forgetting to square y′.'
+        remediation: 'The numerator is (√(1 + y′²))³, where √(1 + y′²) is the length of the tangent per unit step in x. For a slope of −2, (1 + y′)^(3/2) = (−1)^(3/2) isn''t even real, which shows the square is needed.'
+      - id: MIS.POL.CURVATURE.CARTESIAN.NEGATIVE-RHO
+        text: 'Reports a negative radius of curvature when y″ < 0.'
+        remediation: 'A radius is a length: divide by |y″|. The sign of y″ only says which side the curve bends towards.'
+      - id: MIS.POL.CURVATURE.CARTESIAN.CURVATURE-FOR-RADIUS
+        text: 'Gives the curvature κ = |y″|/(1 + y′²)^(3/2) when the radius ρ is asked (or the other way round).'
+        remediation: 'For a circle of radius 5, ρ = 5 and κ = 1/5. A gentle bend has a large ρ and a small κ.'
+    requires:
+      - skill: DIF.RULE.SECOND
+        strength: essential
+        weight: 0.9
+        rationale: 'The formula needs y′ and y″ at the point.'
+        passes: [a]
+      - skill: DIF.FORM.IMPLICIT
+        strength: helpful
+        weight: 0.5
+        rationale: 'Many examined curves, such as x³ + y³ = 3axy, are implicit, so y′ and y″ come from implicit differentiation.'
+        passes: [a]
+      - skill: TRIG.ID.HYPERBOLIC
+        strength: helpful
+        weight: 0.2
+        rationale: 'The catenary y = c cosh(x/c), the standard engineering example of a hanging cable, needs hyperbolic derivatives.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: POL.CURVATURE.PARAMETRIC
+    name: 'Find the radius of curvature of a parametric curve'
+    cluster: POL.CURVATURE
+    grade: 13
+    kind: procedure
+    description: 'Use ρ = (ẋ² + ẏ²)^(3/2) / |ẋÿ − ẏẍ|, with dots for derivatives in the parameter, to find the radius of curvature of curves such as a cycloid or an ellipse x = a cos t, y = b sin t.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds ρ at a given parameter value for two parametric curves, one of them a cycloid or an ellipse.'
+    misconceptions:
+      - id: MIS.POL.CURVATURE.PARAMETRIC.DIVIDE-SECONDS
+        text: 'Takes d²y/dx² as ÿ/ẍ, dividing the second derivatives in t.'
+        remediation: 'd²y/dx² = d/dx(dy/dx) = (d/dt(ẏ/ẋ))/ẋ = (ẋÿ − ẏẍ)/ẋ³. Check with x = t², y = t³.'
+      - id: MIS.POL.CURVATURE.PARAMETRIC.SQUARE-ROOT-POWER
+        text: 'Uses (ẋ² + ẏ²)^(1/2) in the numerator instead of the 3/2 power.'
+        remediation: 'The parametric formula is the Cartesian one with dx = ẋ dt: (1 + y′²)^(3/2) becomes (ẋ² + ẏ²)^(3/2)/ẋ³, and the ẋ³ cancels with the denominator.'
+    requires:
+      - skill: POL.CURVATURE.CARTESIAN
+        strength: essential
+        weight: 0.6
+        rationale: 'The parametric formula is the Cartesian one rewritten with derivatives in the parameter.'
+        passes: [a]
+      - skill: DIF.FORM.PARAMETRIC
+        strength: essential
+        weight: 0.9
+        rationale: 'The method needs ẋ, ẏ, ẍ and ÿ and the parametric form of dy/dx.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: POL.CURVATURE.POLAR
+    name: 'Find the radius of curvature of a polar curve'
+    cluster: POL.CURVATURE
+    grade: 13
+    kind: procedure
+    description: 'Use ρ = (r² + r₁²)^(3/2) / |r² + 2r₁² − r r₂|, where r₁ = dr/dθ and r₂ = d²r/dθ², at a point of a polar curve, and simplify results such as ρ = (4a/3) cos(θ/2) for a cardioid.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds ρ for a cardioid at a given θ and as a formula, and for one other polar curve.'
+    misconceptions:
+      - id: MIS.POL.CURVATURE.POLAR.DENOMINATOR-SIGN
+        text: 'Adds the last term in the denominator, using r² + 2r₁² + r r₂.'
+        remediation: 'The denominator is r² + 2r₁² − r r₂. Remember the minus by its meaning, a curve bending back towards the pole (r₂ < 0) bends more sharply, so −r r₂ must make the denominator bigger and ρ smaller.'
+      - id: MIS.POL.CURVATURE.POLAR.MISSING-TWO
+        text: 'Uses r² + r₁² − r r₂ in the denominator, missing the 2.'
+        remediation: 'Write the formula out once from the source each time until it is memorised; the 2r₁² comes from differentiating x = r cos θ and y = r sin θ twice.'
+    requires:
+      - skill: POL.CURVATURE.CARTESIAN
+        strength: essential
+        weight: 0.6
+        rationale: 'The meaning of ρ and the check that it is a positive length carry over from the Cartesian case.'
+        passes: [a]
+      - skill: POL.COORD.CURVES
+        strength: essential
+        weight: 0.5
+        rationale: 'The curves in these problems (cardioids, lemniscates, spirals) are worked in their polar equations.'
+        passes: [a]
+      - skill: TRIG.ID.DOUBLE
+        strength: helpful
+        weight: 0.4
+        rationale: 'Results like ρ = (4a/3) cos(θ/2) come from simplifying with 1 + cos θ = 2cos²(θ/2).'
+        passes: [a]
+    relates_to: [POL.CURVATURE.PEDAL]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: POL.CURVATURE.PEDAL
+    name: 'Find the radius of curvature from a pedal equation'
+    cluster: POL.CURVATURE
+    grade: 13
+    kind: procedure
+    description: 'Use ρ = r dr/dp on a curve''s pedal equation, differentiating p = g(r) (or the equation implicitly) to get dp/dr.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds ρ in terms of r from two pedal equations, one of them the cardioid''s p² = r³/(2a).'
+    misconceptions:
+      - id: MIS.POL.CURVATURE.PEDAL.INVERTED
+        text: 'Uses ρ = r dp/dr instead of r dr/dp.'
+        remediation: 'Write ρ = r dr/dp at the top before substituting. It says ρ is large where p changes slowly with r, which is where the curve bends gently.'
+      - id: MIS.POL.CURVATURE.PEDAL.P-FOR-R
+        text: 'Multiplies by p instead of r, using ρ = p dr/dp.'
+        remediation: 'The formula is ρ = r dr/dp; write it at the top before substituting.'
+    requires:
+      - skill: POL.TANGENT.PEDAL
+        strength: essential
+        weight: 0.8
+        rationale: 'The method starts from the curve''s pedal equation.'
+        passes: [a]
+      - skill: POL.CURVATURE.CARTESIAN
+        strength: essential
+        weight: 0.5
+        rationale: 'The meaning of the radius of curvature, and differentiating to get dp/dr, carry over.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: POL.CURVATURE.CENTRE
+    name: 'Find the centre and circle of curvature'
+    cluster: POL.CURVATURE
+    grade: 13
+    kind: procedure
+    description: 'Locate the centre of curvature (x̄, ȳ) = (x − y′(1 + y′²)/y″, y + (1 + y′²)/y″) at a point of y = f(x), and write the circle of curvature (x − x̄)² + (y − ȳ)² = ρ².'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds the centre and the circle of curvature at a point of a parabola or a cubic.'
+    misconceptions:
+      - id: MIS.POL.CURVATURE.CENTRE.X-SIGN
+        text: 'Adds instead of subtracting in the x-coordinate, using x̄ = x + y′(1 + y′²)/y″.'
+        remediation: 'The centre lies on the normal, on the side the curve bends towards. For y = x² at (1, 1) the centre must be up and to the left, so x̄ < 1.'
+      - id: MIS.POL.CURVATURE.CENTRE.WRONG-SIDE
+        text: 'Puts the centre on the convex side of the curve, getting both signs of the correction terms wrong.'
+        remediation: 'Sketch the curve near the point first: the centre of curvature is on the side the curve bends towards (above y = x² everywhere), and the formula must agree with the sketch.'
+      - id: MIS.POL.CURVATURE.CENTRE.RADIUS-UNSQUARED
+        text: 'Writes the circle as (x − x̄)² + (y − ȳ)² = ρ.'
+        remediation: 'A circle of radius ρ has ρ² on the right, as in x² + y² = 25 for radius 5.'
+    requires:
+      - skill: POL.CURVATURE.CARTESIAN
+        strength: essential
+        weight: 0.9
+        rationale: 'The centre is found from y′, y″ and ρ at the point.'
+        passes: [a]
+      - skill: CG.CONIC.CIRCLE
+        strength: essential
+        weight: 0.6
+        rationale: 'The circle of curvature is written in centre-radius form.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── LAP.BASIC: Laplace transforms of elementary functions ────────────────────────────────────
+  - id: LAP.BASIC.DEFINITION
+    name: 'Define the Laplace transform and when it exists'
+    cluster: LAP.BASIC
+    grade: 14
+    kind: concept
+    description: 'Compute L{f(t)} = ∫₀^∞ e^(−st) f(t) dt as an improper integral for simple and piecewise functions, and state when it exists (f piecewise continuous and of exponential order) and for which s it converges.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds the transform of eᵃᵗ and of a piecewise function from the definition, stating the values of s for which each exists.'
+    misconceptions:
+      - id: MIS.LAP.BASIC.DEFINITION.ALL-S
+        text: 'Ignores the condition on s, claiming L{e³ᵗ} = 1/(s − 3) for every s.'
+        remediation: 'The integral of e^(−(s−3)t) converges only if the exponent is negative for large t, that is s > 3. State the condition with the answer.'
+      - id: MIS.LAP.BASIC.DEFINITION.KERNEL-SIGN
+        text: 'Uses e^(st) in the integral instead of e^(−st).'
+        remediation: 'The kernel must decay so the integral converges: e^(−st) with s > 0. With e^(st) even L{1} would diverge.'
+      - id: MIS.LAP.BASIC.DEFINITION.LIMIT-SIGN
+        text: 'Evaluates [e^(−st)/(−s)] from 0 to ∞ as −1/s, getting the sign wrong at the limits.'
+        remediation: 'At ∞ the term is 0; at 0 it is −1/s; upper minus lower is 0 − (−1/s) = 1/s.'
+    requires:
+      - skill: INT.DEF.EVALUATE
+        strength: essential
+        weight: 0.8
+        rationale: 'The transform is a definite integral, evaluated with an infinite upper limit.'
+        passes: [a]
+      - skill: INT.METHOD.PARTS
+        strength: helpful
+        weight: 0.4
+        rationale: 'Transforms of t and of sin at from the definition are integrated by parts.'
+        passes: [a]
+      - skill: LIM.EVAL.INFINITY
+        strength: helpful
+        weight: 0.4
+        rationale: 'The improper integral is the limit of the integral as the upper bound goes to infinity.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LAP.BASIC.TABLE
+    name: 'Transform the elementary functions'
+    cluster: LAP.BASIC
+    grade: 14
+    kind: procedure
+    description: 'Use the transforms of 1, tⁿ (n!/sⁿ⁺¹), eᵃᵗ, sin at, cos at, sinh at and cosh at, each with its region of convergence.'
+    gateway: true
+    tags: []
+    mastery_check: 'Writes the transforms of five elementary functions, including t³, sin 4t and cosh 2t, without looking them up.'
+    misconceptions:
+      - id: MIS.LAP.BASIC.TABLE.SIN-COS-SWAP
+        text: 'Swaps the transforms of sin and cos, writing L{sin at} = s/(s² + a²).'
+        remediation: 'Use the check sF(s) → f(0) as s → ∞. s · a/(s² + a²) → 0 = sin 0, while s · s/(s² + a²) → 1 = cos 0, so a/(s² + a²) belongs to sin.'
+      - id: MIS.LAP.BASIC.TABLE.FACTORIAL-POWER
+        text: 'Gets the power or the factorial wrong in L{tⁿ}, writing n!/sⁿ or 1/sⁿ⁺¹.'
+        remediation: 'Start from L{1} = 1/s and L{t} = 1/s²; each extra t adds one power of s and multiplies by the new exponent.'
+      - id: MIS.LAP.BASIC.TABLE.HYPERBOLIC-SIGN
+        text: 'Gives sinh and cosh the same denominator as sin and cos, s² + a², instead of s² − a².'
+        remediation: 'sinh at = (eᵃᵗ − e⁻ᵃᵗ)/2; transforming each exponential gives ½(1/(s − a) − 1/(s + a)) = a/(s² − a²).'
+    requires:
+      - skill: LAP.BASIC.DEFINITION
+        strength: essential
+        weight: 0.7
+        rationale: 'Each table entry is the definition worked out once for an elementary function.'
+        passes: [a]
+      - skill: TRIG.ID.HYPERBOLIC
+        strength: helpful
+        weight: 0.3
+        rationale: 'The sinh and cosh entries come from writing them as exponentials.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LAP.BASIC.LINEARITY-SCALING
+    name: 'Use linearity and change of scale'
+    cluster: LAP.BASIC
+    grade: 14
+    kind: procedure
+    description: 'Transform linear combinations term by term, rewrite products and powers of sines and cosines as sums first (sin² t, sin 3t cos t), and use the change-of-scale rule L{f(at)} = (1/a) F(s/a).'
+    gateway: false
+    tags: []
+    mastery_check: 'Transforms a combination such as 3t² − 4e⁻²ᵗ + 5 cos 3t, a squared or product trigonometric term, and uses the scaling rule once.'
+    misconceptions:
+      - id: MIS.LAP.BASIC.LINEARITY-SCALING.PRODUCT
+        text: 'Transforms a product as the product of the transforms, L{fg} = L{f} L{g}, or squares the transform for sin² t.'
+        remediation: 'Linearity covers sums and constant multiples only. Rewrite sin² t = (1 − cos 2t)/2 or a product as a sum first.'
+      - id: MIS.LAP.BASIC.LINEARITY-SCALING.SCALE-FACTOR
+        text: 'Uses L{f(at)} = F(s/a) without the 1/a, or F(as).'
+        remediation: 'Check with f(t) = sin t and a = 2: L{sin 2t} = 2/(s² + 4), and (1/2)F(s/2) = (1/2) · 1/((s/2)² + 1) gives exactly that.'
+    requires:
+      - skill: LAP.BASIC.TABLE
+        strength: essential
+        weight: 0.9
+        rationale: 'Linearity combines table entries.'
+        passes: [a]
+      - skill: TRIG.ID.DOUBLE
+        strength: helpful
+        weight: 0.5
+        rationale: 'Powers such as sin² t and cos² 2t are lowered with double-angle forms before transforming.'
+        passes: [a]
+      - skill: TRIG.ID.SUM-PRODUCT
+        strength: helpful
+        weight: 0.4
+        rationale: 'Products such as sin 3t cos t are split into sums before transforming.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── LAP.PROP: Properties of the Laplace transform ────────────────────────────────────────────
+  - id: LAP.PROP.FIRST-SHIFT
+    name: 'Use the first shifting theorem'
+    cluster: LAP.PROP
+    grade: 14
+    kind: procedure
+    description: 'Use L{eᵃᵗ f(t)} = F(s − a): transform f, then replace s by s − a.'
+    gateway: false
+    tags: []
+    mastery_check: 'Transforms e⁻³ᵗ cos 2t, t² e⁴ᵗ and e²ᵗ sinh 3t.'
+    misconceptions:
+      - id: MIS.LAP.PROP.FIRST-SHIFT.SHIFT-SIGN
+        text: 'Shifts the wrong way, writing L{eᵃᵗ f(t)} = F(s + a).'
+        remediation: 'Check with f = 1: L{eᵃᵗ} = 1/(s − a), which is F(s) = 1/s with s replaced by s − a.'
+      - id: MIS.LAP.PROP.FIRST-SHIFT.MULTIPLY-TRANSFORMS
+        text: 'Multiplies the two transforms, L{eᵃᵗ} · L{f}.'
+        remediation: 'A product is not transformed factor by factor; the exponential factor only moves F along the s-axis.'
+    requires:
+      - skill: LAP.BASIC.LINEARITY-SCALING
+        strength: essential
+        weight: 0.8
+        rationale: 'F(s) of the non-exponential factor is found first, often from a combination of table entries.'
+        passes: [a]
+    relates_to: [LAP.SPECIAL.UNIT-STEP]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LAP.PROP.MULTIPLY-T
+    name: 'Transform tⁿ f(t) by differentiating in s'
+    cluster: LAP.PROP
+    grade: 14
+    kind: procedure
+    description: 'Use L{t f(t)} = −F′(s) and L{tⁿ f(t)} = (−1)ⁿ dⁿF/dsⁿ, and use transforms to evaluate integrals such as ∫₀^∞ t e⁻²ᵗ sin t dt.'
+    gateway: false
+    tags: []
+    mastery_check: 'Transforms t sin 3t and t² e⁻ᵗ, and evaluates one integral of the form ∫₀^∞ t e^(−at) f(t) dt by a transform.'
+    misconceptions:
+      - id: MIS.LAP.PROP.MULTIPLY-T.SIGN
+        text: 'Forgets the minus sign, writing L{t f(t)} = F′(s).'
+        remediation: 'Check with f = 1: L{t} = 1/s², and −d/ds(1/s) = 1/s² only with the minus.'
+      - id: MIS.LAP.PROP.MULTIPLY-T.SQUARE-SIGN
+        text: 'Keeps a minus for t², writing L{t² f(t)} = −F″(s).'
+        remediation: 'Each factor t brings its own minus: (−1)² = +1 for t².'
+    requires:
+      - skill: LAP.BASIC.LINEARITY-SCALING
+        strength: essential
+        weight: 0.7
+        rationale: 'The method starts from F(s) of f.'
+        passes: [a]
+      - skill: DIF.RULE.QUOTIENT
+        strength: essential
+        weight: 0.6
+        rationale: 'F(s) is usually a rational function, such as a/(s² + a²), differentiated by the quotient rule.'
+        passes: [a]
+      - skill: DIF.RULE.CHAIN
+        strength: helpful
+        weight: 0.5
+        rationale: 'Derivatives such as d/ds (s² + 9)⁻¹ are quicker with the chain rule.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LAP.PROP.DIVIDE-T
+    name: 'Transform f(t)/t by integrating in s'
+    cluster: LAP.PROP
+    grade: 14
+    kind: procedure
+    description: 'Use L{f(t)/t} = ∫ₛ^∞ F(u) du (when f(t)/t has a limit at 0), simplify the result to logarithms or inverse tangents, and use it to evaluate integrals such as ∫₀^∞ (sin t)/t dt.'
+    gateway: false
+    tags: []
+    mastery_check: 'Transforms (1 − eᵗ)/t or (sin t)/t, and evaluates one definite integral of the form ∫₀^∞ e^(−at) f(t)/t dt.'
+    misconceptions:
+      - id: MIS.LAP.PROP.DIVIDE-T.LIMITS
+        text: 'Integrates F from 0 to s instead of from s to ∞.'
+        remediation: 'The transform must die away as s → ∞, which ∫ₛ^∞ F(u) du does; ∫₀^s usually diverges at 0.'
+      - id: MIS.LAP.PROP.DIVIDE-T.DIVIDE-BY-S
+        text: 'Divides the transform by s, writing L{f(t)/t} = F(s)/s.'
+        remediation: 'F(s)/s is the transform of ∫₀ᵗ f(u) du, a different rule. Dividing by t integrates in s.'
+    requires:
+      - skill: LAP.BASIC.LINEARITY-SCALING
+        strength: essential
+        weight: 0.7
+        rationale: 'The method integrates F(s) of f, found first.'
+        passes: [a]
+      - skill: TRIG.INV.PRINCIPAL
+        strength: helpful
+        weight: 0.4
+        rationale: 'Results such as π/2 − tan⁻¹ s = tan⁻¹(1/s) need tan⁻¹ u → π/2 as u → ∞.'
+        passes: [a]
+      - skill: INT.METHOD.PARTIAL-FRACTIONS
+        strength: helpful
+        weight: 0.3
+        rationale: 'F(u) such as 1/(u(u + 1)) is split before it is integrated.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LAP.PROP.DERIVATIVE-INTEGRAL
+    name: 'Transform derivatives and integrals'
+    cluster: LAP.PROP
+    grade: 14
+    kind: procedure
+    description: 'Use L{f′} = sF(s) − f(0), L{f″} = s²F(s) − s f(0) − f′(0), and L{∫₀ᵗ f(u) du} = F(s)/s.'
+    gateway: false
+    tags: []
+    mastery_check: 'Writes L{y″ + 3y′ + 2y} in terms of Y(s) and given initial values, and transforms ∫₀ᵗ e⁻ᵘ cos u du.'
+    misconceptions:
+      - id: MIS.LAP.PROP.DERIVATIVE-INTEGRAL.DROP-INITIAL
+        text: 'Drops or mis-signs the initial values, writing L{f′} = sF(s) or sF(s) + f(0).'
+        remediation: 'Check with f = 1: f′ = 0, so the transform is 0, and s · (1/s) − 1 = 0 only with the f(0) term.'
+      - id: MIS.LAP.PROP.DERIVATIVE-INTEGRAL.SECOND-ORDER-SWAP
+        text: 'Attaches s to the wrong initial value, writing L{f″} = s²F(s) − f(0) − s f′(0).'
+        remediation: 'Apply the first-order rule twice: L{f″} = s L{f′} − f′(0) = s(sF − f(0)) − f′(0).'
+      - id: MIS.LAP.PROP.DERIVATIVE-INTEGRAL.INTEGRAL-TIMES-S
+        text: 'Multiplies by s for an integral, writing L{∫₀ᵗ f} = sF(s).'
+        remediation: 'Integrating in t divides by s, as differentiating multiplies by s; check with f = 1, whose integral t has transform 1/s².'
+    requires:
+      - skill: LAP.BASIC.LINEARITY-SCALING
+        strength: essential
+        weight: 0.8
+        rationale: 'The transformed equation is assembled term by term from table entries.'
+        passes: [a]
+      - skill: DIF.RULE.SECOND
+        strength: helpful
+        weight: 0.3
+        rationale: 'f(0) and f′(0) of a given function must be computed for the higher-order form.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── LAP.SPECIAL: Step, impulse and periodic functions ────────────────────────────────────────
+  - id: LAP.SPECIAL.UNIT-STEP
+    name: 'Use the unit step function and the second shifting theorem'
+    cluster: LAP.SPECIAL
+    grade: 14
+    kind: procedure
+    description: 'Write a piecewise input with unit steps u(t − a), and transform shifted functions with L{f(t − a) u(t − a)} = e^(−as) F(s), rewriting f(t) u(t − a) in powers of (t − a) first when needed.'
+    gateway: false
+    tags: []
+    mastery_check: 'Writes a three-piece function with unit steps and transforms it, including one term such as t² u(t − 1) that must be rewritten first.'
+    misconceptions:
+      - id: MIS.LAP.SPECIAL.UNIT-STEP.NO-REWRITE
+        text: 'Transforms f(t) u(t − a) as e^(−as) F(s) without first writing f in terms of t − a.'
+        remediation: 'The theorem needs f(t − a). For t u(t − 2), write t = (t − 2) + 2 first: e^(−2s)(1/s² + 2/s).'
+      - id: MIS.LAP.SPECIAL.UNIT-STEP.EXPONENT-SIGN
+        text: 'Uses e^(as) instead of e^(−as).'
+        remediation: 'A delay can only make the transform smaller for large s; check with L{u(t − a)} = ∫ₐ^∞ e^(−st) dt = e^(−as)/s.'
+      - id: MIS.LAP.SPECIAL.UNIT-STEP.PIECE-STEPS
+        text: 'Writes a piece that is on for a < t < b as f(t) u(t − a) only, forgetting to switch it off with − f(t) u(t − b).'
+        remediation: 'Each piece is f(t)[u(t − a) − u(t − b)]: one step switches it on, the next switches it off.'
+    requires:
+      - skill: LAP.BASIC.LINEARITY-SCALING
+        strength: essential
+        weight: 0.7
+        rationale: 'Each shifted piece is transformed from table entries and combined linearly.'
+        passes: [a]
+      - skill: FUN.GRAPH.PIECEWISE
+        strength: essential
+        weight: 0.6
+        rationale: 'The method rewrites a piecewise-defined input with steps.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LAP.SPECIAL.IMPULSE
+    name: 'Transform the unit impulse function'
+    cluster: LAP.SPECIAL
+    grade: 14
+    kind: procedure
+    description: 'Treat the unit impulse δ(t − a) as the limit of ever narrower pulses of unit area, use L{δ(t − a)} = e^(−as) and the sifting property ∫₀^∞ f(t) δ(t − a) dt = f(a).'
+    gateway: false
+    tags: []
+    mastery_check: 'Transforms a combination of impulses and steps and uses the sifting property once.'
+    misconceptions:
+      - id: MIS.LAP.SPECIAL.IMPULSE.STEP-TRANSFORM
+        text: 'Uses the step''s transform e^(−as)/s for the impulse.'
+        remediation: 'The impulse is the derivative of the step, so its transform is s times the step''s: e^(−as).'
+      - id: MIS.LAP.SPECIAL.IMPULSE.IGNORE-SHIFT
+        text: 'Writes L{δ(t − a)} = 1, ignoring the delay.'
+        remediation: 'L{δ(t)} = 1; delaying by a multiplies by e^(−as), exactly as for any shifted function.'
+    requires:
+      - skill: LAP.SPECIAL.UNIT-STEP
+        strength: essential
+        weight: 0.6
+        rationale: 'The impulse is built from steps (a narrow pulse between two steps) and shifts the same way.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LAP.SPECIAL.PERIODIC
+    name: 'Transform a periodic function'
+    cluster: LAP.SPECIAL
+    grade: 14
+    kind: procedure
+    description: 'Use L{f(t)} = (1/(1 − e^(−sT))) ∫₀ᵀ e^(−st) f(t) dt for a function of period T, for square, saw-tooth and triangular waves and half- and full-wave rectified sines, simplifying with tanh or coth where it applies.'
+    gateway: false
+    tags: []
+    mastery_check: 'Transforms a square wave and a rectified sine wave given by their definitions over one period.'
+    misconceptions:
+      - id: MIS.LAP.SPECIAL.PERIODIC.NO-FACTOR
+        text: 'Integrates over one period only and forgets the factor 1/(1 − e^(−sT)).'
+        remediation: 'One period''s integral counts only the first cycle; the factor adds up every later cycle, each delayed by T, as a geometric series.'
+      - id: MIS.LAP.SPECIAL.PERIODIC.HALF-PERIOD
+        text: 'Uses the length of one piece (for example the half-period of a square wave) as T in the factor.'
+        remediation: 'T is the length after which the whole pattern repeats; for a wave that is +1 then −1 for a each, T = 2a.'
+      - id: MIS.LAP.SPECIAL.PERIODIC.PLUS-FACTOR
+        text: 'Writes the factor as 1/(1 + e^(−sT)).'
+        remediation: 'The factor is the sum 1 + e^(−sT) + e^(−2sT) + … = 1/(1 − e^(−sT)), a geometric series with ratio e^(−sT).'
+    requires:
+      - skill: LAP.BASIC.DEFINITION
+        strength: essential
+        weight: 0.7
+        rationale: 'The formula is the definition, with the integral over [0, ∞) split into periods.'
+        passes: [a]
+      - skill: FUN.GRAPH.PIECEWISE
+        strength: essential
+        weight: 0.5
+        rationale: 'The waves are defined piece by piece over one period.'
+        passes: [a]
+      - skill: INT.METHOD.PARTS-REPEATED
+        strength: helpful
+        weight: 0.5
+        rationale: 'The period integral of e^(−st) sin ωt needs parts twice.'
+        passes: [a]
+      - skill: SEQ.PROG.GP-INFINITE
+        strength: helpful
+        weight: 0.4
+        rationale: 'The factor 1/(1 − e^(−sT)) is the sum of an infinite geometric series over the periods.'
+        passes: [a]
+      - skill: TRIG.ID.HYPERBOLIC
+        strength: helpful
+        weight: 0.3
+        rationale: 'Answers are usually simplified to tanh(as/2) or coth(πs/2ω).'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ── LAP.INVERSE: Inverse transforms and applications ─────────────────────────────────────────
+  - id: LAP.INVERSE.TABLE
+    name: 'Find inverse transforms from the table and the shifting theorems'
+    cluster: LAP.INVERSE
+    grade: 14
+    kind: procedure
+    description: 'Recognise standard forms in F(s), adjust constants to match them, complete the square in the denominator and use the first shifting theorem backwards, and the second one for terms with e^(−as).'
+    gateway: true
+    tags: []
+    mastery_check: 'Inverts three transforms, one needing a completed square with a shift in the numerator, and one with a factor e^(−as).'
+    misconceptions:
+      - id: MIS.LAP.INVERSE.TABLE.SHIFT-SIGN
+        text: 'Shifts the wrong way when inverting, so L⁻¹{1/((s + 2)² + 1)} = e²ᵗ sin t.'
+        remediation: 's + 2 = s − (−2), so a = −2 and the factor is e⁻²ᵗ.'
+      - id: MIS.LAP.INVERSE.TABLE.MISSING-CONSTANT
+        text: 'Inverts 1/(s² + 9) as sin 3t, forgetting to divide by 3.'
+        remediation: 'L{sin 3t} = 3/(s² + 9), so 1/(s² + 9) = (1/3) · 3/(s² + 9) and the inverse is (1/3) sin 3t.'
+      - id: MIS.LAP.INVERSE.TABLE.NUMERATOR-UNSHIFTED
+        text: 'After completing the square, leaves the numerator as s instead of rewriting it as (s + a) − a.'
+        remediation: 'For (s + 3)/((s + 2)² + 1), write s + 3 = (s + 2) + 1, so it splits into a cosine term and a sine term.'
+    requires:
+      - skill: LAP.PROP.FIRST-SHIFT
+        strength: essential
+        weight: 0.7
+        rationale: 'Quadratic denominators are inverted by undoing a shift in s.'
+        passes: [a]
+      - skill: ALG.QUAD.COMPLETE-SQUARE
+        strength: essential
+        weight: 0.6
+        rationale: 'Denominators such as s² + 4s + 13 are completed to (s + 2)² + 9 to match a table entry.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LAP.INVERSE.PARTIAL-FRACTIONS
+    name: 'Find inverse transforms by partial fractions'
+    cluster: LAP.INVERSE
+    grade: 14
+    kind: procedure
+    description: 'Split a rational F(s) into partial fractions (distinct linear, repeated linear or irreducible quadratic factors) and invert each term from the table.'
+    gateway: false
+    tags: []
+    mastery_check: 'Inverts one transform with distinct linear factors, one with a repeated factor, and one with an irreducible quadratic factor.'
+    misconceptions:
+      - id: MIS.LAP.INVERSE.PARTIAL-FRACTIONS.CONSTANT-OVER-QUADRATIC
+        text: 'Puts only a constant over an irreducible quadratic factor, A/(s² + 4) instead of (As + B)/(s² + 4).'
+        remediation: 'The numerator over a quadratic factor is one degree lower, so it is linear. Counting unknowns against equations shows a constant can''t fit.'
+      - id: MIS.LAP.INVERSE.PARTIAL-FRACTIONS.REPEATED-ONCE
+        text: 'Writes a repeated factor (s + 1)² with one term only, A/(s + 1)².'
+        remediation: 'A repeated factor needs one term for each power: A/(s + 1) + B/(s + 1)².'
+      - id: MIS.LAP.INVERSE.PARTIAL-FRACTIONS.COVER-UP-SIGN
+        text: 'Gets a cover-up coefficient''s sign wrong by substituting s = a instead of s = −a for the factor (s + a).'
+        remediation: 'Cover up the factor and put in the value of s that makes it zero; for (s + 2) that is s = −2.'
+    requires:
+      - skill: LAP.INVERSE.TABLE
+        strength: essential
+        weight: 0.8
+        rationale: 'Each partial fraction is then inverted from the table.'
+        passes: [a]
+      - skill: ALG.PFRAC.QUADRATIC
+        strength: essential
+        weight: 0.7
+        rationale: 'Transforms split over linear factors and over quadratics like s² + 4, which give the sine and cosine terms; the quadratic case builds on the linear one.'
+        passes: [a]
+      - skill: ALG.PFRAC.REPEATED
+        strength: helpful
+        weight: 0.5
+        rationale: 'Repeated factors give terms like t eᵃᵗ.'
+        passes: [a]
+    relates_to: [LAP.INVERSE.CONVOLUTION]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LAP.INVERSE.CONVOLUTION
+    name: 'Use the convolution theorem'
+    cluster: LAP.INVERSE
+    grade: 14
+    kind: procedure
+    description: 'Invert a product F(s)G(s) as the convolution (f ∗ g)(t) = ∫₀ᵗ f(u) g(t − u) du, choosing which factor to shift to keep the integral simple.'
+    gateway: false
+    tags: []
+    mastery_check: 'Inverts two products by convolution, such as 1/(s(s² + 1)) and 1/((s + 1)(s + 2)), and checks one against partial fractions.'
+    misconceptions:
+      - id: MIS.LAP.INVERSE.CONVOLUTION.PRODUCT
+        text: 'Inverts a product as the product of the inverses, L⁻¹{FG} = f(t) g(t).'
+        remediation: 'Check with F = G = 1/s: f g = 1, but 1/s² is the transform of t, which is ∫₀ᵗ 1 · 1 du.'
+      - id: MIS.LAP.INVERSE.CONVOLUTION.SHIFT-BOTH
+        text: 'Puts t − u into both functions, computing ∫₀ᵗ f(t − u) g(t − u) du.'
+        remediation: 'Only one factor is shifted: (f ∗ g)(t) = ∫₀ᵗ f(u) g(t − u) du. The two arguments u and t − u always add up to t.'
+      - id: MIS.LAP.INVERSE.CONVOLUTION.INFINITE-LIMIT
+        text: 'Integrates the convolution from 0 to ∞ instead of from 0 to t.'
+        remediation: 'The answer must be a function of t; only ∫₀ᵗ f(u) g(t − u) du leaves t in it.'
+    requires:
+      - skill: LAP.INVERSE.TABLE
+        strength: essential
+        weight: 0.7
+        rationale: 'f and g are the table inverses of the two factors.'
+        passes: [a]
+      - skill: INT.METHOD.PARTS-REPEATED
+        strength: helpful
+        weight: 0.4
+        rationale: 'Convolution integrals such as ∫₀ᵗ u sin(t − u) du are done by parts.'
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: LAP.INVERSE.LOG-ARCTAN
+    name: 'Invert logarithmic and inverse-tangent transforms'
+    cluster: LAP.INVERSE
+    grade: 14
+    kind: procedure
+    description: 'For F(s) like ln((s + a)/(s + b)) or tan⁻¹(a/s), differentiate to get a rational F′(s), invert it, and use L⁻¹{F′(s)} = −t f(t), so f(t) = −(1/t) L⁻¹{F′(s)}.'
+    gateway: false
+    tags: []
+    mastery_check: 'Inverts one logarithmic and one inverse-tangent transform by this method.'
+    misconceptions:
+      - id: MIS.LAP.INVERSE.LOG-ARCTAN.SIGN
+        text: 'Drops the minus sign, taking f(t) = (1/t) L⁻¹{F′(s)}.'
+        remediation: 'L{t f(t)} = −F′(s), so L⁻¹{F′(s)} = −t f(t). The minus belongs to the rule; write the rule beside the working before inverting.'
+      - id: MIS.LAP.INVERSE.LOG-ARCTAN.NO-DIVIDE-T
+        text: 'Stops at L⁻¹{F′(s)} and forgets to divide by −t.'
+        remediation: 'Inverting F′(s) gives the transform pair of t f(t); f itself is what was asked, so divide by −t at the end.'
+    requires:
+      - skill: LAP.PROP.MULTIPLY-T
+        strength: essential
+        weight: 0.8
+        rationale: 'The method is the rule L{t f(t)} = −F′(s) used backwards.'
+        passes: [a]
+      - skill: LAP.INVERSE.TABLE
+        strength: essential
+        weight: 0.6
+        rationale: 'The rational F′(s) is inverted from the table.'
+        passes: [a]
+      - skill: DIF.FORM.INVERSE-TRIG
+        strength: helpful
+        weight: 0.5
+        rationale: 'Differentiating tan⁻¹(a/s) needs the inverse-tangent derivative and the chain rule.'
+        passes: [a]
+    relates_to: [LAP.PROP.DIVIDE-T]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  - id: LAP.INVERSE.SOLVE-ODE
+    name: 'Solve an initial-value problem with Laplace transforms'
+    cluster: LAP.INVERSE
+    grade: 14
+    kind: procedure
+    description: 'Transform a linear ODE with constant coefficients and its initial values, solve the algebraic equation for Y(s), and invert it (usually by partial fractions) to get y(t).'
+    gateway: false
+    tags: [applied]
+    mastery_check: 'Solves two second-order initial-value problems, one with a forcing term, and checks the answer against the initial values.'
+    misconceptions:
+      - id: MIS.LAP.INVERSE.SOLVE-ODE.DROP-INITIAL
+        text: 'Transforms y″ and y′ without their initial-value terms, so the answer ignores y(0) and y′(0).'
+        remediation: 'Write L{y′} = sY − y(0) and L{y″} = s²Y − s y(0) − y′(0) in full, put the numbers in, and check the final y(t) at t = 0.'
+      - id: MIS.LAP.INVERSE.SOLVE-ODE.FORCING-ONLY
+        text: 'Inverts only the part of Y(s) that came from the forcing term and loses the part from the initial values.'
+        remediation: 'Collect every term of Y(s) over the common denominator before splitting into partial fractions.'
+    requires:
+      - skill: LAP.PROP.DERIVATIVE-INTEGRAL
+        strength: essential
+        weight: 0.9
+        rationale: 'The equation is transformed with the rules for y′ and y″, initial values included.'
+        passes: [a]
+      - skill: LAP.INVERSE.PARTIAL-FRACTIONS
+        strength: essential
+        weight: 0.8
+        rationale: 'Y(s) is a rational function inverted by partial fractions.'
+        passes: [a]
+      - skill: ODE.BASIC.ORDER-DEGREE
+        strength: helpful
+        weight: 0.3
+        rationale: 'Knowing what an initial-value problem and its solution are frames the method.'
+        passes: [a]
+    relates_to: [ODE.CONST.INITIAL-VALUES]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1

@@ -1,0 +1,2440 @@
+# graph/src/skills/algebra.yaml: algebra skills for knowledge graph v1 (lateral-entry route, plan section 4.2).
+#
+# Scope: Class 9-12 algebra the route needs: polynomials, linear and quadratic equations, inequalities,
+#   partial fractions, sequences and series, sets, relations and functions, exponentials and
+#   logarithms, counting and the binomial theorem, and school/diploma matrices and determinants
+#   (CBSE class 12 'Algebra'; DTE C-20/C-25 unit 1). Also BE number theory (RVCE MA221TC unit I),
+#   which builds on the same divisibility ideas. BE linear algebra (rank onwards) is in engineering.yaml.
+#
+# Conventions (shared by all six skill files):
+#   grade:      5-12 = school class; 13 = BE semester 1; 14 = BE semester 2. VTU's Additional
+#               Mathematics I/II (semesters 3-4) is a compressed first year, so its skills carry 13-14.
+#               Diploma-only skills carry the school-equivalent grade and the tag diploma-only.
+#   kind:       concept | procedure | representation (graphs, plots, changing between equivalent forms).
+#   gateway:    true for a hub that many later skills use (mastery needs p >= 0.98, plan section 6.2).
+#   confidence: our confidence in the skill as scoped here, before review:
+#               0.7 the topic is named in a syllabus we read for this route (goal, origin or CBSE);
+#               0.6 our own split of a named topic, or a prerequisite the route needs that no syllabus names;
+#               0.5 scope we could not confirm from a public syllabus.
+#   tags:       diploma-only (taught in the Karnataka diploma, but in neither CBSE nor the BE goal courses),
+#               proof (mastered by proving or deriving), sketch (needs a drawn graph or region),
+#               applied (a modelling or word-problem skill), foundation-root (a starting point of the graph:
+#               no prerequisites by design until the classes 5-8 catch-up layer, plan section 4.2 v1.2).
+# Sources, page references and the goal-unit -> cluster table: graph/sources/*.md.
+#
+# Authoring notes (2026-11-13, pass a of the edges; items in graph/items/algebra.yaml):
+#   - requires lists DIRECT prerequisites only. Where a foundation skill is reached through another
+#     algebra skill (EALG.EXPR.SUBSTITUTE through FUN.REL.FUNCTION, say), it is not repeated.
+#   - Changes from the skeleton: ALG.POLY.DIVISION moved from grade 10 to 9 (the 2026-27 CBSE class IX
+#     competencies name the division algorithm; class X no longer does). Two skills added:
+#     CMB.COUNT.FACTORIAL (factorial notation, split out of PERMUTATIONS because Maclaurin series, the
+#     gamma function, Laplace transforms of tⁿ and Newton's interpolation formulas all lean on n! without
+#     needing permutations) and MAT.DET.PROPERTIES (|kA| = kⁿ|A|, |AB| = |A||B| and row operations,
+#     which eigenvalue properties, Jacobians and rank by row reduction assume though no syllabus we read
+#     names them). FUN.REL.DOMAIN-RANGE no longer mentions logarithms: their domain is taught and tested in
+#     FUN.EXPLOG.DEFINITION, which comes later in the graph.
+#   - Misconceptions are written for how class 9-12 students in Karnataka and CBSE schools, and diploma
+#     students meeting the class 11-12 material for the first time, actually go wrong.
+
+file: algebra
+
+strands:
+  - {id: ALG, name: Algebra}
+  - {id: SEQ, name: Sequences and series}
+  - {id: FUN, name: "Sets, relations and functions"}
+  - {id: CMB, name: Counting and the binomial theorem}
+  - {id: MAT, name: Matrices and determinants}
+  - {id: NT, name: Number theory}
+
+clusters:
+  - {id: ALG.POLY, name: Polynomials, strand: ALG}
+  - {id: ALG.LINSYS, name: Linear equations in two and three variables, strand: ALG}
+  - {id: ALG.QUAD, name: Quadratic equations, strand: ALG}
+  - {id: ALG.INEQ, name: Inequalities, strand: ALG}
+  - {id: ALG.PFRAC, name: Partial fractions, strand: ALG}
+  - {id: SEQ.PATTERN, name: Sequences and sigma notation, strand: SEQ}
+  - {id: SEQ.PROG, name: Arithmetic and geometric progressions, strand: SEQ}
+  - {id: FUN.SET, name: Sets, strand: FUN}
+  - {id: FUN.REL, name: Relations and functions, strand: FUN}
+  - {id: FUN.GRAPH, name: Standard functions and their graphs, strand: FUN}
+  - {id: FUN.OPS, name: Combining and inverting functions, strand: FUN}
+  - {id: FUN.EXPLOG, name: Exponential and logarithmic functions, strand: FUN}
+  - {id: CMB.COUNT, name: Counting and the binomial theorem, strand: CMB}
+  - {id: MAT.BASIC, name: Matrix algebra, strand: MAT}
+  - {id: MAT.DET, name: Determinants, strand: MAT}
+  - {id: MAT.INV, name: Inverses and linear systems, strand: MAT}
+  - {id: NT.DIV, name: Divisibility and greatest common divisors, strand: NT}
+  - {id: NT.CONG, name: Congruences and RSA, strand: NT}
+
+skills:
+
+  # ALG.POLY: Polynomials
+  - id: ALG.POLY.TERMINOLOGY
+    name: Describe a polynomial by its degree, terms and value
+    cluster: ALG.POLY
+    grade: 9
+    kind: concept
+    description: "Write a polynomial in descending powers, read off its degree, leading coefficient and constant term (with their signs), tell a polynomial from an expression with x in a denominator or under a root, and evaluate p(a) by substitution."
+    gateway: false
+    tags: []
+    mastery_check: "Gives the leading coefficient and constant term of two polynomials, one that has to be expanded first, evaluates p(a) at a negative a, and finds an unknown coefficient from a given value of p."
+    misconceptions:
+      - id: MIS.ALG.POLY.TERMINOLOGY.DEGREE-FIRST-TERM
+        text: "Takes the degree or the leading coefficient from the first term as written, not from the term with the highest power."
+        remediation: "Rewrite the terms in descending powers first; the leading term is the one with the highest power, wherever it was written."
+      - id: MIS.ALG.POLY.TERMINOLOGY.COEFFICIENT-SIGN
+        text: "Reads a coefficient without its sign, so the coefficient of −4x² becomes 4."
+        remediation: "The sign in front belongs to the term: −4x² = (−4)·x², so the coefficient is −4."
+      - id: MIS.ALG.POLY.TERMINOLOGY.NEGATIVE-SUBSTITUTION
+        text: "Substitutes a negative number without brackets, so (−2)³ becomes 8 or −2² becomes 4."
+        remediation: "Replace x by (−2) with the brackets written in, then apply the power: (−2)³ = −8, and 2x³ at x = −2 is 2(−8)."
+    requires:
+      - skill: EALG.EXPR.SUBSTITUTE
+        strength: essential
+        weight: 0.6
+        rationale: "p(a) is substitution written in function notation, and substitution already needs terms and coefficients."
+        passes: [a]
+      - skill: NUM.POW.LAWS
+        strength: helpful
+        weight: 0.3
+        rationale: "Whether a power is a whole number decides what is a polynomial (x⁻¹ and x^½ are not)."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.POLY.DIVISION
+    name: Divide one polynomial by another
+    cluster: ALG.POLY
+    grade: 9
+    kind: procedure
+    description: "Divide a polynomial by a linear or quadratic divisor by long division (or by synthetic division for x − a), and write the result as dividend = divisor × quotient + remainder, with the remainder of lower degree than the divisor."
+    gateway: false
+    tags: []
+    mastery_check: "Divides a cubic with a missing power by x − a and a quartic by a quadratic, and checks each answer with dividend = divisor × quotient + remainder."
+    misconceptions:
+      - id: MIS.ALG.POLY.DIVISION.MISSING-TERM
+        text: "Leaves no place for a missing power (divides x³ − 4x² + 6 as if it were x³ − 4x² + 6x), so the columns slip."
+        remediation: "Write every power from the highest down, with 0 coefficients for missing ones (x³ − 4x² + 0x + 6), before dividing."
+      - id: MIS.ALG.POLY.DIVISION.SUBTRACT-SIGN
+        text: "Adds the product line instead of subtracting it, or changes the sign of only its first term; in synthetic division for x − a this is the same as working with −a."
+        remediation: "Bracket the product line and change every sign before adding the columns; in synthetic division for x − a, write a (not −a) in the box and add."
+      - id: MIS.ALG.POLY.DIVISION.STOP-EARLY
+        text: "Stops dividing while the remainder's degree is still at least the divisor's."
+        remediation: "Keep dividing until the remainder has lower degree than the divisor, then check dividend = divisor × quotient + remainder."
+    requires:
+      - skill: ALG.POLY.TERMINOLOGY
+        strength: essential
+        weight: 0.6
+        rationale: "Division works power by power in standard form, so ordering terms by degree comes first."
+        passes: [a]
+      - skill: EALG.EXPR.EXPAND
+        strength: essential
+        weight: 0.7
+        rationale: "Each step multiplies the divisor by one quotient term, and the check expands divisor × quotient."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.POLY.FACTOR-THEOREM
+    name: Use the remainder and factor theorems
+    cluster: ALG.POLY
+    grade: 9
+    kind: procedure
+    description: "Find the remainder on dividing p(x) by x − a as p(a) without dividing (and by ax − b as p(b/a)), and decide that x − a is a factor exactly when p(a) = 0; use this to find unknown coefficients."
+    gateway: true
+    tags: []
+    mastery_check: "Finds two remainders without dividing, one for a divisor like 2x − 1, and finds unknown coefficients that make two given linear expressions factors of a cubic."
+    misconceptions:
+      - id: MIS.ALG.POLY.FACTOR-THEOREM.SIGN-OF-ROOT
+        text: "For the divisor x + a, evaluates p(a) instead of p(−a)."
+        remediation: "Set the divisor equal to zero and solve: x + 2 = 0 gives x = −2, so the remainder is p(−2)."
+      - id: MIS.ALG.POLY.FACTOR-THEOREM.LINEAR-COEFF
+        text: "For a divisor like 2x − 1, evaluates p(1) or p(2) instead of p(1/2)."
+        remediation: "Solve 2x − 1 = 0 first; the value to substitute is x = 1/2."
+    requires:
+      - skill: ALG.POLY.DIVISION
+        strength: essential
+        weight: 0.6
+        rationale: "The theorem names the remainder of a division by x − a; dividing once and comparing with p(a) is how a student comes to trust it."
+        passes: [a]
+      - skill: EALG.LINEQ.SOLVE
+        strength: helpful
+        weight: 0.3
+        rationale: "The value to substitute comes from solving divisor = 0, such as 2x + 1 = 0."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.POLY.CUBIC
+    name: Factorise a cubic polynomial
+    cluster: ALG.POLY
+    grade: 9
+    kind: procedure
+    description: "Factorise a cubic with integer coefficients completely: test divisors of the constant term (over divisors of the leading coefficient) with the factor theorem to find one zero, divide out that factor, then factorise the quadratic quotient."
+    gateway: false
+    tags: []
+    mastery_check: "Factorises two cubics completely, one with a leading coefficient other than 1 and one with a repeated factor, and lists all their zeros."
+    misconceptions:
+      - id: MIS.ALG.POLY.CUBIC.ROOT-SIGN-FACTOR
+        text: "Having found p(2) = 0, writes the factor as (x + 2)."
+        remediation: "A zero at x = a gives the factor (x − a); check by putting a into the factor, which must give 0."
+      - id: MIS.ALG.POLY.CUBIC.STOP-AT-ONE
+        text: "Stops after finding one factor and leaves the quadratic quotient unfactorised, or lists only one zero."
+        remediation: "Factorising completely means every factor is linear or cannot be split further; always try the quadratic quotient."
+      - id: MIS.ALG.POLY.CUBIC.WRONG-CANDIDATES
+        text: "Tries values at random instead of the divisors of the constant term, and gives up when 1 and −1 fail."
+        remediation: "List ± the divisors of the constant term (divided by divisors of the leading coefficient) and test only those."
+    requires:
+      - skill: ALG.POLY.FACTOR-THEOREM
+        strength: essential
+        weight: 0.9
+        rationale: "The first factor is found by testing candidate zeros with the factor theorem."
+        passes: [a]
+      - skill: EALG.FACTOR.TRINOMIAL
+        strength: essential
+        weight: 0.8
+        rationale: "Dividing out the first factor leaves a quadratic that must be factorised."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.POLY.ZEROS
+    name: Relate the zeros and coefficients of a polynomial
+    cluster: ALG.POLY
+    grade: 10
+    kind: procedure
+    description: "Use α + β = −b/a and αβ = c/a for a quadratic (and the sum, pairwise sum and product of the zeros of a cubic) to find unknown coefficients, evaluate symmetric expressions such as α² + β² without solving, and build a polynomial from given zeros."
+    gateway: false
+    tags: []
+    mastery_check: "Builds a quadratic from the sum and product of its zeros, finds α² + β² and 1/α + 1/β without solving, and finds the pairwise sum of a cubic's zeros from its coefficients."
+    misconceptions:
+      - id: MIS.ALG.POLY.ZEROS.SUM-SIGN
+        text: "Takes the sum of the zeros as b/a instead of −b/a."
+        remediation: "Expand a(x − α)(x − β) and compare the x coefficients: −a(α + β) = b, so α + β = −b/a."
+      - id: MIS.ALG.POLY.ZEROS.SQUARE-SUM
+        text: "Writes α² + β² = (α + β)², or subtracts αβ instead of 2αβ."
+        remediation: "(α + β)² = α² + 2αβ + β², so α² + β² = (α + β)² − 2αβ; check with α = 1, β = 2."
+      - id: MIS.ALG.POLY.ZEROS.BUILD-SIGN
+        text: "Builds the quadratic with zero-sum S and product P as x² + Sx + P."
+        remediation: "(x − α)(x − β) = x² − (α + β)x + αβ; substitute one zero to check the result is 0."
+    requires:
+      - skill: ALG.POLY.TERMINOLOGY
+        strength: essential
+        weight: 0.6
+        rationale: "The relations are read from the coefficients a, b, c of the standard form, signs included."
+        passes: [a]
+      - skill: EALG.FACTOR.TRINOMIAL
+        strength: essential
+        weight: 0.6
+        rationale: "Students meet the relations by factorising a quadratic and comparing its zeros with its coefficients."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # ALG.LINSYS: Linear equations in two and three variables
+  - id: ALG.LINSYS.GRAPH
+    name: Graph a linear equation in two variables
+    cluster: ALG.LINSYS
+    grade: 9
+    kind: representation
+    description: "Draw the line ax + by = c from two or three of its solutions (the intercepts are quickest), read solutions off the graph, and rewrite the equation as y = mx + c to read the slope and the y-intercept."
+    gateway: false
+    tags: [sketch]
+    mastery_check: "Plots two lines from their intercepts and reads their point of intersection, and states the slope and y-intercept of an equation given as ax + by = c."
+    misconceptions:
+      - id: MIS.ALG.LINSYS.GRAPH.INTERCEPT-SWAP
+        text: "Finds the x-intercept by putting x = 0 (and the y-intercept with y = 0)."
+        remediation: "Every point on the x-axis has y = 0, so put y = 0 to find where the line meets the x-axis."
+      - id: MIS.ALG.LINSYS.GRAPH.SLOPE-FROM-STANDARD
+        text: "Reads the slope of ax + by = c as a, or as a/b without the minus sign."
+        remediation: "Make y the subject first: y = −(a/b)x + c/b, then read m and c."
+      - id: MIS.ALG.LINSYS.GRAPH.SWAP-COORDS
+        text: "Plots (x, y) as (y, x)."
+        remediation: "First number along the x-axis, second up the y-axis; label one point before plotting the rest."
+    requires:
+      - skill: CG.PLANE.PLOT
+        strength: essential
+        weight: 0.8
+        rationale: "Drawing the line is plotting its solutions as points."
+        passes: [a]
+      - skill: EALG.LINEQ.REARRANGE
+        strength: essential
+        weight: 0.6
+        rationale: "Finding y for a chosen x, and writing y = mx + c, both make y the subject."
+        passes: [a]
+    relates_to: [CG.LINE.SLOPE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.LINSYS.SOLVE-PAIR
+    name: Solve a pair of linear equations
+    cluster: ALG.LINSYS
+    grade: 9
+    kind: procedure
+    description: "Solve two linear equations in two unknowns by substitution or elimination (scaling one or both equations), including equations with fractions and ones reducible to linear form, and check the answer in both original equations."
+    gateway: true
+    tags: []
+    mastery_check: "Solves three pairs, one by substitution, one by elimination that needs both equations scaled, and one from a word problem, checking each answer in both equations."
+    misconceptions:
+      - id: MIS.ALG.LINSYS.SOLVE-PAIR.SCALE-ONE-SIDE
+        text: "Multiplies only some terms (often only the left side) when scaling an equation for elimination."
+        remediation: "Bracket the whole equation and multiply every term on both sides; check one term on each side."
+      - id: MIS.ALG.LINSYS.SOLVE-PAIR.SUBTRACT-SIGNS
+        text: "Subtracts one equation from the other but changes the sign of only its first term."
+        remediation: "Subtracting an equation means changing every sign in it and then adding; or multiply it by −1 and add."
+      - id: MIS.ALG.LINSYS.SOLVE-PAIR.CHECK-ONE
+        text: "Accepts values that satisfy only one of the equations (often the one just used for substitution) as the solution of the pair."
+        remediation: "A solution of the pair must make both equations true; always substitute into the other original equation."
+    requires:
+      - skill: EALG.LINEQ.REARRANGE
+        strength: essential
+        weight: 0.7
+        rationale: "Substitution makes one unknown the subject; elimination ends by solving a one-variable linear equation."
+        passes: [a]
+      - skill: EALG.LINEQ.WORD
+        strength: helpful
+        weight: 0.4
+        rationale: "Word problems for pairs are set up the same way as one-variable word problems, with two unknowns."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.LINSYS.CONSISTENCY
+    name: Decide whether a pair of linear equations is consistent
+    cluster: ALG.LINSYS
+    grade: 10
+    kind: concept
+    description: "Compare a₁/a₂, b₁/b₂ and c₁/c₂ (or the two lines' slopes and intercepts) to tell whether a pair has exactly one solution (intersecting lines), none (parallel lines) or infinitely many (the same line), and find a parameter that forces each case."
+    gateway: false
+    tags: []
+    mastery_check: "Classifies three pairs, one of each kind, and finds the value of k that gives no solution for a pair in which one value of k gives infinitely many instead."
+    misconceptions:
+      - id: MIS.ALG.LINSYS.CONSISTENCY.PARALLEL-INFINITE
+        text: "Thinks parallel lines (equal coefficient ratios, different constants) give infinitely many solutions."
+        remediation: "Parallel lines never meet, so no point is on both; infinitely many needs all three ratios equal, which means the same line."
+      - id: MIS.ALG.LINSYS.CONSISTENCY.RATIO-ONLY-AB
+        text: "Checks only a₁/a₂ = b₁/b₂ and stops, so cannot tell 'no solution' from 'infinitely many'."
+        remediation: "Once a₁/a₂ = b₁/b₂, compare c₁/c₂ as well: equal means the same line, different means parallel lines."
+      - id: MIS.ALG.LINSYS.CONSISTENCY.ZERO-MEANS-NONE
+        text: "Reads 0 = 0 at the end of elimination as 'no solution'."
+        remediation: "0 = 0 is always true: every solution of one equation works, so there are infinitely many; it is 0 = 5 that signals none."
+    requires:
+      - skill: ALG.LINSYS.SOLVE-PAIR
+        strength: essential
+        weight: 0.7
+        rationale: "The three cases are what elimination produces: one value, a contradiction, or 0 = 0."
+        passes: [a]
+      - skill: ALG.LINSYS.GRAPH
+        strength: essential
+        weight: 0.6
+        rationale: "The meaning of the cases is the picture: crossing, parallel or coincident lines."
+        passes: [a]
+      - skill: NUM.RATIO.PROPORTION
+        strength: helpful
+        weight: 0.4
+        rationale: "The test compares the ratios of matching coefficients."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.LINSYS.THREE-VARIABLES
+    name: Solve three linear equations in three unknowns by elimination
+    cluster: ALG.LINSYS
+    grade: 11
+    kind: procedure
+    description: "Solve three linear equations in three unknowns by hand: eliminate the same unknown from two different pairs of equations, solve the resulting pair, and back-substitute for the third unknown."
+    gateway: false
+    tags: []
+    mastery_check: "Solves two 3 × 3 systems by elimination, one with an unknown missing from an equation, and checks each solution in all three equations."
+    misconceptions:
+      - id: MIS.ALG.LINSYS.THREE-VARIABLES.DIFFERENT-ELIMINATION
+        text: "Eliminates x from one pair of equations and y from another, leaving two equations that still share three unknowns."
+        remediation: "Choose one unknown and remove it from two different pairs, so both new equations have the same two unknowns."
+      - id: MIS.ALG.LINSYS.THREE-VARIABLES.REUSE-PAIR
+        text: "Uses the same pair of equations twice and gets two copies of one equation."
+        remediation: "Between them the two pairs must use all three original equations; the third equation has to appear at least once."
+    requires:
+      - skill: ALG.LINSYS.SOLVE-PAIR
+        strength: essential
+        weight: 0.9
+        rationale: "Each step is two-equation elimination, and the reduced system is a pair."
+        passes: [a]
+    relates_to: [MAT.INV.SOLVE, MAT.INV.CRAMER]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # ALG.QUAD: Quadratic equations
+  - id: ALG.QUAD.STANDARD-FORM
+    name: Write a quadratic equation in standard form
+    cluster: ALG.QUAD
+    grade: 10
+    kind: representation
+    description: "Recognise a quadratic equation, expand and collect an equation with brackets or fractions into ax² + bx + c = 0 with a ≠ 0, read off a, b and c with their signs, and form the equation from a simple word problem."
+    gateway: false
+    tags: []
+    mastery_check: "Rewrites two equations in standard form, one with brackets on both sides and one with fractions, states a, b and c with their signs, and forms the equation for one word problem."
+    misconceptions:
+      - id: MIS.ALG.QUAD.STANDARD-FORM.SIGN-OF-COEFF
+        text: "Reads b and c without their signs, so b = 5 in x² − 5x + 6 = 0."
+        remediation: "Write the equation as sums: x² + (−5)x + 6 = 0, so b = −5."
+      - id: MIS.ALG.QUAD.STANDARD-FORM.ONE-SIDE
+        text: "Moves terms across the equals sign without changing their signs, or changes the sign of only some of them."
+        remediation: "Subtract each term from both sides so that the right side becomes 0, then read the coefficients."
+      - id: MIS.ALG.QUAD.STANDARD-FORM.CANCEL-X
+        text: "Divides both sides by x (losing the root x = 0), or calls an equation quadratic before checking whether the x² terms cancel."
+        remediation: "Expand and collect first: it is quadratic only if the x² terms survive, and never divide by an expression that could be 0."
+    requires:
+      - skill: ALG.POLY.TERMINOLOGY
+        strength: essential
+        weight: 0.5
+        rationale: "A quadratic is a degree-2 polynomial equation, and a, b, c are its coefficients."
+        passes: [a]
+      - skill: EALG.LINEQ.SOLVE
+        strength: essential
+        weight: 0.7
+        rationale: "Collecting an equation into standard form uses the balancing moves of linear equations, expanding brackets included."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.QUAD.FACTOR
+    name: Solve a quadratic equation by factorisation
+    cluster: ALG.QUAD
+    grade: 10
+    kind: procedure
+    description: "Solve a quadratic equation by writing it in standard form, factorising (splitting the middle term, a common factor or a difference of squares) and setting each factor to zero, and reject roots a context rules out."
+    gateway: false
+    tags: []
+    mastery_check: "Solves three quadratics by factorising, one with a ≠ 1 and one with c = 0, and rejects the root a word problem rules out."
+    misconceptions:
+      - id: MIS.ALG.QUAD.FACTOR.NOT-ZERO-SIDE
+        text: "Uses the zero-product rule when the right side is not 0, so (x − 1)(x + 2) = 4 gives x − 1 = 4 or x + 2 = 4."
+        remediation: "The zero-product rule only works for = 0: expand, bring everything to one side and factorise again."
+      - id: MIS.ALG.QUAD.FACTOR.ROOT-SIGN
+        text: "From (x + 4)(x − 3) = 0, gives the roots 4 and −3."
+        remediation: "Solve each factor: x + 4 = 0 gives x = −4; put the root back into its factor to check it gives 0."
+      - id: MIS.ALG.QUAD.FACTOR.DIVIDE-BY-X
+        text: "Divides 3x² = 12x by x and loses the root x = 0."
+        remediation: "Bring everything to one side and take out the common factor: 3x(x − 4) = 0 has two roots."
+    requires:
+      - skill: ALG.QUAD.STANDARD-FORM
+        strength: essential
+        weight: 0.7
+        rationale: "Factorising only solves the equation once one side is 0."
+        passes: [a]
+      - skill: EALG.FACTOR.TRINOMIAL
+        strength: essential
+        weight: 0.9
+        rationale: "The method is factorising the quadratic trinomial."
+        passes: [a]
+    relates_to: [ALG.QUAD.FORMULA, ALG.QUAD.COMPLETE-SQUARE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.QUAD.FORMULA
+    name: Solve a quadratic equation with the quadratic formula
+    cluster: ALG.QUAD
+    grade: 10
+    kind: procedure
+    description: "Solve ax² + bx + c = 0 with x = (−b ± √(b² − 4ac))/(2a), substituting a, b and c with their signs, and give the roots exactly (surds in simplest form) or to a stated number of decimal places."
+    gateway: true
+    tags: []
+    mastery_check: "Solves three quadratics with the formula: one with irrational roots in simplest surd form, one with a < 0, and one rounded to 2 decimal places in a context."
+    misconceptions:
+      - id: MIS.ALG.QUAD.FORMULA.SIGN-B
+        text: "Uses +b instead of −b at the start of the formula (or −b when b is already negative, as if −(−6) were −6)."
+        remediation: "Write the formula first, then substitute b in brackets: −(−6) = 6."
+      - id: MIS.ALG.QUAD.FORMULA.HALF-DENOMINATOR
+        text: "Divides only part of the numerator by 2a, or divides by a instead of 2a."
+        remediation: "The fraction bar runs under the whole of −b ± √(b² − 4ac), and the denominator is 2a; simplify by dividing every term by a common factor."
+      - id: MIS.ALG.QUAD.FORMULA.DISCRIMINANT-SIGN
+        text: "Computes b² + 4ac, or writes −b² for b² when b is negative."
+        remediation: "Square b in brackets ((−3)² = 9, and 3² = 9 too) and then subtract 4ac, keeping the sign of c."
+    requires:
+      - skill: ALG.QUAD.STANDARD-FORM
+        strength: essential
+        weight: 0.9
+        rationale: "a, b and c are read from the standard form with their signs."
+        passes: [a]
+      - skill: NUM.REAL.SURDS
+        strength: essential
+        weight: 0.6
+        rationale: "Exact roots need surds simplified (√20 = 2√5) and common factors cancelled."
+        passes: [a]
+      - skill: NUM.DEC.ROUND
+        strength: helpful
+        weight: 0.3
+        rationale: "Roots in applied problems are asked for to a number of decimal places."
+        passes: [a]
+    relates_to: [ALG.QUAD.FACTOR, ALG.QUAD.COMPLETE-SQUARE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.QUAD.DISCRIMINANT
+    name: Use the discriminant to describe the roots
+    cluster: ALG.QUAD
+    grade: 10
+    kind: concept
+    description: "Compute D = b² − 4ac and use its sign to say whether a quadratic has two distinct real roots, two equal real roots or no real roots, and find the values of a parameter that give equal or distinct roots."
+    gateway: false
+    tags: []
+    mastery_check: "Classifies the roots of three quadratics by the discriminant without solving them, finds both values of k that give equal roots, and finds the range of k for two distinct real roots."
+    misconceptions:
+      - id: MIS.ALG.QUAD.DISCRIMINANT.EQUAL-MEANS-NONE
+        text: "Reads D = 0 as 'no roots', or as a single root that is 0."
+        remediation: "D = 0 makes the ± part vanish, so both roots equal −b/(2a); only D < 0 means no real roots."
+      - id: MIS.ALG.QUAD.DISCRIMINANT.SIGN-OF-C
+        text: "Drops the sign of a or c in 4ac, so D of x² + 3x − 4 becomes 9 − 16."
+        remediation: "Substitute in brackets: 3² − 4(1)(−4) = 9 + 16 = 25."
+      - id: MIS.ALG.QUAD.DISCRIMINANT.ONE-K
+        text: "Solving D = 0 for a parameter, keeps only the positive root (k² = 100 gives only k = 10)."
+        remediation: "k² = 100 has two solutions, k = ±10; then check that neither makes a = 0."
+    requires:
+      - skill: ALG.QUAD.FORMULA
+        strength: essential
+        weight: 0.7
+        rationale: "b² − 4ac is the part of the formula under the square root, and its sign decides what the ± gives."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.QUAD.COMPLETE-SQUARE
+    name: Complete the square
+    cluster: ALG.QUAD
+    grade: 10
+    kind: procedure
+    description: "Rewrite ax² + bx + c as a(x + p)² + q by taking out a and halving the x coefficient, and use the form to solve an equation, find the least or greatest value and where it occurs, or prepare an integral or the equation of a circle."
+    gateway: true
+    tags: []
+    mastery_check: "Completes the square for two quadratics, one with a ≠ 1 and one with a < 0, reads off the least value of one of them, and solves one equation by completing the square."
+    misconceptions:
+      - id: MIS.ALG.QUAD.COMPLETE-SQUARE.NO-HALF
+        text: "Uses (x + b)² instead of (x + b/2)²."
+        remediation: "(x + p)² = x² + 2px + p², so p is half the x coefficient; expand your answer to check."
+      - id: MIS.ALG.QUAD.COMPLETE-SQUARE.FORGET-SUBTRACT
+        text: "Adds p² to make the square but doesn't take it away again, so x² + 6x + 1 becomes (x + 3)² + 1."
+        remediation: "Adding p² changes the value; subtract it at once: x² + 6x + 1 = (x + 3)² − 9 + 1."
+      - id: MIS.ALG.QUAD.COMPLETE-SQUARE.LEADING-COEFF
+        text: "With a ≠ 1, halves b instead of b/a, or forgets to multiply the square it subtracts by a."
+        remediation: "Take a out of the x² and x terms first, 2x² − 12x = 2(x² − 6x), complete the square inside, and multiply what you subtract by 2."
+    requires:
+      - skill: EALG.FACTOR.SQUARE-IDENTITIES
+        strength: essential
+        weight: 0.9
+        rationale: "The method runs (a + b)² = a² + 2ab + b² backwards."
+        passes: [a]
+      - skill: ALG.QUAD.STANDARD-FORM
+        strength: essential
+        weight: 0.5
+        rationale: "The quadratic is first written as ax² + bx + c so a and b can be read."
+        passes: [a]
+    relates_to: [ALG.QUAD.FORMULA]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # ALG.INEQ: Inequalities
+  - id: ALG.INEQ.LINEAR
+    name: Solve a linear inequality in one variable
+    cluster: ALG.INEQ
+    grade: 11
+    kind: procedure
+    description: "Solve a linear inequality in one variable, reversing the inequality when multiplying or dividing by a negative number, solve double inequalities, and give the solution set on a number line and in interval notation."
+    gateway: false
+    tags: []
+    mastery_check: "Solves two inequalities that need a division by a negative number and one double inequality, writing each answer in interval notation, and solves one word problem."
+    misconceptions:
+      - id: MIS.ALG.INEQ.LINEAR.NO-FLIP
+        text: "Keeps the inequality sign when dividing by a negative number."
+        remediation: "Test a number: −2x ≥ 6 is true for x = −4, and −4 ≤ −3, so the answer is x ≤ −3; dividing by a negative reverses the order."
+      - id: MIS.ALG.INEQ.LINEAR.ENDPOINT-BRACKET
+        text: "Uses a square bracket for a strict inequality (or a round one for ≤ or ≥)."
+        remediation: "Square bracket: the endpoint is included (≤, ≥); round bracket: excluded (<, >); ∞ always takes a round bracket."
+      - id: MIS.ALG.INEQ.LINEAR.DOUBLE-ONE-SIDE
+        text: "In a double inequality, applies an operation to only two of the three parts."
+        remediation: "Whatever you do to the middle, do to both ends."
+    requires:
+      - skill: EALG.LINEQ.SOLVE
+        strength: essential
+        weight: 0.8
+        rationale: "The steps are those of a linear equation, plus the rule for negatives."
+        passes: [a]
+      - skill: FUN.SET.NOTATION
+        strength: helpful
+        weight: 0.5
+        rationale: "Answers are written as intervals."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.INEQ.SIGN-CHART
+    name: Solve quadratic and rational inequalities with a sign chart
+    cluster: ALG.INEQ
+    grade: 11
+    kind: procedure
+    description: "Solve a polynomial or rational inequality by bringing everything to one side, factorising, marking the critical points on a number line, testing the sign on each interval, and deciding which endpoints are included (never a zero of a denominator)."
+    gateway: false
+    tags: []
+    mastery_check: "Solves a quadratic inequality, a rational inequality with an excluded point, and a polynomial inequality with a repeated factor, giving each answer in interval notation."
+    misconceptions:
+      - id: MIS.ALG.INEQ.SIGN-CHART.SQUARE-ROOT-BOTH
+        text: "Solves x² > 9 as x > 3 only (or as x > ±3, or −3 < x < 3)."
+        remediation: "x² > 9 means (x − 3)(x + 3) > 0: test a number on each side of −3 and 3; the answer is x < −3 or x > 3."
+      - id: MIS.ALG.INEQ.SIGN-CHART.CROSS-MULTIPLY
+        text: "Multiplies both sides of a rational inequality by a denominator whose sign is unknown."
+        remediation: "Never multiply by an expression in x; move everything to one side, combine into one fraction and use a sign chart."
+      - id: MIS.ALG.INEQ.SIGN-CHART.INCLUDE-POLE
+        text: "Includes a zero of the denominator in a ≤ or ≥ answer."
+        remediation: "The fraction is undefined where its denominator is 0, so that endpoint always gets a round bracket."
+    requires:
+      - skill: ALG.INEQ.LINEAR
+        strength: essential
+        weight: 0.7
+        rationale: "Each factor's sign is a linear inequality, and the answer is written in interval notation."
+        passes: [a]
+      - skill: ALG.QUAD.FACTOR
+        strength: essential
+        weight: 0.7
+        rationale: "The critical points come from factorising the expression."
+        passes: [a]
+      - skill: EALG.EXPR.RATIONAL
+        strength: helpful
+        weight: 0.4
+        rationale: "Rational inequalities are first combined into a single fraction."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # ALG.PFRAC: Partial fractions
+  - id: ALG.PFRAC.LINEAR
+    name: Split a fraction with distinct linear factors
+    cluster: ALG.PFRAC
+    grade: 12
+    kind: procedure
+    description: "Write a proper rational function whose denominator is a product of distinct linear factors (factorising it first if needed) as a sum of terms A/(x − a), finding the constants by substituting the zeros of the denominator or by comparing coefficients."
+    gateway: false
+    tags: []
+    mastery_check: "Splits two proper fractions, one with three linear factors and one whose denominator must be factorised first, and checks each by recombining or by substituting a value of x."
+    misconceptions:
+      - id: MIS.ALG.PFRAC.LINEAR.NUMERATOR-SPLIT
+        text: "Splits the numerator over the factors, so (5x − 4)/((x − 2)(x + 1)) becomes 5x/(x − 2) − 4/(x + 1)."
+        remediation: "Write A/(x − 2) + B/(x + 1) with unknown constants and find them; check by adding the fractions back together."
+      - id: MIS.ALG.PFRAC.LINEAR.COVER-SIGN
+        text: "When covering up a factor like (x + 1), substitutes x = 1 instead of x = −1."
+        remediation: "Substitute the value that makes the covered factor zero: x + 1 = 0 at x = −1."
+      - id: MIS.ALG.PFRAC.LINEAR.UNFACTORED
+        text: "Tries to split before factorising the denominator, putting a single constant over a factorisable quadratic or cubic."
+        remediation: "Factorise the denominator completely first; each distinct linear factor gets its own constant."
+    requires:
+      - skill: ALG.LINSYS.SOLVE-PAIR
+        strength: essential
+        weight: 0.6
+        rationale: "Comparing coefficients gives a pair of linear equations in A and B; the algebraic fractions that the check recombines come with this skill's own prerequisites."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.PFRAC.REPEATED
+    name: Split a fraction with a repeated linear factor
+    cluster: ALG.PFRAC
+    grade: 12
+    kind: procedure
+    description: "Give a repeated linear factor (x − a)ⁿ one term for each power, A/(x − a) + B/(x − a)² + …, alongside the terms for the other factors, and find all the constants by substitution and by comparing coefficients."
+    gateway: false
+    tags: []
+    mastery_check: "Splits two fractions with a squared linear factor (one also with a distinct linear factor) and one with a cubed factor, checking each by recombining."
+    misconceptions:
+      - id: MIS.ALG.PFRAC.REPEATED.ONE-TERM
+        text: "Gives (x − a)² a single term, A/(x − a)² or A/(x − a), so there are too few constants."
+        remediation: "A factor raised to the power n needs n terms, one for each power from 1 to n."
+      - id: MIS.ALG.PFRAC.REPEATED.COVER-UP-ALL
+        text: "Uses the cover-up shortcut for the A/(x − a) term of a repeated factor, where it does not work."
+        remediation: "Cover-up gives only the constant over the highest power (and the distinct factors' constants); find the rest by comparing the x² coefficients or substituting another x."
+    requires:
+      - skill: ALG.PFRAC.LINEAR
+        strength: essential
+        weight: 0.9
+        rationale: "The method is the distinct-factor method with extra terms for the powers."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: ALG.PFRAC.QUADRATIC
+    name: Split a fraction with an irreducible quadratic factor
+    cluster: ALG.PFRAC
+    grade: 12
+    kind: procedure
+    description: "Give a quadratic factor with negative discriminant a term (Bx + C)/(x² + px + q) with a linear numerator, and find the constants by substitution and by comparing coefficients."
+    gateway: false
+    tags: []
+    mastery_check: "Splits two fractions that each have one linear and one irreducible quadratic factor, finding B and C by comparing coefficients, and checks one by recombining."
+    misconceptions:
+      - id: MIS.ALG.PFRAC.QUADRATIC.CONSTANT-NUMERATOR
+        text: "Puts only a constant over the quadratic factor, B/(x² + 4), so the coefficient equations have no solution."
+        remediation: "Over a quadratic factor the numerator may be any polynomial of degree less than 2: write Bx + C."
+      - id: MIS.ALG.PFRAC.QUADRATIC.FORCE-FACTOR
+        text: "Splits a quadratic with no real factors, such as x² + 4, into (x + 2)(x − 2)."
+        remediation: "Check b² − 4ac first; if it is negative the quadratic has no real linear factors and stays whole."
+    requires:
+      - skill: ALG.PFRAC.LINEAR
+        strength: essential
+        weight: 0.8
+        rationale: "The linear factors are handled exactly as before; only the quadratic term is new."
+        passes: [a]
+      - skill: ALG.QUAD.DISCRIMINANT
+        strength: essential
+        weight: 0.5
+        rationale: "Deciding that a quadratic factor is irreducible is a discriminant test."
+        passes: [a]
+      - skill: ALG.LINSYS.THREE-VARIABLES
+        strength: helpful
+        weight: 0.5
+        rationale: "Comparing coefficients for A, B and C gives three linear equations in three unknowns."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: ALG.PFRAC.IMPROPER
+    name: Handle an improper rational function before splitting it
+    cluster: ALG.PFRAC
+    grade: 12
+    kind: procedure
+    description: "When the numerator's degree is not less than the denominator's, divide first to write the fraction as a polynomial plus a proper fraction, then split the proper part and keep the polynomial in the answer."
+    gateway: false
+    tags: []
+    mastery_check: "Splits two improper fractions, one with equal degrees and one where the quotient is linear, dividing first in each case."
+    misconceptions:
+      - id: MIS.ALG.PFRAC.IMPROPER.SPLIT-DIRECTLY
+        text: "Splits an improper fraction straight into A/(x − a) + B/(x − b), which can never reproduce its polynomial part."
+        remediation: "Compare degrees first; if the top's degree is at least the bottom's, divide and carry the quotient as a separate term."
+      - id: MIS.ALG.PFRAC.IMPROPER.DROP-QUOTIENT
+        text: "Divides correctly but leaves the quotient out of the final answer."
+        remediation: "Write quotient + (partial fractions of remainder/divisor) in full, and check at one value of x."
+    requires:
+      - skill: ALG.PFRAC.LINEAR
+        strength: essential
+        weight: 0.7
+        rationale: "After dividing, the proper remainder fraction is split as usual."
+        passes: [a]
+      - skill: ALG.POLY.DIVISION
+        strength: essential
+        weight: 0.8
+        rationale: "The first step is polynomial division."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # SEQ.PATTERN: Sequences and sigma notation
+  - id: SEQ.PATTERN.RULES
+    name: Describe a sequence by an explicit or recursive rule
+    cluster: SEQ.PATTERN
+    grade: 9
+    kind: concept
+    description: "Generate terms of a sequence from an explicit rule aₙ = f(n) or from a recursive rule and a starting value, and find an explicit rule for a simple pattern of terms."
+    gateway: false
+    tags: []
+    mastery_check: "Writes terms from one explicit and one recursive rule, and finds the explicit rule of a linear pattern and of a simple quadratic pattern."
+    misconceptions:
+      - id: MIS.SEQ.PATTERN.RULES.N-VERSUS-TERM
+        text: "Confuses the position n with the term aₙ, for example substituting the previous term into an explicit rule."
+        remediation: "Make a two-row table with n on top and aₙ below; an explicit rule turns the top number into the bottom one."
+      - id: MIS.SEQ.PATTERN.RULES.RECURSIVE-START
+        text: "Starts a recursive rule one step early or late, so every term is shifted (treats a₁ as a₀, or a₂ as a₁)."
+        remediation: "Write a₁ first and then each term from the one before, labelling every step: a₁, a₂ = rule(a₁), a₃ = rule(a₂)."
+      - id: MIS.SEQ.PATTERN.RULES.DIFFERENCE-AS-RULE
+        text: "Gives the common difference as the rule (aₙ = 4n for 3, 7, 11, …) without adjusting for the first term."
+        remediation: "A rule must reproduce every term: test n = 1, 2, 3; with constant difference d it is dn + (a₁ − d)."
+    requires:
+      - skill: EALG.EXPR.SUBSTITUTE
+        strength: essential
+        weight: 0.7
+        rationale: "Terms come from substituting n (or the previous term) into a rule."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: SEQ.PATTERN.SIGMA
+    name: Read and write sigma notation
+    cluster: SEQ.PATTERN
+    grade: 11
+    kind: representation
+    description: "Expand a sum written with Σ, write a given sum in Σ notation, split Σ over sums and constant multiples, and evaluate sums with the formulas for Σk, Σk² and Σk³, including sums that don't start at k = 1."
+    gateway: false
+    tags: []
+    mastery_check: "Writes one sum in Σ notation, evaluates Σ(ak² + bk + c) from k = 1 to n with the standard formulas, and evaluates a sum that starts at k ≠ 1."
+    misconceptions:
+      - id: MIS.SEQ.PATTERN.SIGMA.CONSTANT-ONCE
+        text: "Treats Σ of a constant as the constant itself (the sum of 3 from k = 1 to 4 taken as 3, not 12)."
+        remediation: "Expand a few terms: 3 + 3 + 3 + 3 has one 3 for every value of k."
+      - id: MIS.SEQ.PATTERN.SIGMA.PRODUCT-SPLIT
+        text: "Splits Σ of a product into a product of sums (Σk(k + 1) = Σk · Σ(k + 1)), or squares Σk to get Σk²."
+        remediation: "Σ splits over + and pulls out constant factors only; expand k(k + 1) = k² + k first."
+      - id: MIS.SEQ.PATTERN.SIGMA.WRONG-START
+        text: "Applies a 1-to-n formula to a sum starting at k = 5, or counts the terms from k = m to n as n − m."
+        remediation: "Sum from 5 to 20 = sum from 1 to 20 − sum from 1 to 4; there are n − m + 1 terms from m to n."
+    requires:
+      - skill: SEQ.PROG.AP-SUM
+        strength: essential
+        weight: 0.6
+        rationale: "Σk is the sum of the AP 1, 2, …, n, and reading Σ needs the idea of a sequence's general term."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # SEQ.PROG: Arithmetic and geometric progressions
+  - id: SEQ.PROG.AP-TERM
+    name: Find the nth term of an arithmetic progression
+    cluster: SEQ.PROG
+    grade: 9
+    kind: procedure
+    description: "Recognise an AP by its constant difference and use aₙ = a + (n − 1)d to find a term, the position of a given term, the number of terms, or a and d from two given terms."
+    gateway: false
+    tags: []
+    mastery_check: "Finds a stated term of an increasing and of a decreasing AP, finds which term equals a given number, and finds a and d from two non-consecutive terms."
+    misconceptions:
+      - id: MIS.SEQ.PROG.AP-TERM.N-NOT-N-MINUS-1
+        text: "Uses a + nd (or arⁿ for a GP) for the nth term."
+        remediation: "The first term has no d added, the second has one: the nth term has (n − 1) of them."
+      - id: MIS.SEQ.PROG.AP-TERM.DIFFERENCE-ORDER
+        text: "Finds d as a term minus the next term, so the sign of d is wrong."
+        remediation: "d = later term − earlier term; for 20, 17, 14, … d = 17 − 20 = −3."
+      - id: MIS.SEQ.PROG.AP-TERM.NON-INTEGER-N
+        text: "Accepts a fractional or negative n as a position, or doesn't check whether n is a whole number."
+        remediation: "Positions are counting numbers; if n comes out as 12.5 the number is not a term of the AP."
+    requires:
+      - skill: SEQ.PATTERN.RULES
+        strength: essential
+        weight: 0.8
+        rationale: "The nth-term formula is an explicit rule for a sequence."
+        passes: [a]
+      - skill: EALG.LINEQ.SOLVE
+        strength: essential
+        weight: 0.5
+        rationale: "Finding n, a or d means solving a linear equation."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: SEQ.PROG.AP-SUM
+    name: Find the sum of an arithmetic progression
+    cluster: SEQ.PROG
+    grade: 10
+    kind: procedure
+    description: "Find the sum of the first n terms of an AP with Sₙ = n/2[2a + (n − 1)d] or n/2(a + l), solve for n, a or d from a given sum (rejecting impossible roots), and recover aₙ = Sₙ − Sₙ₋₁ from a formula for Sₙ."
+    gateway: false
+    tags: []
+    mastery_check: "Finds Sₙ from a and d and in a savings context, finds how many terms give a stated sum (rejecting the negative root), and finds aₙ from a formula for Sₙ."
+    misconceptions:
+      - id: MIS.SEQ.PROG.AP-SUM.TERM-FOR-SUM
+        text: "Uses the nth-term formula when the sum is asked (or the sum when a term is asked)."
+        remediation: "Ask 'one term or a running total?'; Sₙ = n/2 × (first + last) adds n terms."
+      - id: MIS.SEQ.PROG.AP-SUM.NEGATIVE-N
+        text: "Keeps a negative or fractional n when Sₙ = k gives a quadratic, or keeps both roots."
+        remediation: "n counts terms, so only a positive whole number is allowed; check it in the sum formula."
+      - id: MIS.SEQ.PROG.AP-SUM.SN-AS-AN
+        text: "Takes aₙ = Sₙ, or Sₙ − Sₙ₋₂, instead of aₙ = Sₙ − Sₙ₋₁."
+        remediation: "Sₙ − Sₙ₋₁ removes everything except the last term; check with n = 1, where a₁ = S₁."
+    requires:
+      - skill: SEQ.PROG.AP-TERM
+        strength: essential
+        weight: 0.8
+        rationale: "The sum formula uses a, d and the last term a + (n − 1)d."
+        passes: [a]
+      - skill: ALG.QUAD.FACTOR
+        strength: helpful
+        weight: 0.4
+        rationale: "Finding n from a given sum gives a quadratic in n."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: SEQ.PROG.GP-TERM
+    name: Find the nth term of a geometric progression
+    cluster: SEQ.PROG
+    grade: 9
+    kind: procedure
+    description: "Recognise a GP by its constant ratio and use aₙ = arⁿ⁻¹ to find a term, the ratio, or the position of a given term, including negative and fractional ratios."
+    gateway: false
+    tags: []
+    mastery_check: "Finds a term of a GP with a negative ratio, the position of a given term, and a and r from two non-consecutive terms."
+    misconceptions:
+      - id: MIS.SEQ.PROG.GP-TERM.MULTIPLY-FIRST
+        text: "Computes arⁿ⁻¹ as (ar)ⁿ⁻¹."
+        remediation: "Powers come before multiplication: work out rⁿ⁻¹ first, then multiply by a."
+      - id: MIS.SEQ.PROG.GP-TERM.RATIO-UPSIDE-DOWN
+        text: "Takes the ratio as a₁/a₂ instead of a₂/a₁."
+        remediation: "r is what you multiply by to get the next term: r = a₂ ÷ a₁; check that a₁ × r = a₂."
+      - id: MIS.SEQ.PROG.GP-TERM.NEGATIVE-POWER-SIGN
+        text: "Loses the alternating sign of a negative ratio, taking (−2)⁷ as 128."
+        remediation: "An odd power of a negative number is negative: (−2)⁷ = −128; compare with the signs of the listed terms."
+    requires:
+      - skill: SEQ.PATTERN.RULES
+        strength: essential
+        weight: 0.7
+        rationale: "The nth-term formula is an explicit rule for a sequence."
+        passes: [a]
+      - skill: NUM.POW.LAWS
+        strength: essential
+        weight: 0.7
+        rationale: "Every GP calculation is a power calculation, including negative bases."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: SEQ.PROG.GP-SUM
+    name: Find the sum of n terms of a geometric progression
+    cluster: SEQ.PROG
+    grade: 11
+    kind: procedure
+    description: "Find the sum of the first n terms of a GP with Sₙ = a(rⁿ − 1)/(r − 1) (or a(1 − rⁿ)/(1 − r)), use Sₙ = na when r = 1, find n from a given sum, and solve growth problems such as savings, interest or messages passed on."
+    gateway: false
+    tags: []
+    mastery_check: "Finds Sₙ for a GP with r > 1 and for one with a negative ratio, finds n from a given sum, and solves one growth word problem."
+    misconceptions:
+      - id: MIS.SEQ.PROG.GP-SUM.POWER-N-MINUS-1
+        text: "Uses rⁿ⁻¹ in the sum formula, mixing it with the nth term."
+        remediation: "The sum of n terms has rⁿ; check with n = 1, where S₁ must equal a."
+      - id: MIS.SEQ.PROG.GP-SUM.AP-FORMULA
+        text: "Uses the AP sum formula for a GP."
+        remediation: "Check the pattern first: constant difference means AP, constant ratio means GP."
+      - id: MIS.SEQ.PROG.GP-SUM.NEGATIVE-RATIO-BRACKETS
+        text: "Writes −2ⁿ for (−2)ⁿ in the formula when the ratio is negative."
+        remediation: "Keep a negative ratio in brackets everywhere: (−2)¹⁰ = 1024, but −2¹⁰ = −1024."
+    requires:
+      - skill: SEQ.PROG.GP-TERM
+        strength: essential
+        weight: 0.8
+        rationale: "The sum formula uses a and r, and is derived from the terms arᵏ."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: SEQ.PROG.GP-INFINITE
+    name: Sum an infinite geometric series
+    cluster: SEQ.PROG
+    grade: 11
+    kind: concept
+    description: "Decide that an infinite geometric series has a finite sum exactly when |r| < 1, find the sum a/(1 − r), use it to write a recurring decimal as a fraction, and find the values of a variable for which a geometric series converges."
+    gateway: false
+    tags: []
+    mastery_check: "Finds the sums of two convergent infinite GPs (one with a negative ratio), converts a recurring decimal to a fraction, and finds the x-values for which a series in x converges."
+    misconceptions:
+      - id: MIS.SEQ.PROG.GP-INFINITE.ANY-RATIO
+        text: "Applies a/(1 − r) when |r| ≥ 1 and reports a (often negative) 'sum'."
+        remediation: "Check |r| < 1 first; otherwise the terms don't shrink and the series has no finite sum."
+      - id: MIS.SEQ.PROG.GP-INFINITE.SIGN-OF-R
+        text: "Uses 1 − |r| (or 1 + r for a positive ratio) in the denominator when the ratio is negative."
+        remediation: "Substitute r with its sign in brackets: 6/(1 − (−1/2)) = 6/(3/2) = 4."
+    requires:
+      - skill: SEQ.PROG.GP-SUM
+        strength: essential
+        weight: 0.8
+        rationale: "The infinite sum is what Sₙ approaches as rⁿ shrinks to 0."
+        passes: [a]
+      - skill: NUM.INT.ABSOLUTE
+        strength: helpful
+        weight: 0.3
+        rationale: "The convergence condition is |r| < 1."
+        passes: [a]
+    relates_to: [NUM.REAL.DECIMAL-EXPANSION]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # FUN.SET: Sets
+  - id: FUN.SET.NOTATION
+    name: Describe sets and intervals
+    cluster: FUN.SET
+    grade: 11
+    kind: representation
+    description: "Write a set in roster and set-builder form, use ∈, ⊂, the empty set and the standard sets ℕ, ℤ, ℚ and ℝ, count the subsets of a finite set, and write subsets of ℝ in interval notation."
+    gateway: false
+    tags: []
+    mastery_check: "Converts a set from set-builder to roster form, converts two descriptions into interval notation, recognises an empty set, and counts the subsets of a finite set."
+    misconceptions:
+      - id: MIS.FUN.SET.NOTATION.EMPTY-VERSUS-ZERO
+        text: "Treats ∅ and {0} as the same set, or writes the solution set of an impossible equation as {0}."
+        remediation: "∅ has no elements; {0} has one element, the number 0. Count the elements of each."
+      - id: MIS.FUN.SET.NOTATION.INTERVAL-BRACKETS
+        text: "Mixes up round and square brackets, writing [−2, 5) for −2 < x ≤ 5."
+        remediation: "Square bracket: the endpoint is in the set; round: it is not. Read each end of the inequality separately."
+      - id: MIS.FUN.SET.NOTATION.SUBSET-COUNT
+        text: "Counts the subsets of an n-element set as 2n or n², or forgets ∅ and the whole set."
+        remediation: "Each element is either in or out: 2 × 2 × … = 2ⁿ, and that count includes ∅ and the set itself."
+    requires:
+      - skill: NUM.REAL.RATIONAL
+        strength: essential
+        weight: 0.6
+        rationale: "Interval notation names runs of the number line, so numbers must already be ordered and placed on it."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: FUN.SET.OPERATIONS
+    name: Combine sets with union, intersection, difference and complement
+    cluster: FUN.SET
+    grade: 11
+    kind: procedure
+    description: "Find unions, intersections, differences and complements of finite sets and of intervals, show them on Venn diagrams, and use n(A ∪ B) = n(A) + n(B) − n(A ∩ B) in counting problems."
+    gateway: false
+    tags: []
+    mastery_check: "Finds A ∩ B and A − B for two finite sets, an intersection and a complement of intervals, and solves one counting problem with the union formula."
+    misconceptions:
+      - id: MIS.FUN.SET.OPERATIONS.UNION-DOUBLE-COUNT
+        text: "Takes n(A ∪ B) = n(A) + n(B) without subtracting the overlap."
+        remediation: "Elements in both sets were counted twice; subtract n(A ∩ B) once, or fill the Venn diagram from the middle outwards."
+      - id: MIS.FUN.SET.OPERATIONS.DIFFERENCE-SYMMETRIC
+        text: "Takes A − B to mean 'in exactly one of the sets', or computes B − A instead."
+        remediation: "A − B keeps the elements of A that are not in B; nothing from B is ever added."
+      - id: MIS.FUN.SET.OPERATIONS.INTERVAL-ENDPOINTS
+        text: "Gets the endpoints of an intersection or union of intervals wrong, keeping an endpoint that only one set includes in an intersection."
+        remediation: "Test each endpoint in both sets: for ∩ it must be in both, for ∪ in at least one."
+    requires:
+      - skill: FUN.SET.NOTATION
+        strength: essential
+        weight: 0.9
+        rationale: "The operations act on sets written in roster, set-builder or interval form."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # FUN.REL: Relations and functions
+  - id: FUN.REL.CARTESIAN
+    name: Form Cartesian products and relations
+    cluster: FUN.REL
+    grade: 11
+    kind: concept
+    description: "Form A × B as the set of ordered pairs, count it as n(A)·n(B), use equality of ordered pairs, count the relations from A to B, and describe a relation by its domain and range."
+    gateway: false
+    tags: []
+    mastery_check: "Solves an ordered-pair equation, counts the elements of A × B and the relations from A to B, and states the range of a relation given by a rule."
+    misconceptions:
+      - id: MIS.FUN.REL.CARTESIAN.ORDER-IRRELEVANT
+        text: "Treats (a, b) and (b, a) as the same pair, or A × B and B × A as the same set."
+        remediation: "An ordered pair is a point on a grid: (2, 5) and (5, 2) are different; list A × B with the first entry always from A."
+      - id: MIS.FUN.REL.CARTESIAN.COUNT-ADD
+        text: "Counts A × B as n(A) + n(B), or confuses the number of pairs with the number of relations."
+        remediation: "Draw a grid, A down the side and B across: each cell is one pair, n(A)·n(B) cells; a relation is any set of cells, 2^(n(A)·n(B)) of them."
+      - id: MIS.FUN.REL.CARTESIAN.RANGE-CODOMAIN
+        text: "Gives the whole of B (the codomain) as the range of a relation."
+        remediation: "The range is only the second entries that actually appear in the pairs."
+    requires:
+      - skill: FUN.SET.NOTATION
+        strength: essential
+        weight: 0.8
+        rationale: "A × B and relations are sets, written in set notation."
+        passes: [a]
+      - skill: CG.PLANE.PLOT
+        strength: helpful
+        weight: 0.4
+        rationale: "Ordered pairs are familiar as coordinates, which is why order matters."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: FUN.REL.FUNCTION
+    name: Recognise a function and its domain, codomain and range
+    cluster: FUN.REL
+    grade: 11
+    kind: concept
+    description: "Decide whether a relation given as pairs, an arrow diagram, a formula or a graph is a function (every input has exactly one output), use f(x) notation including f of an expression, and name the domain, codomain and range."
+    gateway: true
+    tags: []
+    mastery_check: "Classifies relations given as pairs and as graphs (vertical-line test), evaluates f at a number and at an expression such as x + 1, and states the range of a function on a finite domain."
+    misconceptions:
+      - id: MIS.FUN.REL.FUNCTION.ONE-ONE-REQUIRED
+        text: "Thinks a function may not send two inputs to the same output, so rejects f(x) = x² or picks a relation whose outputs are all different."
+        remediation: "The rule is about inputs only: each input has exactly one output; different inputs may share an output."
+      - id: MIS.FUN.REL.FUNCTION.F-TIMES-X
+        text: "Reads f(x + 1) as f(x) + 1, or replaces only the first x by x + 1."
+        remediation: "f(…) means put … in place of every x: f(x + 1) replaces each x by (x + 1), brackets included."
+      - id: MIS.FUN.REL.FUNCTION.MISSING-INPUT
+        text: "Accepts a rule that leaves some element of the domain without an output as a function on that domain."
+        remediation: "Check every element of the domain: each must have exactly one arrow leaving it, not zero and not two."
+    requires:
+      - skill: FUN.REL.CARTESIAN
+        strength: essential
+        weight: 0.7
+        rationale: "A function is a special relation, a set of ordered pairs."
+        passes: [a]
+      - skill: EALG.EXPR.SUBSTITUTE
+        strength: essential
+        weight: 0.6
+        rationale: "f(a) and f(x + 1) are substitution."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: FUN.REL.DOMAIN-RANGE
+    name: Find the domain and range of a real function from its formula
+    cluster: FUN.REL
+    grade: 11
+    kind: procedure
+    description: "Find the largest real domain of a function given by a formula by excluding zeros of denominators and negative values under even roots, and find the range of simple functions (quadratic, reciprocal, square root) by asking which outputs can occur."
+    gateway: false
+    tags: []
+    mastery_check: "Finds the domains of a rational function and of the square root of a quadratic, and the ranges of a quadratic and of a reciprocal function, in interval notation."
+    misconceptions:
+      - id: MIS.FUN.REL.DOMAIN-RANGE.ROOT-STRICT
+        text: "Excludes the point where the expression under a square root is zero, so √(2x − 6) gets domain x > 3."
+        remediation: "√0 = 0 is defined; only negative values are excluded, so solve 2x − 6 ≥ 0."
+      - id: MIS.FUN.REL.DOMAIN-RANGE.DENOMINATOR-ONLY-ONE
+        text: "Excludes only one zero of a quadratic denominator (x² − 9 = 0 gives only x = 3), or solves it wrongly."
+        remediation: "Solve denominator = 0 completely: x² = 9 gives x = ±3; exclude both."
+      - id: MIS.FUN.REL.DOMAIN-RANGE.RANGE-AS-DOMAIN
+        text: "Gives the domain when the range is asked, or assumes every function has range ℝ."
+        remediation: "The range is the set of outputs: ask which y-values f(x) can take; x² − 4x + 7 is never below 3."
+    requires:
+      - skill: FUN.REL.FUNCTION
+        strength: essential
+        weight: 0.8
+        rationale: "Domain and range are properties of a function."
+        passes: [a]
+      - skill: ALG.INEQ.SIGN-CHART
+        strength: essential
+        weight: 0.6
+        rationale: "Domains of square roots of quadratics and rational expressions are found by solving inequalities."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: FUN.REL.ONE-ONE-ONTO
+    name: Classify a function as one-one, onto or bijective
+    cluster: FUN.REL
+    grade: 12
+    kind: concept
+    description: "Decide whether a real function is one-one (f(a) = f(b) forces a = b; the horizontal-line test) and onto its codomain (every element has a preimage), and so whether it is a bijection, on the domain given."
+    gateway: false
+    tags: []
+    mastery_check: "Shows x² − 4x on ℝ is not one-one with two inputs sharing an output, finds the unique preimage under a bijection, and proves one linear function is a bijection."
+    misconceptions:
+      - id: MIS.FUN.REL.ONE-ONE-ONTO.ONTO-RANGE
+        text: "Calls a function onto without comparing its range with the stated codomain (x² from ℝ to ℝ called onto)."
+        remediation: "Onto depends on the codomain: find the range and check it equals the codomain; one y with no preimage breaks it."
+      - id: MIS.FUN.REL.ONE-ONE-ONTO.EXAMPLE-AS-PROOF
+        text: "Checks one-one with a few inputs that give different outputs and calls it proved."
+        remediation: "Examples can only disprove; to prove one-one, start from f(a) = f(b) and show a = b."
+      - id: MIS.FUN.REL.ONE-ONE-ONTO.DOMAIN-IGNORED
+        text: "Ignores a restricted domain, so for x² + 1 on [0, ∞) gives two preimages x = ±3."
+        remediation: "The same formula can be one-one on one domain and not on another; keep only inputs in the given domain."
+    requires:
+      - skill: FUN.REL.DOMAIN-RANGE
+        strength: essential
+        weight: 0.7
+        rationale: "Onto compares the range with the codomain, and one-one depends on the domain."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # FUN.GRAPH: Standard functions and their graphs
+  - id: FUN.GRAPH.STANDARD
+    name: Sketch the standard real functions
+    cluster: FUN.GRAPH
+    grade: 11
+    kind: representation
+    description: "Sketch and read the graphs of the identity, constant, linear, quadratic, cubic, reciprocal, modulus, signum and greatest-integer functions, with their domains, ranges and key points, and evaluate each at awkward inputs."
+    gateway: false
+    tags: [sketch]
+    mastery_check: "Sketches the modulus, signum, reciprocal and greatest-integer functions with correct key points, and evaluates each at a negative non-integer input."
+    misconceptions:
+      - id: MIS.FUN.GRAPH.STANDARD.FLOOR-NEGATIVE
+        text: "Takes [−2.3] as −2 (rounding towards zero) instead of −3."
+        remediation: "[x] is the greatest integer not more than x; on the number line the nearest integer to the left of −2.3 is −3."
+      - id: MIS.FUN.GRAPH.STANDARD.MODULUS-AS-NEGATE
+        text: "Splits a modulus over a difference, taking |x − 5| as |x| − 5, or just drops minus signs inside it."
+        remediation: "Work out the inside first, then take its distance from 0: at x = 2, |2 − 5| = |−3| = 3."
+      - id: MIS.FUN.GRAPH.STANDARD.RECIPROCAL-ZERO
+        text: "Gives 1/x a value at x = 0, or joins the two branches of y = 1/x across the y-axis."
+        remediation: "Division by 0 is undefined; as x approaches 0 the graph runs off to ±∞, so the branches never meet."
+    requires:
+      - skill: FUN.REL.FUNCTION
+        strength: essential
+        weight: 0.6
+        rationale: "A graph is drawn as the set of points (x, f(x))."
+        passes: [a]
+      - skill: ALG.LINSYS.GRAPH
+        strength: essential
+        weight: 0.6
+        rationale: "Lines are the first graphs, and most standard graphs are built from straight pieces."
+        passes: [a]
+      - skill: NUM.INT.ABSOLUTE
+        strength: helpful
+        weight: 0.4
+        rationale: "The modulus function is absolute value as distance from 0."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: FUN.GRAPH.PIECEWISE
+    name: Evaluate and sketch piecewise-defined functions
+    cluster: FUN.GRAPH
+    grade: 11
+    kind: representation
+    description: "Evaluate a function defined by different formulas on different intervals by choosing the piece whose condition the input satisfies (taking care at boundary points), find a constant that makes pieces meet, solve equations piece by piece, and sketch it."
+    gateway: false
+    tags: [sketch]
+    mastery_check: "Evaluates a piecewise function inside each piece and at a boundary point, finds a constant that joins two pieces, and solves f(x) = c piece by piece."
+    misconceptions:
+      - id: MIS.FUN.GRAPH.PIECEWISE.BOUNDARY-PIECE
+        text: "At a boundary such as x = 2, uses the piece with the strict inequality instead of the one that includes the point."
+        remediation: "Exactly one piece includes the boundary: find the condition with ≤ or ≥ there, and mark a filled dot on the sketch."
+      - id: MIS.FUN.GRAPH.PIECEWISE.ADD-PIECES
+        text: "Adds or combines the formulas of all the pieces instead of choosing one."
+        remediation: "A piecewise function uses one formula at a time: check which condition the input meets and use only that formula."
+      - id: MIS.FUN.GRAPH.PIECEWISE.IGNORE-CONDITION
+        text: "Solving f(x) = c, keeps a solution of a piece's formula that lies outside that piece's interval."
+        remediation: "After solving with one piece's formula, check the solution against that piece's condition and reject it if it fails."
+    requires:
+      - skill: FUN.GRAPH.STANDARD
+        strength: essential
+        weight: 0.7
+        rationale: "Each piece is a standard graph drawn over part of the line."
+        passes: [a]
+      - skill: ALG.INEQ.LINEAR
+        strength: helpful
+        weight: 0.4
+        rationale: "Choosing a piece means testing an inequality condition."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: FUN.GRAPH.EVEN-ODD
+    name: Identify even and odd functions
+    cluster: FUN.GRAPH
+    grade: 11
+    kind: concept
+    description: "Decide whether a function is even (f(−x) = f(x), symmetric about the y-axis), odd (f(−x) = −f(x), symmetric about the origin) or neither by simplifying f(−x), split a function into even and odd parts, and use symmetry to find values."
+    gateway: false
+    tags: []
+    mastery_check: "Simplifies f(−x) for a polynomial with odd and even powers, classifies four functions (one 'neither'), finds the even part of a polynomial, and uses oddness to find f(−a) from f(a)."
+    misconceptions:
+      - id: MIS.FUN.GRAPH.EVEN-ODD.POWER-SIGN
+        text: "Simplifies (−x)³ as x³ or (−x)² as −x², so classifies x³ − 4x as even."
+        remediation: "Even powers of −x lose the sign and odd powers keep it: (−x)² = x², (−x)³ = −x³; work term by term."
+      - id: MIS.FUN.GRAPH.EVEN-ODD.EITHER-OR
+        text: "Assumes every function is either even or odd."
+        remediation: "Most functions are neither: for x² + x, f(−x) = x² − x, which is neither f(x) nor −f(x)."
+      - id: MIS.FUN.GRAPH.EVEN-ODD.CONSTANT-TERM
+        text: "Thinks a constant term keeps an odd function odd (x³ + 2 called odd), or puts constants in the odd part."
+        remediation: "A constant is an even function; an odd function defined at 0 must have f(0) = 0."
+    requires:
+      - skill: FUN.GRAPH.STANDARD
+        strength: essential
+        weight: 0.6
+        rationale: "Even and odd describe the symmetry of graphs the student already knows, and f(−x) uses function notation."
+        passes: [a]
+      - skill: TRIG.CIRCLE.ALLIED
+        strength: helpful
+        weight: 0.3
+        rationale: "sin(−x) = −sin x and cos(−x) = cos x are the trigonometric cases."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # FUN.OPS: Combining and inverting functions
+  - id: FUN.OPS.ARITHMETIC
+    name: Add, subtract, multiply and divide functions
+    cluster: FUN.OPS
+    grade: 11
+    kind: procedure
+    description: "Form f + g, f − g, fg and f/g for real functions, simplify them, and state their domain as the common domain of f and g, removing the zeros of g for f/g even when a factor cancels."
+    gateway: false
+    tags: []
+    mastery_check: "Forms the difference and product of two functions, and states the domain of two quotients, one whose formula simplifies."
+    misconceptions:
+      - id: MIS.FUN.OPS.ARITHMETIC.QUOTIENT-DOMAIN
+        text: "Gives f/g the domain of f, or of the simplified formula, forgetting to remove the zeros of g."
+        remediation: "Write the domain before simplifying: x must be in both domains and g(x) ≠ 0, even if a factor cancels later."
+      - id: MIS.FUN.OPS.ARITHMETIC.COMPOSE-FOR-PRODUCT
+        text: "Computes f(g(x)) or g(f(x)) when the product fg is asked."
+        remediation: "(fg)(x) = f(x)·g(x), a product of outputs; composition is a different operation, written f ∘ g."
+    requires:
+      - skill: FUN.REL.DOMAIN-RANGE
+        strength: essential
+        weight: 0.6
+        rationale: "Every answer comes with a domain built from the domains of f and g."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: FUN.OPS.COMPOSE
+    name: Compose functions
+    cluster: FUN.OPS
+    grade: 11
+    kind: procedure
+    description: "Find f(g(x)) by substituting g(x) for every x in f, evaluate compositions at a number, see that f ∘ g and g ∘ f usually differ, and split a given function into an inner and an outer function (which the chain rule needs)."
+    gateway: true
+    tags: []
+    mastery_check: "Finds f ∘ g and g ∘ f for two functions and shows they differ, evaluates a composition at a number, simplifies f(f(x)) for a rational f, and names the inner and outer functions of (3x + 1)⁵."
+    misconceptions:
+      - id: MIS.FUN.OPS.COMPOSE.ORDER
+        text: "Computes g(f(x)) for (f ∘ g)(x)."
+        remediation: "Read f ∘ g from the right: g acts first and its output goes into f; write f(g(x)) with the inner bracket first."
+      - id: MIS.FUN.OPS.COMPOSE.MULTIPLY
+        text: "Multiplies f(x)·g(x) instead of substituting."
+        remediation: "Composition is substitution: replace each x in f by the whole of g(x), in brackets."
+      - id: MIS.FUN.OPS.COMPOSE.INNER-OUTER
+        text: "In a decomposition, names the outer function as the inner one (for (3x + 1)⁵ calls u⁵ the inner function)."
+        remediation: "Ask what a calculator does first: 3x + 1 first (inner), then the fifth power (outer)."
+    requires:
+      - skill: FUN.REL.FUNCTION
+        strength: essential
+        weight: 0.8
+        rationale: "Composition is evaluating a function at an expression, which is f-notation at work."
+        passes: [a]
+      - skill: EALG.EXPR.EXPAND
+        strength: helpful
+        weight: 0.4
+        rationale: "f(g(x)) is usually expanded and simplified."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: FUN.OPS.INVERSE
+    name: Find the inverse of a one-one function
+    cluster: FUN.OPS
+    grade: 12
+    kind: procedure
+    description: "Find the inverse of a one-one function by solving y = f(x) for x and swapping the letters, find f⁻¹(a) by solving f(x) = a, check f(f⁻¹(x)) = x, and relate the graphs of f and f⁻¹ by reflection in y = x."
+    gateway: false
+    tags: []
+    mastery_check: "Finds the inverse of two linear functions, finds f⁻¹(a) for a rational and a cubic function by solving f(x) = a, and checks one inverse by composition."
+    misconceptions:
+      - id: MIS.FUN.OPS.INVERSE.RECIPROCAL
+        text: "Takes f⁻¹(x) to mean 1/f(x)."
+        remediation: "The −1 means 'undo f', not a power: f⁻¹(f(x)) = x; the reciprocal is written (f(x))⁻¹ or 1/f(x)."
+      - id: MIS.FUN.OPS.INVERSE.REVERSE-OPERATIONS-ORDER
+        text: "Undoes the operations in the same order instead of the reverse (for f(x) = 2x + 3 gives x/2 − 3)."
+        remediation: "Undo the last operation first: f adds 3 last, so subtract 3 first, then divide by 2; check with a number."
+      - id: MIS.FUN.OPS.INVERSE.NOT-ONE-ONE
+        text: "Writes an 'inverse' for a function that is not one-one on its domain (√x for x² on ℝ)."
+        remediation: "Check one-one first; restrict the domain (x ≥ 0) if needed, and the inverse's range is that restricted domain."
+    requires:
+      - skill: FUN.REL.ONE-ONE-ONTO
+        strength: essential
+        weight: 0.8
+        rationale: "Only a bijection has an inverse."
+        passes: [a]
+      - skill: FUN.OPS.COMPOSE
+        strength: essential
+        weight: 0.6
+        rationale: "An inverse is defined, and checked, by f(f⁻¹(x)) = x."
+        passes: [a]
+      - skill: EALG.LINEQ.REARRANGE
+        strength: essential
+        weight: 0.8
+        rationale: "Finding f⁻¹ is making x the subject of y = f(x)."
+        passes: [a]
+    relates_to: [FUN.EXPLOG.DEFINITION]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # FUN.EXPLOG: Exponential and logarithmic functions
+  - id: FUN.EXPLOG.EXPONENTIAL
+    name: Describe exponential functions and their graphs
+    cluster: FUN.EXPLOG
+    grade: 11
+    kind: concept
+    description: "Describe f(x) = aˣ (a > 0, a ≠ 1) and eˣ: domain ℝ, range (0, ∞), the point (0, 1), growth for a > 1 and decay for 0 < a < 1, the horizontal asymptote (shifted with the graph), and use them in growth and decay models."
+    gateway: false
+    tags: [sketch]
+    mastery_check: "Evaluates an exponential at a negative input, finds a from a point on y = aˣ, finds the asymptote of a shifted exponential, and evaluates a doubling model at a given time."
+    misconceptions:
+      - id: MIS.FUN.EXPLOG.EXPONENTIAL.LINEAR-GROWTH
+        text: "Treats exponential growth as adding a fixed amount, or confuses 2ˣ with 2x."
+        remediation: "Make a table: 2x adds 2 at each step, 2ˣ multiplies by 2; doubling every 3 hours multiplies, it doesn't add."
+      - id: MIS.FUN.EXPLOG.EXPONENTIAL.NEGATIVE-EXPONENT-SIGN
+        text: "Thinks a negative exponent gives a negative number (2⁻² = −4)."
+        remediation: "A negative exponent means a reciprocal: 2⁻² = 1/2² = 1/4, which is positive; aˣ is always positive."
+      - id: MIS.FUN.EXPLOG.EXPONENTIAL.ASYMPTOTE-SHIFT
+        text: "Keeps the asymptote at y = 0 after a vertical shift (y = 2ˣ − 3)."
+        remediation: "As x → −∞, 2ˣ → 0, so 2ˣ − 3 → −3: the asymptote moves with the shift."
+    requires:
+      - skill: NUM.POW.RATIONAL
+        strength: essential
+        weight: 0.7
+        rationale: "aˣ for fractional and negative x needs rational exponents."
+        passes: [a]
+      - skill: FUN.GRAPH.STANDARD
+        strength: helpful
+        weight: 0.4
+        rationale: "Sketching by plotting points, and reading domain and range from a graph, are practised on the standard graphs first."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: FUN.EXPLOG.DEFINITION
+    name: Define a logarithm as the inverse of an exponential
+    cluster: FUN.EXPLOG
+    grade: 11
+    kind: concept
+    description: "Define log_a y as the power to which a must be raised to give y, convert between aˣ = y and log_a y = x, evaluate simple logarithms (including negative and fractional values) without a calculator, state that log_a x needs x > 0, and sketch y = log_a x as the reflection of aˣ in y = x."
+    gateway: true
+    tags: []
+    mastery_check: "Evaluates three logarithms without a calculator (one negative, one fractional), finds an unknown base, and finds the domain of a logarithmic function."
+    misconceptions:
+      - id: MIS.FUN.EXPLOG.DEFINITION.LOG-AS-DIVISION
+        text: "Reads log₂ 32 as 32/2 = 16 (or as 2 × 32)."
+        remediation: "Ask '2 to what power gives 32?': 2⁵ = 32, so log₂ 32 = 5."
+      - id: MIS.FUN.EXPLOG.DEFINITION.SWAP-BASE
+        text: "Converts log_a y = x into yˣ = a or xᵃ = y, so log₄ 8 comes out as 2/3."
+        remediation: "The base stays the base: log_a y = x means aˣ = y; say it aloud, 'a to the x is y'."
+      - id: MIS.FUN.EXPLOG.DEFINITION.NEGATIVE-ARGUMENT
+        text: "Accepts a logarithm of a negative number or of 0, or thinks a logarithm can't be negative."
+        remediation: "aˣ is always positive, so only positive numbers have logarithms; but the output can be negative: log₃(1/81) = −4."
+    requires:
+      - skill: FUN.EXPLOG.EXPONENTIAL
+        strength: essential
+        weight: 0.8
+        rationale: "A logarithm is defined as an exponent, the inverse of aˣ."
+        passes: [a]
+    relates_to: [FUN.OPS.INVERSE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: FUN.EXPLOG.LAWS
+    name: Apply the laws of logarithms
+    cluster: FUN.EXPLOG
+    grade: 11
+    kind: procedure
+    description: "Use log(mn) = log m + log n, log(m/n) = log m − log n and log(mᵏ) = k log m (one base, positive arguments) to expand a logarithm into simple terms, combine several into one, and evaluate expressions exactly."
+    gateway: true
+    tags: []
+    mastery_check: "Expands the logarithm of a quotient of powers, combines three terms into a single logarithm, evaluates log₆ 4 + log₆ 9 exactly, and uses given values of log₁₀ 2 and log₁₀ 3 to find another logarithm."
+    misconceptions:
+      - id: MIS.FUN.EXPLOG.LAWS.LOG-OF-SUM
+        text: "Writes log(m + n) = log m + log n, or combines log m + log n into log(m + n)."
+        remediation: "The product law turns × into +; it never turns + into +. Test with numbers: log₁₀(10 + 10) ≠ 2."
+      - id: MIS.FUN.EXPLOG.LAWS.QUOTIENT-OF-LOGS
+        text: "Writes log(m/n) = log m / log n."
+        remediation: "The quotient law gives a difference, log m − log n; a quotient of logarithms is a change of base, not this law."
+      - id: MIS.FUN.EXPLOG.LAWS.POWER-OUTSIDE
+        text: "Moves a coefficient into the wrong place, writing 2 ln x = ln 2x, or ln(3x²) = 2 ln 3x."
+        remediation: "Only the power of the argument moves: 2 ln x = ln x², and ln(3x²) = ln 3 + 2 ln x."
+    requires:
+      - skill: FUN.EXPLOG.DEFINITION
+        strength: essential
+        weight: 0.8
+        rationale: "Each law is an index law read through the definition of a logarithm."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: FUN.EXPLOG.NATURAL
+    name: Work with e, natural logarithms and change of base
+    cluster: FUN.EXPLOG
+    grade: 12
+    kind: procedure
+    description: "Work with e and ln x = log_e x: simplify e^(ln x) = x and ln(eˣ) = x, move between bases with log_a x = ln x / ln a, and rewrite aˣ as e^(x ln a), the forms calculus uses."
+    gateway: false
+    tags: []
+    mastery_check: "Simplifies three expressions mixing e and ln, rewrites 5ˣ as a power of e, and evaluates a logarithm in base 3 to 3 decimal places with the change-of-base rule."
+    misconceptions:
+      - id: MIS.FUN.EXPLOG.NATURAL.E-LN-PRODUCT
+        text: "Simplifies e^(2 ln x) as 2x, or e^(ln 4 + 3 ln x) as 4 + 3x."
+        remediation: "Move coefficients inside first: 2 ln x = ln x², so e^(2 ln x) = x²; and e^(ln 4 + ln x³) = e^(ln 4x³) = 4x³."
+      - id: MIS.FUN.EXPLOG.NATURAL.CHANGE-BASE-UPSIDE-DOWN
+        text: "Writes log_a x = ln a / ln x."
+        remediation: "The base goes to the bottom: log₃ 20 = ln 20 / ln 3; check with log₂ 8 = ln 8 / ln 2 = 3."
+      - id: MIS.FUN.EXPLOG.NATURAL.LN-OF-E-POWERS
+        text: "Thinks ln 1 = 1 or ln e = 0, or that ln √e = √e."
+        remediation: "ln asks 'e to what power?': e⁰ = 1 so ln 1 = 0, e¹ = e so ln e = 1, and √e = e^(1/2) so ln √e = 1/2."
+    requires:
+      - skill: FUN.EXPLOG.LAWS
+        strength: essential
+        weight: 0.7
+        rationale: "Simplifying e and ln together uses the laws, and change of base is derived from them."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: FUN.EXPLOG.EQUATIONS
+    name: Solve exponential and logarithmic equations
+    cluster: FUN.EXPLOG
+    grade: 11
+    kind: procedure
+    description: "Solve equations with the unknown in an exponent by matching bases, by taking logarithms, or by a substitution that gives a quadratic, and solve logarithmic equations by combining logarithms and converting to exponential form, rejecting roots outside the domain."
+    gateway: false
+    tags: []
+    mastery_check: "Solves one exponential equation by matching bases, one by taking logarithms (to 3 decimal places), one that becomes a quadratic in 2ˣ, and one logarithmic equation with an extraneous root."
+    misconceptions:
+      - id: MIS.FUN.EXPLOG.EQUATIONS.EXTRANEOUS-ROOT
+        text: "Keeps a root of a logarithmic equation that makes an argument zero or negative."
+        remediation: "Substitute each root into every logarithm of the original equation and reject any that gives the log of a non-positive number."
+      - id: MIS.FUN.EXPLOG.EQUATIONS.LOG-BOTH-WRONG
+        text: "Takes logarithms before isolating the power, writing ln(3 · 2ˣ) = 3x ln 2."
+        remediation: "Isolate the power first (2ˣ = 7), then take logarithms of both sides: x ln 2 = ln 7."
+      - id: MIS.FUN.EXPLOG.EQUATIONS.NEGATIVE-POWER-ROOT
+        text: "In a quadratic in 3ˣ, keeps 3ˣ = −1 and tries to solve it."
+        remediation: "3ˣ is always positive, so a negative value of u = 3ˣ gives no solution."
+    requires:
+      - skill: FUN.EXPLOG.LAWS
+        strength: essential
+        weight: 0.8
+        rationale: "Combining logarithms and taking logarithms of powers are the laws."
+        passes: [a]
+      - skill: ALG.QUAD.FACTOR
+        strength: helpful
+        weight: 0.4
+        rationale: "Equations like 4ˣ − 6·2ˣ + 8 = 0 become quadratics in 2ˣ."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # CMB.COUNT: Counting and the binomial theorem
+  - id: CMB.COUNT.PRINCIPLE
+    name: Use the fundamental principle of counting
+    cluster: CMB.COUNT
+    grade: 11
+    kind: procedure
+    description: "Count the outcomes of a task done in stages by multiplying the numbers of choices at each stage (with or without repetition), fill restricted positions first, add the counts of cases that cannot happen together, and check small cases with a tree diagram."
+    gateway: false
+    tags: []
+    mastery_check: "Counts outcomes in a three-stage problem, in a digits problem without repetition where 0 can't lead, and in one problem that needs a restricted position filled first."
+    misconceptions:
+      - id: MIS.CMB.COUNT.PRINCIPLE.ADD-FOR-AND
+        text: "Adds the numbers of choices at successive stages instead of multiplying them."
+        remediation: "Draw the tree: each of the 4 dosas branches into 3 chutneys, so 4 × 3 ends, not 4 + 3."
+      - id: MIS.CMB.COUNT.PRINCIPLE.REPETITION-IGNORED
+        text: "Uses the same number of choices at every stage when repetition is not allowed (or reduces it when repetition is allowed)."
+        remediation: "At each stage ask how many choices are left; without repetition, each stage has one fewer."
+      - id: MIS.CMB.COUNT.PRINCIPLE.RESTRICTION-LAST
+        text: "Fills the unrestricted positions first and miscounts a restricted one, such as a leading digit that can't be 0 or a last digit that must be odd."
+        remediation: "Fill the most restricted position first, then the others from what is left."
+    requires:
+      - skill: PROB.BASIC.SAMPLE-SPACE
+        strength: helpful
+        weight: 0.4
+        rationale: "Listing outcomes systematically and drawing tree diagrams are where multiplying choices comes from."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CMB.COUNT.FACTORIAL
+    name: Evaluate and simplify factorials
+    cluster: CMB.COUNT
+    grade: 11
+    kind: procedure
+    description: "Use n! = n(n − 1)⋯2·1 with 0! = 1, write (n + 1)! = (n + 1)·n!, cancel factorials in quotients such as n!/(n − 2)!, and solve simple equations in n; the notation reappears in permutations, Taylor series, the gamma function and Laplace transforms."
+    gateway: true
+    tags: []
+    mastery_check: "Evaluates 8!/6! and 10!/(3! 7!) without multiplying out fully, uses 0! = 1 in a sum, simplifies (n + 1)!/(n − 1)! to a polynomial, and solves n!/(n − 2)! = 56."
+    misconceptions:
+      - id: MIS.CMB.COUNT.FACTORIAL.ZERO-FACTORIAL
+        text: "Takes 0! = 0."
+        remediation: "n! = n·(n − 1)!, so 1! = 1·0! forces 0! = 1; there is exactly one way to arrange nothing."
+      - id: MIS.CMB.COUNT.FACTORIAL.CANCEL-NUMBERS
+        text: "Cancels factorials like ordinary numbers: 8!/6! = 4/3 or (8 − 6)! = 2."
+        remediation: "Write the larger factorial down to the smaller: 8!/6! = 8·7·6!/6! = 56."
+      - id: MIS.CMB.COUNT.FACTORIAL.SUM-SPLIT
+        text: "Writes (a + b)! = a! + b!, or 3! + 4! = 7!."
+        remediation: "Check with small numbers: 1! + 2! = 3 but 3! = 6; factorials only simplify by peeling off factors."
+    requires:
+      - skill: EALG.EXPR.RATIONAL
+        strength: helpful
+        weight: 0.5
+        rationale: "Simplifying (n + 1)!/(n − 1)! is cancelling common factors in an algebraic fraction."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: CMB.COUNT.PERMUTATIONS
+    name: Count arrangements with permutations
+    cluster: CMB.COUNT
+    grade: 11
+    kind: procedure
+    description: "Count ordered arrangements with n! and nPr = n!/(n − r)!, arrangements of letters with repeats (n!/(p! q! …)), and arrangements with conditions such as items kept together or kept apart."
+    gateway: false
+    tags: []
+    mastery_check: "Counts arrangements of r items from n, of the letters of a word with repeated letters, of a word with two letters kept together, and of a row with no two of one kind together."
+    misconceptions:
+      - id: MIS.CMB.COUNT.PERMUTATIONS.REPEATS-NOT-DIVIDED
+        text: "Counts the arrangements of a word with repeated letters as n! without dividing by the repeats' factorials."
+        remediation: "Swapping two identical letters gives the same word, so each word was counted once per such swap; divide by p! for each group of p identical letters."
+      - id: MIS.CMB.COUNT.PERMUTATIONS.TOGETHER-INSIDE
+        text: "Treats a block of items kept together as one item but forgets to arrange the items inside the block."
+        remediation: "Count the arrangements of the blocks, then multiply by the k! arrangements inside a block of k items."
+      - id: MIS.CMB.COUNT.PERMUTATIONS.NPR-FORMULA
+        text: "Computes nPr as n!/r! or as n!/((n − r)! r!)."
+        remediation: "nPr fills r ordered places: n(n − 1)⋯ with r factors, which is n!/(n − r)!; check 15P2 = 15 × 14."
+    requires:
+      - skill: CMB.COUNT.PRINCIPLE
+        strength: essential
+        weight: 0.8
+        rationale: "nPr is the counting principle with one fewer choice at each place."
+        passes: [a]
+      - skill: CMB.COUNT.FACTORIAL
+        strength: essential
+        weight: 0.8
+        rationale: "Arrangements are written and simplified with factorials."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CMB.COUNT.COMBINATIONS
+    name: Count selections with combinations
+    cluster: CMB.COUNT
+    grade: 11
+    kind: procedure
+    description: "Count unordered selections with nCr = n!/(r!(n − r)!), use nCr = nC(n − r), decide whether a word problem asks for an arrangement or a selection, and count selections with conditions ('at least one', choices from two groups)."
+    gateway: false
+    tags: []
+    mastery_check: "Solves a plain selection problem, a committee from two groups, an 'at least one' problem, and one where nCr = nC(n − r) gives n."
+    misconceptions:
+      - id: MIS.CMB.COUNT.COMBINATIONS.ORDER-CONFUSION
+        text: "Uses nPr for a selection (a team, a committee) or nCr for an arrangement (a captain and a vice-captain)."
+        remediation: "Ask whether swapping two chosen people gives a different outcome; if not, order doesn't matter and nCr counts it."
+      - id: MIS.CMB.COUNT.COMBINATIONS.AT-LEAST-OVERCOUNT
+        text: "Counts 'at least one woman' by fixing one woman and choosing the rest freely, which counts some teams more than once."
+        remediation: "Split into exact cases (1 woman, 2 women, …) and add, or use total − (teams with no women)."
+      - id: MIS.CMB.COUNT.COMBINATIONS.ADD-GROUPS
+        text: "Adds the counts for two groups when a choice must be made from both."
+        remediation: "Choosing 3 men and 2 women is a two-stage task: multiply 7C3 × 5C2."
+    requires:
+      - skill: CMB.COUNT.PERMUTATIONS
+        strength: essential
+        weight: 0.8
+        rationale: "nCr is nPr with the r! orderings of each selection divided out."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CMB.COUNT.BINOMIAL
+    name: Expand a binomial power
+    cluster: CMB.COUNT
+    grade: 11
+    kind: procedure
+    description: "Expand (a + b)ⁿ for a positive integer n with the coefficients nCr (or Pascal's triangle), find a particular term or coefficient with T(r + 1) = nCr a^(n − r) bʳ, and handle negative and reciprocal terms such as (x² + 1/x)⁶."
+    gateway: false
+    tags: []
+    mastery_check: "Expands (x + 2)⁴ and (2x − 3)³ fully, finds the coefficient of a stated power in (x + 2)⁷, and finds the term independent of x in (x² + 1/x)⁶."
+    misconceptions:
+      - id: MIS.CMB.COUNT.BINOMIAL.POWER-OF-COEFFICIENT
+        text: "Raises only x to the power and not its coefficient, so (2x)³ becomes 2x³."
+        remediation: "Bracket the whole term before raising it: (2x)³ = 2³x³ = 8x³."
+      - id: MIS.CMB.COUNT.BINOMIAL.SIGN-OF-B
+        text: "Drops the alternating signs in (a − b)ⁿ."
+        remediation: "Write (a − b)ⁿ as (a + (−b))ⁿ; odd powers of (−b) are negative."
+      - id: MIS.CMB.COUNT.BINOMIAL.TERM-INDEX
+        text: "Takes the rth term as nCr a^(n − r) bʳ, so every term is off by one."
+        remediation: "The general term is T(r + 1): the first term has r = 0; list r = 0, 1, 2 for the first three terms."
+    requires:
+      - skill: CMB.COUNT.COMBINATIONS
+        strength: essential
+        weight: 0.8
+        rationale: "The coefficients are nCr."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # MAT.BASIC: Matrix algebra
+  - id: MAT.BASIC.TYPES
+    name: Describe a matrix by its order and type
+    cluster: MAT.BASIC
+    grade: 12
+    kind: concept
+    description: "Read a matrix's order m × n and its entries a_ij, construct a matrix from a rule for a_ij, use equality of matrices to find unknowns, and recognise row, column, zero, square, diagonal, scalar, identity and triangular matrices."
+    gateway: false
+    tags: []
+    mastery_check: "Builds a 2 × 3 matrix from a rule for a_ij, solves for the unknowns in two matrix equations (one with the identity), and names the type of four given matrices."
+    misconceptions:
+      - id: MIS.MAT.BASIC.TYPES.ORDER-COLUMNS-FIRST
+        text: "Reads a_ij as column i, row j, or gives the order as columns × rows."
+        remediation: "Rows first, as in reading a page: a_23 is in row 2, column 3, and a 2 × 3 matrix has 2 rows."
+      - id: MIS.MAT.BASIC.TYPES.SCALAR-IDENTITY
+        text: "Thinks every diagonal matrix is scalar, or that only the identity counts as scalar."
+        remediation: "Diagonal: zeros off the diagonal; scalar: also equal diagonal entries; identity: those entries are all 1. Each is a special case of the one before."
+    requires:
+      - skill: EALG.LINEQ.SOLVE
+        strength: helpful
+        weight: 0.4
+        rationale: "Equality of matrices sets matching entries equal, giving equations to solve."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MAT.BASIC.ADD-SCALE
+    name: Add, subtract and scale matrices
+    cluster: MAT.BASIC
+    grade: 12
+    kind: procedure
+    description: "Add and subtract matrices of the same order entry by entry, multiply a matrix by a scalar, and solve simple matrix equations such as 2X + A = B."
+    gateway: false
+    tags: []
+    mastery_check: "Computes 3A − 2B for two 2 × 2 matrices with negative entries, solves 2X + A = B for X, and finds unknowns in an equation that combines scalar multiples."
+    misconceptions:
+      - id: MIS.MAT.BASIC.ADD-SCALE.SCALAR-ONE-ENTRY
+        text: "Multiplies only some entries (often only the first row) by the scalar."
+        remediation: "kA multiplies every entry by k; write k next to each entry before simplifying."
+      - id: MIS.MAT.BASIC.ADD-SCALE.DIFFERENT-ORDERS
+        text: "Adds matrices of different orders by padding with zeros or adding the entries that overlap."
+        remediation: "A + B is defined only when the orders match exactly; otherwise it is undefined."
+      - id: MIS.MAT.BASIC.ADD-SCALE.SUBTRACT-SIGN
+        text: "Makes sign errors when subtracting a matrix with negative entries, so 9 − (−4) becomes 5."
+        remediation: "Work out −2B as its own matrix first, then add entry by entry."
+    requires:
+      - skill: MAT.BASIC.TYPES
+        strength: essential
+        weight: 0.7
+        rationale: "Entry-by-entry operations need the order and the positions of entries."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MAT.BASIC.MULTIPLY
+    name: Multiply two matrices
+    cluster: MAT.BASIC
+    grade: 12
+    kind: procedure
+    description: "Check that AB is defined (columns of A = rows of B) and find its order, compute each entry as a row of A times a column of B, find powers such as A², and know that AB ≠ BA in general and that AI = IA = A."
+    gateway: true
+    tags: []
+    mastery_check: "Multiplies a 2 × 3 by a 3 × 2 matrix and a 3 × 3 matrix by a column, shows with an example that AB ≠ BA, finds A², and gives the order of a product from the orders of its factors."
+    misconceptions:
+      - id: MIS.MAT.BASIC.MULTIPLY.ENTRYWISE
+        text: "Multiplies matching entries, as in addition, instead of rows by columns."
+        remediation: "Entry (i, j) of AB is row i of A times column j of B: multiply the pairs and add."
+      - id: MIS.MAT.BASIC.MULTIPLY.COMMUTE
+        text: "Assumes AB = BA, so swaps the order of a product or writes (A + B)² = A² + 2AB + B²."
+        remediation: "Compute AB and BA for one pair of 2 × 2 matrices; (A + B)² = A² + AB + BA + B²."
+      - id: MIS.MAT.BASIC.MULTIPLY.ORDER-RULE
+        text: "Thinks AB needs A and B of the same order, or gives the order of AB wrongly."
+        remediation: "Write the orders side by side, (m × n)(n × p): the inner numbers must match and the outer ones give m × p."
+    requires:
+      - skill: MAT.BASIC.ADD-SCALE
+        strength: essential
+        weight: 0.5
+        rationale: "Products are taught after sums and scalar multiples, and expressions like A² − 5A + 7I combine all three."
+        passes: [a]
+    relates_to: [VEC.PRODUCT.DOT]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MAT.BASIC.TRANSPOSE
+    name: Transpose a matrix and use symmetry
+    cluster: MAT.BASIC
+    grade: 12
+    kind: procedure
+    description: "Find Aᵀ by turning rows into columns, use (A ± B)ᵀ = Aᵀ ± Bᵀ, (kA)ᵀ = kAᵀ and (AB)ᵀ = BᵀAᵀ, recognise symmetric (Aᵀ = A) and skew-symmetric (Aᵀ = −A) matrices, and split a square matrix into ½(A + Aᵀ) + ½(A − Aᵀ)."
+    gateway: false
+    tags: []
+    mastery_check: "Transposes a 2 × 3 matrix, finds (AB)ᵀ for a 2 × 2 pair, finds the unknowns that make a 3 × 3 matrix symmetric, and finds the symmetric part of a square matrix."
+    misconceptions:
+      - id: MIS.MAT.BASIC.TRANSPOSE.PRODUCT-ORDER
+        text: "Writes (AB)ᵀ = AᵀBᵀ."
+        remediation: "Transposing reverses the order: (AB)ᵀ = BᵀAᵀ; for non-square A and B, AᵀBᵀ is often not even defined."
+      - id: MIS.MAT.BASIC.TRANSPOSE.SKEW-DIAGONAL
+        text: "Thinks a skew-symmetric matrix can have non-zero diagonal entries."
+        remediation: "Aᵀ = −A on the diagonal says a_ii = −a_ii, so every diagonal entry is 0."
+      - id: MIS.MAT.BASIC.TRANSPOSE.ANTI-DIAGONAL
+        text: "Reflects the matrix in the other diagonal, or reverses the order of the rows, instead of swapping rows with columns."
+        remediation: "Row 1 of A becomes column 1 of Aᵀ: a_ij moves to position (j, i), and the main diagonal stays where it is."
+    requires:
+      - skill: MAT.BASIC.MULTIPLY
+        strength: essential
+        weight: 0.5
+        rationale: "(AB)ᵀ = BᵀAᵀ multiplies matrices, and the symmetric split uses sums and scalar halves, which come with MULTIPLY's own prerequisite."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # MAT.DET: Determinants
+  - id: MAT.DET.ORDER-2
+    name: Evaluate a 2 × 2 determinant
+    cluster: MAT.DET
+    grade: 12
+    kind: procedure
+    description: "Evaluate |A| = ad − bc for a 2 × 2 matrix, decide whether it is singular (|A| = 0), and find an unknown entry that makes it singular or gives a stated determinant."
+    gateway: false
+    tags: []
+    mastery_check: "Evaluates three 2 × 2 determinants with negative and fractional entries, and finds the unknown that makes one matrix singular and the values that give another a stated determinant."
+    misconceptions:
+      - id: MIS.MAT.DET.ORDER-2.ADD-DIAGONALS
+        text: "Adds the diagonal products (ad + bc), or subtracts them the wrong way round (bc − ad)."
+        remediation: "Leading diagonal product minus the other: ad − bc; check with I, whose determinant is 1."
+      - id: MIS.MAT.DET.ORDER-2.NEGATIVE-PRODUCT
+        text: "Mishandles a negative entry, so 3·4 − (−2)(5) becomes 12 − 10."
+        remediation: "Bracket each product: (−2)(5) = −10, and 12 − (−10) = 22."
+    requires:
+      - skill: MAT.BASIC.TYPES
+        strength: essential
+        weight: 0.5
+        rationale: "A determinant belongs to a square matrix, read by position."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MAT.DET.COFACTORS
+    name: Find minors and cofactors
+    cluster: MAT.DET
+    grade: 12
+    kind: procedure
+    description: "Find the minor M_ij of an entry by deleting its row and column, attach the sign (−1)^(i + j) to get the cofactor A_ij, and build the matrix of cofactors of a 2 × 2 or 3 × 3 matrix."
+    gateway: false
+    tags: []
+    mastery_check: "Finds two named cofactors of a 3 × 3 matrix with the right signs, the full cofactor matrix of a 2 × 2 matrix, and shows that a row times another row's cofactors sums to 0."
+    misconceptions:
+      - id: MIS.MAT.DET.COFACTORS.SIGN-PATTERN
+        text: "Gives every cofactor a + sign, or uses the sign of the entry instead of (−1)^(i + j)."
+        remediation: "Write the checkerboard + − + / − + − / + − + beside the matrix; the sign depends only on the position."
+      - id: MIS.MAT.DET.COFACTORS.WRONG-DELETION
+        text: "Deletes row j and column i (the wrong row or column) when forming M_ij."
+        remediation: "Cover row i and column j with two strips of paper; the minor is the determinant of what is left."
+    requires:
+      - skill: MAT.DET.ORDER-2
+        strength: essential
+        weight: 0.8
+        rationale: "Each minor of a 3 × 3 matrix is a 2 × 2 determinant."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MAT.DET.ORDER-3
+    name: Evaluate a 3 × 3 determinant
+    cluster: MAT.DET
+    grade: 12
+    kind: procedure
+    description: "Evaluate a 3 × 3 determinant by expanding along any row or column as the sum of entries times their cofactors, choosing a row or column with zeros to save work, and solve equations with the unknown inside a determinant."
+    gateway: true
+    tags: []
+    mastery_check: "Evaluates two 3 × 3 determinants, one by expanding along a column with zeros, and solves a determinant equation for x."
+    misconceptions:
+      - id: MIS.MAT.DET.ORDER-3.MIDDLE-SIGN
+        text: "Adds all three terms of a first-row expansion, forgetting the minus on the middle term."
+        remediation: "Along row 1 the signs are + − +: a₁₁M₁₁ − a₁₂M₁₂ + a₁₃M₁₃."
+      - id: MIS.MAT.DET.ORDER-3.SARRUS-MISUSE
+        text: "Uses a diagonal (Sarrus) rule with only three products, or tries it on a 4 × 4."
+        remediation: "Sarrus needs all six diagonal products (three added, three subtracted) and works only for 3 × 3; cofactor expansion always works."
+      - id: MIS.MAT.DET.ORDER-3.ENTRY-NOT-MULTIPLIED
+        text: "Adds the three cofactors without multiplying each by its entry."
+        remediation: "Each term is entry × cofactor; a zero entry removes its term, which is why rows with zeros are quicker."
+    requires:
+      - skill: MAT.DET.COFACTORS
+        strength: essential
+        weight: 0.9
+        rationale: "The expansion is entries times their cofactors."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MAT.DET.PROPERTIES
+    name: Use the properties of determinants
+    cluster: MAT.DET
+    grade: 12
+    kind: concept
+    description: "Use |Aᵀ| = |A|, |AB| = |A||B| and |kA| = kⁿ|A| for an n × n matrix, the effect of row operations (a swap changes the sign, scaling a row scales |A|, adding a multiple of another row changes nothing), and spot a zero determinant from equal or proportional rows."
+    gateway: false
+    tags: []
+    mastery_check: "Finds |2A| for a 3 × 3 matrix, |AB| without multiplying, the determinant after a swap and a row scaling, and spots a zero determinant from proportional rows."
+    misconceptions:
+      - id: MIS.MAT.DET.PROPERTIES.SCALAR-ONCE
+        text: "Takes |kA| = k|A| (or k²|A|) for a 3 × 3 matrix."
+        remediation: "k multiplies every row, and each row gives out one factor k: |kA| = kⁿ|A|, k³ for a 3 × 3 matrix."
+      - id: MIS.MAT.DET.PROPERTIES.SUM-SPLIT
+        text: "Writes |A + B| = |A| + |B|."
+        remediation: "Only products split: |AB| = |A||B|. Test A = B = I₂: |2I| = 4, but |I| + |I| = 2."
+      - id: MIS.MAT.DET.PROPERTIES.ROW-OP-CHANGES
+        text: "Thinks adding a multiple of one row to another changes the determinant, or that a row swap doesn't."
+        remediation: "R₁ → R₁ + kR₂ leaves |A| unchanged, a swap multiplies it by −1, and scaling one row by k multiplies it by k."
+    requires:
+      - skill: MAT.DET.ORDER-3
+        strength: essential
+        weight: 0.7
+        rationale: "The properties are statements about determinants of any order, checked on 3 × 3 cases."
+        passes: [a]
+      - skill: MAT.BASIC.MULTIPLY
+        strength: helpful
+        weight: 0.4
+        rationale: "|AB| = |A||B| is about the determinant of a product."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.5
+    reviewed_by: null
+    version: 1
+
+  # MAT.INV: Inverses and linear systems
+  - id: MAT.INV.ADJOINT
+    name: Find the adjoint of a square matrix
+    cluster: MAT.INV
+    grade: 12
+    kind: procedure
+    description: "Form adj A as the transpose of the matrix of cofactors (for a 2 × 2 matrix: swap the diagonal entries and change the signs of the others), and use A(adj A) = (adj A)A = |A|I."
+    gateway: false
+    tags: []
+    mastery_check: "Writes adj A for a 2 × 2 matrix on sight and for a 3 × 3 matrix from its cofactors, and computes A(adj A) for one of them."
+    misconceptions:
+      - id: MIS.MAT.INV.ADJOINT.NO-TRANSPOSE
+        text: "Gives the cofactor matrix itself as adj A, without transposing it."
+        remediation: "adj A = (cofactor matrix)ᵀ: the cofactor of a₁₂ goes to position (2, 1); check with A(adj A) = |A|I."
+      - id: MIS.MAT.INV.ADJOINT.TWO-BY-TWO-SWAP
+        text: "For a 2 × 2 matrix, swaps the off-diagonal entries or negates the diagonal ones."
+        remediation: "The adjoint of [[a, b], [c, d]] is [[d, −b], [−c, a]]: diagonal entries swapped, off-diagonal signs changed."
+    requires:
+      - skill: MAT.DET.COFACTORS
+        strength: essential
+        weight: 0.9
+        rationale: "The adjoint is built from the cofactors."
+        passes: [a]
+      - skill: MAT.BASIC.TRANSPOSE
+        strength: essential
+        weight: 0.7
+        rationale: "The cofactor matrix is transposed."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MAT.INV.INVERSE
+    name: Find the inverse of a matrix by the adjoint method
+    cluster: MAT.INV
+    grade: 12
+    kind: procedure
+    description: "Decide that A is invertible exactly when |A| ≠ 0, compute A⁻¹ = (1/|A|) adj A for a 2 × 2 or 3 × 3 matrix, check AA⁻¹ = I, and use (AB)⁻¹ = B⁻¹A⁻¹."
+    gateway: false
+    tags: []
+    mastery_check: "Inverts a 2 × 2 and a 3 × 3 matrix, checks one by multiplying, identifies a singular matrix as having no inverse, and finds (AB)⁻¹ from A⁻¹ and B⁻¹."
+    misconceptions:
+      - id: MIS.MAT.INV.INVERSE.ENTRYWISE-RECIPROCAL
+        text: "Takes A⁻¹ to be the matrix of reciprocals 1/a_ij."
+        remediation: "A⁻¹ is the matrix that multiplies A to give I; multiply A by the reciprocal guess and see that it fails."
+      - id: MIS.MAT.INV.INVERSE.FORGET-DETERMINANT
+        text: "Gives adj A as the inverse, forgetting to divide by |A|."
+        remediation: "A(adj A) = |A|I, so divide adj A by |A| to get I; check AA⁻¹ = I."
+      - id: MIS.MAT.INV.INVERSE.PRODUCT-ORDER
+        text: "Writes (AB)⁻¹ = A⁻¹B⁻¹."
+        remediation: "(AB)(B⁻¹A⁻¹) = A(BB⁻¹)A⁻¹ = I: undo the last thing first, like taking off shoes before socks."
+    requires:
+      - skill: MAT.INV.ADJOINT
+        strength: essential
+        weight: 0.9
+        rationale: "A⁻¹ = adj A / |A|."
+        passes: [a]
+      - skill: MAT.DET.ORDER-3
+        strength: helpful
+        weight: 0.5
+        rationale: "3 × 3 inverses need the 3 × 3 determinant; 2 × 2 inverses (all that C-25 and the revised C-20 teach) need only ad − bc."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MAT.INV.SOLVE
+    name: Solve a linear system with the inverse matrix
+    cluster: MAT.INV
+    grade: 12
+    kind: procedure
+    description: "Write a system of two or three linear equations as AX = B, solve it as X = A⁻¹B when |A| ≠ 0, and know that |A| = 0 rules out a unique solution (no solution or infinitely many)."
+    gateway: false
+    tags: []
+    mastery_check: "Solves a 2 × 2 and a 3 × 3 system with the inverse matrix, solves AX = B from a given A⁻¹, sets up and solves one word problem, and finds when a system with a singular matrix still has solutions."
+    misconceptions:
+      - id: MIS.MAT.INV.SOLVE.WRONG-SIDE
+        text: "Computes BA⁻¹ (or Bᵀ A⁻¹) instead of A⁻¹B."
+        remediation: "From AX = B, multiply both sides on the left by A⁻¹: X = A⁻¹B; BA⁻¹ isn't even defined for a column B."
+      - id: MIS.MAT.INV.SOLVE.ROW-SETUP
+        text: "Writes the coefficients into A by columns, or misses a 0 for a variable absent from an equation."
+        remediation: "Row i of A holds the coefficients of equation i in the order x, y, z; write 0 where a variable is missing."
+      - id: MIS.MAT.INV.SOLVE.SINGULAR-NONE
+        text: "Concludes 'no solution' whenever |A| = 0."
+        remediation: "|A| = 0 only rules out a unique solution; the system may still have infinitely many, so check the equations themselves."
+    requires:
+      - skill: MAT.INV.INVERSE
+        strength: essential
+        weight: 0.9
+        rationale: "X = A⁻¹B."
+        passes: [a]
+      - skill: ALG.LINSYS.CONSISTENCY
+        strength: helpful
+        weight: 0.4
+        rationale: "The cases |A| ≠ 0 and |A| = 0 match one solution against none or infinitely many."
+        passes: [a]
+    relates_to: [MAT.INV.CRAMER, ALG.LINSYS.THREE-VARIABLES]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MAT.INV.CRAMER
+    name: Solve a linear system with Cramer's rule
+    cluster: MAT.INV
+    grade: 12
+    kind: procedure
+    description: "Solve two (or three) linear equations as x = Δx/Δ, y = Δy/Δ (and z = Δz/Δ), forming each numerator by replacing that unknown's column of coefficients with the constants, when Δ ≠ 0."
+    gateway: false
+    tags: [diploma-only]
+    mastery_check: "Solves two 2 × 2 systems by Cramer's rule, one that must first be rearranged into ax + by = c, finds a stated Δx, and solves one 3 × 3 system."
+    misconceptions:
+      - id: MIS.MAT.INV.CRAMER.WRONG-COLUMN
+        text: "Replaces a row, or the wrong column, with the constants when forming Δx."
+        remediation: "Δx replaces the x-column (the first column) by the right-hand sides; Δy replaces the second column."
+      - id: MIS.MAT.INV.CRAMER.UPSIDE-DOWN
+        text: "Writes x = Δ/Δx."
+        remediation: "The system's own determinant Δ is always the denominator; check the answer in one equation."
+      - id: MIS.MAT.INV.CRAMER.CONSTANTS-SIGN
+        text: "Takes the constants with the wrong sign because the equations were not first put in the form ax + by = c."
+        remediation: "Rearrange every equation to ax + by = c before reading the columns."
+    requires:
+      - skill: MAT.DET.ORDER-2
+        strength: essential
+        weight: 0.8
+        rationale: "Two-unknown Cramer's rule is three 2 × 2 determinants; the three-unknown case also uses 3 × 3 ones."
+        passes: [a]
+      - skill: ALG.LINSYS.SOLVE-PAIR
+        strength: helpful
+        weight: 0.4
+        rationale: "Knowing what solving a pair means, and checking the answer in both equations."
+        passes: [a]
+    relates_to: [MAT.INV.SOLVE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # NT.DIV: Divisibility and greatest common divisors
+  - id: NT.DIV.ALGORITHM
+    name: Use the division algorithm and the rules of divisibility
+    cluster: NT.DIV
+    grade: 14
+    kind: concept
+    description: "For integers a and b > 0, write a = bq + r with 0 ≤ r < b (including negative a), use the definition b | a ⇔ a = bk for an integer k, and prove simple statements by the definition or by cases on remainders."
+    gateway: false
+    tags: [proof]
+    mastery_check: "Finds q and r for a positive and a negative dividend, finds a remainder of an expression from a given remainder, and proves one divisibility statement by cases."
+    misconceptions:
+      - id: MIS.NT.DIV.ALGORITHM.NEGATIVE-REMAINDER
+        text: "Gives a negative remainder for a negative dividend (−17 = 5(−3) − 2)."
+        remediation: "The remainder must satisfy 0 ≤ r < b: take q one lower, −17 = 5(−4) + 3."
+      - id: MIS.NT.DIV.ALGORITHM.DIVIDES-AS-FRACTION
+        text: "Reads a | b as the number a/b (so '3 | 12 equals 4')."
+        remediation: "a | b is a statement, true or false: 'a divides b' means b = ak for some integer k."
+      - id: MIS.NT.DIV.ALGORITHM.EXAMPLES-AS-PROOF
+        text: "Checks a divisibility claim for a few values of n and calls it proved."
+        remediation: "Write n by cases (n = 3k, 3k + 1, 3k + 2) or factorise, so that each case holds for every integer k."
+    requires:
+      - skill: EALG.EXPR.EXPAND
+        strength: essential
+        weight: 0.5
+        rationale: "Proofs by cases expand expressions such as (3k + 1)² and regroup them as 3(…) + 1."
+        passes: [a]
+      - skill: NUM.FACT.PRIME
+        strength: helpful
+        weight: 0.4
+        rationale: "Factors, multiples and divisibility tests are the vocabulary of the topic."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NT.DIV.GCD
+    name: Find a gcd with the Euclidean algorithm
+    cluster: NT.DIV
+    grade: 14
+    kind: procedure
+    description: "Compute gcd(a, b) by repeated division (the Euclidean algorithm), work backwards through the divisions to write it as ax + by (Bézout's identity), and use gcd(a, b)·lcm(a, b) = ab."
+    gateway: false
+    tags: []
+    mastery_check: "Finds the gcd of two three- or four-digit numbers by the Euclidean algorithm, writes it as ax + by with integers x and y, and uses gcd × lcm = ab to find a missing number."
+    misconceptions:
+      - id: MIS.NT.DIV.GCD.LAST-QUOTIENT
+        text: "Reports the last quotient, or the remainder before the last non-zero one, as the gcd."
+        remediation: "The gcd is the last non-zero remainder (the divisor in the final step); check that it divides both numbers."
+      - id: MIS.NT.DIV.GCD.BACK-SUBSTITUTION-SIGN
+        text: "Loses a sign while substituting remainders back, so ax + by doesn't come to the gcd."
+        remediation: "Write each remainder as r = a − bq, substitute one step at a time, collect multiples of a and b, and multiply out to check."
+    requires:
+      - skill: NT.DIV.ALGORITHM
+        strength: essential
+        weight: 0.9
+        rationale: "Each step of the Euclidean algorithm is the division algorithm."
+        passes: [a]
+      - skill: NUM.FACT.HCF-LCM
+        strength: helpful
+        weight: 0.5
+        rationale: "The gcd is the HCF met in school; the prime-factor method is a check on small numbers."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NT.DIV.PRIMES
+    name: Use the properties of prime numbers
+    cluster: NT.DIV
+    grade: 14
+    kind: concept
+    description: "Use the facts that every integer above 1 has a prime factor, that there are infinitely many primes (Euclid), that a prime p dividing ab divides a or b (Euclid's lemma), and test a number for primality by trial division up to its square root."
+    gateway: false
+    tags: [proof]
+    mastery_check: "Factorises two numbers by trial division up to their square roots, uses gcd(p, a) = 1 for a prime p not dividing a, and outlines Euclid's proof that there are infinitely many primes."
+    misconceptions:
+      - id: MIS.NT.DIV.PRIMES.TRIAL-BEYOND-ROOT
+        text: "Thinks a primality test needs every number below n, or stops trial division before √n."
+        remediation: "If n = ab with a ≤ b then a ≤ √n, so testing primes up to √n is enough; for 221 test up to 14."
+      - id: MIS.NT.DIV.PRIMES.LEMMA-COMPOSITE
+        text: "Applies 'p | ab ⇒ p | a or p | b' to a composite p (6 | 4·9, but 6 divides neither)."
+        remediation: "The lemma needs p prime; for a composite divisor, split it into prime powers first."
+      - id: MIS.NT.DIV.PRIMES.ONE-IS-PRIME
+        text: "Counts 1 as a prime, or 2 as not prime because it is even."
+        remediation: "A prime has exactly two positive divisors: 1 has only one, and 2 has exactly 1 and 2."
+    requires:
+      - skill: NUM.FACT.FTA
+        strength: essential
+        weight: 0.7
+        rationale: "The properties rest on unique prime factorisation."
+        passes: [a]
+      - skill: NT.DIV.GCD
+        strength: helpful
+        weight: 0.5
+        rationale: "Euclid's lemma is proved with Bézout's identity, and gcd(p, a) = 1 for a prime p not dividing a."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # NT.CONG: Congruences and RSA
+  - id: NT.CONG.ARITHMETIC
+    name: Calculate with congruences
+    cluster: NT.CONG
+    grade: 14
+    kind: procedure
+    description: "Read a ≡ b (mod n) as n | (a − b), reduce sums, products and powers modulo n by replacing numbers with their remainders (and powers by finding a cycle or by repeated squaring), and find last digits and remainders of large expressions."
+    gateway: false
+    tags: []
+    mastery_check: "Finds the remainder of a sum, a product and a large power modulo a small n without a calculator, and the last digit of a large power."
+    misconceptions:
+      - id: MIS.NT.CONG.ARITHMETIC.REDUCE-EXPONENT
+        text: "Reduces the exponent modulo n as well as the base (5²⁰ mod 7 treated as 5^(20 mod 7))."
+        remediation: "Only the base may be replaced by its remainder; the exponent counts multiplications, so reduce it only with a cycle you have found."
+      - id: MIS.NT.CONG.ARITHMETIC.DIVIDE-BOTH-SIDES
+        text: "Cancels a common factor from both sides without changing the modulus (2x ≡ 2y (mod 6) ⇒ x ≡ y (mod 6))."
+        remediation: "Cancel k only if gcd(k, n) = 1; otherwise divide the modulus by gcd(k, n) as well: x ≡ y (mod 3)."
+      - id: MIS.NT.CONG.ARITHMETIC.RESIDUE-RANGE
+        text: "Gives an answer outside 0, 1, …, n − 1 (a negative number, or an unreduced one like 81 for mod 7) when the least non-negative residue is asked."
+        remediation: "Add or subtract multiples of n until the answer lies between 0 and n − 1: −3 ≡ 4 and 81 ≡ 4 (mod 7)."
+    requires:
+      - skill: NT.DIV.ALGORITHM
+        strength: essential
+        weight: 0.9
+        rationale: "Residues are remainders of the division algorithm."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NT.CONG.INVERSE
+    name: Find a multiplicative inverse modulo n
+    cluster: NT.CONG
+    grade: 14
+    kind: procedure
+    description: "Decide that a has an inverse modulo n exactly when gcd(a, n) = 1, and find it with the extended Euclidean algorithm (or by trial for small n), giving the least positive residue."
+    gateway: false
+    tags: []
+    mastery_check: "Finds the inverse of a number modulo a two-digit and a three-digit modulus with the extended Euclidean algorithm, checks a·a⁻¹ ≡ 1 for each, and decides from the gcd which numbers have an inverse at all."
+    misconceptions:
+      - id: MIS.NT.CONG.INVERSE.RECIPROCAL
+        text: "Gives the fraction 1/a as the inverse modulo n, or multiplies by a where a⁻¹ is needed."
+        remediation: "Modulo n we work with integers: a⁻¹ is the integer x with ax ≡ 1 (mod n); 3⁻¹ ≡ 5 (mod 7) because 15 = 2·7 + 1."
+      - id: MIS.NT.CONG.INVERSE.NEGATIVE-COEFFICIENT
+        text: "Stops at the Bézout coefficient (often negative, such as −11) without converting it to the least positive residue."
+        remediation: "Add the modulus: −11 ≡ 15 (mod 26); check 7 × 15 = 105 ≡ 1."
+      - id: MIS.NT.CONG.INVERSE.NOT-COPRIME
+        text: "Tries to find an inverse when gcd(a, n) > 1."
+        remediation: "If d = gcd(a, n) > 1, every ax − kn is a multiple of d and can never be 1: no inverse exists."
+    requires:
+      - skill: NT.CONG.ARITHMETIC
+        strength: essential
+        weight: 0.7
+        rationale: "The inverse is defined by a congruence and checked by reducing a product."
+        passes: [a]
+      - skill: NT.DIV.GCD
+        strength: essential
+        weight: 0.9
+        rationale: "The extended Euclidean algorithm produces the inverse as a Bézout coefficient."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NT.CONG.LINEAR
+    name: Solve a linear congruence
+    cluster: NT.CONG
+    grade: 14
+    kind: procedure
+    description: "Solve ax ≡ b (mod n): with d = gcd(a, n) there is no solution unless d | b, and then exactly d solutions modulo n, found by dividing a, b and n by d and multiplying by an inverse."
+    gateway: false
+    tags: []
+    mastery_check: "Solves two linear congruences with gcd 1, and two with gcd d > 1 listing all d solutions below n."
+    misconceptions:
+      - id: MIS.NT.CONG.LINEAR.ONE-SOLUTION
+        text: "Gives a single solution when gcd(a, n) = d > 1, missing the other d − 1 solutions below n."
+        remediation: "After solving modulo n/d, list x, x + n/d, x + 2n/d, … until there are d solutions below n."
+      - id: MIS.NT.CONG.LINEAR.DIVIDE-B-ONLY
+        text: "Divides a and b by a common factor but not the modulus."
+        remediation: "Divide a, b and n by d = gcd(a, n) together, then check every listed solution in the original congruence."
+    requires:
+      - skill: NT.CONG.INVERSE
+        strength: essential
+        weight: 0.8
+        rationale: "The solution is b times an inverse of a (after dividing by the gcd)."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NT.CONG.CRT
+    name: Solve simultaneous congruences with the Chinese remainder theorem
+    cluster: NT.CONG
+    grade: 14
+    kind: procedure
+    description: "Solve x ≡ a₁ (mod m₁), x ≡ a₂ (mod m₂), … with pairwise coprime moduli, either by the Chinese remainder theorem (Mᵢ = M/mᵢ and the inverses of Mᵢ modulo mᵢ) or by successive substitution, giving the unique solution modulo M = m₁m₂⋯."
+    gateway: false
+    tags: []
+    mastery_check: "Solves two systems of two congruences and one of three, checks each answer in every congruence, and gives the least positive solution."
+    misconceptions:
+      - id: MIS.NT.CONG.CRT.ADD-REMAINDERS
+        text: "Adds or multiplies the remainders (x = 2 + 3 + 2)."
+        remediation: "Each term aᵢMᵢyᵢ is built to be aᵢ modulo mᵢ and 0 modulo the others; check the sum in every congruence."
+      - id: MIS.NT.CONG.CRT.FORGET-INVERSE
+        text: "Uses aᵢMᵢ without multiplying by the inverse yᵢ of Mᵢ modulo mᵢ."
+        remediation: "Mᵢ is 0 modulo the other moduli but not 1 modulo mᵢ; multiplying by yᵢ = Mᵢ⁻¹ (mod mᵢ) fixes that."
+      - id: MIS.NT.CONG.CRT.NOT-REDUCED
+        text: "Gives the raw sum (such as 233) instead of reducing it modulo M."
+        remediation: "The solution is unique modulo M: subtract multiples of M to get the least positive solution."
+    requires:
+      - skill: NT.CONG.LINEAR
+        strength: essential
+        weight: 0.8
+        rationale: "Each step solves a linear congruence, or uses the inverse of Mᵢ modulo mᵢ."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NT.CONG.TOTIENT
+    name: Compute Euler's totient function
+    cluster: NT.CONG
+    grade: 14
+    kind: procedure
+    description: "Compute φ(n), the number of integers from 1 to n coprime to n, from the prime factorisation: φ(pᵏ) = pᵏ − pᵏ⁻¹, and φ(mn) = φ(m)φ(n) when gcd(m, n) = 1."
+    gateway: false
+    tags: []
+    mastery_check: "Computes φ of a prime power, of a product of two distinct primes and of a number with three prime factors, from the formula."
+    misconceptions:
+      - id: MIS.NT.CONG.TOTIENT.PRIME-POWER
+        text: "Takes φ(pᵏ) = pᵏ − 1 as if pᵏ were prime, or (p − 1)ᵏ."
+        remediation: "Among 1, …, pᵏ, the multiples of p are the ones removed, and there are pᵏ⁻¹ of them: φ(pᵏ) = pᵏ − pᵏ⁻¹."
+      - id: MIS.NT.CONG.TOTIENT.NOT-COPRIME-PRODUCT
+        text: "Uses φ(mn) = φ(m)φ(n) when m and n share a factor (φ(36) = φ(6)φ(6))."
+        remediation: "Multiplicativity needs gcd(m, n) = 1: split n into prime powers first, then multiply."
+    requires:
+      - skill: NUM.FACT.FTA
+        strength: essential
+        weight: 0.8
+        rationale: "φ is computed from the prime factorisation."
+        passes: [a]
+      - skill: NT.DIV.GCD
+        strength: essential
+        weight: 0.6
+        rationale: "φ(n) counts the k with gcd(k, n) = 1."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NT.CONG.EULER-FERMAT
+    name: Reduce large powers with Euler's and Fermat's theorems
+    cluster: NT.CONG
+    grade: 14
+    kind: procedure
+    description: "Use Fermat's little theorem (a^(p − 1) ≡ 1 mod p for a prime p not dividing a) and Euler's theorem (a^φ(n) ≡ 1 mod n when gcd(a, n) = 1) to cut a large exponent down to its remainder modulo p − 1 or φ(n), and to find inverses as a^(φ(n) − 1)."
+    gateway: false
+    tags: []
+    mastery_check: "Finds two remainders of large powers, one by Fermat's theorem and one by Euler's theorem for a composite modulus, finds an inverse as a power, and handles one case where gcd(a, n) > 1."
+    misconceptions:
+      - id: MIS.NT.CONG.EULER-FERMAT.MOD-P-EXPONENT
+        text: "Reduces the exponent modulo p (or n) instead of modulo p − 1 (or φ(n))."
+        remediation: "The theorem gives the cycle length: a^(p − 1) ≡ 1, so exponents repeat every p − 1; for mod 7 write 100 = 6·16 + 4."
+      - id: MIS.NT.CONG.EULER-FERMAT.COPRIME-IGNORED
+        text: "Applies Euler's theorem when gcd(a, n) > 1 (taking 6¹⁰⁰ ≡ 1 mod 10)."
+        remediation: "Check gcd(a, n) = 1 first; 6² = 36 ≡ 6 (mod 10), so every power of 6 is 6 mod 10, not 1."
+    requires:
+      - skill: NT.CONG.TOTIENT
+        strength: essential
+        weight: 0.8
+        rationale: "Euler's theorem uses φ(n)."
+        passes: [a]
+      - skill: NT.CONG.ARITHMETIC
+        strength: essential
+        weight: 0.8
+        rationale: "The theorems are tools for reducing powers modulo n."
+        passes: [a]
+      - skill: NT.DIV.PRIMES
+        strength: helpful
+        weight: 0.4
+        rationale: "Fermat's theorem needs a prime modulus not dividing a."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NT.CONG.RSA
+    name: Encrypt and decrypt a message with RSA
+    cluster: NT.CONG
+    grade: 14
+    kind: procedure
+    description: "Build a small RSA key: from primes p and q form n = pq and φ(n) = (p − 1)(q − 1), pick e coprime to φ(n), find d ≡ e⁻¹ (mod φ(n)), encrypt m as c = mᵉ mod n and decrypt as m = c^d mod n, and explain why decryption works (Euler's theorem)."
+    gateway: false
+    tags: [applied]
+    mastery_check: "Builds a key pair from two given primes, encrypts and decrypts one number, and explains in two sentences why m^(ed) ≡ m (mod n)."
+    misconceptions:
+      - id: MIS.NT.CONG.RSA.INVERSE-MOD-N
+        text: "Finds d as the inverse of e modulo n instead of modulo φ(n)."
+        remediation: "Exponents work modulo φ(n) (Euler's theorem), so d must satisfy ed ≡ 1 (mod φ(n))."
+      - id: MIS.NT.CONG.RSA.PHI-AS-N-MINUS-1
+        text: "Uses φ(n) = n − 1 (or n itself) for n = pq."
+        remediation: "n = pq isn't prime: φ(pq) = (p − 1)(q − 1), the residues coprime to both p and q."
+      - id: MIS.NT.CONG.RSA.ENCRYPT-WITH-D
+        text: "Encrypts with d instead of e, or multiplies m by e instead of raising it to the power e."
+        remediation: "c = mᵉ mod n uses the public key (n, e) and m = c^d mod n the private d; they are powers, not products."
+    requires:
+      - skill: NT.CONG.EULER-FERMAT
+        strength: essential
+        weight: 0.8
+        rationale: "Decryption works because of Euler's theorem, and the arithmetic is reducing large powers."
+        passes: [a]
+      - skill: NT.CONG.INVERSE
+        strength: essential
+        weight: 0.9
+        rationale: "The private key d is the inverse of e modulo φ(n)."
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
