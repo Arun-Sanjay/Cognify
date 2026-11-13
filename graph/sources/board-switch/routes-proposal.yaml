@@ -1,0 +1,85 @@
+# Proposed routes for graph/src/routes.yaml: board switch (v1.1) and two catch-up examples (v1.2).
+#
+# Written 2026-11-13. These are the switches analysed in graph/sources/board-switch/deltas.md.
+# Shape: routes.yaml's (id, name, track, origin, destination), with ONE PROPOSED EXTENSION that the
+# current loader does not accept yet:
+#
+#   a framework id may carry a class bound, "FRAMEWORK@9" or "FRAMEWORK@6-8".
+#
+# Why it's needed: routePriors.ts takes, for each skill, the deepest coverage over every unit of
+# every origin (and destination) framework. Frameworks are one board-year across several classes,
+# and a student's history crosses years, so without a bound:
+#   - a KSEAB class 9 leaver would be credited with KSEAB class 10 (pairs of equations, AP,
+#     distance formula…), and switch 3's real gap would vanish;
+#   - a 2027 class 11 joiner would be "missing" CBSE's new class 9 topics that their CBSE classmates
+#     never studied either (they did class 9 in 2025-26, on the old book).
+# Units already carry `class`, so the change is small: in computeRoutePriors/coverageByFramework,
+# keep a unit only if its class is inside the bound. Without the extension, the fallback is
+# per-class framework ids (e.g. KSEAB-2026-27-IX), which multiplies frameworks.yaml.
+#
+# Framework ids used: CBSE-2026-27 (already in src/frameworks.yaml); the rest are in
+# frameworks-proposal.yaml. ICSE middle school (CISCE I–VIII) is not researched, so ICSE origins
+# start at class 9.
+
+routes:
+  # deltas.md switch 1. Expect NO 0.30 priors from topic coverage: same NCERT 2022 class 9–10 books
+  # on both sides, and the destination starts at class 10 (what CBSE classmates studied in 2026-27).
+  - id: board-switch-kseab10-cbse11-2027
+    name: Karnataka SSLC 2027 to CBSE class 11 (2027-28)
+    track: board-switch
+    origin: [NCERT-2022@6-8, KSEAB-2026-27@9-10]
+    destination: [CBSE-2026-27@10-12]
+
+  # deltas.md switch 2.
+  - id: board-switch-icse10-cbse11-2027
+    name: ICSE 2027 (class 10) to CBSE class 11 (2027-28)
+    track: board-switch
+    origin: [CISCE-ICSE-2026-27@9-10]
+    destination: [CBSE-2026-27@10-12]
+
+  # deltas.md switch 3. The destination is the new CBSE class IX that CBSE class 10 (2027-28) builds
+  # on. Add CBSE-2027-28@10 once that curriculum is published.
+  - id: board-switch-kseab9-cbse10-2027
+    name: Karnataka class 9 (2026-27) to CBSE class 10 (2027-28)
+    track: board-switch
+    origin: [NCERT-2022@6-8, KSEAB-2026-27@9]
+    destination: [CBSE-2026-27@9]
+
+  # deltas.md switch 4a. A 2026-27 CBSE class 9 student did class 6 in 2023-24 and class 7 in
+  # 2024-25 on the old books, and class 8 in 2025-26 on Ganita Prakash. ICSE class 10 in 2027-28
+  # follows ICSE 2028 X, whose topics equal ICSE 2027 X (CISCE-2026-27.md).
+  - id: board-switch-cbse9-icse10-2027
+    name: CBSE class 9 (2026-27) to ICSE class 10 (2027-28)
+    track: board-switch
+    origin: [NCERT-2022@6-7, CBSE-MID-2026-27@8, CBSE-2026-27@9]
+    destination: [CISCE-ICSE-2026-27@9-10]
+
+  # Same switch for a student who took CBSE's optional Advanced Level in class 9 (logarithms then
+  # stop being a gap; see deltas.md 4a).
+  - id: board-switch-cbse9adv-icse10-2027
+    name: CBSE class 9 with Advanced Level (2026-27) to ICSE class 10 (2027-28)
+    track: board-switch
+    origin: [NCERT-2022@6-7, CBSE-MID-2026-27@8, CBSE-2026-27@9, CBSE-ADV-2026-27@9]
+    destination: [CISCE-ICSE-2026-27@9-10]
+
+  # deltas.md switch 4b. Add CBSE-2027-28@10 once published.
+  - id: board-switch-icse9-cbse10-2027
+    name: ICSE class 9 (2026-27) to CBSE class 10 (2027-28)
+    track: board-switch
+    origin: [CISCE-ICSE-2026-27@9]
+    destination: [CBSE-2026-27@9]
+
+  # Catch-up examples (graph/sources/catch-up/scope.md). The origin is what the student's books
+  # taught; the destination is the class they're in now. The catch-up prior for taught skills is
+  # 0.60 (routePriors.ts).
+  - id: catch-up-cbse10-2026-27
+    name: Catch-up, CBSE class 10 in 2026-27
+    track: catch-up
+    origin: [NCERT-2022@6-9]   # their class 6-8 and class 9 (2025-26) books were all NCERT 2022
+    destination: [CBSE-2026-27@10]
+
+  - id: catch-up-ka8-2026-27
+    name: Catch-up, Karnataka state class 8 in 2026-27
+    track: catch-up
+    origin: [KA-STATE-2026-27@5, NCERT-2022@6-7]   # class 6 in 2024-25 unverified; class 7 (2025-26) was old NCERT
+    destination: [KA-STATE-2026-27@8]
