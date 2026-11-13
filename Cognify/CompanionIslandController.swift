@@ -6,6 +6,8 @@
 //  notch of the display the cursor is on. Four presentations share it:
 //
 //    mini      notch-sized; the active chat and live voice state in the wings
+//              (and, for a moment after a voice turn, a problem or a check:
+//              `status`, see IslandStatus in CompanionIslandView.swift)
 //    compact   header, chat list, footer (hover the notch to open)
 //    expanded  sidebar + conversation, still hanging from the notch
 //    guideReveal  a new Quick Step Guide, opened by itself: just the steps,
@@ -54,6 +56,13 @@ struct IslandScreenGeometry: Equatable {
     /// Height of the menu bar band the island's header merges into.
     var menuBarHeight: CGFloat
 
+    /// Plain values, for offscreen snapshots of the island (no screen needed).
+    init(hasNotch: Bool, notchWidth: CGFloat, menuBarHeight: CGFloat) {
+        self.hasNotch = hasNotch
+        self.notchWidth = notchWidth
+        self.menuBarHeight = menuBarHeight
+    }
+
     init(screen: NSScreen) {
         let notchHeight = screen.safeAreaInsets.top
         hasNotch = notchHeight > 0
@@ -100,16 +109,26 @@ final class CompanionIslandModel: ObservableObject {
         self.geometry = geometry
     }
 
-    var isVoiceActive: Bool { companionCoordinator.activityState != .idle }
-
-    /// Idle with a guide in progress: the wings show the current step and how far along it is.
-    var showsGuideInMiniWings: Bool {
-        !isVoiceActive && companionCoordinator.activeChatGuide?.currentStep != nil
+    /// What the island says about Cognify right now (Cognify Phase 1): the
+    /// voice turn first, then the moment after one (a problem, or done).
+    var status: IslandStatus {
+        IslandStatus(activityState: companionCoordinator.activityState, flash: companionCoordinator.islandStatusFlash)
     }
 
+    /// At rest with a guide in progress: the wings show the current step and how far along it is.
+    var showsGuideInMiniWings: Bool {
+        status == .rest && companionCoordinator.activeChatGuide?.currentStep != nil
+    }
+
+    /// A problem's few words need about as much room as a guide step.
+    static let miniProblemWingWidth = CognifyDesign.Metrics.miniIslandGuideWingWidth
+
     var miniWingWidth: CGFloat {
-        if isVoiceActive { return CognifyDesign.Metrics.miniIslandActiveWingWidth }
-        return showsGuideInMiniWings ? CognifyDesign.Metrics.miniIslandGuideWingWidth : 0
+        switch status {
+        case .listening, .thinking, .speaking, .done: CognifyDesign.Metrics.miniIslandActiveWingWidth
+        case .problem: Self.miniProblemWingWidth
+        case .rest: showsGuideInMiniWings ? CognifyDesign.Metrics.miniIslandGuideWingWidth : 0
+        }
     }
 
     /// Idle mini on a notch display is exactly the notch: pure black on black,
@@ -126,22 +145,19 @@ final class CompanionIslandModel: ObservableObject {
     }
 
     /// Height of the band beside the notch (or the pill's header row).
-    var headerHeight: CGFloat {
-        geometry.hasNotch ? geometry.menuBarHeight : CognifyDesign.Metrics.floatingPillHeaderHeight
-    }
+    var headerHeight: CGFloat { IslandLayout.headerHeight(for: geometry) }
 
     /// The island's outline size for the current presentation (the shape includes the top flares).
     var islandSize: CGSize {
-        let flareWidth = geometry.hasNotch ? 2 * CognifyDesign.Metrics.islandTopFlareRadius : 0
+        let flareWidth = IslandLayout.flareWidth(for: geometry)
         switch presentation {
         case .mini:
-            let middleWidth = geometry.hasNotch ? geometry.notchWidth : 24
-            return CGSize(width: middleWidth + 2 * miniWingWidth + flareWidth, height: headerHeight)
+            return IslandLayout.miniIslandSize(geometry: geometry, wingWidth: miniWingWidth)
         case .compact:
-            let listHeight = CGFloat(compactVisibleRowCount) * CognifyDesign.Metrics.islandRowHeight + 8
-            return CGSize(
-                width: CognifyDesign.Metrics.compactIslandWidth + flareWidth,
-                height: headerHeight + compactGuideCardBlockHeight + listHeight + CognifyDesign.Metrics.compactFooterHeight
+            return IslandLayout.compactIslandSize(
+                geometry: geometry,
+                visibleRowCount: compactVisibleRowCount,
+                guideCardBlockHeight: compactGuideCardBlockHeight
             )
         case .expanded:
             return CGSize(
@@ -178,19 +194,14 @@ final class CompanionIslandModel: ObservableObject {
 
     static let compactGuideCardBottomGap: CGFloat = 4
 
-    var bottomCornerRadius: CGFloat {
-        switch presentation {
-        case .mini: geometry.hasNotch ? CognifyDesign.Metrics.miniIslandBottomCornerRadius : headerHeight / 2
-        case .compact, .guideReveal: CognifyDesign.Metrics.compactIslandBottomCornerRadius
-        case .expanded: CognifyDesign.Metrics.expandedIslandBottomCornerRadius
-        }
-    }
+    var islandShape: IslandShape { IslandLayout.islandShape(for: presentation, geometry: geometry) }
 
-    var islandShape: IslandShape {
-        IslandShape(
-            topFlareRadius: geometry.hasNotch ? CognifyDesign.Metrics.islandTopFlareRadius : 0,
-            topCornerRadius: geometry.hasNotch ? 0 : bottomCornerRadius,
-            bottomCornerRadius: bottomCornerRadius
+    /// The open island's header, left of the camera, for content this wide.
+    func headerLeadingMaximumWidth(contentWidth: CGFloat) -> CGFloat? {
+        IslandLayout.headerLeadingMaximumWidth(
+            contentWidth: contentWidth,
+            geometry: geometry,
+            horizontalPadding: IslandHeaderRow<EmptyView, EmptyView>.horizontalPadding
         )
     }
 
@@ -213,6 +224,60 @@ final class CompanionIslandModel: ObservableObject {
         let islandFrame = controller.islandFrameOnScreen
         controller.close()
         controller.onOpenFullApp(islandFrame)
+    }
+}
+
+/// The island's sizes and outline from plain values. The model uses them, and
+/// so do the offscreen snapshots (tools/ui-snapshots), so both draw exactly
+/// the same island.
+enum IslandLayout {
+    /// Height of the band beside the notch (or the pill's header row).
+    static func headerHeight(for geometry: IslandScreenGeometry) -> CGFloat {
+        geometry.hasNotch ? geometry.menuBarHeight : CognifyDesign.Metrics.floatingPillHeaderHeight
+    }
+
+    /// Both top flares together (none on a floating pill).
+    static func flareWidth(for geometry: IslandScreenGeometry) -> CGFloat {
+        geometry.hasNotch ? 2 * CognifyDesign.Metrics.islandTopFlareRadius : 0
+    }
+
+    static func miniIslandSize(geometry: IslandScreenGeometry, wingWidth: CGFloat) -> CGSize {
+        let middleWidth = geometry.hasNotch ? geometry.notchWidth : 24
+        return CGSize(width: middleWidth + 2 * wingWidth + flareWidth(for: geometry), height: headerHeight(for: geometry))
+    }
+
+    static func compactIslandSize(geometry: IslandScreenGeometry, visibleRowCount: Int, guideCardBlockHeight: CGFloat) -> CGSize {
+        let listHeight = CGFloat(visibleRowCount) * CognifyDesign.Metrics.islandRowHeight + 8
+        return CGSize(
+            width: CognifyDesign.Metrics.compactIslandWidth + flareWidth(for: geometry),
+            height: headerHeight(for: geometry) + guideCardBlockHeight + listHeight + CognifyDesign.Metrics.compactFooterHeight
+        )
+    }
+
+    /// How wide the open island's header may be left of the camera, for
+    /// content `contentWidth` wide centred on the notch (nil without a notch:
+    /// the whole row is free). A few points short of the housing, so nothing touches it.
+    static func headerLeadingMaximumWidth(contentWidth: CGFloat, geometry: IslandScreenGeometry, horizontalPadding: CGFloat) -> CGFloat? {
+        guard geometry.hasNotch else { return nil }
+        let clearanceFromCamera: CGFloat = 4
+        return max(0, (contentWidth - geometry.notchWidth) / 2 - horizontalPadding - clearanceFromCamera)
+    }
+
+    static func bottomCornerRadius(for presentation: IslandPresentation, geometry: IslandScreenGeometry) -> CGFloat {
+        switch presentation {
+        case .mini: geometry.hasNotch ? CognifyDesign.Metrics.miniIslandBottomCornerRadius : headerHeight(for: geometry) / 2
+        case .compact, .guideReveal: CognifyDesign.Metrics.compactIslandBottomCornerRadius
+        case .expanded: CognifyDesign.Metrics.expandedIslandBottomCornerRadius
+        }
+    }
+
+    static func islandShape(for presentation: IslandPresentation, geometry: IslandScreenGeometry) -> IslandShape {
+        let bottomCornerRadius = bottomCornerRadius(for: presentation, geometry: geometry)
+        return IslandShape(
+            topFlareRadius: geometry.hasNotch ? CognifyDesign.Metrics.islandTopFlareRadius : 0,
+            topCornerRadius: geometry.hasNotch ? 0 : bottomCornerRadius,
+            bottomCornerRadius: bottomCornerRadius
+        )
     }
 }
 
@@ -330,8 +395,15 @@ final class CompanionIslandController {
             }
         }
 
-        // The mini island widens while voice is active; keep its hit area in step.
+        // The mini island widens while voice is active, and while it shows a
+        // problem or the check after a reply; keep its hit area in step.
         companionCoordinator.$activityState
+            .removeDuplicates()
+            .sink { [weak self] _ in
+                withAnimation(CognifyDesign.Motion.wingResize) { self?.islandModel.objectWillChange.send() }
+            }
+            .store(in: &coordinatorCancellables)
+        companionCoordinator.$islandStatusFlash
             .removeDuplicates()
             .sink { [weak self] _ in
                 withAnimation(CognifyDesign.Motion.wingResize) { self?.islandModel.objectWillChange.send() }

@@ -8,6 +8,13 @@
 //  ever shown masked; the file is read at launch, so key and voice changes
 //  apply after a restart.
 //
+//  Look ("ink and living light", Cognify Phase 1): still the system's
+//  grouped form (its controls are the Mac's own), on the window's ink, with
+//  overline section titles, Violet as the tint (toggles, the segmented
+//  picker, the default button), keycaps for shortcuts, "Granted" in Mint and
+//  the fn notice in Amber (the meaning colours). The small pieces are views
+//  of plain values at the bottom of the file, so snapshots can draw them.
+//
 
 import AppKit
 import SwiftUI
@@ -43,6 +50,10 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        // The window's ink behind the grouped sections, instead of the system's gray.
+        .scrollContentBackground(.hidden)
+        .background(CognifyDesign.Palette.windowBackground)
+        .tint(CognifyDesign.Palette.accent)
         .frame(width: 520, height: 680)
         .preferredColorScheme(.dark)
         // "Press 🌐 key to" may have changed in System Settings since the last look.
@@ -66,7 +77,7 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
         } header: {
-            Text("Claude")
+            SettingsSectionHeader("Claude")
         } footer: {
             Text("Used for every reply. Sonnet is the best mix of speed and quality.")
         }
@@ -75,7 +86,7 @@ struct SettingsView: View {
     // MARK: - Voice
 
     private var voiceSection: some View {
-        Section("Voice") {
+        Section {
             Picker("Microphone", selection: Binding(
                 get: { companionCoordinator.selectedMicrophoneIdentifier },
                 set: { companionCoordinator.selectMicrophone($0) }
@@ -100,6 +111,8 @@ struct SettingsView: View {
             }
             .pickerStyle(.segmented)
             .help("Fast: words stream while you talk. Accurate: the whole sentence is transcribed after you let go (a little slower).")
+        } header: {
+            SettingsSectionHeader("Voice")
         }
     }
 
@@ -152,7 +165,7 @@ struct SettingsView: View {
                     .keyboardShortcut(.defaultAction)
             }
         } header: {
-            Text("ElevenLabs")
+            SettingsSectionHeader("ElevenLabs")
         } footer: {
             Text("Stored in cognify.local.json, which is never committed. Changes apply after a restart.")
         }
@@ -205,8 +218,13 @@ struct SettingsView: View {
                 get: { companionCoordinator.companionAlwaysVisible },
                 set: { companionCoordinator.setCompanionAlwaysVisible($0) }
             ))
+            Toggle("Screen-edge glow", isOn: Binding(
+                get: { companionCoordinator.screenEdgeGlowEnabled },
+                set: { companionCoordinator.setScreenEdgeGlowEnabled($0) }
+            ))
+            .help("Light round the screen's edges while Cognify listens, thinks, speaks or draws on your screen, and a quick mint flash when it takes a screenshot.")
         } header: {
-            Text("Companion")
+            SettingsSectionHeader("Companion")
         } footer: {
             Text("Off: the pointer appears only while you talk to Cognify and while it points at something. On: it stays next to your cursor, and hides while you type, like the cursor does.")
         }
@@ -221,7 +239,7 @@ struct SettingsView: View {
                 set: { companionCoordinator.setScreenshotNamingEnabled($0) }
             ))
         } header: {
-            Text("Screenshots")
+            SettingsSectionHeader("Screenshots")
         } footer: {
             Text("Haiku gives each screenshot a short description for its file name, like “004 DaVinci Resolve color page.jpg”.")
         }
@@ -241,7 +259,7 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            Text("Canvas")
+            SettingsSectionHeader("Canvas")
         } footer: {
             Text("A canvas's “Send to Obsidian” saves it into this vault as an Excalidraw drawing, in the Excalidraw plugin's folder. Every canvas is also kept in the chat's folder as a .excalidraw file.")
         }
@@ -284,7 +302,7 @@ struct SettingsView: View {
             LabeledContent("Stop a reply while it speaks") { shortcutLabel(talkKeycap) }
             LabeledContent("Close the island") { shortcutLabel("esc") }
         } header: {
-            Text("Shortcuts")
+            SettingsSectionHeader("Shortcuts")
         } footer: {
             Text("fn leaves Control + Option to Curzor, so the two apps can run side by side. Right Option is for a keyboard whose fn key the Mac doesn't see.")
         }
@@ -296,30 +314,24 @@ struct SettingsView: View {
     /// by Cognify; shown until the user sets it to Do Nothing.
     private var globeKeyNotice: some View {
         let globeKeySystemAction = companionCoordinator.globeKeySystemAction
-        return VStack(alignment: .leading, spacing: 6) {
-            Label("macOS also uses the fn key", systemImage: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
-            Text("“Press 🌐 key to” is set to \(globeKeySystemAction.systemSettingsName) in Keyboard settings, so pressing fn also \(globeKeySystemAction.effectOfPressingFn). Set it to Do Nothing so fn only talks to Cognify.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Button("Open Keyboard Settings…") { companionCoordinator.openKeyboardSettingsForGlobeKey() }
-        }
+        return SettingsNoticeBanner(
+            meaning: .almost,
+            title: "macOS also uses the fn key",
+            detail: "“Press 🌐 key to” is set to \(globeKeySystemAction.systemSettingsName) in Keyboard settings, so pressing fn also \(globeKeySystemAction.effectOfPressingFn). Set it to Do Nothing so fn only talks to Cognify.",
+            buttonTitle: "Open Keyboard Settings…",
+            buttonAction: { companionCoordinator.openKeyboardSettingsForGlobeKey() }
+        )
         .padding(.vertical, 2)
     }
 
     private func shortcutLabel(_ keys: String) -> some View {
-        Text(keys)
-            .font(.system(size: 12, weight: .medium, design: .rounded))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Color.white.opacity(0.08)))
+        SettingsKeycap(keys)
     }
 
     // MARK: - Permissions
 
     private var permissionsSection: some View {
-        Section("Permissions") {
+        Section {
             permissionRow(
                 title: "Microphone",
                 detail: "To hear you while you hold \(companionCoordinator.pushToTalkKey.nameInText)",
@@ -338,23 +350,104 @@ struct SettingsView: View {
                 isGranted: companionCoordinator.hasScreenRecordingPermission,
                 grantAction: companionCoordinator.requestScreenRecordingPermission
             )
+        } header: {
+            SettingsSectionHeader("Permissions")
         }
     }
 
     private func permissionRow(title: String, detail: String, isGranted: Bool, grantAction: @escaping () -> Void) -> some View {
+        SettingsPermissionRow(title: title, detail: detail, isGranted: isGranted, grantAction: grantAction)
+    }
+}
+
+// MARK: - Pieces (plain values, so snapshots can draw them)
+
+/// A section's title: an overline (uppercase 11 semibold, +0.06 em, tertiary).
+struct SettingsSectionHeader: View {
+    let title: String
+
+    init(_ title: String) {
+        self.title = title
+    }
+
+    var body: some View {
+        OverlineLabel(title)
+    }
+}
+
+/// A shortcut's keys as a keycap: SF Pro Rounded on a card-coloured cap
+/// with a hairline edge.
+struct SettingsKeycap: View {
+    let keys: String
+
+    init(_ keys: String) {
+        self.keys = keys
+    }
+
+    var body: some View {
+        let capShape = RoundedRectangle(cornerRadius: 5, style: .continuous)
+        Text(keys)
+            .font(.system(size: 12, weight: .medium, design: .rounded))
+            .foregroundStyle(CognifyDesign.Palette.primaryText)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 2)
+            .background(capShape.fill(CognifyDesign.Palette.surface2))
+            .overlay(capShape.strokeBorder(CognifyDesign.Palette.strongHairline, lineWidth: 1))
+    }
+}
+
+/// One permission: what it's for, then "Granted" in Mint, or a Grant button.
+struct SettingsPermissionRow: View {
+    let title: String
+    let detail: String
+    let isGranted: Bool
+    let grantAction: () -> Void
+
+    var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                Text(detail).font(.caption).foregroundStyle(.secondary)
+                    .foregroundStyle(CognifyDesign.Palette.primaryText)
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(CognifyDesign.Palette.secondaryText)
             }
             Spacer()
             if isGranted {
-                Label("Granted", systemImage: "checkmark.circle.fill")
-                    .labelStyle(.titleAndIcon)
-                    .foregroundStyle(.green)
+                MeaningLabel(.correct, "Granted")
             } else {
                 Button("Grant", action: grantAction)
             }
         }
+    }
+}
+
+/// A notice in a meaning's colour: its symbol and title, a line of detail and one button.
+struct SettingsNoticeBanner: View {
+    let meaning: CognifyMeaning
+    let title: String
+    let detail: String
+    let buttonTitle: String
+    let buttonAction: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label {
+                Text(title)
+                    .foregroundStyle(CognifyDesign.Palette.primaryText)
+            } icon: {
+                Image(systemName: meaning == .almost ? "exclamationmark.triangle.fill" : meaning.symbolName)
+                    .foregroundStyle(meaning.color)
+            }
+            .font(CognifyDesign.Typography.body.weight(.semibold))
+            Text(detail)
+                .font(.callout)
+                .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(buttonTitle, action: buttonAction)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .meaningBackground(meaning, in: RoundedRectangle(cornerRadius: 10, style: .continuous), opacity: 0.1)
     }
 }

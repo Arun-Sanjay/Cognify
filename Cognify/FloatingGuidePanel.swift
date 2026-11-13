@@ -239,14 +239,16 @@ private final class FloatingGuideHostingView<Content: View>: NSHostingView<Conte
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-/// The card on black glass with the rim light, centered in the panel's shadow margin.
+/// The card on a solid ink surface with a hairline, centered in the panel's
+/// shadow margin. Solid, not glass: it's a reading surface that floats over
+/// any app, light or dark, so its steps must read over anything ("ink and
+/// living light": Liquid Glass only for controls, never reading cards).
 private struct FloatingGuideRootView: View {
     @ObservedObject var companionCoordinator: CompanionCoordinator
     let onCardSizeChange: (CGSize) -> Void
     let onHeaderDragBegan: () -> Void
 
     var body: some View {
-        let cardShape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         ZStack(alignment: .topLeading) {
             // Only while it floats: docked, the hidden panel would otherwise
             // keep a live copy of the card (and of any ask field in it).
@@ -254,10 +256,7 @@ private struct FloatingGuideRootView: View {
                 QuickStepGuideCard(companionCoordinator: companionCoordinator, guide: guide, style: .floating, onHeaderDragBegan: onHeaderDragBegan)
                     .padding(.vertical, 4)
                     .frame(width: FloatingGuidePanelController.cardWidth)
-                    .background { FloatingGuideBackground(cardShape: cardShape) }
-                    .clipShape(cardShape)
-                    .overlay(cardShape.stroke(RimLightGradient.vertical(intensity: 0.9), lineWidth: CognifyDesign.Metrics.rimLineWidth))
-                    .shadow(color: .black.opacity(0.5), radius: 18, y: 10)
+                    .floatingGuideCardSurface()
                     .background(GeometryReader { cardGeometry in
                         Color.clear
                             .onAppear { onCardSizeChange(cardGeometry.size) }
@@ -271,15 +270,26 @@ private struct FloatingGuideRootView: View {
     }
 }
 
-/// Black glass, as the island's open body: glass tinted black under a translucent black layer.
-private struct FloatingGuideBackground: View {
-    let cardShape: RoundedRectangle
+extension View {
+    /// The floating guide's card: surface-1 ink, a 1 px strong hairline (it
+    /// floats over other apps, so its edge is a step brighter than a card's
+    /// in the window), 20 pt continuous corners and a soft shadow. Shared
+    /// with the snapshots, so they show the panel as it is.
+    func floatingGuideCardSurface() -> some View {
+        modifier(FloatingGuideCardSurface())
+    }
+}
 
-    var body: some View {
-        ZStack {
-            Color.clear
-                .glassEffect(.regular.tint(CognifyDesign.Palette.notchBlack.opacity(CognifyDesign.Palette.islandGlassTintOpacity)), in: cardShape)
-            CognifyDesign.Palette.notchBlack.opacity(0.78)
-        }
+private struct FloatingGuideCardSurface: ViewModifier {
+    /// "1 px", so 0.5 pt on a Retina display.
+    @Environment(\.displayScale) private var displayScale
+
+    func body(content: Content) -> some View {
+        let cardShape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        content
+            .background(cardShape.fill(CognifyDesign.Palette.surface1))
+            .clipShape(cardShape)
+            .overlay(cardShape.strokeBorder(CognifyDesign.Palette.strongHairline, lineWidth: 1 / max(displayScale, 1)))
+            .shadow(color: .black.opacity(0.5), radius: 18, y: 10)
     }
 }

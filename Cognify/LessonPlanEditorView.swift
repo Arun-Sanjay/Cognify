@@ -16,6 +16,10 @@
 //    + Add a unit      type · title · focus
 //                                     7 units · about 42 min   [Cancel] [Approve and Prepare]
 //
+//  In ink (Cognify Phase 1): an overline over the title, each unit a
+//  surface-2 card with a hairline, the footer on surface-1, and Violet for
+//  the main action and the focus ring.
+//
 
 import SwiftUI
 
@@ -72,7 +76,8 @@ struct LessonPlanEditorView: View {
         }
         .frame(width: 680)
         .frame(minHeight: 520, idealHeight: 680, maxHeight: 820)
-        .background(CognifyDesign.Palette.contentBlack)
+        .background(CognifyDesign.Palette.windowBackground)
+        .tint(CognifyDesign.Palette.accent)
         .environment(\.colorScheme, .dark)
         .task { await load() }
     }
@@ -101,16 +106,15 @@ struct LessonPlanEditorView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Text(isEditable ? "Check the Plan" : "Lesson Plan")
-                    .font(CognifyDesign.Typography.meta.weight(.semibold))
-                    .foregroundStyle(CognifyDesign.Palette.tertiaryText)
+                OverlineLabel(isEditable ? "Check the plan" : "Lesson plan")
                 if let prepJob, prepJob.focus?.isEmpty == false {
                     Text("only \(prepJob.focus!)")
                         .font(CognifyDesign.Typography.meta)
                         .foregroundStyle(CognifyDesign.Palette.secondaryText)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
-                        .background(Capsule().fill(CognifyDesign.Palette.hoverFill))
+                        .background(Capsule().fill(CognifyDesign.Palette.selectedFill))
+                        .overlay(Capsule().strokeBorder(CognifyDesign.Palette.selectedRim, lineWidth: 1))
                 }
             }
             if isEditable {
@@ -208,7 +212,7 @@ struct LessonPlanEditorView: View {
                     .focused($isNewUnitTitleFocused)
                     .onSubmit(addNewUnit)
                 Button("Add", action: addNewUnit)
-                    .buttonStyle(CognifyGlassCapsuleButtonStyle(isSmall: true))
+                    .buttonStyle(CognifySecondaryCapsuleButtonStyle(isSmall: true))
                     .disabled(newUnitTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             if !newUnitTitle.isEmpty || !newUnitFocus.isEmpty {
@@ -223,7 +227,7 @@ struct LessonPlanEditorView: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 9)
-        .background(rowShape.strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 3])).foregroundStyle(CognifyDesign.Palette.hoverRim))
+        .background(rowShape.strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 3])).foregroundStyle(CognifyDesign.Palette.strongHairline))
         .animation(.easeOut(duration: 0.15), value: newUnitTitle.isEmpty)
     }
 
@@ -280,9 +284,9 @@ struct LessonPlanEditorView: View {
                 Spacer(minLength: 12)
                 if isEditable {
                     Button("Later", action: onClose)
-                        .buttonStyle(CognifyGlassCapsuleButtonStyle())
+                        .buttonStyle(CognifySecondaryCapsuleButtonStyle())
                         .keyboardShortcut(.cancelAction)
-                        .help("Close; the plan waits for you in the project")
+                        .help("Close; the plan waits for you in the subject")
                     Button(action: approve) {
                         if isApproving {
                             ProgressView().controlSize(.small).scaleEffect(0.7).frame(width: 120)
@@ -295,15 +299,15 @@ struct LessonPlanEditorView: View {
                     .keyboardShortcut(.defaultAction)
                 } else {
                     Button("Close", action: onClose)
-                        .buttonStyle(CognifyGlassCapsuleButtonStyle())
+                        .buttonStyle(CognifySecondaryCapsuleButtonStyle())
                         .keyboardShortcut(.defaultAction)
                 }
             }
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 14)
-        .background(Color.white.opacity(0.025))
-        .overlay(alignment: .top) { Rectangle().fill(Color.white.opacity(0.06)).frame(height: 1) }
+        .background(CognifyDesign.Palette.surface1)
+        .overlay(alignment: .top) { Rectangle().fill(CognifyDesign.Palette.hairline).frame(height: 1) }
     }
 
     /// "7 units · about 42 min", and what happens next.
@@ -371,8 +375,7 @@ private struct LessonPlanUnitRow: View {
                     .help("Drag to reorder")
             }
             Text("\(unitNumber)")
-                .font(CognifyDesign.Typography.meta)
-                .monospacedDigit()
+                .font(CognifyDesign.Typography.metric(size: 12))
                 .foregroundStyle(CognifyDesign.Palette.tertiaryText)
                 .frame(minWidth: 14, alignment: .trailing)
             VStack(alignment: .leading, spacing: 6) {
@@ -417,10 +420,10 @@ private struct LessonPlanUnitRow: View {
                     .opacity(isHovered ? 1 : 0)
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 9)
-        .background(rowShape.fill(isHovered ? CognifyDesign.Palette.hoverFill : Color.white.opacity(0.03)))
-        .overlay(rowShape.strokeBorder(Color.white.opacity(0.06), lineWidth: 1))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(rowShape.fill(CognifyDesign.Palette.surface2))
+        .overlay(rowShape.strokeBorder(isHovered ? CognifyDesign.Palette.strongHairline : CognifyDesign.Palette.hairline, lineWidth: 1))
         .onHover { isHovered = $0 }
         .animation(.easeOut(duration: 0.12), value: isHovered)
         .contextMenu {

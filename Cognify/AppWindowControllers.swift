@@ -10,8 +10,17 @@
 //  closes it goes back to .accessory. Unlike the island, these windows do
 //  take focus: the user opened them on purpose.
 //
+//  The full window shows one destination at a time (FullWindowNavigation:
+//  Today, Learn, Map, Practice, a subject's page, or the conversation). Two
+//  things follow from where it is and whether it's on screen:
+//  - Claude's drawings show in the window while it's on screen at all
+//    (it then brings the conversation up for them), else in the island.
+//  - Replies count as read only while the conversation itself is on
+//    screen, not while the window shows Today or a subject's page.
+//
 
 import AppKit
+import Combine
 import SwiftUI
 
 /// Switches the activation policy as Cognify's windows open and close.
@@ -44,9 +53,14 @@ enum AppWindowPresence {
 final class FullAppWindowController: NSObject, NSWindowDelegate {
     private let companionCoordinator: CompanionCoordinator
     private let onOpenSettings: () -> Void
+    /// Where the window is (its sidebar's selection), remembered between launches.
+    let fullWindowNavigation = FullWindowNavigation()
     private var window: NSWindow?
-    /// Whether this window currently counts as showing the conversation (for read state).
+    /// Whether this window currently counts as on screen (where Claude's drawings show).
     private var isCountedAsVisible = false
+    /// Whether it currently counts as showing the conversation (for read state).
+    private var isCountedAsShowingConversation = false
+    private var destinationCancellable: AnyCancellable?
     /// Counted as open in AppWindowPresence, from show until close. Not
     /// `isVisible`: a minimized window isn't visible, and showing it again
     /// counted it twice, so the Dock icon stayed after it closed.
@@ -55,6 +69,15 @@ final class FullAppWindowController: NSObject, NSWindowDelegate {
     init(companionCoordinator: CompanionCoordinator, onOpenSettings: @escaping () -> Void) {
         self.companionCoordinator = companionCoordinator
         self.onOpenSettings = onOpenSettings
+        super.init()
+        // `$destination` publishes before the change lands, so the new value
+        // is read from the publisher, not from the model.
+        destinationCancellable = fullWindowNavigation.$destination
+            .map { $0 == .conversation }
+            .removeDuplicates()
+            .sink { [weak self] isShowingConversation in
+                self?.updateVisibility(isShowingConversation: isShowingConversation)
+            }
     }
 
     /// - Parameter sourceFrame: where the window grows out of (the expanded
@@ -62,6 +85,8 @@ final class FullAppWindowController: NSObject, NSWindowDelegate {
     func show(growingFrom sourceFrame: CGRect? = nil) {
         if window == nil { createWindow() }
         guard let window else { return }
+        // Growing out of the expanded island: it was showing its chat, so the window does too.
+        if sourceFrame != nil { fullWindowNavigation.showConversation() }
         if window.isMiniaturized {
             NSApp.activate()
             window.deminiaturize(nil)
@@ -100,7 +125,7 @@ final class FullAppWindowController: NSObject, NSWindowDelegate {
 
     private func createWindow() {
         let hostingController = NSHostingController(
-            rootView: FullAppView(companionCoordinator: companionCoordinator, onOpenSettings: onOpenSettings)
+            rootView: FullAppView(companionCoordinator: companionCoordinator, navigation: fullWindowNavigation, onOpenSettings: onOpenSettings)
         )
         // Lets the SwiftUI toolbar and title reach this AppKit window.
         hostingController.sceneBridgingOptions = [.toolbars, .title]
@@ -126,18 +151,24 @@ final class FullAppWindowController: NSObject, NSWindowDelegate {
         window = createdWindow
     }
 
-    /// Replies count as read while the window is actually on screen (not
-    /// closed, minimized or fully covered).
-    private func updateVisibility() {
+    /// The window is on screen when it's not closed, minimized or fully
+    /// covered; the conversation is on screen when the window is and shows it.
+    /// - Parameter isShowingConversation: the destination's, when it's changing (else read from the model).
+    private func updateVisibility(isShowingConversation: Bool? = nil) {
         let isVisible = window.map { $0.isVisible && $0.occlusionState.contains(.visible) && !$0.isMiniaturized } ?? false
-        guard isVisible != isCountedAsVisible else { return }
-        isCountedAsVisible = isVisible
-        // Claude's drawings show here while the window is on screen, else in the island.
-        companionCoordinator.fullWindowVisibilityDidChange(isVisible: isVisible)
-        if isVisible {
-            companionCoordinator.conversationViewDidAppear()
-        } else {
-            companionCoordinator.conversationViewDidDisappear()
+        if isVisible != isCountedAsVisible {
+            isCountedAsVisible = isVisible
+            // Claude's drawings show here while the window is on screen, else in the island.
+            companionCoordinator.fullWindowVisibilityDidChange(isVisible: isVisible)
+        }
+        let isConversationOnScreen = isVisible && (isShowingConversation ?? fullWindowNavigation.isShowingConversation)
+        if isConversationOnScreen != isCountedAsShowingConversation {
+            isCountedAsShowingConversation = isConversationOnScreen
+            if isConversationOnScreen {
+                companionCoordinator.conversationViewDidAppear()
+            } else {
+                companionCoordinator.conversationViewDidDisappear()
+            }
         }
     }
 
@@ -146,9 +177,12 @@ final class FullAppWindowController: NSObject, NSWindowDelegate {
     func windowDidDeminiaturize(_ notification: Notification) { updateVisibility() }
 
     func windowWillClose(_ notification: Notification) {
+        if isCountedAsShowingConversation {
+            isCountedAsShowingConversation = false
+            companionCoordinator.conversationViewDidDisappear()
+        }
         if isCountedAsVisible {
             isCountedAsVisible = false
-            companionCoordinator.conversationViewDidDisappear()
             companionCoordinator.fullWindowVisibilityDidChange(isVisible: false)
         }
         if isCountedAsOpen {

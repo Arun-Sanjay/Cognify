@@ -13,6 +13,10 @@
 //    Materials                             all, or the ones ticked
 //    ☑ Check the plan first                see the units before they're prepared
 //
+//  In ink (Cognify Phase 1): the sheet on the window's colour, fields on
+//  surface-1 wells, overline labels, the chosen kind of help in the Violet
+//  selection, and the footer on surface-1 under a hairline.
+//
 
 import SwiftUI
 
@@ -60,7 +64,9 @@ struct PrepSheetView: View {
         }
         .frame(width: 560)
         .frame(minHeight: 520, idealHeight: 640, maxHeight: 760)
-        .background(CognifyDesign.Palette.contentBlack)
+        .background(CognifyDesign.Palette.windowBackground)
+        // Violet for the segmented control, the checkbox and the focus ring.
+        .tint(CognifyDesign.Palette.accent)
         .environment(\.colorScheme, .dark)
         .onAppear { isRequestFocused = true }
         .task {
@@ -72,13 +78,11 @@ struct PrepSheetView: View {
     }
 
     private var titleBlock: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 5) {
+            OverlineLabel(project.name)
             Text("Prepare a Lesson")
-                .font(CognifyDesign.Typography.title)
+                .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(CognifyDesign.Palette.primaryText)
-            Text("in \(project.name)")
-                .font(CognifyDesign.Typography.body)
-                .foregroundStyle(CognifyDesign.Palette.secondaryText)
         }
     }
 
@@ -142,7 +146,7 @@ struct PrepSheetView: View {
         VStack(alignment: .leading, spacing: 8) {
             PrepSheetLabel(title: "Materials")
             if materials.isEmpty {
-                Text("This project has no materials yet, so Opus prepares from what it knows and the project's instructions. Add PDFs, slides or notes on the project page for lessons that cite them.")
+                Text("This subject has no materials yet, so Opus prepares from what it knows and the subject's instructions. Add PDFs, slides or notes on the subject's page for lessons that cite them.")
                     .font(CognifyDesign.Typography.meta)
                     .foregroundStyle(CognifyDesign.Palette.tertiaryText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -171,8 +175,8 @@ struct PrepSheetView: View {
                         }
                     }
                     .padding(4)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.035)))
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.white.opacity(0.06), lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(CognifyDesign.Palette.surface1))
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(CognifyDesign.Palette.hairline, lineWidth: 1))
                 }
             }
         }
@@ -213,7 +217,7 @@ struct PrepSheetView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 12)
                 Button("Cancel", action: onClose)
-                    .buttonStyle(CognifyGlassCapsuleButtonStyle())
+                    .buttonStyle(CognifySecondaryCapsuleButtonStyle())
                     .keyboardShortcut(.cancelAction)
                 Button(action: startPrep) {
                     if isStarting {
@@ -229,8 +233,8 @@ struct PrepSheetView: View {
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 14)
-        .background(Color.white.opacity(0.025))
-        .overlay(alignment: .top) { Rectangle().fill(Color.white.opacity(0.06)).frame(height: 1) }
+        .background(CognifyDesign.Palette.surface1)
+        .overlay(alignment: .top) { Rectangle().fill(CognifyDesign.Palette.hairline).frame(height: 1) }
     }
 
     /// Prep runs one at a time (the subscription's limit is shared with live chats).
@@ -282,7 +286,7 @@ private struct PrepTaskTypeCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 Image(systemName: LessonUnitTypeLabel.systemImageName(for: taskType))
                     .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(isSelected ? CognifyDesign.Palette.silver : CognifyDesign.Palette.secondaryText)
+                    .foregroundStyle(isSelected ? CognifyDesign.Palette.accent : CognifyDesign.Palette.secondaryText)
                     .frame(height: 22)
                 Text(LessonUnitTypeLabel.name(for: taskType))
                     .font(CognifyDesign.Typography.body.weight(.semibold))
@@ -296,8 +300,14 @@ private struct PrepTaskTypeCard: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
-            .background(cardShape.fill(isSelected ? CognifyDesign.Palette.selectedFill : (isHovered ? CognifyDesign.Palette.hoverFill : Color.white.opacity(0.03))))
-            .overlay(cardShape.strokeBorder(isSelected ? CognifyDesign.Palette.silver.opacity(0.55) : CognifyDesign.Palette.hoverRim, lineWidth: 1))
+            .background {
+                // A card (surface-2), tinted Violet when chosen.
+                ZStack {
+                    cardShape.fill(CognifyDesign.Palette.surface2)
+                    cardShape.fill(isSelected ? CognifyDesign.Palette.selectedFill : (isHovered ? CognifyDesign.Palette.hoverFill : Color.clear))
+                }
+            }
+            .overlay(cardShape.strokeBorder(isSelected ? CognifyDesign.Palette.selectedRim : (isHovered ? CognifyDesign.Palette.strongHairline : CognifyDesign.Palette.hairline), lineWidth: 1))
             .contentShape(cardShape)
         }
         .buttonStyle(.plain)
@@ -308,13 +318,12 @@ private struct PrepTaskTypeCard: View {
     }
 }
 
+/// A field's label, as an overline.
 private struct PrepSheetLabel: View {
     let title: String
 
     var body: some View {
-        Text(title)
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(CognifyDesign.Palette.secondaryText)
+        OverlineLabel(title)
     }
 }
 
@@ -330,8 +339,8 @@ private struct PrepSheetField<Field: View>: View {
             field()
                 .padding(.horizontal, 12)
                 .padding(.vertical, 9)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(CognifyDesign.Palette.hoverFill))
-                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(CognifyDesign.Palette.hoverRim, lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(CognifyDesign.Palette.surface1))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(CognifyDesign.Palette.strongHairline, lineWidth: 1))
             if let caption {
                 Text(caption)
                     .font(CognifyDesign.Typography.meta)
@@ -354,7 +363,7 @@ private struct PrepMaterialToggleRow: View {
             HStack(spacing: 10) {
                 Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 14))
-                    .foregroundStyle(isChosen ? CognifyDesign.Palette.silver : CognifyDesign.Palette.tertiaryText)
+                    .foregroundStyle(isChosen ? CognifyDesign.Palette.accent : CognifyDesign.Palette.tertiaryText)
                 Image(systemName: MaterialKindLabel.systemImageName(for: material.kind))
                     .font(.system(size: 12))
                     .foregroundStyle(CognifyDesign.Palette.secondaryText)

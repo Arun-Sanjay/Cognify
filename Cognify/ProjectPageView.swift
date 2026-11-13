@@ -2,10 +2,13 @@
 //  ProjectPageView.swift
 //  Cognify
 //
-//  A project's page, in the full window's detail pane (Phase 6): what the
-//  project knows and what's prepared in it.
+//  A subject's page, in the full window's detail pane (Phase 6; the
+//  Library in Cognify Phase 1's sidebar): what the subject knows and what's
+//  prepared in it. The user reads "subject"; the code and the storage say
+//  "project" (ProjectSummary, ~/Documents/Cognify/projects), unchanged.
 //
-//    (◉)  Computer Networks  ✎                    [New Chat] [Prepare a Lesson…]
+//    (◉)  SUBJECT                                  [New Chat] [Prepare a Lesson…]
+//         Computer Networks  ✎
 //         4 chats · 6 materials · 2 lessons
 //
 //    Instructions     how to teach this subject, my level, exam focus
@@ -16,9 +19,9 @@
 //                     a folder to link it (an Obsidian vault folder, kept in sync)
 //    Chats            the project's chats (also in the sidebar)
 //
-//  Pro Black like the rest of the window: graphite cards with faint rims on
-//  near-black, silver text, a silver capsule for the main action (blue stays
-//  for unread and send).
+//  Ink like the rest of the window: surface-2 cards with a hairline and an
+//  overline title (`CognifyCard`'s look), near-white text, and Violet, the
+//  one accent, for the main action, progress and what needs the user.
 //
 
 import AppKit
@@ -88,7 +91,7 @@ struct ProjectPageView: View {
                         onClose: { planEditorLesson = nil }
                     )
                 }
-                .alert("Rename project", isPresented: $isRenaming) {
+                .alert("Rename subject", isPresented: $isRenaming) {
                     TextField("Name", text: $renameText)
                     Button("Rename") {
                         let newName = renameText
@@ -96,7 +99,7 @@ struct ProjectPageView: View {
                     }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("The project's folder in Documents › Cognify › projects takes the new name too.")
+                    Text("The subject's folder in Documents › Cognify › projects takes the new name too.")
                 }
                 .onAppear { adoptSavedInstructions(project.instructions) }
                 .onChange(of: project.instructions) { _, newInstructions in
@@ -105,7 +108,7 @@ struct ProjectPageView: View {
                 }
             } else {
                 VStack(spacing: 8) {
-                    Text("This project isn't here any more")
+                    Text("This subject isn't here any more")
                         .font(CognifyDesign.Typography.rowTitle)
                         .foregroundStyle(CognifyDesign.Palette.secondaryText)
                     Text("Its folder may have been moved out of Documents › Cognify › projects.")
@@ -138,6 +141,7 @@ struct ProjectPageView: View {
         HStack(alignment: .center, spacing: 14) {
             ProjectAvatarView(projectName: project.name, diameter: 52)
             VStack(alignment: .leading, spacing: 4) {
+                OverlineLabel("Subject")
                 HStack(spacing: 6) {
                     Text(project.name)
                         .font(.system(size: 22, weight: .semibold))
@@ -145,8 +149,8 @@ struct ProjectPageView: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .onTapGesture(count: 2) { beginRenaming(project) }
-                    ProjectPageIconButton(systemImageName: "pencil", helpText: "Rename the project") { beginRenaming(project) }
-                    ProjectPageIconButton(systemImageName: "folder", helpText: "Show the project's folder in Finder") {
+                    ProjectPageIconButton(systemImageName: "pencil", helpText: "Rename the subject") { beginRenaming(project) }
+                    ProjectPageIconButton(systemImageName: "folder", helpText: "Show the subject's folder in Finder") {
                         NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: project.folderPath)])
                     }
                 }
@@ -155,19 +159,17 @@ struct ProjectPageView: View {
                     .foregroundStyle(CognifyDesign.Palette.tertiaryText)
             }
             Spacer(minLength: 12)
-            GlassControlGroup {
-                HStack(spacing: 8) {
-                    Button(action: startNewChat) {
-                        Label("New Chat", systemImage: "square.and.pencil")
-                    }
-                    .buttonStyle(CognifyGlassCapsuleButtonStyle())
-                    .help("A new chat in this project: it gets the instructions and can cite the materials")
-                    Button(action: { isPrepSheetShown = true }) {
-                        Label("Prepare a Lesson…", systemImage: "sparkles")
-                    }
-                    .buttonStyle(CognifyProminentCapsuleButtonStyle())
-                    .help("Opus prepares a lesson from this project's materials in the background")
+            HStack(spacing: 8) {
+                Button(action: startNewChat) {
+                    Label("New Chat", systemImage: "square.and.pencil")
                 }
+                .buttonStyle(CognifySecondaryCapsuleButtonStyle())
+                .help("A new chat in this subject: it gets the instructions and can cite the materials")
+                Button(action: { isPrepSheetShown = true }) {
+                    Label("Prepare a Lesson…", systemImage: "sparkles")
+                }
+                .buttonStyle(CognifyProminentCapsuleButtonStyle())
+                .help("Opus prepares a lesson from this subject's materials in the background")
             }
         }
     }
@@ -198,8 +200,7 @@ struct ProjectPageView: View {
         .foregroundStyle(CognifyDesign.Palette.problem)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(CognifyDesign.Palette.problem.opacity(0.08)))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(CognifyDesign.Palette.problem.opacity(0.25), lineWidth: 1))
+        .meaningBackground(.wrong, in: RoundedRectangle(cornerRadius: 12, style: .continuous), opacity: 0.1)
     }
 
     // MARK: - Instructions
@@ -226,11 +227,11 @@ struct ProjectPageView: View {
                         .onChange(of: instructionsDraft) { _, _ in scheduleInstructionsSave() }
                 }
                 .padding(.horizontal, 6)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.03)))
-                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(CognifyDesign.Palette.hoverRim, lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(CognifyDesign.Palette.surface1))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(CognifyDesign.Palette.hairline, lineWidth: 1))
 
                 HStack(spacing: 10) {
-                    Text("Every chat in this project gets these, and so does every lesson prepared here.")
+                    Text("Every chat in this subject gets these, and so does every lesson prepared here.")
                         .font(CognifyDesign.Typography.meta)
                         .foregroundStyle(CognifyDesign.Palette.tertiaryText)
                     Spacer(minLength: 8)
@@ -281,7 +282,7 @@ struct ProjectPageView: View {
         .pickerStyle(.menu)
         .fixedSize()
         .font(CognifyDesign.Typography.meta)
-        .help("The Claude model for this project's chats")
+        .help("The Claude model for this subject's chats")
     }
 
     private func adoptSavedInstructions(_ instructions: String) {
@@ -335,12 +336,12 @@ struct ProjectPageView: View {
             Button(action: { isPrepSheetShown = true }) {
                 Label("Prepare", systemImage: "plus")
             }
-            .buttonStyle(CognifyGlassCapsuleButtonStyle(isSmall: true))
+            .buttonStyle(CognifySecondaryCapsuleButtonStyle(isSmall: true))
             .help("Prepare a lesson")
         }) {
             if let lessons {
                 if lessons.isEmpty {
-                    ProjectPageEmptyText("No lessons yet. Prepare one and Opus gets it ready in the background (a few minutes), from this project's materials; you can keep using Cognify meanwhile.")
+                    ProjectPageEmptyText("No lessons yet. Prepare one and Opus gets it ready in the background (a few minutes), from this subject's materials; you can keep using Cognify meanwhile.")
                 } else {
                     VStack(spacing: 2) {
                         ForEach(lessons) { lesson in
@@ -363,6 +364,7 @@ struct ProjectPageView: View {
                             )
                         }
                     }
+                    .rowsBleedToCardPadding()
                 }
             } else {
                 ProjectPageLoadingRow()
@@ -392,12 +394,12 @@ struct ProjectPageView: View {
                     Button(action: { chooseFilesToAdd(toProject: project.projectId) }) {
                         Label("Add Files…", systemImage: "plus")
                     }
-                    .buttonStyle(CognifyGlassCapsuleButtonStyle(isSmall: true))
-                    .help("Add PDFs, slides, documents, notes, images or Excalidraw drawings (they're copied into the project)")
+                    .buttonStyle(CognifySecondaryCapsuleButtonStyle(isSmall: true))
+                    .help("Add PDFs, slides, documents, notes, images or Excalidraw drawings (they're copied into the subject)")
                     Button(action: { chooseFolderToLink(toProject: project.projectId) }) {
                         Label("Link a Folder…", systemImage: "link")
                     }
-                    .buttonStyle(CognifyGlassCapsuleButtonStyle(isSmall: true))
+                    .buttonStyle(CognifySecondaryCapsuleButtonStyle(isSmall: true))
                     .help("Index a folder where it is, like an Obsidian vault folder: changes to it are picked up")
                 }
             }
@@ -416,6 +418,7 @@ struct ProjectPageView: View {
                     ProjectPageLoadingRow()
                 }
             }
+            .rowsBleedToCardPadding()
         }
         .dropDestination(for: URL.self) { droppedURLs, _ in
             let fileURLs = droppedURLs.filter(\.isFileURL)
@@ -431,7 +434,7 @@ struct ProjectPageView: View {
         HStack(spacing: 10) {
             Image(systemName: isMaterialDropTargeted ? "arrow.down.doc.fill" : "arrow.down.doc")
                 .font(.system(size: 15))
-                .foregroundStyle(isMaterialDropTargeted ? CognifyDesign.Palette.silver : CognifyDesign.Palette.tertiaryText)
+                .foregroundStyle(isMaterialDropTargeted ? CognifyDesign.Palette.accent : CognifyDesign.Palette.tertiaryText)
             Text(isMaterialDropTargeted
                 ? "Drop to add"
                 : (isEmpty
@@ -447,7 +450,7 @@ struct ProjectPageView: View {
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                .foregroundStyle(isMaterialDropTargeted ? CognifyDesign.Palette.silver.opacity(0.6) : CognifyDesign.Palette.hoverRim)
+                .foregroundStyle(isMaterialDropTargeted ? CognifyDesign.Palette.selectedRim : CognifyDesign.Palette.strongHairline)
         )
         .padding(.top, 6)
         .animation(.easeOut(duration: 0.15), value: isMaterialDropTargeted)
@@ -496,7 +499,7 @@ struct ProjectPageView: View {
             Button(action: startNewChat) {
                 Label("New Chat", systemImage: "plus")
             }
-            .buttonStyle(CognifyGlassCapsuleButtonStyle(isSmall: true))
+            .buttonStyle(CognifySecondaryCapsuleButtonStyle(isSmall: true))
         }) {
             if chats.isEmpty {
                 ProjectPageEmptyText("No chats yet. Chats here get the instructions above, and answers from the materials cite the file and page.")
@@ -522,6 +525,7 @@ struct ProjectPageView: View {
                             .padding(.top, 6)
                     }
                 }
+                .rowsBleedToCardPadding()
             }
         }
     }
@@ -529,7 +533,9 @@ struct ProjectPageView: View {
 
 // MARK: - Lesson row
 
-private struct ProjectLessonRow: View {
+/// A lesson in the Lessons card: its status symbol, title and detail line
+/// (live prep progress while preparing), and the action its status allows.
+struct ProjectLessonRow: View {
     let lesson: LessonSummary
     /// Its prep, while the bridge has it: live progress and the error, if any.
     let prepJob: PrepJob?
@@ -653,36 +659,36 @@ private struct ProjectLessonRow: View {
             }
             .buttonStyle(CognifyProminentCapsuleButtonStyle(isSmall: true))
             .disabled(isStarting)
-            .help(resumesInChat.map { "Carry on in “\($0.displayTitle)”, at the unit you were on" } ?? "Play the lesson in a new chat of this project")
+            .help(resumesInChat.map { "Carry on in “\($0.displayTitle)”, at the unit you were on" } ?? "Play the lesson in a new chat of this subject")
         case .awaitingApproval:
             Button("Check Plan…", action: onOpenPlan)
                 .buttonStyle(CognifyProminentCapsuleButtonStyle(isSmall: true))
         case .queued, .planning, .preparing:
             if let prepJob {
                 Button("Cancel") { onCancel(prepJob) }
-                    .buttonStyle(CognifyGlassCapsuleButtonStyle(isSmall: true))
+                    .buttonStyle(CognifySecondaryCapsuleButtonStyle(isSmall: true))
                     .help("Stop preparing this lesson")
             }
         case .failed, .cancelled:
             if let prepJob {
                 Button("Prepare Again") { onPrepareAgain(prepJob) }
-                    .buttonStyle(CognifyGlassCapsuleButtonStyle(isSmall: true))
+                    .buttonStyle(CognifySecondaryCapsuleButtonStyle(isSmall: true))
                     .help("Queue it again with the same request")
             }
         }
     }
 }
 
-/// A thin silver bar: units prepared so far.
+/// A thin bar in the accent: units prepared so far.
 struct PrepProgressBar: View {
     let fraction: Double
 
     var body: some View {
         GeometryReader { barGeometry in
             ZStack(alignment: .leading) {
-                Capsule().fill(CognifyDesign.Palette.silver.opacity(0.14))
+                Capsule().fill(Color.white.opacity(0.08))
                 Capsule()
-                    .fill(CognifyDesign.Palette.silver.opacity(0.85))
+                    .fill(CognifyDesign.Palette.accent)
                     .frame(width: max(4, barGeometry.size.width * min(max(fraction, 0), 1)))
             }
         }
@@ -693,7 +699,9 @@ struct PrepProgressBar: View {
 
 // MARK: - Material row
 
-private struct ProjectMaterialRow: View {
+/// A material in the Materials card: its kind, title and detail line; click
+/// to open it, remove it on hover (with a Remove / Keep check).
+struct ProjectMaterialRow: View {
     let material: StoredMaterial
     let onOpen: () -> Void
     let onRemove: () -> Void
@@ -737,12 +745,12 @@ private struct ProjectMaterialRow: View {
                     isConfirmingRemoval = false
                     onRemove()
                 }
-                .buttonStyle(CognifyGlassCapsuleButtonStyle(isSmall: true))
-                .help(material.linkId == nil ? "Remove it from the project (the copy in the project is deleted)" : "Stop using this file (it stays in its folder)")
+                .buttonStyle(CognifySecondaryCapsuleButtonStyle(isSmall: true))
+                .help(material.linkId == nil ? "Remove it from the subject (the copy in the subject is deleted)" : "Stop using this file (it stays in its folder)")
                 Button("Keep") { isConfirmingRemoval = false }
-                    .buttonStyle(CognifyGlassCapsuleButtonStyle(isSmall: true))
+                    .buttonStyle(CognifySecondaryCapsuleButtonStyle(isSmall: true))
             } else {
-                ProjectPageIconButton(systemImageName: "trash", helpText: "Remove from the project") { isConfirmingRemoval = true }
+                ProjectPageIconButton(systemImageName: "trash", helpText: "Remove from the subject") { isConfirmingRemoval = true }
                     .opacity(isHovered ? 1 : 0)
             }
         }
@@ -762,7 +770,7 @@ private struct ProjectMaterialRow: View {
             Button("Open in Default App") { NSWorkspace.shared.open(URL(fileURLWithPath: material.filePath)) }
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: material.filePath)]) }
             Divider()
-            Button("Remove from Project", role: .destructive, action: onRemove)
+            Button("Remove from Subject", role: .destructive, action: onRemove)
         }
     }
 
@@ -829,7 +837,10 @@ enum ProjectCountsText {
     }
 }
 
-/// A graphite card with a faint rim (like the expanded island's sidebar card): a title line, then its content.
+/// A subject page's card, in `CognifyCard`'s look (surface-2, a hairline,
+/// 16 pt continuous corners, 20 pt padding): an overline title with its
+/// actions on the right, then the content. Highlighted (files dragged over
+/// it), the edge turns Violet.
 struct ProjectPageCard<Accessory: View, Content: View>: View {
     let title: String
     var isHighlighted = false
@@ -837,27 +848,35 @@ struct ProjectPageCard<Accessory: View, Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        let cardShape = RoundedRectangle(cornerRadius: CognifyDesign.Metrics.expandedSidebarCornerRadius, style: .continuous)
-        VStack(alignment: .leading, spacing: 10) {
+        let cardShape = CognifyCard<EmptyView>.cardShape
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                Text(title)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                OverlineLabel(title)
                 Spacer(minLength: 8)
                 accessory()
             }
-            .frame(minHeight: 24)
-            .padding(.horizontal, 4)
+            .frame(minHeight: 26)
             content()
         }
-        .padding(12)
-        .background(cardShape.fill(Color.white.opacity(isHighlighted ? 0.06 : 0.035)))
-        .overlay(cardShape.strokeBorder(isHighlighted ? CognifyDesign.Palette.silver.opacity(0.45) : Color.white.opacity(0.06), lineWidth: 1))
+        .padding(CognifyDesign.Metrics.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .cognifyCardSurface()
+        .overlay(cardShape.strokeBorder(CognifyDesign.Palette.selectedRim, lineWidth: 1).opacity(isHighlighted ? 1 : 0))
         .animation(.easeOut(duration: 0.15), value: isHighlighted)
     }
 }
 
-private struct ProjectPageEmptyText: View {
+extension View {
+    /// Rows with their own 10 pt inset (and hover capsule) inside a card: their
+    /// text lines up with the card's title, and the hover capsule reaches
+    /// halfway into the card's padding.
+    func rowsBleedToCardPadding() -> some View {
+        padding(.horizontal, -10)
+    }
+}
+
+/// A card's line when it has nothing to list yet.
+struct ProjectPageEmptyText: View {
     let text: String
 
     init(_ text: String) { self.text = text }
@@ -867,7 +886,6 @@ private struct ProjectPageEmptyText: View {
             .font(CognifyDesign.Typography.body)
             .foregroundStyle(CognifyDesign.Palette.tertiaryText)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 6)
             .padding(.bottom, 4)
     }
 }
@@ -880,7 +898,6 @@ private struct ProjectPageLoadingRow: View {
                 .font(CognifyDesign.Typography.meta)
                 .foregroundStyle(CognifyDesign.Palette.tertiaryText)
         }
-        .padding(.horizontal, 6)
         .padding(.vertical, 6)
     }
 }
@@ -934,71 +951,5 @@ struct ProjectAvatarView: View {
             )
             .rimLit(RoundedRectangle(cornerRadius: diameter * 0.3, style: .continuous))
             .frame(width: diameter, height: diameter)
-    }
-}
-
-// MARK: - Button styles
-
-/// The main action: a silver capsule with black text (Pro Black keeps the
-/// blue for unread and send), brighter on hover, dimmed when disabled.
-struct CognifyProminentCapsuleButtonStyle: ButtonStyle {
-    var isSmall = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        CognifyProminentCapsule(configuration: configuration, isSmall: isSmall)
-    }
-
-    private struct CognifyProminentCapsule: View {
-        let configuration: ButtonStyleConfiguration
-        let isSmall: Bool
-
-        @Environment(\.isEnabled) private var isEnabled
-        @State private var isHovered = false
-
-        var body: some View {
-            configuration.label
-                .font(.system(size: isSmall ? 11.5 : 12.5, weight: .semibold))
-                .labelStyle(.titleAndIcon)
-                .foregroundStyle(Color.black.opacity(isEnabled ? 0.9 : 0.5))
-                .padding(.horizontal, isSmall ? 11 : 14)
-                .frame(height: isSmall ? 26 : CognifyDesign.Metrics.controlHeight)
-                .background(Capsule().fill(CognifyDesign.Palette.silver.opacity(isEnabled ? (isHovered ? 1 : 0.92) : 0.35)))
-                .overlay(Capsule().strokeBorder(Color.white.opacity(isHovered && isEnabled ? 0.6 : 0.3), lineWidth: 1))
-                .scaleEffect(configuration.isPressed ? 0.97 : 1)
-                .contentShape(Capsule())
-                .onHover { isHovered = $0 }
-                .animation(.easeOut(duration: 0.12), value: isHovered)
-                .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
-                .pointingHandCursorOnHover()
-        }
-    }
-}
-
-/// A secondary action: a Liquid Glass capsule (graphite on older systems) with silver text.
-struct CognifyGlassCapsuleButtonStyle: ButtonStyle {
-    var isSmall = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        CognifyGlassCapsule(configuration: configuration, isSmall: isSmall)
-    }
-
-    private struct CognifyGlassCapsule: View {
-        let configuration: ButtonStyleConfiguration
-        let isSmall: Bool
-
-        @Environment(\.isEnabled) private var isEnabled
-
-        var body: some View {
-            configuration.label
-                .font(.system(size: isSmall ? 11.5 : 12.5, weight: .semibold))
-                .labelStyle(.titleAndIcon)
-                .foregroundStyle(isEnabled ? CognifyDesign.Palette.primaryText : CognifyDesign.Palette.tertiaryText)
-                .padding(.horizontal, isSmall ? 10 : 13)
-                .frame(height: isSmall ? 26 : CognifyDesign.Metrics.controlHeight)
-                .glassControl(in: Capsule())
-                .opacity(configuration.isPressed ? 0.75 : 1)
-                .contentShape(Capsule())
-                .pointingHandCursorOnHover()
-        }
     }
 }

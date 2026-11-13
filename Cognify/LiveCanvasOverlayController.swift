@@ -193,46 +193,75 @@ final class LiveCanvasOverlayController {
     }
 }
 
-/// The live canvas's toolbar: a black glass capsule.
+/// The live canvas's toolbar: the canvas palette's pieces (CanvasPaneView.swift)
+/// on Liquid Glass, floating over the user's screen. The glass is tinted
+/// dark, because it floats over anything (a white document too) and its
+/// white icons must stay legible; the island's black glass works the same way.
+/// A few points of margin keep the glass's edge inside the toolbar's panel.
 private struct LiveCanvasToolbar: View {
     @ObservedObject var canvasSession: CanvasSession
 
+    @Namespace private var glassNamespace
+
+    private static let darkGlass = Glass.regular.tint(CognifyDesign.Palette.notchBlack.opacity(0.55))
+
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "scribble.variable")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(CognifyDesign.Palette.silver)
-                .padding(.leading, 6)
-            Text(canvasSession.isDrawingOnLiveCanvas ? "Drawing" : "On your screen")
-                .font(CognifyDesign.Typography.islandLabel)
-                .foregroundStyle(CognifyDesign.Palette.primaryText)
-                .frame(width: 92, alignment: .leading)
-            HStack(spacing: 2) {
-                ForEach(CanvasToolChoice.all.filter { $0.toolName != "selection" }) { toolChoice in
-                    CanvasToolbarButton(
-                        systemImageName: toolChoice.systemImageName,
-                        helpText: toolChoice.helpText,
-                        isSelected: canvasSession.isDrawingOnLiveCanvas && canvasSession.activeTool == toolChoice.toolName
-                    ) {
-                        // Picking the tool you're already on puts the pen down (clicks go through again).
-                        if canvasSession.isDrawingOnLiveCanvas, canvasSession.activeTool == toolChoice.toolName {
-                            canvasSession.stopDrawingOnLiveCanvas()
-                        } else {
-                            canvasSession.setTool(toolChoice.toolName)
+        GlassEffectContainer(spacing: CanvasToolPalette.glassSpacing) {
+            HStack(spacing: CanvasToolPalette.glassSpacing) {
+                HStack(spacing: 6) {
+                    Image(systemName: "scribble.variable")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(canvasSession.isDrawingOnLiveCanvas ? CognifyDesign.Palette.accent : CognifyDesign.Palette.secondaryText)
+                        .padding(.leading, 8)
+                    Text(canvasSession.isDrawingOnLiveCanvas ? "Drawing" : "On your screen")
+                        .font(CognifyDesign.Typography.islandLabel)
+                        .foregroundStyle(CognifyDesign.Palette.primaryText)
+                        .frame(width: 92, alignment: .leading)
+                    HStack(spacing: 0) {
+                        ForEach(CanvasToolChoice.all.filter { $0.toolName != "selection" }) { toolChoice in
+                            CanvasToolbarButton(
+                                systemImageName: toolChoice.systemImageName,
+                                helpText: toolChoice.helpText,
+                                isSelected: canvasSession.isDrawingOnLiveCanvas && canvasSession.activeTool == toolChoice.toolName,
+                                selectionNamespace: glassNamespace
+                            ) {
+                                // Picking the tool you're already on puts the pen down (clicks go through again).
+                                if canvasSession.isDrawingOnLiveCanvas, canvasSession.activeTool == toolChoice.toolName {
+                                    canvasSession.stopDrawingOnLiveCanvas()
+                                } else {
+                                    canvasSession.setTool(toolChoice.toolName)
+                                }
+                            }
                         }
                     }
                 }
+                .padding(3)
+                .canvasPaletteGlass(id: "tools", namespace: glassNamespace, glass: Self.darkGlass, drawsFlatStandIn: false)
+
+                HStack(spacing: 0) {
+                    CanvasToolbarButton(systemImageName: "arrow.uturn.backward", helpText: "Undo") { canvasSession.undo(on: nil) }
+                    CanvasToolbarButton(systemImageName: "trash", helpText: "Clear my drawings") { canvasSession.clear(everything: false) }
+                }
+                .padding(3)
+                .canvasPaletteGlass(id: "history", namespace: glassNamespace, glass: Self.darkGlass, drawsFlatStandIn: false)
+
+                Button(action: { canvasSession.closeCanvas() }) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(CognifyDesign.Palette.primaryText)
+                        .frame(width: 16, height: 16)
+                }
+                .buttonStyle(.glass(Self.darkGlass))
+                .buttonBorderShape(.circle)
+                .glassEffectID("close", in: glassNamespace)
+                .help("Done (Esc)")
+                .accessibilityLabel("Done drawing on the screen")
+                .pointingHandCursorOnHover()
             }
-            .padding(2)
-            .background(Capsule().fill(CognifyDesign.Palette.hoverFill))
-            CanvasToolbarButton(systemImageName: "arrow.uturn.backward", helpText: "Undo") { canvasSession.undo(on: nil) }
-            CanvasToolbarButton(systemImageName: "trash", helpText: "Clear my drawings") { canvasSession.clear(everything: false) }
-            CanvasToolbarButton(systemImageName: "xmark", helpText: "Done (Esc)") { canvasSession.closeCanvas() }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(Capsule().fill(Color.black.opacity(0.88)))
-        .overlay(Capsule().strokeBorder(RimLightGradient.vertical(intensity: 0.9), lineWidth: CognifyDesign.Metrics.rimLineWidth))
+        .animation(.spring(response: 0.3, dampingFraction: 0.82), value: canvasSession.activeTool)
+        .animation(.spring(response: 0.3, dampingFraction: 0.82), value: canvasSession.isDrawingOnLiveCanvas)
+        .padding(6)
         .preferredColorScheme(.dark)
     }
 }

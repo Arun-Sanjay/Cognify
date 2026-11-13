@@ -1,0 +1,114 @@
+# UI snapshots
+
+Offscreen pictures of Cognify's SwiftUI views, to see a change without
+`xcodebuild` (off limits: it can invalidate the app's permission grants) and
+without opening anything on the screen.
+
+```bash
+MD=<swift-markdown .build folder> tools/ui-snapshots/run.sh <output-dir> [name-filter]
+```
+
+- Renders every registered case to `<output-dir>/<case>.png` at 2x and
+  prints each path. A name filter renders only the cases whose name contains it.
+- Takes about 20 s, mostly compiling.
+- Exits 1 if a case fails to render or two cases share a name.
+
+## How it works
+
+1. `xcrun metal` compiles `Cognify/EdgeGlow.metal` into a metallib in a
+   throwaway build folder. The program finds it through
+   `COGNIFY_SNAPSHOT_SHADER_LIBRARY`.
+2. Xcode's `swiftc` builds one command-line program. It uses the app's
+   language settings (Swift 5 mode, main-actor default isolation, the same
+   upcoming features) and these sources:
+   - every `Cognify/*.swift` except `CognifyApp.swift`, which holds the
+     app's `@main`;
+   - this folder's `*.swift` (the runner and shared helpers);
+   - `Cases/*.swift`.
+3. The program (`UISnapshotRunner.swift`) draws each case with SwiftUI's
+   `ImageRenderer`: dark appearance, on its background, at the case's size.
+   Nothing launches and no window opens.
+
+The whole app links into the program as it is: no stubs and no file left out.
+The app's singletons are created lazily, so nothing starts the bridge,
+the microphone or an event tap unless a case calls it. Don't make a case
+that does.
+
+**swift-markdown.** `MarkdownMessageView` imports Markdown, so the program
+links swift-markdown's object files.
+- Set `MD` to the `.build` folder of a SwiftPM package that depends on
+  swift-markdown: the same one the typecheck in AGENTS.md uses.
+- Without `MD`, run.sh builds a throwaway package once, in
+  `$TMPDIR/cognify-ui-snapshots-markdown`. That needs the network the
+  first time (checked on 2026-11-13: it fetched, built and rendered).
+- Both build layouts work: Swift Build's merged `Markdown.o` and the older
+  per-target `Markdown.build/*.o`.
+
+## Adding cases
+
+There is one file per area, so several people can add cases at once
+without touching each other's files.
+
+| File | Area | Name prefix |
+|---|---|---|
+| `Cases/FoundationCases.swift` | tokens, shared components, the screen-edge glow | `foundation-` |
+| `Cases/IslandCases.swift` | the notch island | `island-` |
+| `Cases/WindowCases.swift` | the full window's shell | `window-` |
+| `Cases/SurfaceCases.swift` | the full window's screens | `surface-` |
+
+Each file has one function returning `[UISnapshotCase]`, and
+`UISnapshotRegistry.allCases()` in `UISnapshotRunner.swift` calls all four.
+A case is a name, a size in points and a view:
+
+```swift
+UISnapshotCase("island-mini-listening", size: CGSize(width: 420, height: 120), background: .islandBlack) {
+    SomeView(state: .listening, fixedTime: 0.4)
+}
+```
+
+- **Backgrounds:** `.window` (#0B0B0F, the default), `.islandBlack` or
+  `.transparent`.
+- **Room for glow:** the glow spreads about 47 pt past its shape
+  (`CognifyDesign.Glow.bloomReach`), so leave room around it or it is clipped.
+- **Plain values in, no coordinator:** build views from plain values.
+  `CompanionCoordinator` starts the bridge and audio, so a view that needs
+  it should be split into a pure view that takes values (snapshot that)
+  and a thin wrapper that observes the coordinator.
+- **Fixed moments:** animated components take `fixedTime:` (seconds), which
+  draws that moment instead of running a `TimelineView`, so a case can show
+  frames side by side. `reduceMotion: true` forces the Reduce Motion look.
+- **The edge glow:** draw `ScreenEdgeGlowSurface(…, shaderLibrary:
+  UISnapshotShaderLibraries.edgeGlow!)`. In the app the shader comes from
+  the bundle's `default.metallib`; here there is no bundle.
+- **Helpers in `UISnapshotSupport.swift`:**
+  - `SnapshotLabeled` puts a caption under a frame;
+  - `SnapshotSectionTitle` titles a row;
+  - `SnapshotMockDesktop` and `SnapshotMockMenuBar` draw a 1512 × 982 pt
+    MacBook screen with windows, the menu bar and the notch.
+
+## What can't be snapshotted
+
+`ImageRenderer` draws SwiftUI's own rendering. Some effects aren't drawn,
+or aren't drawn as they look in the app. The `foundation-snapshot-limits`
+case shows each one.
+
+| Effect | What the PNG shows |
+|---|---|
+| Liquid Glass (`.glassEffect`, `GlassEffectContainer`, `glassControl`) | **nothing**: the view inside the glass disappears too, text included |
+| Materials (`.ultraThinMaterial` and the others) | a flat grey fill, no blur |
+| AppKit-backed controls (`TextField`, `Toggle`, `List`), and probably `NSViewRepresentable` views too (the canvas's `WKWebView`, `PDFView`, `NSVisualEffectView`) | a yellow box with a "prohibited" sign |
+| `ScrollView` | **nothing**: its content disappears; snapshot what's inside it, without the scroll view |
+| `Picker` (menu style), `Button` styles, `Text`, shapes, gradients, blur, `drawingGroup()` | drawn normally |
+| Windows and panels: levels, click-through, Spaces, the island's hover and the glow's fades | not views, so not here at all; only the app shows them |
+| Hover, focus and live animation | only the moment given by `fixedTime` |
+
+The edge-glow **shader does render**. `ImageRenderer` runs SwiftUI
+`colorEffect` shaders when the library is loaded from a file. So the
+`foundation-edge-glow-*` cases show the real `EdgeGlow.metal` pixels, not a
+CPU copy of its maths. Without the Metal toolchain, those cases show a note
+instead.
+
+**`.borderedProminent` and system accents.** Buttons drawn this way
+render in system blue here, and in the app too: the app has no
+AccentColor asset. To make them Violet, set
+`.tint(CognifyDesign.Palette.accent)` or add an AccentColor asset.

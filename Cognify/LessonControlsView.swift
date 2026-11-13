@@ -12,10 +12,18 @@
 //
 //    island   ◔  TCP congestion control · 3 of 7   ● ● ━ ○ ○ ○ ○   ⏮ ⏸ ⏭ ✕
 //
-//  Done units are lit silver, the current one is a wider bar, the rest are
-//  faint; hovering one names it. Stop clears the chat's progress, so it asks
-//  once more in place (the island is a panel, where a dialog would be out
-//  of place).
+//  Done units are lit Violet, the current one is a wider, glowing Violet
+//  bar, the rest are faint; hovering one names it. Stop clears the chat's
+//  progress, so it asks once more in place (the island is a panel, where a
+//  dialog would be out of place), in the soft red that means "wrong".
+//
+//  Look ("ink and living light", Cognify Phase 1): a solid ink card with a
+//  1 px hairline (surface-2 in the window, like every card; surface-1 in
+//  the island); Violet, the one accent, for play, the progress ring and the
+//  unit dots; meaning colours in the status: "Your turn" in Indigo
+//  (information), a retry in Amber ("almost"), a finished ring in Mint.
+//  Play is a solid Violet button, not glass: it sits on a card, and glass
+//  on a reading surface is what the design rules out.
 //
 
 import SwiftUI
@@ -47,7 +55,8 @@ struct LessonControlsView: View {
     }
 }
 
-private struct LessonControlsBar: View {
+/// The bar itself, from plain values (the window, the island and snapshots).
+struct LessonControlsBar: View {
     let progress: LessonProgress
     /// Loaded a moment after the progress: until then units are numbered, not named.
     let lesson: Lesson?
@@ -58,7 +67,7 @@ private struct LessonControlsBar: View {
     @State private var stopConfirmationResetTask: Task<Void, Never>?
 
     private var cardShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: style == .window ? 16 : CognifyDesign.Metrics.rowCornerRadius, style: .continuous)
+        RoundedRectangle(cornerRadius: style == .window ? CognifyDesign.Metrics.cardCornerRadius : CognifyDesign.Metrics.rowCornerRadius, style: .continuous)
     }
 
     var body: some View {
@@ -68,8 +77,8 @@ private struct LessonControlsBar: View {
             case .island: islandLayout
             }
         }
-        .background(cardShape.fill(Color.white.opacity(0.04)))
-        .overlay(cardShape.strokeBorder(Color.white.opacity(0.07), lineWidth: 1))
+        .background(cardShape.fill(style == .window ? CognifyDesign.Palette.surface2 : CognifyDesign.Palette.surface1))
+        .overlay(cardShape.strokeBorder(CognifyDesign.Palette.hairline, lineWidth: 1))
         .animation(.easeOut(duration: 0.18), value: progress)
         .animation(.easeOut(duration: 0.15), value: isConfirmingStop)
     }
@@ -83,7 +92,7 @@ private struct LessonControlsBar: View {
                         .font(CognifyDesign.Typography.body.weight(.semibold))
                         .foregroundStyle(CognifyDesign.Palette.primaryText)
                         .lineLimit(1)
-                    Text(statusLine)
+                    statusText(statusLine)
                         .font(CognifyDesign.Typography.meta)
                         .foregroundStyle(CognifyDesign.Palette.secondaryText)
                         .lineLimit(1)
@@ -107,7 +116,7 @@ private struct LessonControlsBar: View {
                     .font(CognifyDesign.Typography.islandLabel)
                     .foregroundStyle(CognifyDesign.Palette.primaryText)
                     .lineLimit(1)
-                Text(shortStatusLine)
+                statusText(shortStatusLine)
                     .font(CognifyDesign.Typography.meta)
                     .foregroundStyle(CognifyDesign.Palette.tertiaryText)
                     .lineLimit(1)
@@ -153,19 +162,22 @@ private struct LessonControlsBar: View {
         case .waitingForAnswer: ("speaker.wave.2.fill", "Ask the question again (answer by talking or typing; Next skips it)", .play)
         case .finished: ("arrow.counterclockwise", "Start over", .play)
         }
-        GlassControlGroup {
-            Button(action: { onAction(control.action, nil) }) {
-                Image(systemName: control.systemImageName)
-                    .font(.system(size: style == .window ? 12 : 11, weight: .bold))
-                    .foregroundStyle(CognifyDesign.Palette.primaryText)
-                    .contentTransition(.symbolEffect(.replace))
-                    .frame(width: diameter, height: diameter)
-                    .glassControl(in: Circle())
-            }
-            .buttonStyle(.plain)
-            .help(control.helpText)
-            .pointingHandCursorOnHover()
+        // The bar's one primary control: ink on Violet (5.8:1; white would be 3.4:1).
+        Button(action: { onAction(control.action, nil) }) {
+            Image(systemName: control.systemImageName)
+                .font(.system(size: style == .window ? 12 : 11, weight: .bold))
+                .foregroundStyle(CognifyDesign.Palette.textOnAccent)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: diameter, height: diameter)
+                .background(Circle().fill(CognifyDesign.Palette.accent))
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.22), lineWidth: 1))
+                .shadow(color: CognifyDesign.Palette.accent.opacity(0.35), radius: 6)
+                .contentShape(Circle())
         }
+        .buttonStyle(.plain)
+        .help(control.helpText)
+        .accessibilityLabel(control.helpText)
+        .pointingHandCursorOnHover()
     }
 
     /// Two clicks: the first turns it into "End lesson" for a few seconds.
@@ -177,13 +189,13 @@ private struct LessonControlsBar: View {
                 isConfirmingStop = false
                 onAction(.stop, nil)
             }) {
+                // Ending throws the progress away: the soft red of "wrong", as a tint, never a flash.
                 Text("End lesson")
                     .font(CognifyDesign.Typography.meta.weight(.semibold))
                     .foregroundStyle(CognifyDesign.Palette.primaryText)
                     .padding(.horizontal, 9)
                     .frame(height: 24)
-                    .background(Capsule().fill(CognifyDesign.Palette.selectedFill))
-                    .overlay(Capsule().strokeBorder(CognifyDesign.Palette.selectedRim, lineWidth: 1))
+                    .meaningBackground(.wrong, in: Capsule(), opacity: 0.2)
             }
             .buttonStyle(.plain)
             .help("End the lesson in this chat")
@@ -235,6 +247,25 @@ private struct LessonControlsBar: View {
         return [position, stateDescription ?? currentUnitTitle].compactMap { $0 }.joined(separator: " · ")
     }
 
+    /// The status line, with the state's part in its meaning colour.
+    private func statusText(_ line: String) -> Text {
+        guard let stateDescription, let stateColor = stateMeaningColor,
+              let stateRange = line.range(of: stateDescription, options: .backwards) else { return Text(line) }
+        let before = String(line[..<stateRange.lowerBound])
+        let after = String(line[stateRange.upperBound...])
+        return Text("\(before)\(Text(stateDescription).foregroundStyle(stateColor))\(after)")
+    }
+
+    /// "Your turn" is information (Indigo); a retry is "almost" (Amber).
+    private var stateMeaningColor: Color? {
+        switch progress.state {
+        case .waitingForAnswer:
+            progress.attemptsOnCurrentQuestion > 0 ? CognifyMeaning.almost.color : CognifyMeaning.info.color
+        case .presenting, .paused, .notStarted, .finished:
+            nil
+        }
+    }
+
     private var stateDescription: String? {
         switch progress.state {
         case .presenting: nil
@@ -275,9 +306,9 @@ private struct LessonUnitDots: View {
         GeometryReader { barGeometry in
             let unitWidth = barGeometry.size.width / CGFloat(max(progress.unitCount, 1))
             ZStack(alignment: .leading) {
-                Capsule().fill(CognifyDesign.Palette.silver.opacity(0.16))
+                Capsule().fill(Color.white.opacity(0.14))
                 Capsule()
-                    .fill(CognifyDesign.Palette.silver.opacity(0.8))
+                    .fill(CognifyDesign.Palette.accent)
                     .frame(width: unitWidth * CGFloat(progress.currentUnitIndex + 1))
             }
             .contentShape(Rectangle())
@@ -325,9 +356,9 @@ private struct LessonUnitDot: View {
     var body: some View {
         Button(action: onTap) {
             Capsule()
-                .fill(CognifyDesign.Palette.silver.opacity(fillOpacity))
+                .fill(fillColor)
                 .frame(width: unitState == .current ? 16 : 6, height: 6)
-                .shadow(color: CognifyDesign.Palette.silver.opacity(unitState == .current ? 0.45 : 0), radius: 3)
+                .shadow(color: CognifyDesign.Palette.accent.opacity(unitState == .current ? 0.6 : 0), radius: 4)
                 // A bigger target than the dot itself.
                 .padding(.vertical, 5)
                 .contentShape(Rectangle())
@@ -335,15 +366,16 @@ private struct LessonUnitDot: View {
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
         .help(helpText)
+        .accessibilityLabel(helpText)
         .pointingHandCursorOnHover()
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: unitState)
     }
 
-    private var fillOpacity: Double {
+    private var fillColor: Color {
         switch unitState {
-        case .current: 0.95
-        case .done: isHovered ? 0.85 : 0.6
-        case .upcoming: isHovered ? 0.5 : 0.2
+        case .current: CognifyDesign.Palette.accent
+        case .done: CognifyDesign.Palette.accent.opacity(isHovered ? 0.85 : 0.55)
+        case .upcoming: Color.white.opacity(isHovered ? 0.45 : 0.2)
         }
     }
 }
@@ -370,6 +402,7 @@ private struct LessonControlButton: View {
         .disabled(!isEnabled)
         .onHover { isHovered = $0 }
         .help(helpText)
+        .accessibilityLabel(helpText)
         .pointingHandCursorOnHover()
     }
 
@@ -379,7 +412,9 @@ private struct LessonControlButton: View {
     }
 }
 
-/// How much of the lesson is done: a silver arc on a faint track, a check at the end (like the guide's ring).
+/// How much of the lesson is done: a Violet arc on a faint track; finished,
+/// a Mint ring with a check (like the guide's ring). Also the prep progress
+/// on the project page and in the island.
 struct LessonProgressRing: View {
     let fraction: Double
     let isFinished: Bool
@@ -387,24 +422,27 @@ struct LessonProgressRing: View {
 
     var body: some View {
         let lineWidth = max(1.8, diameter * 0.13)
+        let arcColor = isFinished ? CognifyMeaning.correct.color : CognifyDesign.Palette.accent
         ZStack {
-            Circle().stroke(CognifyDesign.Palette.silver.opacity(0.18), lineWidth: lineWidth)
+            Circle().stroke(Color.white.opacity(0.12), lineWidth: lineWidth)
             Circle()
-                .trim(from: 0, to: min(max(fraction, 0), 1))
-                .stroke(CognifyDesign.Palette.silver, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .trim(from: 0, to: isFinished ? 1 : min(max(fraction, 0), 1))
+                .stroke(arcColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             if isFinished {
                 Image(systemName: "checkmark")
                     .font(.system(size: diameter * 0.42, weight: .heavy))
-                    .foregroundStyle(CognifyDesign.Palette.silver)
+                    .foregroundStyle(arcColor)
             } else {
                 Image(systemName: "graduationcap.fill")
                     .font(.system(size: diameter * 0.4, weight: .semibold))
-                    .foregroundStyle(CognifyDesign.Palette.silver.opacity(0.8))
+                    .foregroundStyle(CognifyDesign.Palette.secondaryText)
             }
         }
         .frame(width: diameter, height: diameter)
         .animation(.easeOut(duration: 0.25), value: fraction)
+        .accessibilityElement()
+        .accessibilityLabel(isFinished ? "Finished" : "\(Int((min(max(fraction, 0), 1) * 100).rounded())) percent done")
     }
 }
 

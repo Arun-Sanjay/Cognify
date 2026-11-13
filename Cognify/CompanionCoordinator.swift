@@ -21,6 +21,16 @@
 //  lesson_turn_presented and the lesson moves on. Push-to-talk, a message,
 //  or a lesson control cuts it off like any reply.
 //
+//  Glow (Cognify Phase 1, "ink and living light"): the coordinator drives the
+//  screen-edge glow (EdgeGlowOverlayController) from its own state, so the
+//  glow always means what Cognify is doing: listening, thinking (and
+//  transcribing), speaking (following the voice's level), a steady low glow
+//  while a drawing is open on the live screen, and a 300 ms Mint flash each
+//  time a screenshot is taken for Claude. Settings → Companion → Screen-edge
+//  glow turns all of it off (`screenEdgeGlowEnabled`). The island shows the
+//  same states itself, plus two moments only it has (`islandStatusFlash`):
+//  a voice-turn problem (3 s) and a spoken reply that played to its end.
+//
 
 import AppKit
 import ApplicationServices
@@ -63,6 +73,27 @@ struct CompanionPointerTarget: Equatable {
     /// target in the same reply), so it flies on from there instead of
     /// starting again from the mouse. Nil for a reply's first point.
     var previousGlobalPoint: CGPoint? = nil
+}
+
+/// A moment the island shows by itself once a voice turn is over (Cognify
+/// Phase 1; the spec's "error" and "done" island states). Voice states
+/// (listening, thinking, speaking) always win over it on screen.
+enum IslandStatusFlash: Equatable {
+    /// A voice turn went wrong: red tint, an icon, a few words, a shake; gone after 3 s.
+    case problem(IslandProblem)
+    /// A spoken reply played to its end: a check, then the wings fold away.
+    /// The identifier makes each one new, so two in a row both show.
+    case done(identifier: UUID)
+}
+
+/// A voice-turn problem as the island says it: a few words beside the notch
+/// (`title`), and the whole sentence for the tooltip, the panel's error line
+/// and the note by the cursor (`detail`).
+struct IslandProblem: Equatable {
+    let title: String
+    let detail: String
+    /// Each problem is new, so the same one twice shakes twice.
+    let identifier = UUID()
 }
 
 /// How push-to-talk speech becomes text.
@@ -111,6 +142,11 @@ final class CompanionCoordinator: ObservableObject {
     @Published private(set) var overlayNoticeText: String?
     /// False for confirmations ("Screenshot queued"), true for problems.
     @Published private(set) var overlayNoticeIsProblem = true
+    /// The island's own moment after a voice turn: a problem, or "done". Nil the rest of the time.
+    @Published private(set) var islandStatusFlash: IslandStatusFlash?
+    /// The light round the screen's edges (Settings → Companion → Screen-edge glow). On by default.
+    @Published private(set) var screenEdgeGlowEnabled: Bool =
+        UserDefaults.standard.object(forKey: CompanionCoordinator.screenEdgeGlowEnabledDefaultsKey) as? Bool ?? true
 
     /// Screenshot-chord (fn+S) captures waiting to go with the next message.
     @Published private(set) var queuedManualScreenSets: [CapturedScreenSet] = []
@@ -260,6 +296,9 @@ final class CompanionCoordinator: ObservableObject {
     private let batchTranscriber: ElevenLabsBatchTranscriber?
     /// Nil when no ElevenLabs key/voice is configured; voice replies are then text-only.
     private let speechPlayer: ElevenLabsStreamingSpeechPlayer?
+    /// The screen-edge glow. Its panels are made in start(), not here, so
+    /// creating a coordinator draws nothing.
+    private let edgeGlowOverlayController = EdgeGlowOverlayController()
 
     // MARK: - Private State
 
@@ -288,6 +327,13 @@ final class CompanionCoordinator: ObservableObject {
     /// Re-reads "Press 🌐 key to" for a while after Keyboard settings was opened from Cognify.
     private var globeKeySettingWatchTask: Task<Void, Never>?
     private var overlayNoticeClearTask: Task<Void, Never>?
+    private var islandStatusFlashClearTask: Task<Void, Never>?
+    /// Feeds the coordinator's state to the screen-edge glow.
+    private var screenEdgeGlowCancellable: AnyCancellable?
+    /// The voice's level for the speaking glow, smoothed: the player reports
+    /// it about 23 times a second, and the raw value made the screen's edges
+    /// flicker. Quick to rise, slow to fall, like the audio bars.
+    private var smoothedSpeakingGlowLevel: Double = 0
     private var pointerTargetClearTask: Task<Void, Never>?
     /// Screenshots Claude took during the reply in progress, recorded on the reply.
     private var activeTurnTakenScreenshotNumbers: [Int] = []
@@ -381,6 +427,11 @@ final class CompanionCoordinator: ObservableObject {
     private static let companionPointerColorDefaultsKey = "companionPointerColor"
     private static let pushToTalkKeyDefaultsKey = "pushToTalkKey"
     private static let obsidianVaultPathDefaultsKey = "obsidianVaultPath"
+    private static let screenEdgeGlowEnabledDefaultsKey = "screenEdgeGlowEnabled"
+    /// How long the island shows a voice-turn problem (spec: auto-dismiss after 3 s).
+    private static let islandProblemFlashNanoseconds: UInt64 = 3_000_000_000
+    /// How long the island's check shows after a spoken reply, before the wings fold.
+    private static let islandDoneFlashNanoseconds: UInt64 = 1_200_000_000
     /// How long the pointer stays on its target after point_at, at least; it
     /// also stays while the voice is still speaking (and briefly after).
     private static let pointerDisplayNanoseconds: UInt64 = 8_000_000_000
@@ -446,9 +497,12 @@ final class CompanionCoordinator: ObservableObject {
                 guard let self, !self.isFullWindowVisible else { return }
                 self.canvasRevealInIslandRequests.send()
             }
+        startScreenEdgeGlow()
     }
 
     func stop() {
+        screenEdgeGlowCancellable = nil
+        edgeGlowOverlayController.stop()
         pushToTalkShortcutMonitor.stop()
         pushToTalkArmTask?.cancel()
         pushToTalkAudioRecorder.stopRecording()
@@ -738,6 +792,7 @@ final class CompanionCoordinator: ObservableObject {
         }
         lastErrorMessage = nil
         overlayNoticeText = nil
+        clearIslandStatusFlash()
         // A tap stops the reply, and so does talking over it. (Its voice has
         // been paused since the hold armed.)
         if isReplyInProgress || speechPlayer?.isSpeaking == true {
@@ -788,12 +843,12 @@ final class CompanionCoordinator: ObservableObject {
         // nothing; a short press without sound was just a tap.
         if recordingStatistics.receivedAudioBufferCount == 0 {
             if isShortPress { return dropVoiceTurn() }
-            abandonVoiceTurn(problemDescription: "No audio came from \(currentRecordingMicrophoneName). Pick another microphone in Settings.")
+            abandonVoiceTurn(problemDescription: "No audio came from \(currentRecordingMicrophoneName). Pick another microphone in Settings.", islandTitle: "No audio")
             return
         }
         if recordingStatistics.peakInputLevel < 0.002 {
             if isShortPress { return dropVoiceTurn() }
-            abandonVoiceTurn(problemDescription: "\(currentRecordingMicrophoneName) is silent. Check it isn't muted, or pick another microphone in Settings.")
+            abandonVoiceTurn(problemDescription: "\(currentRecordingMicrophoneName) is silent. Check it isn't muted, or pick another microphone in Settings.", islandTitle: "Mic is silent")
             return
         }
 
@@ -816,16 +871,16 @@ final class CompanionCoordinator: ObservableObject {
         case .microphoneAccessNeeded:
             if AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined {
                 requestMicrophonePermission()
-                reportVoiceProblem("Cognify needs microphone access. Allow it, then hold \(pushToTalkKey.nameInText) again.")
+                reportVoiceProblem("Cognify needs microphone access. Allow it, then hold \(pushToTalkKey.nameInText) again.", islandTitle: "No mic access")
             } else {
-                reportVoiceProblem("Cognify needs microphone access. Grant it in Settings → Permissions, then hold \(pushToTalkKey.nameInText) again.")
+                reportVoiceProblem("Cognify needs microphone access. Grant it in Settings → Permissions, then hold \(pushToTalkKey.nameInText) again.", islandTitle: "No mic access")
             }
         case .elevenLabsKeyMissing:
-            reportVoiceProblem("Add elevenLabsAPIKey to cognify.local.json to talk to Cognify.")
+            reportVoiceProblem("Add elevenLabsAPIKey to cognify.local.json to talk to Cognify.", islandTitle: "No voice key")
         case .noMicrophone:
-            reportVoiceProblem("No microphone found. Connect one and try again.")
+            reportVoiceProblem("No microphone found. Connect one and try again.", islandTitle: "No microphone")
         case .recordingFailed(let failureDescription):
-            reportVoiceProblem(failureDescription)
+            reportVoiceProblem(failureDescription, islandTitle: "Mic didn't start")
         }
     }
 
@@ -902,9 +957,9 @@ final class CompanionCoordinator: ObservableObject {
         }
     }
 
-    private func abandonVoiceTurn(problemDescription: String) {
+    private func abandonVoiceTurn(problemDescription: String, islandTitle: String) {
         dropVoiceTurn()
-        reportVoiceProblem(problemDescription)
+        reportVoiceProblem(problemDescription, islandTitle: islandTitle)
     }
 
     /// Ends the current push-to-talk turn without sending anything or saying why.
@@ -931,7 +986,7 @@ final class CompanionCoordinator: ObservableObject {
                 return
             }
             activityState = .idle
-            reportVoiceProblem("Didn't catch that. Hold \(pushToTalkKey.nameInText) and try again.")
+            reportVoiceProblem("Didn't catch that. Hold \(pushToTalkKey.nameInText) and try again.", islandTitle: "Didn't catch that")
             return
         }
         voiceTurnLatencyRecorder.recordFinalTranscriptReady()
@@ -951,14 +1006,46 @@ final class CompanionCoordinator: ObservableObject {
         microphoneInputLevel = 0
         liveTranscriptText = ""
         activityState = .idle
-        reportVoiceProblem("Voice input failed: \(transcriptionError.localizedDescription)")
+        reportVoiceProblem("Voice input failed: \(transcriptionError.localizedDescription)", islandTitle: "Voice failed")
     }
 
-    /// Shows a voice-turn problem both in the panel and, briefly, next to the cursor.
-    private func reportVoiceProblem(_ problemDescription: String) {
+    /// Shows a voice-turn problem in the panel, briefly next to the cursor,
+    /// and for 3 s in the island.
+    /// - Parameter islandTitle: the problem in two or three words, for the
+    ///   island's wing beside the notch (about 100 pt; the whole sentence is its tooltip).
+    private func reportVoiceProblem(_ problemDescription: String, islandTitle: String) {
         CognifyDebugLog.write("⚠️ Voice problem shown to user: \(problemDescription)")
         lastErrorMessage = problemDescription
         showOverlayNotice(problemDescription, isProblem: true)
+        showIslandStatusFlash(
+            .problem(IslandProblem(title: islandTitle, detail: problemDescription)),
+            forNanoseconds: Self.islandProblemFlashNanoseconds
+        )
+    }
+
+    /// The island's moment after a voice turn, cleared after `duration`
+    /// unless another one replaced it first.
+    private func showIslandStatusFlash(_ flash: IslandStatusFlash, forNanoseconds duration: UInt64) {
+        islandStatusFlash = flash
+        islandStatusFlashClearTask?.cancel()
+        islandStatusFlashClearTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: duration)
+            guard !Task.isCancelled, let self, self.islandStatusFlash == flash else { return }
+            self.islandStatusFlash = nil
+        }
+    }
+
+    /// A new push-to-talk turn clears the island's problem or check, as it
+    /// clears the panel's error line.
+    private func clearIslandStatusFlash() {
+        islandStatusFlashClearTask?.cancel()
+        islandStatusFlashClearTask = nil
+        if islandStatusFlash != nil { islandStatusFlash = nil }
+    }
+
+    /// A spoken reply played to its end: the island's check.
+    private func showIslandDoneFlash() {
+        showIslandStatusFlash(.done(identifier: UUID()), forNanoseconds: Self.islandDoneFlashNanoseconds)
     }
 
     private func showOverlayNotice(_ noticeText: String, isProblem: Bool) {
@@ -983,12 +1070,13 @@ final class CompanionCoordinator: ObservableObject {
         refreshPermissions()
         guard hasScreenRecordingPermission else {
             requestScreenRecordingPermission()
-            reportVoiceProblem("Cognify needs Screen Recording permission for screenshots. Turn it on, then reopen Cognify.")
+            reportVoiceProblem("Cognify needs Screen Recording permission for screenshots. Turn it on, then reopen Cognify.", islandTitle: "No screen access")
             return
         }
         Task {
             do {
                 let capturedScreenSet = try await screenCaptureService.captureAllDisplays()
+                flashScreenEdgesForScreenCapture()
                 queuedManualScreenSets.append(capturedScreenSet)
                 let queuedCount = queuedManualScreenSets.count
                 showOverlayNotice(
@@ -998,7 +1086,7 @@ final class CompanionCoordinator: ObservableObject {
                     isProblem: false
                 )
             } catch {
-                reportVoiceProblem("Screenshot failed: \(error.localizedDescription)")
+                reportVoiceProblem("Screenshot failed: \(error.localizedDescription)", islandTitle: "Screenshot failed")
             }
         }
     }
@@ -1028,10 +1116,79 @@ final class CompanionCoordinator: ObservableObject {
         if isCompanionHiddenWhileTyping != isHidden { isCompanionHiddenWhileTyping = isHidden }
     }
 
+    func setScreenEdgeGlowEnabled(_ isEnabled: Bool) {
+        screenEdgeGlowEnabled = isEnabled
+        UserDefaults.standard.set(isEnabled, forKey: Self.screenEdgeGlowEnabledDefaultsKey)
+    }
+
+    // MARK: - Screen-Edge Glow
+
+    /// The glow round every display's edges follows the voice turn and the
+    /// live canvas from here on (see the header). Its panels are made now and
+    /// stay ordered out until something glows.
+    private func startScreenEdgeGlow() {
+        edgeGlowOverlayController.start()
+        let isLiveCanvasOpen = canvasSession.$activeCanvas
+            .map { $0?.isLive == true }
+            .removeDuplicates()
+        // The published values arrive as arguments: a @Published sends before
+        // the property itself changes, so reading self here would be one step behind.
+        screenEdgeGlowCancellable = Publishers.CombineLatest4(
+            $activityState.removeDuplicates(),
+            VoiceLevelMeter.shared.$speechOutputLevel,
+            isLiveCanvasOpen,
+            $screenEdgeGlowEnabled.removeDuplicates()
+        )
+        .sink { [weak self] activityState, speechOutputLevel, isLiveCanvasOpen, isEnabled in
+            self?.updateScreenEdgeGlow(
+                activityState: activityState,
+                speechOutputLevel: speechOutputLevel,
+                isLiveCanvasOpen: isLiveCanvasOpen,
+                isEnabled: isEnabled
+            )
+        }
+    }
+
+    /// The voice turn wins over the live canvas: while Claude talks about a
+    /// drawing on the screen, the glow says it's talking, and goes back to the
+    /// drawing's steady low glow when it stops.
+    private func updateScreenEdgeGlow(activityState: CompanionActivityState, speechOutputLevel: Float, isLiveCanvasOpen: Bool, isEnabled: Bool) {
+        guard isEnabled else {
+            smoothedSpeakingGlowLevel = 0
+            edgeGlowOverlayController.hide()
+            return
+        }
+        switch activityState {
+        case .listening:
+            edgeGlowOverlayController.show(.listening)
+        case .transcribing, .thinking:
+            edgeGlowOverlayController.show(.thinking)
+        case .speaking:
+            let level = Double(min(max(speechOutputLevel, 0), 1))
+            let shareOfTheWay = level > smoothedSpeakingGlowLevel ? 0.5 : 0.18
+            smoothedSpeakingGlowLevel += (level - smoothedSpeakingGlowLevel) * shareOfTheWay
+            // In steps of 0.02: a change too small to see doesn't redraw every display.
+            edgeGlowOverlayController.show(.speaking(level: (smoothedSpeakingGlowLevel * 50).rounded() / 50))
+        case .idle:
+            smoothedSpeakingGlowLevel = 0
+            edgeGlowOverlayController.show(isLiveCanvasOpen ? .drawingLive : .idle)
+        }
+    }
+
+    /// Cognify just took a screenshot that Claude (or Haiku) gets: a 300 ms
+    /// Mint flash round the screen's edges, a privacy cue as much as feedback.
+    /// Captures that never leave the Mac (reading a guide step's target on
+    /// hover) don't flash; they'd flicker the screen's edges on every hover.
+    private func flashScreenEdgesForScreenCapture() {
+        guard screenEdgeGlowEnabled else { return }
+        edgeGlowOverlayController.flashScreenCapture()
+    }
+
     /// Claude called take_screenshot: capture now and hand the images to the bridge.
     private func answerScreenCaptureRequest(captureRequestID: String) async {
         do {
             let capturedScreenSet = try await screenCaptureService.captureAllDisplays()
+            flashScreenEdgesForScreenCapture()
             do {
                 try await claudeBridgeClient.screensCaptured(captureRequestID: captureRequestID, screenSet: capturedScreenSet, errorMessage: nil)
             } catch {
@@ -1492,7 +1649,7 @@ final class CompanionCoordinator: ObservableObject {
         if turnFinishedEvent.completionStatus == "error" {
             let claudeErrorMessage = turnFinishedEvent.errorMessage ?? "Claude ran into an error"
             if latency.inputMode == CompanionTurnInputMode.voice.rawValue {
-                reportVoiceProblem(claudeErrorMessage)
+                reportVoiceProblem(claudeErrorMessage, islandTitle: "Claude hit a snag")
             } else {
                 lastErrorMessage = claudeErrorMessage
             }
@@ -1574,6 +1731,9 @@ final class CompanionCoordinator: ObservableObject {
             // hotkey again; don't knock them out of listening.
             if activityState == .thinking || activityState == .speaking {
                 activityState = .idle
+                // A voice reply that finished with nothing to play (no voice
+                // configured, or nothing speakable) still finished.
+                if completionStatus == "completed" { showIslandDoneFlash() }
             }
             // No voice (no ElevenLabs key): the unit was shown, which is all it gets.
             if let completedLessonTurn {
@@ -1603,6 +1763,8 @@ final class CompanionCoordinator: ObservableObject {
             }
             if self.activityState == .speaking || self.activityState == .thinking {
                 self.activityState = .idle
+                // Played to its end (a stopped reply never gets here): the island's check.
+                self.showIslandDoneFlash()
             }
             // A lesson unit that waited for this reply's voice is spoken now.
             self.startLessonSpeechWaitingForPreviousReply()
@@ -1871,6 +2033,8 @@ final class CompanionCoordinator: ObservableObject {
         // 3. Haiku looks at the screen (seconds), only when asked.
         guard asksHaiku, !Task.isCancelled else { return nil }
         showOverlayNotice("Looking for “\(targetLabel)”…", isProblem: false)
+        // The capture leaves the Mac only now, for Haiku: that's when the edges flash.
+        flashScreenEdgesForScreenCapture()
         guard let haikuPoint = try? await claudeBridgeClient.locateOnScreen(targetLabel: targetLabel, stepText: stepText, displays: screenSet.displays) else {
             CognifyDebugLog.write("🔎 Haiku couldn't see \"\(targetLabel)\" (\(Int(Date().timeIntervalSince(searchStartedAt) * 1000)) ms)")
             return nil
@@ -2077,7 +2241,7 @@ final class CompanionCoordinator: ObservableObject {
             finishPreparingMessage()
             if inputMode == .voice {
                 activityState = .idle
-                reportVoiceProblem("Not sent: the chat changed while it was being sent")
+                reportVoiceProblem("Not sent: the chat changed while it was being sent", islandTitle: "Not sent")
             } else {
                 unsentTypedMessage = messageText
                 lastErrorMessage = "Not sent: the chat changed while it was being sent. It's back in the text field."
@@ -2155,7 +2319,7 @@ final class CompanionCoordinator: ObservableObject {
             isReplyInProgress = false
             if inputMode == .voice {
                 activityState = .idle
-                reportVoiceProblem("Could not send: \(error.localizedDescription)")
+                reportVoiceProblem("Could not send: \(error.localizedDescription)", islandTitle: "Couldn't send")
             } else {
                 lastErrorMessage = "Could not send: \(error.localizedDescription)"
             }
@@ -2172,11 +2336,15 @@ final class CompanionCoordinator: ObservableObject {
         let answer = OneTimeAnswer<CapturedScreenSet?>()
         return await withCheckedContinuation { continuation in
             answer.continuation = continuation
-            Task {
+            Task { [weak self] in
                 do {
                     let screenSet = try await captureService.captureAllDisplays(includingCognifyWindowNumbers: windowNumbers)
-                    // Too late: the message went without it.
-                    if !answer.give(screenSet) { ScreenCaptureService.deleteStagedFiles(of: screenSet) }
+                    // Too late: the message went without it (and nobody looked, so no flash).
+                    if answer.give(screenSet) {
+                        self?.flashScreenEdgesForScreenCapture()
+                    } else {
+                        ScreenCaptureService.deleteStagedFiles(of: screenSet)
+                    }
                 } catch {
                     CognifyDebugLog.write("🎨 Couldn't capture the screen with the drawing: \(error.localizedDescription)")
                     answer.give(nil)

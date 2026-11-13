@@ -43,6 +43,18 @@
 //  Steps are numbered by position: the user talks about "step 2", and the
 //  IDs Claude uses (s1, s2…) never show.
 //
+//  Look ("ink and living light", Cognify Phase 1): solid ink cards with a
+//  1 px hairline (a reading surface, never glass); Violet, the one accent,
+//  for the tick circles, the current step's number and the progress ring;
+//  the count as an overline; meaning colours where something means
+//  something: "All done" and a finished ring in Mint, a step Claude just
+//  changed washed in Indigo (information) for a few seconds.
+//
+//  Code: `QuickStepGuideCard` is the thin wrapper the island, the window and
+//  the floating panel use; it reads the coordinator and hands plain values
+//  and actions to `QuickStepGuideCardContent`, which draws everything (and
+//  which snapshots draw without a coordinator).
+//
 
 import AppKit
 import SwiftUI
@@ -68,18 +80,6 @@ struct QuickStepGuideCard: View {
 
     /// The floating panel's step list stops growing here and scrolls.
     static let floatingMaximumStepListHeight: CGFloat = 420
-    @State private var floatingStepListHeight: CGFloat = 0
-    @State private var hasDetachedThisDrag = false
-    /// The step being edited, or where a new step is being typed.
-    @State private var stepDraft: GuideStepDraft?
-    /// The step a dragged step is over (it would take this one's place).
-    @State private var dropTargetStepID: String?
-
-    private enum GuideStepDraft: Equatable {
-        case editing(stepID: String)
-        /// After this step, or at the end when nil.
-        case adding(afterStepID: String?)
-    }
 
     // Compact sizes, shared with the island's outline (CompanionIslandModel.islandSize).
     static let compactHeaderHeight: CGFloat = 36
@@ -94,6 +94,141 @@ struct QuickStepGuideCard: View {
     }
 
     var body: some View {
+        QuickStepGuideCardContent(
+            guide: guide,
+            style: style,
+            state: QuickStepGuideCardState(
+                isGuideFloating: companionCoordinator.isGuideFloating,
+                recentlyChangedStepIDs: companionCoordinator.recentlyChangedGuideStepIDs,
+                stepBeingLocatedID: companionCoordinator.guideStepBeingLocatedID,
+                questionStepID: companionCoordinator.guideQuestionStepID,
+                questionSurface: companionCoordinator.guideQuestionSurface,
+                answersByStepID: companionCoordinator.guideStepAnswers
+            ),
+            actions: coordinatorActions,
+            onDetach: onDetach,
+            onHeaderDragBegan: onHeaderDragBegan
+        ) { stepID, stepNumber in
+            GuideAskField(companionCoordinator: companionCoordinator, stepID: stepID, stepNumber: stepNumber)
+        }
+    }
+
+    /// Every control goes to the coordinator, which holds the one guide.
+    private var coordinatorActions: QuickStepGuideCardActions {
+        let coordinator = companionCoordinator
+        let surface = style
+        return QuickStepGuideCardActions(
+            dock: { coordinator.dockGuide() },
+            close: { coordinator.closeGuide() },
+            setStepDone: { stepID, done in coordinator.setGuideStep(stepID, done: done) },
+            openQuestion: { stepID in coordinator.openGuideQuestion(stepID: stepID, surface: surface) },
+            editStep: { stepID, text in coordinator.editGuideStep(stepID, text: text) },
+            addStep: { afterStepID, text in coordinator.addGuideStep(after: afterStepID, text: text) },
+            removeStep: { stepID in coordinator.removeGuideStep(stepID) },
+            moveStep: { movedStepID, targetStepID in coordinator.moveGuideStep(movedStepID, to: targetStepID) },
+            pointAtStep: { stepID, isExplicit in coordinator.pointAtGuideStep(stepID, isExplicit: isExplicit) },
+            cancelPointing: { coordinator.cancelGuideStepPointing() },
+            openChat: { coordinator.requestOpenChat() },
+            dismissAnswer: { stepID in coordinator.dismissGuideStepAnswer(stepID) }
+        )
+    }
+}
+
+/// What the card shows besides the guide itself: the coordinator's live
+/// guide state (or a snapshot's sample).
+struct QuickStepGuideCardState {
+    var isGuideFloating = false
+    /// Claude just edited or added these: lit for a few seconds.
+    var recentlyChangedStepIDs: Set<String> = []
+    /// Its target is being looked for on screen.
+    var stepBeingLocatedID: String? = nil
+    /// The step whose ask field is open, and the card it was opened from
+    /// (the field shows only there).
+    var questionStepID: String? = nil
+    var questionSurface: QuickStepGuideCard.Style? = nil
+    var answersByStepID: [String: GuideStepAnswer] = [:]
+}
+
+/// What the card's controls do.
+struct QuickStepGuideCardActions {
+    var dock: () -> Void
+    var close: () -> Void
+    var setStepDone: (_ stepID: String, _ done: Bool) -> Void
+    var openQuestion: (_ stepID: String) -> Void
+    var editStep: (_ stepID: String, _ text: String) -> Void
+    /// After this step, or at the end when nil.
+    var addStep: (_ afterStepID: String?, _ text: String) -> Void
+    var removeStep: (_ stepID: String) -> Void
+    var moveStep: (_ movedStepID: String, _ targetStepID: String) -> Void
+    /// False after a hover, true for a click.
+    var pointAtStep: (_ stepID: String, _ isExplicit: Bool) -> Void
+    var cancelPointing: () -> Void
+    var openChat: () -> Void
+    var dismissAnswer: (_ stepID: String) -> Void
+
+    /// Controls that do nothing (snapshots).
+    static let inert = QuickStepGuideCardActions(
+        dock: {}, close: {}, setStepDone: { _, _ in }, openQuestion: { _ in }, editStep: { _, _ in },
+        addStep: { _, _ in }, removeStep: { _ in }, moveStep: { _, _ in }, pointAtStep: { _, _ in },
+        cancelPointing: {}, openChat: {}, dismissAnswer: { _ in }
+    )
+}
+
+/// The card itself, from plain values: header, steps, and where steps wrap
+/// the ask field, answers and in-place editing.
+struct QuickStepGuideCardContent<AskField: View>: View {
+    typealias Style = QuickStepGuideCard.Style
+
+    let guide: QuickStepGuide
+    let style: Style
+    let state: QuickStepGuideCardState
+    let actions: QuickStepGuideCardActions
+    var onDetach: ((_ byDragging: Bool) -> Void)?
+    var onHeaderDragBegan: (() -> Void)?
+    /// Snapshots only: lists drawn without their scroll views, and steps
+    /// without their right-click menu and drag and drop (ImageRenderer
+    /// draws nothing inside a ScrollView, and AppKit's menu and drag
+    /// support as a "prohibited" box).
+    var drawsForSnapshot: Bool
+    /// The question field under a step (it needs the coordinator: typing, the mic).
+    let askField: (_ stepID: String, _ stepNumber: Int) -> AskField
+
+    @State private var floatingStepListHeight: CGFloat = 0
+    @State private var hasDetachedThisDrag = false
+    /// The step being edited, or where a new step is being typed.
+    @State private var stepDraft: GuideStepDraft?
+    /// The step a dragged step is over (it would take this one's place).
+    @State private var dropTargetStepID: String?
+
+    private enum GuideStepDraft: Equatable {
+        case editing(stepID: String)
+        /// After this step, or at the end when nil.
+        case adding(afterStepID: String?)
+    }
+
+    init(
+        guide: QuickStepGuide,
+        style: Style,
+        state: QuickStepGuideCardState,
+        actions: QuickStepGuideCardActions,
+        onDetach: ((_ byDragging: Bool) -> Void)? = nil,
+        onHeaderDragBegan: (() -> Void)? = nil,
+        drawsForSnapshot: Bool = false,
+        @ViewBuilder askField: @escaping (_ stepID: String, _ stepNumber: Int) -> AskField
+    ) {
+        self.guide = guide
+        self.style = style
+        self.state = state
+        self.actions = actions
+        self.onDetach = onDetach
+        self.onHeaderDragBegan = onHeaderDragBegan
+        self.drawsForSnapshot = drawsForSnapshot
+        self.askField = askField
+    }
+
+    private var isOneLineStyle: Bool { style == .compact || style == .reveal }
+
+    var body: some View {
         let cardShape = RoundedRectangle(cornerRadius: style == .inspector ? 0 : CognifyDesign.Metrics.rowCornerRadius + 2, style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
             header
@@ -101,31 +236,45 @@ struct QuickStepGuideCard: View {
             case .compact, .reveal:
                 compactStepList
             case .sidebar:
-                // As tall as its steps, up to the frame it's given; then it scrolls.
-                ViewThatFits(in: .vertical) {
+                if drawsForSnapshot {
                     wrappingStepList
-                    ScrollView(.vertical, showsIndicators: false) { wrappingStepList }
+                } else {
+                    // As tall as its steps, up to the frame it's given; then it scrolls.
+                    ViewThatFits(in: .vertical) {
+                        wrappingStepList
+                        ScrollView(.vertical, showsIndicators: false) { wrappingStepList }
+                    }
                 }
             case .inspector:
-                ScrollView(.vertical, showsIndicators: false) { wrappingStepList }
-            case .floating:
-                // Measured, so the panel can be exactly as tall as its steps.
-                ScrollView(.vertical, showsIndicators: false) {
+                if drawsForSnapshot {
                     wrappingStepList
-                        .background(GeometryReader { listGeometry in
-                            Color.clear.preference(key: GuideStepListHeightKey.self, value: listGeometry.size.height)
-                        })
+                } else {
+                    ScrollView(.vertical, showsIndicators: false) { wrappingStepList }
                 }
-                .frame(height: min(max(floatingStepListHeight, 28), Self.floatingMaximumStepListHeight))
-                .onPreferenceChange(GuideStepListHeightKey.self) { floatingStepListHeight = $0 }
+            case .floating:
+                if drawsForSnapshot {
+                    wrappingStepList
+                } else {
+                    // Measured, so the panel can be exactly as tall as its steps.
+                    ScrollView(.vertical, showsIndicators: false) {
+                        wrappingStepList
+                            .background(GeometryReader { listGeometry in
+                                Color.clear.preference(key: GuideStepListHeightKey.self, value: listGeometry.size.height)
+                            })
+                    }
+                    .frame(height: min(max(floatingStepListHeight, 28), QuickStepGuideCard.floatingMaximumStepListHeight))
+                    .onPreferenceChange(GuideStepListHeightKey.self) { floatingStepListHeight = $0 }
+                }
             }
         }
-        .padding(.vertical, style == .compact || style == .reveal ? Self.compactVerticalPadding : 8)
+        .padding(.vertical, isOneLineStyle ? QuickStepGuideCard.compactVerticalPadding : 8)
         .padding(.horizontal, style == .inspector || style == .floating ? 10 : 6)
         .background {
+            // In the island, the card is a solid ink panel with a hairline;
+            // the window's inspector and the floating panel draw their own.
             if style == .compact || style == .sidebar {
-                cardShape.fill(Color.white.opacity(0.035))
-                cardShape.strokeBorder(Color.white.opacity(0.06), lineWidth: 1)
+                cardShape.fill(CognifyDesign.Palette.surface1)
+                cardShape.strokeBorder(CognifyDesign.Palette.hairline, lineWidth: 1)
             }
         }
     }
@@ -135,27 +284,30 @@ struct QuickStepGuideCard: View {
     private var header: some View {
         HStack(spacing: 8) {
             GuideProgressRing(guide: guide, diameter: 16)
+            // One line where the island's height is fixed; two where steps wrap.
             Text(guide.title)
-                .font(CognifyDesign.Typography.islandLabel)
+                .font(CognifyDesign.Typography.islandLabel.weight(.semibold))
                 .foregroundStyle(CognifyDesign.Palette.primaryText)
-                .lineLimit(1)
+                .lineLimit(isOneLineStyle ? 1 : 2)
                 .truncationMode(.tail)
+                .fixedSize(horizontal: false, vertical: !isOneLineStyle)
             Spacer(minLength: 4)
+            // An overline (uppercase 11 semibold, +0.06 em); Mint once it's all done.
             Text(guide.isComplete ? "All done" : "\(guide.doneStepCount) of \(guide.steps.count)")
-                .font(CognifyDesign.Typography.meta)
+                .font(CognifyDesign.Typography.overline)
+                .textCase(.uppercase)
+                .tracking(CognifyDesign.Typography.overlineTracking)
                 .monospacedDigit()
-                .foregroundStyle(CognifyDesign.Palette.tertiaryText)
+                .foregroundStyle(guide.isComplete ? CognifyMeaning.correct.color : CognifyDesign.Palette.tertiaryText)
+                .contentTransition(.numericText(value: Double(guide.doneStepCount)))
+                .animation(CognifyDesign.Motion.numberChange, value: guide.doneStepCount)
             if style == .reveal {
                 // No buttons: the island has Keep under the steps.
             } else if style == .floating {
-                GuideHeaderButton(systemImageName: "pip.enter", helpText: "Put the guide back in the island") {
-                    companionCoordinator.dockGuide()
-                }
+                GuideHeaderButton(systemImageName: "pip.enter", helpText: "Put the guide back in the island", action: actions.dock)
             } else if let onDetach {
-                if companionCoordinator.isGuideFloating {
-                    GuideHeaderButton(systemImageName: "pip.enter", helpText: "Put the guide back in the island") {
-                        companionCoordinator.dockGuide()
-                    }
+                if state.isGuideFloating {
+                    GuideHeaderButton(systemImageName: "pip.enter", helpText: "Put the guide back in the island", action: actions.dock)
                 } else {
                     GuideHeaderButton(systemImageName: "pip.exit", helpText: "Float the guide over your app (or drag it out)") {
                         onDetach(false)
@@ -163,13 +315,12 @@ struct QuickStepGuideCard: View {
                 }
             }
             if style != .reveal {
-                GuideHeaderButton(systemImageName: "xmark", helpText: "Close the guide (the chat keeps it; ask again to bring steps back)") {
-                    companionCoordinator.closeGuide()
-                }
+                GuideHeaderButton(systemImageName: "xmark", helpText: "Close the guide (the chat keeps it; ask again to bring steps back)", action: actions.close)
             }
         }
         .padding(.horizontal, 6)
-        .frame(height: style == .compact || style == .reveal ? Self.compactHeaderHeight : 32)
+        .padding(.vertical, isOneLineStyle ? 0 : 4)
+        .frame(minHeight: isOneLineStyle ? QuickStepGuideCard.compactHeaderHeight : 32, maxHeight: isOneLineStyle ? QuickStepGuideCard.compactHeaderHeight : nil)
         .contentShape(Rectangle())
         // In the panel the header moves the panel; in the island, dragging it out floats it.
         .gesture(dragOutGesture, including: style == .inspector ? .subviews : .all)
@@ -189,7 +340,7 @@ struct QuickStepGuideCard: View {
                     return
                 }
                 guard let onDetach, style == .compact || style == .sidebar || style == .reveal,
-                      !hasDetachedThisDrag, !companionCoordinator.isGuideFloating else { return }
+                      !hasDetachedThisDrag, !state.isGuideFloating else { return }
                 let dragDistance = hypot(dragValue.translation.width, dragValue.translation.height)
                 if dragDistance > 24 {
                     hasDetachedThisDrag = true
@@ -202,19 +353,32 @@ struct QuickStepGuideCard: View {
     // MARK: Steps
 
     private var maximumVisibleCompactSteps: Int {
-        style == .reveal ? Self.revealMaximumVisibleSteps : Self.compactMaximumVisibleSteps
+        style == .reveal ? QuickStepGuideCard.revealMaximumVisibleSteps : QuickStepGuideCard.compactMaximumVisibleSteps
     }
 
+    private var compactStepListHeight: CGFloat {
+        CGFloat(max(1, min(guide.steps.count, maximumVisibleCompactSteps))) * QuickStepGuideCard.compactStepRowHeight
+    }
+
+    @ViewBuilder
     private var compactStepList: some View {
-        ScrollViewReader { scrollProxy in
-            ScrollView(.vertical, showsIndicators: false) {
-                LazyVStack(spacing: 0) {
-                    stepRows(wraps: false)
-                }
+        if drawsForSnapshot {
+            VStack(spacing: 0) {
+                stepRows(wraps: false)
             }
-            .frame(height: CGFloat(max(1, min(guide.steps.count, maximumVisibleCompactSteps))) * Self.compactStepRowHeight)
-            .onAppear {
-                if let currentStep = guide.currentStep { scrollProxy.scrollTo(currentStep.id, anchor: .center) }
+            .frame(height: compactStepListHeight, alignment: .top)
+            .clipped()
+        } else {
+            ScrollViewReader { scrollProxy in
+                ScrollView(.vertical, showsIndicators: false) {
+                    LazyVStack(spacing: 0) {
+                        stepRows(wraps: false)
+                    }
+                }
+                .frame(height: compactStepListHeight)
+                .onAppear {
+                    if let currentStep = guide.currentStep { scrollProxy.scrollTo(currentStep.id, anchor: .center) }
+                }
             }
         }
     }
@@ -234,7 +398,7 @@ struct QuickStepGuideCard: View {
                 .foregroundStyle(CognifyDesign.Palette.tertiaryText)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 8)
-                .frame(height: Self.compactStepRowHeight)
+                .frame(height: QuickStepGuideCard.compactStepRowHeight)
         }
         ForEach(Array(guide.steps.enumerated()), id: \.element.id) { stepIndex, step in
             stepContent(step, stepIndex: stepIndex, isCurrent: step.id == currentStepID, wraps: wraps)
@@ -243,17 +407,7 @@ struct QuickStepGuideCard: View {
             if stepDraft == .adding(afterStepID: nil) {
                 newStepField(after: nil)
             } else {
-                Button(action: { stepDraft = .adding(afterStepID: nil) }) {
-                    Label("Add a step", systemImage: "plus")
-                        .font(CognifyDesign.Typography.meta)
-                        .foregroundStyle(CognifyDesign.Palette.tertiaryText)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 10)
-                        .frame(height: 26)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .pointingHandCursorOnHover()
+                GuideAddStepButton { stepDraft = .adding(afterStepID: nil) }
             }
         }
     }
@@ -266,38 +420,38 @@ struct QuickStepGuideCard: View {
                 stepNumber: stepIndex + 1,
                 isCurrent: isCurrent,
                 wraps: wraps,
-                isRecentlyChanged: companionCoordinator.recentlyChangedGuideStepIDs.contains(step.id),
+                isRecentlyChanged: state.recentlyChangedStepIDs.contains(step.id),
                 isEditing: wraps && stepDraft == .editing(stepID: step.id),
                 isDropTarget: dropTargetStepID == step.id,
-                isBeingLocated: companionCoordinator.guideStepBeingLocatedID == step.id,
-                onToggleDone: { companionCoordinator.setGuideStep(step.id, done: !step.done) },
-                onAsk: wraps ? { companionCoordinator.openGuideQuestion(stepID: step.id, surface: style) } : nil,
+                isBeingLocated: state.stepBeingLocatedID == step.id,
+                onToggleDone: { actions.setStepDone(step.id, !step.done) },
+                onAsk: wraps ? { actions.openQuestion(step.id) } : nil,
                 onEdit: wraps ? { stepDraft = .editing(stepID: step.id) } : nil,
                 onCommitEdit: { editedText in
                     stepDraft = nil
-                    companionCoordinator.editGuideStep(step.id, text: editedText)
+                    actions.editStep(step.id, editedText)
                 },
                 onCancelEdit: { stepDraft = nil },
-                onPoint: { isExplicit in companionCoordinator.pointAtGuideStep(step.id, isExplicit: isExplicit) },
-                onHoverEnded: { companionCoordinator.cancelGuideStepPointing() }
+                onPoint: { isExplicit in actions.pointAtStep(step.id, isExplicit) },
+                onHoverEnded: { actions.cancelPointing() }
             )
             // Asking and editing need room to grow, so only where steps wrap.
             if wraps {
                 if stepDraft == .adding(afterStepID: step.id) {
                     newStepField(after: step.id)
                 }
-                if companionCoordinator.guideQuestionStepID == step.id, companionCoordinator.guideQuestionSurface == style {
-                    GuideAskField(companionCoordinator: companionCoordinator, stepID: step.id, stepNumber: stepIndex + 1)
+                if state.questionStepID == step.id, state.questionSurface == style {
+                    askField(step.id, stepIndex + 1)
                         .padding(.leading, 30)
                         .padding(.trailing, 4)
                 }
-                if let answer = companionCoordinator.guideStepAnswers[step.id] {
+                if let answer = state.answersByStepID[step.id] {
                     GuideStepAnswerView(
                         answer: answer,
                         // Elsewhere the chat is already on screen.
                         showsOpenChat: style == .floating,
-                        onOpenChat: { companionCoordinator.requestOpenChat() },
-                        onDismiss: { companionCoordinator.dismissGuideStepAnswer(step.id) }
+                        onOpenChat: actions.openChat,
+                        onDismiss: { actions.dismissAnswer(step.id) }
                     )
                     .padding(.leading, 30)
                     .padding(.trailing, 4)
@@ -307,18 +461,18 @@ struct QuickStepGuideCard: View {
         }
         .id(step.id)
         .modifier(GuideStepEditingActions(
-            isEnabled: wraps && stepDraft != .editing(stepID: step.id),
+            isEnabled: wraps && !drawsForSnapshot && stepDraft != .editing(stepID: step.id),
             stepID: step.id,
             stepNumber: stepIndex + 1,
             dropTargetStepID: $dropTargetStepID,
             onEdit: { stepDraft = .editing(stepID: step.id) },
             onAddBelow: { stepDraft = .adding(afterStepID: step.id) },
-            onAsk: { companionCoordinator.openGuideQuestion(stepID: step.id, surface: style) },
+            onAsk: { actions.openQuestion(step.id) },
             onDelete: {
                 if stepDraft == .editing(stepID: step.id) { stepDraft = nil }
-                companionCoordinator.removeGuideStep(step.id)
+                actions.removeStep(step.id)
             },
-            onDropStep: { droppedStepID in companionCoordinator.moveGuideStep(droppedStepID, to: step.id) }
+            onDropStep: { droppedStepID in actions.moveStep(droppedStepID, step.id) }
         ))
     }
 
@@ -328,12 +482,34 @@ struct QuickStepGuideCard: View {
             placeholder: "New step",
             onCommit: { newStepText in
                 stepDraft = nil
-                companionCoordinator.addGuideStep(after: afterStepID, text: newStepText)
+                actions.addStep(afterStepID, newStepText)
             },
             onCancel: { stepDraft = nil }
         )
         .padding(.leading, 30)
         .padding(.trailing, 4)
+    }
+}
+
+/// "Add a step", at the end of a list where steps wrap.
+private struct GuideAddStepButton: View {
+    let action: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Label("Add a step", systemImage: "plus")
+                .font(CognifyDesign.Typography.meta)
+                .foregroundStyle(isHovered ? CognifyDesign.Palette.secondaryText : CognifyDesign.Palette.tertiaryText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 10)
+                .frame(height: 26)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .pointingHandCursorOnHover()
     }
 }
 
@@ -421,7 +597,6 @@ private struct GuideStepTextField: View {
     let onCommit: (String) -> Void
     let onCancel: () -> Void
 
-
     @State private var text = ""
     @State private var hasFinished = false
     @FocusState private var isFocused: Bool
@@ -441,8 +616,9 @@ private struct GuideStepTextField: View {
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
-            .background(fieldShape.fill(CognifyDesign.Palette.hoverFill))
-            .overlay(fieldShape.strokeBorder(CognifyDesign.Palette.hoverRim, lineWidth: 1))
+            .background(fieldShape.fill(CognifyDesign.Palette.surface2))
+            // The focus ring is the accent's.
+            .overlay(fieldShape.strokeBorder(isFocused ? CognifyDesign.Palette.accent.opacity(0.7) : CognifyDesign.Palette.strongHairline, lineWidth: 1))
             .background(KeyWindowWhilePresent())
             .onAppear {
                 text = initialText
@@ -494,6 +670,7 @@ private struct GuideStepRow: View {
     private static let hoverPointDelayNanoseconds: UInt64 = 300_000_000
 
     var body: some View {
+        let rowShape = RoundedRectangle(cornerRadius: 9, style: .continuous)
         HStack(alignment: wraps ? .firstTextBaseline : .center, spacing: 8) {
             GuideTickButton(isDone: step.done, isCurrent: isCurrent, action: onToggleDone)
                 // Sits on the first line's baseline next to wrapping text.
@@ -501,7 +678,7 @@ private struct GuideStepRow: View {
             Text("\(stepNumber)")
                 .font(CognifyDesign.Typography.meta)
                 .monospacedDigit()
-                .foregroundStyle(CognifyDesign.Palette.tertiaryText)
+                .foregroundStyle(isCurrent ? CognifyDesign.Palette.accent : CognifyDesign.Palette.tertiaryText)
                 .frame(minWidth: 12, alignment: .trailing)
             VStack(alignment: .leading, spacing: 3) {
                 if isEditing {
@@ -529,9 +706,9 @@ private struct GuideStepRow: View {
                 }
             }
             if isBeingLocated {
-                ProgressView()
-                    .controlSize(.mini)
-                    .frame(width: 20, height: 20)
+                // Looking on screen is thinking: the design's thinking dots.
+                ThinkingDots(color: CognifyDesign.Palette.secondaryText)
+                    .frame(width: 28, height: 20)
                     .help("Looking for it on screen…")
             }
             if let onAsk, !isEditing {
@@ -559,25 +736,19 @@ private struct GuideStepRow: View {
         .padding(.horizontal, 8)
         .padding(.vertical, wraps ? 6 : 0)
         .frame(minHeight: wraps ? nil : QuickStepGuideCard.compactStepRowHeight, maxHeight: wraps ? nil : QuickStepGuideCard.compactStepRowHeight)
-        .background(
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(isCurrent ? CognifyDesign.Palette.hoverFill : Color.clear)
-        )
-        // Claude's change: a silver wash and rim that fade out.
+        .background(rowShape.fill(isCurrent ? CognifyDesign.Palette.hoverFill : Color.clear))
+        // Claude's change: an Indigo (information) wash and rim that fade out.
         .overlay(
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(CognifyDesign.Palette.silver.opacity(isRecentlyChanged ? 0.10 : 0))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .strokeBorder(CognifyDesign.Palette.silver.opacity(isRecentlyChanged ? 0.45 : 0), lineWidth: 1)
-                )
+            rowShape
+                .fill(CognifyMeaning.info.tint(opacity: isRecentlyChanged ? 0.14 : 0))
+                .overlay(rowShape.strokeBorder(CognifyMeaning.info.color.opacity(isRecentlyChanged ? 0.45 : 0), lineWidth: 1))
                 .allowsHitTesting(false)
         )
         .animation(.easeOut(duration: isRecentlyChanged ? 0.25 : 1.2), value: isRecentlyChanged)
         .overlay(alignment: .top) {
             if isDropTarget {
                 Capsule()
-                    .fill(CognifyDesign.Palette.silver)
+                    .fill(CognifyDesign.Palette.accent)
                     .frame(height: 2)
                     .offset(y: -2)
                     .allowsHitTesting(false)
@@ -592,7 +763,8 @@ private struct GuideStepRow: View {
     }
 }
 
-/// The tick circle: an outline to do (brighter on the current step), filled silver with a check when done.
+/// The tick circle: an outline to do (Violet on the current step), filled
+/// Violet with an ink check when done.
 private struct GuideTickButton: View {
     let isDone: Bool
     let isCurrent: Bool
@@ -604,15 +776,12 @@ private struct GuideTickButton: View {
         Button(action: action) {
             ZStack {
                 if isDone {
-                    Circle().fill(CognifyDesign.Palette.silver.opacity(0.85))
+                    Circle().fill(CognifyDesign.Palette.accent)
                     Image(systemName: "checkmark")
                         .font(.system(size: 8, weight: .heavy))
-                        .foregroundStyle(Color.black)
+                        .foregroundStyle(CognifyDesign.Palette.textOnAccent)
                 } else {
-                    Circle().strokeBorder(
-                        CognifyDesign.Palette.silver.opacity(isHovered ? 0.9 : (isCurrent ? 0.7 : 0.35)),
-                        lineWidth: 1.3
-                    )
+                    Circle().strokeBorder(ringColor, lineWidth: 1.3)
                 }
             }
             .frame(width: 15, height: 15)
@@ -621,8 +790,15 @@ private struct GuideTickButton: View {
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
         .help(isDone ? "Mark as not done" : "Mark as done")
+        .accessibilityLabel(isDone ? "Done" : "Not done")
+        .accessibilityHint(isDone ? "Marks the step as not done" : "Marks the step as done")
         .pointingHandCursorOnHover()
         .animation(.easeOut(duration: 0.15), value: isDone)
+    }
+
+    private var ringColor: Color {
+        if isHovered { return CognifyDesign.Palette.accent }
+        return isCurrent ? CognifyDesign.Palette.accent.opacity(0.8) : Color.white.opacity(0.3)
     }
 }
 
@@ -634,14 +810,16 @@ private struct GuideTargetChip: View {
         HStack(spacing: 4) {
             Image(systemName: "cursorarrow.rays")
                 .font(.system(size: 9, weight: .semibold))
+                .foregroundStyle(CognifyDesign.Palette.accent)
             Text(target)
                 .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(CognifyDesign.Palette.secondaryText)
                 .lineLimit(1)
         }
-        .foregroundStyle(CognifyDesign.Palette.tertiaryText)
         .padding(.horizontal, 7)
         .padding(.vertical, 2)
-        .background(Capsule().fill(Color.white.opacity(0.05)))
+        .background(Capsule().fill(CognifyDesign.Palette.hoverFill))
+        .overlay(Capsule().strokeBorder(CognifyDesign.Palette.hairline, lineWidth: 1))
     }
 }
 
@@ -658,11 +836,13 @@ private struct GuideHeaderButton: View {
                 .font(.system(size: systemImageName == "xmark" ? 9 : 11, weight: systemImageName == "xmark" ? .bold : .semibold))
                 .foregroundStyle(isHovered ? CognifyDesign.Palette.primaryText : CognifyDesign.Palette.tertiaryText)
                 .frame(width: 20, height: 20)
+                .background(Circle().fill(isHovered ? CognifyDesign.Palette.hoverFill : Color.clear))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
         .help(helpText)
+        .accessibilityLabel(helpText)
         .pointingHandCursorOnHover()
     }
 }
@@ -682,7 +862,7 @@ private struct GuideAskField: View {
         let isListeningHere = isHoldingMic && companionCoordinator.activityState == .listening
         HStack(spacing: 6) {
             if isListeningHere {
-                VoiceBars(mode: .microphone)
+                GuideMicrophoneLevelBars()
                 Text(companionCoordinator.liveTranscriptText.isEmpty ? "Listening…" : companionCoordinator.liveTranscriptText)
                     .font(CognifyDesign.Typography.body)
                     .foregroundStyle(CognifyDesign.Palette.secondaryText)
@@ -705,8 +885,12 @@ private struct GuideAskField: View {
         .padding(.leading, 10)
         .padding(.trailing, 4)
         .frame(minHeight: 30)
-        .background(fieldShape.fill(CognifyDesign.Palette.hoverFill))
-        .overlay(fieldShape.strokeBorder(CognifyDesign.Palette.hoverRim, lineWidth: 1))
+        .background(fieldShape.fill(CognifyDesign.Palette.surface2))
+        // The accent's focus ring while typing or listening here.
+        .overlay(fieldShape.strokeBorder(
+            (isFieldFocused || isListeningHere) ? CognifyDesign.Palette.accent.opacity(0.7) : CognifyDesign.Palette.strongHairline,
+            lineWidth: 1
+        ))
         // The user asked to type: the window takes the keyboard until the field closes.
         .background(KeyWindowWhilePresent())
         .onAppear {
@@ -728,9 +912,9 @@ private struct GuideAskField: View {
     private var micButton: some View {
         Image(systemName: "mic.fill")
             .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(isHoldingMic ? CognifyDesign.Palette.primaryText : CognifyDesign.Palette.tertiaryText)
+            .foregroundStyle(isHoldingMic ? CognifyDesign.Palette.textOnAccent : CognifyDesign.Palette.tertiaryText)
             .frame(width: 22, height: 22)
-            .background(Circle().fill(isHoldingMic ? Color.white.opacity(0.14) : Color.clear))
+            .background(Circle().fill(isHoldingMic ? CognifyDesign.Palette.accent : Color.clear))
             .contentShape(Circle())
             .gesture(
                 DragGesture(minimumDistance: 0)
@@ -745,7 +929,18 @@ private struct GuideAskField: View {
                     }
             )
             .help("Hold to ask out loud (or hold \(companionCoordinator.pushToTalkKey.nameInText))")
+            .accessibilityLabel("Hold to ask out loud")
             .pointingHandCursorOnHover()
+    }
+}
+
+/// The microphone's level as the design's bars, observed on its own (like the
+/// island's), so the level redraws only the bars, not the whole card.
+private struct GuideMicrophoneLevelBars: View {
+    @ObservedObject private var voiceLevelMeter = VoiceLevelMeter.shared
+
+    var body: some View {
+        AudioLevelBars(level: Double(voiceLevelMeter.microphoneInputLevel), style: .listening, maximumHeight: 14)
     }
 }
 
@@ -757,6 +952,7 @@ private struct GuideStepAnswerView: View {
     let onDismiss: () -> Void
 
     var body: some View {
+        let answerShape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         HStack(alignment: .top, spacing: 6) {
             Group {
                 if answer.belongsInChat {
@@ -767,23 +963,25 @@ private struct GuideStepAnswerView: View {
                         if showsOpenChat {
                             Button("Open", action: onOpenChat)
                                 .buttonStyle(.plain)
-                                .foregroundStyle(CognifyDesign.Palette.silver)
+                                .foregroundStyle(CognifyDesign.Palette.accent)
                                 .pointingHandCursorOnHover()
                         }
                     }
                     .font(CognifyDesign.Typography.meta)
                     .foregroundStyle(CognifyDesign.Palette.secondaryText)
                 } else if answer.text.isEmpty {
-                    HStack(spacing: 6) {
-                        VoiceBars(mode: .thinking)
+                    HStack(spacing: 8) {
+                        ThinkingDots(color: CognifyDesign.Palette.secondaryText)
                         Text("Thinking…")
                             .font(CognifyDesign.Typography.meta)
                             .foregroundStyle(CognifyDesign.Palette.tertiaryText)
                     }
+                    .frame(minHeight: 16)
                 } else {
                     Text(Self.inlineMarkdown(answer.text))
                         .font(CognifyDesign.Typography.body)
                         .foregroundStyle(CognifyDesign.Palette.primaryText)
+                        .tint(CognifyDesign.Palette.accent)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -796,7 +994,8 @@ private struct GuideStepAnswerView: View {
         .padding(.vertical, 6)
         .padding(.leading, 10)
         .padding(.trailing, 4)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.05)))
+        .background(answerShape.fill(CognifyDesign.Palette.surface2))
+        .overlay(answerShape.strokeBorder(CognifyDesign.Palette.hairline, lineWidth: 1))
     }
 
     /// Bold, italics, code and links; short answers have no blocks.
@@ -835,26 +1034,30 @@ private struct GuideStepListHeightKey: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
-/// How far through the guide: a silver arc on a faint track, a check when every step is done.
+/// How far through the guide: a Violet arc on a faint track; once every
+/// step is done, a full Mint ring with a check (Mint means done right).
 struct GuideProgressRing: View {
     let guide: QuickStepGuide
     let diameter: CGFloat
 
     var body: some View {
         let lineWidth = max(1.8, diameter * 0.14)
+        let arcColor = guide.isComplete ? CognifyMeaning.correct.color : CognifyDesign.Palette.accent
         ZStack {
-            Circle().stroke(CognifyDesign.Palette.silver.opacity(0.18), lineWidth: lineWidth)
+            Circle().stroke(Color.white.opacity(0.12), lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: guide.progressFraction)
-                .stroke(CognifyDesign.Palette.silver, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(arcColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             if guide.isComplete {
                 Image(systemName: "checkmark")
                     .font(.system(size: diameter * 0.45, weight: .heavy))
-                    .foregroundStyle(CognifyDesign.Palette.silver)
+                    .foregroundStyle(arcColor)
             }
         }
         .frame(width: diameter, height: diameter)
         .animation(.easeOut(duration: 0.25), value: guide.progressFraction)
+        .accessibilityElement()
+        .accessibilityLabel(guide.isComplete ? "All steps done" : "\(guide.doneStepCount) of \(guide.steps.count) steps done")
     }
 }

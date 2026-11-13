@@ -2,80 +2,130 @@
 //  CompanionPointerStyle.swift
 //  Cognify
 //
-//  The companion pointer's look: five colors (Settings › Companion) and the
+//  The companion pointer's look: five colours (Settings › Companion) and the
 //  pointer itself, drawn like a premium cursor:
 //
-//    • a body lit from above (a lighter tint at the tip, the full color below)
+//    • a body lit from above: a lighter tint at the tip, the full colour,
+//      then a touch of the next spectrum colour at the tail
 //    • a crisp light rim, like the white outline of the system cursor
-//    • a soft glow in its own color, plus a tight dark shadow so it holds
+//    • a soft glow in its own colour, plus a tight dark shadow so it holds
 //      up on light backgrounds
 //
-//  Black follows Pro Black: a graphite-to-black body with a silver rim
-//  instead of a white one, and a faint silver glow.
+//  The colours are Cognify's own spectrum (Phase 1, "ink and living light";
+//  DesignSystem.swift): Violet, the one accent, is the default, then Indigo,
+//  Rose and Mint. Amber is left out on purpose: it means "almost" or a hint
+//  elsewhere, and a pointer shouldn't look like a warning. Black is graphite
+//  with a silver rim (Pro Black).
+//
+//  Curzor's choices (blue, purple, red, green) still load, as the spectrum
+//  colour nearest each, so a saved choice never falls back to the default.
 //
 
 import SwiftUI
 
-enum CompanionPointerColor: String, CaseIterable, Identifiable {
-    case blue
-    case red
-    case green
-    case purple
+enum CompanionPointerColor: CaseIterable, Identifiable, Hashable, RawRepresentable {
+    case violet
+    case indigo
+    case rose
+    case mint
     case black
 
-    static let defaultColor: CompanionPointerColor = .blue
+    static let defaultColor: CompanionPointerColor = .violet
+
+    /// Saved in UserDefaults under this name. The old names map onto the
+    /// spectrum: purple → Violet, blue → Indigo, red → Rose, green → Mint.
+    init?(rawValue: String) {
+        switch rawValue {
+        case "violet", "purple": self = .violet
+        case "indigo", "blue": self = .indigo
+        case "rose", "red": self = .rose
+        case "mint", "green": self = .mint
+        case "black": self = .black
+        default: return nil
+        }
+    }
+
+    var rawValue: String {
+        switch self {
+        case .violet: "violet"
+        case .indigo: "indigo"
+        case .rose: "rose"
+        case .mint: "mint"
+        case .black: "black"
+        }
+    }
 
     var id: String { rawValue }
 
     var displayName: String {
         switch self {
-        case .blue: "Blue"
-        case .red: "Red"
-        case .green: "Green"
-        case .purple: "Purple"
+        case .violet: "Violet"
+        case .indigo: "Indigo"
+        case .rose: "Rose"
+        case .mint: "Mint"
         case .black: "Black"
         }
     }
 
-    /// The main color (Apple's dark-mode system colors; black is near-black).
+    /// The main colour: the spectrum's own (black is graphite).
     var baseColor: Color {
         switch self {
-        case .blue: Color(hex: 0x0A84FF)
-        case .red: Color(hex: 0xFF453A)
-        case .green: Color(hex: 0x30D158)
-        case .purple: Color(hex: 0xBF5AF2)
-        case .black: Color(hex: 0x0B0B0D)
+        case .violet: CognifyDesign.Palette.spectrumViolet
+        case .indigo: CognifyDesign.Palette.spectrumIndigo
+        case .rose: CognifyDesign.Palette.spectrumRose
+        case .mint: CognifyDesign.Palette.spectrumMint
+        case .black: Color(hex: 0x1B1B22)
         }
     }
 
-    /// The lit top of the body.
+    /// The lit tip of the body.
     var highlightColor: Color {
         switch self {
-        case .blue: Color(hex: 0x6CB8FF)
-        case .red: Color(hex: 0xFF8A80)
-        case .green: Color(hex: 0x7FE89A)
-        case .purple: Color(hex: 0xDDA2F8)
-        case .black: Color(hex: 0x4A4B52)
+        case .violet: Color(hex: 0xD6BEFF)
+        case .indigo: Color(hex: 0xB6BEFF)
+        case .rose: Color(hex: 0xFFAFCD)
+        case .mint: Color(hex: 0xA9F4DE)
+        case .black: Color(hex: 0x4A4B55)
         }
     }
 
-    /// The outline: white for colors, the wallpaper's silver for black.
+    /// The tail of the body: leaning toward the next colour round the
+    /// spectrum (Violet toward Indigo, Rose toward Amber), so even one
+    /// colour carries a little of the living-light gradient.
+    var shadeColor: Color {
+        switch self {
+        case .violet: Color(hex: 0x8470FA)
+        case .indigo: Color(hex: 0x5C62EC)
+        case .rose: Color(hex: 0xFF6F7E)
+        case .mint: Color(hex: 0x33C6C2)
+        case .black: Color(hex: 0x0B0B0F)
+        }
+    }
+
+    /// The body's gradient, tip to tail.
+    var bodyGradientColors: [Color] {
+        [highlightColor, baseColor, shadeColor]
+    }
+
+    /// The outline: white for colours, the wallpaper's silver for black.
     var rimColor: Color {
         self == .black ? CognifyDesign.Palette.silver.opacity(0.9) : .white.opacity(0.95)
     }
 
     var glowColor: Color {
-        self == .black ? CognifyDesign.Palette.silver.opacity(0.35) : baseColor.opacity(0.6)
+        self == .black ? CognifyDesign.Palette.silver.opacity(0.32) : baseColor.opacity(0.6)
     }
 
-    /// Accents next to the pointer (pointing ring, speaking bars): black uses silver.
+    /// Accents next to the pointer: black uses silver.
     var accentColor: Color {
         self == .black ? CognifyDesign.Palette.silver : baseColor
     }
 
-    /// The label capsule while pointing.
-    var labelFill: Color {
-        self == .black ? Color(hex: 0x0B0B0D).opacity(0.94) : baseColor.opacity(0.94)
+    /// The edge of the label capsule while pointing. The capsule itself is
+    /// solid ink, so the label is legible on anything (white text on Violet
+    /// would be 3.4:1, under WCAG AA); the rim ties it to the pointer.
+    var labelRimColor: Color {
+        self == .black ? CognifyDesign.Palette.strongHairline : baseColor.opacity(0.55)
     }
 }
 
@@ -88,7 +138,7 @@ struct CompanionPointerView: View {
         let shape = CompanionPointerShape()
         shape
             .fill(LinearGradient(
-                colors: [pointerColor.highlightColor, pointerColor.baseColor],
+                colors: pointerColor.bodyGradientColors,
                 startPoint: .topLeading,
                 endPoint: .bottom
             ))
@@ -99,6 +149,7 @@ struct CompanionPointerView: View {
             .frame(width: size.width, height: size.height)
             .shadow(color: .black.opacity(0.35), radius: 1.2, y: 0.8)
             .shadow(color: pointerColor.glowColor, radius: 6)
+            .accessibilityHidden(true)
     }
 }
 
@@ -115,7 +166,7 @@ struct CompanionPointerShape: Shape {
     }
 }
 
-/// The color picker row in Settings: five swatches, like the accent color
+/// The colour picker row in Settings: five swatches, like the accent colour
 /// choice in System Settings, with a ring around the selected one.
 struct CompanionPointerColorPicker: View {
     @Binding var selection: CompanionPointerColor
@@ -123,18 +174,21 @@ struct CompanionPointerColorPicker: View {
     var body: some View {
         HStack(spacing: 12) {
             ForEach(CompanionPointerColor.allCases) { pointerColor in
+                let isSelected = selection == pointerColor
                 Button { selection = pointerColor } label: {
                     ZStack {
                         Circle()
                             .fill(LinearGradient(
-                                colors: [pointerColor.highlightColor, pointerColor.baseColor],
+                                colors: pointerColor.bodyGradientColors,
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             ))
                             .overlay(Circle().strokeBorder(pointerColor.rimColor.opacity(0.5), lineWidth: 1))
                             .frame(width: 22, height: 22)
+                        // A neutral ring: the swatches are the colours, so the
+                        // selection mark mustn't be one of them.
                         Circle()
-                            .strokeBorder(Color.white.opacity(selection == pointerColor ? 0.9 : 0), lineWidth: 2)
+                            .strokeBorder(CognifyDesign.Palette.primaryText.opacity(isSelected ? 0.9 : 0), lineWidth: 2)
                             .frame(width: 30, height: 30)
                     }
                     .frame(width: 30, height: 30)
@@ -143,6 +197,8 @@ struct CompanionPointerColorPicker: View {
                 .buttonStyle(.plain)
                 .help(pointerColor.displayName)
                 .accessibilityLabel(pointerColor.displayName)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .pointingHandCursorOnHover()
             }
         }
         .animation(.easeOut(duration: 0.15), value: selection)

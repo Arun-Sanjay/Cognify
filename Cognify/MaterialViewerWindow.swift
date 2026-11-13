@@ -16,6 +16,11 @@
 //  opened them), so Cognify shows in the Dock while one is open, like the
 //  full window and Settings (AppWindowPresence).
 //
+//  Look ("ink and living light", Cognify Phase 1): the window's ink
+//  (#0B0B0F); a page shown as text sits on a solid surface-1 sheet with a
+//  1 px hairline and an overline naming it ("SLIDE 12"), a reading surface,
+//  never glass; Violet for links and controls; a missing file in Amber.
+//
 
 import AppKit
 import PDFKit
@@ -137,6 +142,7 @@ struct MaterialViewerView: View {
             .background(CognifyDesign.Palette.contentBlack)
             .environment(\.colorScheme, .dark)
             .preferredColorScheme(.dark)
+            .tint(CognifyDesign.Palette.accent)
             .navigationTitle(model.material.title)
             .navigationSubtitle(subtitle)
             .toolbar {
@@ -201,8 +207,9 @@ struct MaterialViewerView: View {
     }
 }
 
-/// A problem in place of the material, in the Pro Black style.
-private struct MaterialViewerMessage: View {
+/// A problem in place of the material: its symbol in Amber (it needs the
+/// user's attention, but nothing is broken in Cognify), the words on ink.
+struct MaterialViewerMessage: View {
     let systemImageName: String
     let title: String
     let detail: String
@@ -211,7 +218,7 @@ private struct MaterialViewerMessage: View {
         VStack(spacing: 10) {
             Image(systemName: systemImageName)
                 .font(.system(size: 28, weight: .regular))
-                .foregroundStyle(CognifyDesign.Palette.tertiaryText)
+                .foregroundStyle(CognifyMeaning.almost.color)
             Text(title)
                 .font(CognifyDesign.Typography.rowTitle)
                 .foregroundStyle(CognifyDesign.Palette.primaryText)
@@ -328,37 +335,55 @@ private struct MaterialPageTextView: View {
 
     var body: some View {
         ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 8) {
-                    Text(page.label)
-                        .font(CognifyDesign.Typography.islandLabel)
-                        .foregroundStyle(CognifyDesign.Palette.primaryText)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(CognifyDesign.Palette.hoverFill))
-                        .overlay(Capsule().strokeBorder(CognifyDesign.Palette.hoverRim, lineWidth: 1))
-                    if pageCount > 1 {
-                        Text("\(page.number) of \(pageCount) \(unitName)")
-                            .font(CognifyDesign.Typography.meta)
-                            .foregroundStyle(CognifyDesign.Palette.tertiaryText)
-                    }
-                }
-                Text(page.text.isEmpty ? "This \(unitName.dropLast()) has no text." : page.text)
-                    .font(.system(size: 14))
-                    .lineSpacing(4)
-                    .foregroundStyle(page.text.isEmpty ? CognifyDesign.Palette.tertiaryText : CognifyDesign.Palette.primaryText)
-                    .textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("The text Cognify read from this file. Open it for the original layout.")
-                    .font(CognifyDesign.Typography.meta)
-                    .foregroundStyle(CognifyDesign.Palette.tertiaryText)
-                    .padding(.top, 6)
-            }
-            .frame(maxWidth: 680, alignment: .leading)
-            .padding(.horizontal, 36)
-            .padding(.vertical, 28)
-            .frame(maxWidth: .infinity)
+            MaterialPageTextContent(page: page, materialKind: materialKind, pageCount: pageCount)
+                .padding(.horizontal, 36)
+                .padding(.vertical, 28)
+                .frame(maxWidth: .infinity)
         }
+    }
+}
+
+/// The page itself, without its scroll view (snapshots draw this): an
+/// overline naming the page, the text on a solid sheet, and a note on where
+/// the text came from.
+struct MaterialPageTextContent: View {
+    let page: MaterialPage
+    let materialKind: MaterialKind
+    let pageCount: Int
+
+    var body: some View {
+        let sheetShape = RoundedRectangle(cornerRadius: CognifyDesign.Metrics.cardCornerRadius, style: .continuous)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                OverlineLabel(page.label)
+                if pageCount > 1 {
+                    Text("\(page.number) of \(pageCount) \(unitName)")
+                        .font(CognifyDesign.Typography.meta)
+                        .monospacedDigit()
+                        .foregroundStyle(CognifyDesign.Palette.tertiaryText)
+                }
+            }
+            Text(page.text.isEmpty ? "This \(unitName.dropLast()) has no text." : page.text)
+                .font(.system(size: 14))
+                .lineSpacing(5)
+                .foregroundStyle(page.text.isEmpty ? CognifyDesign.Palette.tertiaryText : CognifyDesign.Palette.primaryText)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(CognifyDesign.Metrics.cardPadding + 4)
+                .background(sheetShape.fill(CognifyDesign.Palette.surface1))
+                .overlay(sheetShape.strokeBorder(CognifyDesign.Palette.hairline, lineWidth: 1))
+            Label {
+                Text("The text Cognify read from this file. Open it for the original layout.")
+            } icon: {
+                Image(systemName: "info.circle.fill")
+                    .foregroundStyle(CognifyMeaning.info.color)
+            }
+            .font(CognifyDesign.Typography.meta)
+            .foregroundStyle(CognifyDesign.Palette.tertiaryText)
+            .padding(.top, 2)
+        }
+        .frame(maxWidth: 680, alignment: .leading)
     }
 
     /// "slides", "sections"…: what the material's pages are called.

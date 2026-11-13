@@ -5,8 +5,9 @@
 //  The active chat's conversation, shared by the expanded island and the
 //  full app window: the messages, then the composer.
 //
-//    reply text, full width            ← assistant: no bubble, silver text
-//    4:33 PM  ⧉                          meta line, copy on hover
+//    reply text, full width            ← assistant: no bubble; New York 15/22
+//    4:33 PM  ⧉                          in the full window, SF Pro in the island
+//                                          meta line, copy on hover
 //                          ┌────────┐
 //                          │ stop   │ ← user: graphite bubble, tail corner
 //                          └───────╯
@@ -20,6 +21,11 @@
 //  Both views show the one active chat (the coordinator owns it), so the
 //  island and the window never disagree. Each view reports when it's on
 //  screen, which is what marks replies as read.
+//
+//  The reply's typeface comes from the environment (`markdownProseStyle`):
+//  the full window sets the tutor's prose, the island leaves SF Pro. While
+//  Claude is thinking, five breathing dots and a shimmering "Thinking…"
+//  (Cognify Phase 1's thinking look) stand where the reply will appear.
 //
 //  Phase 6: in a project chat, a reply's citation chips open the cited
 //  material at its page; a lesson's narration is marked as the lesson's;
@@ -81,7 +87,7 @@ struct ConversationMessageList: View {
                     if companionCoordinator.isReplyInProgress {
                         Group {
                             if companionCoordinator.streamingReplyText.isEmpty {
-                                VoiceBars(mode: .thinking)
+                                ReplyThinkingIndicator()
                                     .padding(.vertical, 4)
                             } else {
                                 AssistantMessageText(text: companionCoordinator.streamingReplyText)
@@ -162,7 +168,10 @@ struct ConversationMessageList: View {
 
 // MARK: - Messages
 
-private struct ConversationMessageRow: View {
+/// One message: the user's bubble (and its screenshots), or a reply with its
+/// lesson label, screenshots, canvas chips and meta line. Plain values in,
+/// so tools/ui-snapshots can draw it.
+struct ConversationMessageRow: View {
     let chatMessage: CompanionChatMessage
     let screenshots: [StoredScreenshot]
     let screenshotsFolderPath: String?
@@ -266,8 +275,24 @@ private struct ConversationMessageRow: View {
     }
 }
 
-/// A reply: silver markdown straight on the black, no bubble.
-private struct AssistantMessageText: View {
+/// While a reply hasn't started: five breathing dots and a shimmering
+/// "Thinking…" (the spec's thinking look: dots, and a Writing-Tools shimmer
+/// for thinking text). Both run timelines only while they're shown.
+struct ReplyThinkingIndicator: View {
+    var fixedTime: TimeInterval?
+
+    var body: some View {
+        HStack(spacing: 9) {
+            ThinkingDots(color: CognifyDesign.Palette.secondaryText, fixedTime: fixedTime)
+            ShimmerText("Thinking…", font: CognifyDesign.Typography.body, baseColor: CognifyDesign.Palette.tertiaryText, fixedTime: fixedTime)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Thinking")
+    }
+}
+
+/// A reply: markdown straight on the ink, no bubble.
+struct AssistantMessageText: View {
     let text: String
 
     var body: some View {
