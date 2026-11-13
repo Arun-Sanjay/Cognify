@@ -5,16 +5,17 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { compareNumericAnswer, exactNumber, isDecimalAnswer, readLatex, stripAnswerLabel } from "../src/grading/cas.js";
 import { readCondition, readRealSet } from "../src/grading/intervalAnswers.js";
-import { cleanLatex, describeYamlEscapeDamage, expandPlusMinus, splitTopLevel, strongListSeparators, usesBareLog, weakListSeparators } from "../src/grading/latexNotation.js";
+import { bracketImplicitArguments, cleanLatex, describeYamlEscapeDamage, expandPlusMinus, splitTopLevel, strongListSeparators, usesBareLog, weakListSeparators } from "../src/grading/latexNotation.js";
 import { readMatrix } from "../src/grading/matrixAnswers.js";
-import { estimateLimit, findRealRoots, integrateAdaptiveSimpson } from "../src/grading/numericCalculus.js";
+import { compileRealFunction, numericValue } from "../src/grading/mathEngine.js";
+import { estimateLimit, findRealRoots, integrateAdaptiveSimpson, integrateGaussKronrod } from "../src/grading/numericCalculus.js";
 import { readSolutionList } from "../src/grading/solutionLists.js";
 import { checkAnswer, checkMultipleChoice, checkVerifyBlock } from "../src/grading/verifyChecks.js";
-import type { AnswerCheckVerify } from "../src/grading/verifyTypes.js";
+import type { AnswerCheckVerify, AnyAnswerCheckVerify, PdeVerify } from "../src/grading/verifyTypes.js";
 
 const context = { seed: "cas-test" };
 
-function expectStatus(answer: string, verify: AnswerCheckVerify, status: "passed" | "failed" | "invalid", messagePattern?: RegExp): void {
+function expectStatus(answer: string, verify: AnyAnswerCheckVerify, status: "passed" | "failed" | "invalid", messagePattern?: RegExp): void {
   const result = checkAnswer(answer, verify, context);
   assert.equal(result.status, status, `“${answer}” against ${JSON.stringify(verify)}: ${result.message}`);
   if (messagePattern) assert.match(result.message, messagePattern);
@@ -447,5 +448,306 @@ describe("helpers", () => {
     assert.equal(roots.length, 2);
     assert.ok(Math.abs(roots[0] + 1) < 1e-9 && Math.abs(roots[1] - 2) < 1e-6);
     assert.deepEqual(findRealRoots((x) => 1 / x, -1, 1), []); // a pole is not a root
+  });
+});
+
+describe("integrals inside expressions (the bridge's own quadrature, not Compute Engine's)", () => {
+  const valueOf = (latex: string): number => {
+    const reading = readLatex(latex);
+    assert.ok(reading.ok, `${latex}: ${reading.ok ? "" : reading.error}`);
+    const value = numericValue(reading.expression);
+    assert.ok(value, `${latex} has no value`);
+    return value.re;
+  };
+  const close = (actual: number, expected: number, what: string, tolerance = 1e-10) =>
+    assert.ok(Math.abs(actual - expected) <= tolerance * Math.max(1, Math.abs(expected)), `${what}: ${actual}, expected ${expected}`);
+
+  test("a nested integral with a √x limit has its true value (Compute Engine gave 2.2349 for (e − 1)/3)", () => {
+    close(valueOf("\\int_0^1 \\int_{\\sqrt{x}}^1 e^{y^3} \\, dy \\, dx"), (Math.E - 1) / 3, "∫∫ e^{y³}");
+    expectStatus("\\frac{e - 1}{3}", { type: "evaluate", expression: "\\int_0^1 \\int_{\\sqrt{x}}^1 e^{y^3} \\, dy \\, dx" }, "passed");
+    expectStatus("2.2349", { type: "evaluate", expression: "\\int_0^1 \\int_{\\sqrt{x}}^1 e^{y^3} \\, dy \\, dx", decimals: 4 }, "failed");
+    // Compute Engine gave no number for these at all.
+    close(valueOf("\\int_0^1 \\int_{\\sqrt{x}}^1 \\sqrt{1 + y^3} \\, dy \\, dx"), (2 / 9) * (2 * Math.SQRT2 - 1), "∫∫ √(1 + y³)");
+    close(valueOf("\\int_0^1 \\int_{\\sqrt{x}}^{1} \\frac{1}{1 + y^3} \\, dy \\, dx"), Math.log(2) / 3, "∫∫ 1/(1 + y³)");
+  });
+
+  test("changing the order of integration gives the same value", () => {
+    close(valueOf("\\int_0^1 \\int_{\\sqrt{x}}^1 \\sqrt{1 + y^3} \\, dy \\, dx"), valueOf("\\int_0^1 \\int_0^{y^2} \\sqrt{1 + y^3} \\, dx \\, dy"), "both orders");
+    close(valueOf("\\int_0^1 \\int_0^{x} \\sqrt{x^2 + y^2} \\, dy \\, dx"), (Math.SQRT2 + Math.log(1 + Math.SQRT2)) / 6, "polar check");
+  });
+
+  test("triple integrals are fast, and infinite limits and integrable singularities work", () => {
+    const started = performance.now();
+    close(valueOf("\\int_0^{\\ln 3} \\int_0^{\\ln 3} \\int_0^{\\ln 3} e^{x + y + z} \\, dz \\, dy \\, dx"), 8, "∫∫∫ e^{x+y+z}");
+    close(valueOf("\\int_{-1}^{1} \\int_{-\\sqrt{1 - x^2}}^{\\sqrt{1 - x^2}} \\int_0^2 z \\, dz \\, dy \\, dx"), 2 * Math.PI, "cylinder");
+    assert.ok(performance.now() - started < 1000, "triple integrals take milliseconds, not seconds");
+    close(valueOf("\\int_0^{\\infty} \\int_0^{\\infty} (x^2 + y^2) e^{-(x^2 + y^2)} \\, dy \\, dx"), Math.PI / 4, "over the quadrant");
+    close(valueOf("\\int_0^{\\infty} \\frac{e^{-t} - e^{-3t}}{t} \\, dt"), Math.log(3), "Frullani");
+    close(valueOf("\\int_0^1 \\frac{1}{\\sqrt{x}} \\, dx"), 2, "1/√x", 1e-7);
+    close(valueOf("2 + \\int_1^2 \\frac{1}{x^2} \\, dx"), 2.5, "an integral inside a sum");
+  });
+
+  test("an integral with a free variable compiles to a function of it", () => {
+    const reading = readLatex("\\int_0^{x} \\sqrt{1 + t^3} \\, dt");
+    assert.ok(reading.ok);
+    const f = compileRealFunction(reading.expression);
+    const reference = integrateAdaptiveSimpson((t) => Math.sqrt(1 + t ** 3), 0, 1.5).value;
+    close(f({ x: 1.5 }), reference, "F(1.5)");
+    expectStatus("\\int_0^{x} \\sqrt{1 + u^3} \\, du", { type: "equivalent", expected: "\\int_0^{x} \\sqrt{1 + t^3} \\, dt" }, "passed");
+    expectStatus("\\int_0^{x} \\sqrt{1 + u^2} \\, du", { type: "equivalent", expected: "\\int_0^{x} \\sqrt{1 + t^3} \\, dt" }, "failed");
+  });
+
+  test("Gauss–Kronrod quadrature: smooth, infinite, singular, undefined inside, and a budget", () => {
+    close(integrateGaussKronrod(Math.sin, 0, Math.PI).value, 2, "∫ sin");
+    close(integrateGaussKronrod((x) => Math.exp(-x * x), -Infinity, Infinity).value, Math.sqrt(Math.PI), "Gaussian");
+    close(integrateGaussKronrod((x) => Math.exp(-x), 0, Infinity).value, 1, "e^{−x}");
+    close(integrateGaussKronrod(Math.cos, Math.PI, 0).value, 0, "reversed limits");
+    const hole = integrateGaussKronrod((x) => 1 / (x - 0.3), 0, 1);
+    assert.ok(Number.isNaN(hole.value) || hole.undefinedAt !== undefined, "a pole inside is never integrated silently");
+    const holeInside = integrateGaussKronrod((x) => (x > 0.4 && x < 0.6 ? Number.NaN : 1), 0, 1);
+    assert.ok(holeInside.undefinedAt !== undefined && Number.isNaN(holeInside.value));
+    // An integrand that never settles, nested three deep, stops at the shared budget.
+    const wild = (x: number) => Math.sin(1 / (x * x * x + 1e-9));
+    const nested = integrateGaussKronrod((x) => integrateGaussKronrod((y) => integrateGaussKronrod((z) => wild(x + y + z), 0, 1).value, 0, 1).value, 0, 1);
+    assert.ok(Number.isNaN(nested.value) || Number.isFinite(nested.value));
+  });
+});
+
+describe("pde: a solution substituted into a PDE and its conditions, or a family into the answer's PDE", () => {
+  const heat: PdeVerify = {
+    type: "pde",
+    function: "u",
+    variables: ["x", "t"],
+    equation: "u_t = 9u_{xx}",
+    conditions: [
+      { at: { x: "0" }, derivative: [], value: "0" },
+      { at: { x: "\\pi" }, derivative: [], value: "0" },
+      { at: { t: "0" }, derivative: [], value: "2\\sin 2x" },
+    ],
+  };
+
+  test("a solution of the heat equation passes; a wrong rate, boundary or start fails", () => {
+    expectStatus("u = 2e^{-36t}\\sin 2x", heat, "passed", /satisfies the PDE and all 3 conditions/);
+    expectStatus("u(x, t) = 2\\sin(2x)e^{-36t}", heat, "passed");
+    expectStatus("2e^{-36t}\\sin 2x", heat, "passed");
+    expectStatus("u = 2e^{-18t}\\sin 2x", heat, "failed", /doesn't satisfy the PDE/); // decays, so every value is tiny: judged against its own terms
+    expectStatus("u = 2e^{-36t}\\cos 2x", heat, "failed", /u\(0, t\) is/);
+    expectStatus("u = 3e^{-36t}\\sin 2x", heat, "failed", /u\(x, 0\) is/);
+    expectStatus("u = Ae^{-36t}\\sin 2x", heat, "failed", /1 arbitrary constant \(A\), but 0 were expected/);
+    expectStatus("u = \\frac{", heat, "invalid", /the answer/);
+  });
+
+  test("∂ notation, a derivative condition, Laplace's equation and the PDE's own constants", () => {
+    const wave: PdeVerify = {
+      type: "pde",
+      function: "u",
+      variables: ["x", "t"],
+      equation: "\\frac{\\partial^2 u}{\\partial t^2} = 4\\frac{\\partial^2 u}{\\partial x^2}",
+      conditions: [
+        { at: { t: "0" }, derivative: [], value: "\\sin 3x" },
+        { at: { t: "0" }, derivative: ["t"], value: "0" },
+      ],
+    };
+    expectStatus("u = \\sin 3x \\cos 6t", wave, "passed");
+    expectStatus("u = \\sin 3x \\cos 6t + \\sin 3x \\sin 6t", wave, "failed", /u_\{t\}\(x, 0\) is/);
+    expectStatus("u = \\sin 3x \\cos 3t", wave, "failed", /doesn't satisfy the PDE/);
+    const laplace: PdeVerify = { type: "pde", function: "u", variables: ["x", "y"], equation: "u_{xx} + u_{yy} = 0", conditions: [{ at: { y: "0" }, derivative: [], value: "0" }] };
+    expectStatus("u = e^{-2x}\\sin 2y", laplace, "passed");
+    expectStatus("u = e^{-2x}\\cos 2y", laplace, "failed", /u\(x, 0\)/);
+    // c belongs to the PDE, so it may appear in the answer without counting as a constant.
+    const withSpeed: PdeVerify = { type: "pde", function: "u", variables: ["x", "t"], equation: "u_{tt} = c^2 u_{xx}", conditions: [] };
+    expectStatus("u = \\sin(x - ct)", withSpeed, "passed");
+    expectStatus("u = \\sin(x - 2ct)", withSpeed, "failed");
+  });
+
+  test("general solutions with arbitrary functions, implicit answers and a condition on a curve", () => {
+    const transport: PdeVerify = { type: "pde", function: "u", variables: ["x", "t"], equation: "u_t + 2u_x = 0", conditions: [] };
+    expectStatus("u = f(x - 2t)", transport, "passed", /12 points/);
+    expectStatus("u = f(x + 2t)", transport, "failed", /with f\(s\) =/);
+    expectStatus("u = f(2x - 4t) + g(x - 2t)", transport, "passed");
+    // Lagrange's p + q = 1 with z = 1 on the line y = 3x.
+    const lagrange: PdeVerify = { type: "pde", function: "z", variables: ["x", "y"], equation: "p + q = 1", conditions: [{ at: { y: "3x" }, derivative: [], value: "1" }] };
+    expectStatus("z = \\frac{3x - y}{2} + 1", lagrange, "passed");
+    expectStatus("2z - 2 = 3x - y", lagrange, "passed"); // implicit
+    expectStatus("z = \\frac{3x - y}{2}", lagrange, "failed", /z\(x, 3x\) is 0/);
+    expectStatus("z = y - 2x + 1", lagrange, "failed", /doesn't satisfy the PDE/);
+    expectStatus("z - x = f(x - y)", { ...lagrange, conditions: [] }, "passed"); // implicit, with an arbitrary function
+  });
+
+  test("the PDE of a family: constants or functions eliminated, every member satisfies it, and it's a real PDE", () => {
+    const planes: PdeVerify = { type: "pde", function: "z", variables: ["x", "y"], family: "z = ax + by + a^2 + b^2", conditions: [] };
+    expectStatus("z = px + qy + p^2 + q^2", planes, "passed", /every member of the family/);
+    expectStatus("z = z_x x + z_y y + z_x^2 + z_y^2", planes, "passed");
+    expectStatus("z = \\frac{\\partial z}{\\partial x} x + \\frac{\\partial z}{\\partial y} y + \\left(\\frac{\\partial z}{\\partial x}\\right)^2 + \\left(\\frac{\\partial z}{\\partial y}\\right)^2", planes, "passed");
+    expectStatus("z = px + qy", planes, "failed", /doesn't satisfy it/);
+    expectStatus("z = ax + by + a^2 + b^2", planes, "failed", /no derivative of z/);
+    expectStatus("p = a", planes, "failed", /still has the constant a/);
+    expectStatus("p + q = p + q", planes, "failed", /holds whatever z/);
+    const radial: PdeVerify = { type: "pde", function: "z", variables: ["x", "y"], family: "z = f(x^2 - y^2)", conditions: [] };
+    expectStatus("yp + xq = 0", radial, "passed");
+    expectStatus("yp - xq = 0", radial, "failed");
+    expectStatus("p = f(x^2 - y^2)", radial, "failed", /still has the arbitrary function f/);
+    const waves: PdeVerify = { type: "pde", function: "z", variables: ["x", "y"], family: "z = f(x + 2y) + g(x - 2y)", conditions: [], order: 2 };
+    expectStatus("t = 4r", waves, "passed");
+    expectStatus("z_{yy} = 4z_{xx}", waves, "passed");
+    expectStatus("t = -4r", waves, "failed");
+    expectStatus("q = 2p", waves, "failed", /order 1, but .* order 2/);
+    // An implicit family (spheres of radius 3 centred on the plane z = 0): first order only.
+    const spheres: PdeVerify = { type: "pde", function: "z", variables: ["x", "y"], family: "(x - a)^2 + (y - b)^2 + z^2 = 9", conditions: [] };
+    expectStatus("z^2(p^2 + q^2 + 1) = 9", spheres, "passed");
+    expectStatus("z^2(p^2 + q^2) = 9", spheres, "failed");
+  });
+
+  test("a verify block with both or neither of equation and family is invalid; pde runs as an mcq check", () => {
+    expectStatus("u = 0", { type: "pde", function: "u", variables: ["x", "t"], conditions: [] }, "invalid", /exactly one of equation/);
+    expectStatus("u = 0", { type: "pde", function: "u", variables: ["x", "t"], conditions: [], equation: "u = 1" }, "invalid", /no derivative of u/);
+    const result = checkMultipleChoice(
+      [
+        { latex: "xp = yq", correct: true },
+        { latex: "yp = xq", correct: false },
+      ],
+      { type: "mcq", check: { type: "pde", function: "z", variables: ["x", "y"], family: "z = f(xy)", conditions: [] } },
+      context,
+    );
+    assert.equal(result.status, "passed", result.message);
+  });
+});
+
+describe("answer form for complex numbers (form: cartesian | polar | exponential)", () => {
+  const polar: AnswerCheckVerify = { type: "evaluate", expression: "-1 + i", form: "polar", argumentRange: "(-\\pi, \\pi]" };
+  const exponential: AnswerCheckVerify = { type: "evaluate", expression: "-1 + i", form: "exponential", argumentRange: "(-\\pi, \\pi]" };
+  const cartesian: AnswerCheckVerify = { type: "evaluate", expression: "\\frac{5}{1 - 2i}", form: "cartesian" };
+
+  test("polar: r(cos θ + i sin θ) with r > 0 and θ in the stated range", () => {
+    expectStatus("\\sqrt{2}\\left(\\cos\\frac{3\\pi}{4} + i\\sin\\frac{3\\pi}{4}\\right)", polar, "passed", /polar form/);
+    expectStatus("z = \\sqrt{2}\\cdot\\left(\\cos\\left(\\frac{3\\pi}{4}\\right) + i\\sin\\left(\\frac{3\\pi}{4}\\right)\\right)", polar, "passed");
+    expectStatus("\\sqrt{2}\\left(\\cos 135^\\circ + i\\sin 135^\\circ\\right)", polar, "passed");
+    expectStatus("-1 + i", polar, "failed", /value is right, but .* polar form/);
+    expectStatus("\\sqrt{2}e^{3i\\pi/4}", polar, "failed", /polar form/);
+    expectStatus("-\\sqrt{2}\\left(\\cos\\left(-\\frac{\\pi}{4}\\right) + i\\sin\\left(-\\frac{\\pi}{4}\\right)\\right)", polar, "failed", /r must be positive/);
+    expectStatus("\\sqrt{2}\\left(\\cos\\frac{11\\pi}{4} + i\\sin\\frac{11\\pi}{4}\\right)", polar, "failed", /argument θ = 8\.63938 isn't in/);
+    expectStatus("\\sqrt{2}\\left(\\cos\\frac{\\pi}{4} + i\\sin\\frac{\\pi}{4}\\right)", polar, "failed", /expected/); // the wrong value fails on value first
+  });
+
+  test("exponential: re^{iθ} with r > 0", () => {
+    expectStatus("\\sqrt{2}e^{3i\\pi/4}", exponential, "passed");
+    expectStatus("\\sqrt{2}e^{i\\frac{3\\pi}{4}}", exponential, "passed");
+    expectStatus("\\sqrt{2}\\exp\\left(\\frac{3\\pi i}{4}\\right)", exponential, "passed");
+    expectStatus("-1 + i", exponential, "failed", /exponential form/);
+    expectStatus("\\sqrt{2}e^{-5i\\pi/4}", exponential, "failed", /isn't in/);
+    expectStatus("-\\sqrt{2}e^{-i\\pi/4}", exponential, "failed", /r must be positive/);
+  });
+
+  test("cartesian: a + ib with nothing left to work out", () => {
+    expectStatus("1 + 2i", cartesian, "passed", /a \+ ib/);
+    expectStatus("2i + 1", cartesian, "passed");
+    expectStatus("\\frac{5}{5} + \\frac{10}{5}i", cartesian, "passed");
+    expectStatus("\\frac{5}{1 - 2i}", cartesian, "failed", /a \+ ib/);
+    expectStatus("\\frac{5 + 10i}{5}", cartesian, "failed", /a \+ ib/);
+    expectStatus("\\sqrt{5}e^{i\\tan^{-1}2}", cartesian, "failed", /a \+ ib/);
+    expectStatus("\\sqrt{-1} \\cdot 2 + 1", cartesian, "failed", /a \+ ib/);
+    expectStatus("1 + 3i", cartesian, "failed", /expected/);
+    // A form on equivalent, and with no form the value alone decides (as before).
+    expectStatus("3 - 4i", { type: "equivalent", expected: "(2 - i)^2", form: "cartesian" }, "passed");
+    expectStatus("(2 - i)^2", { type: "equivalent", expected: "(2 - i)^2", form: "cartesian" }, "failed", /a \+ ib/);
+    expectStatus("\\frac{5}{1 - 2i}", { type: "evaluate", expression: "\\frac{5}{1 - 2i}" }, "passed");
+  });
+});
+
+describe("students' answers as MathLive writes them: a function's implicit argument ends at ·, ×, ÷, +, −, = or another function", () => {
+  test("brackets go in only where Compute Engine would read on", () => {
+    assert.equal(bracketImplicitArguments("\\ln2\\cdot\\ln12"), "\\ln\\left(2\\right)\\cdot\\ln12");
+    assert.equal(bracketImplicitArguments("\\cos t \\cdot 2"), "\\cos \\left(t\\right) \\cdot 2");
+    assert.equal(bracketImplicitArguments("\\sin^{2}x\\times3"), "\\sin^{2}\\left(x\\right)\\times3");
+    assert.equal(bracketImplicitArguments("\\log_{10}2\\cdot\\log_{10}5"), "\\log_{10}\\left(2\\right)\\cdot\\log_{10}5");
+    assert.equal(bracketImplicitArguments("e^{x}\\sin x\\div2"), "e^{x}\\sin \\left(x\\right)\\div2");
+    // Nothing to do: explicit brackets, juxtaposition, and arguments that already end at +, −, =, &, }.
+    for (const unchanged of ["\\sin\\left(x\\right)\\cdot2", "\\sin(x)\\cdot 2", "\\sin 2x", "\\sin x y", "\\sin x + 1", "\\ln x - 1", "\\sin x = \\frac{1}{2}", "\\frac{\\sin x}{2}", "\\begin{pmatrix}\\cos t & -\\sin t\\\\ \\sin t & \\cos t\\end{pmatrix}", "\\sqrt{2}\\cdot3", "\\left|x\\right|\\cdot\\ln x"]) {
+      assert.equal(bracketImplicitArguments(unchanged), unchanged, unchanged);
+    }
+  });
+
+  test("MathLive output is read the conventional way", () => {
+    const sameAs = (answer: string, expected: string) => expectStatus(answer, { type: "equivalent", expected }, "passed");
+    const value = (answer: string, expression: string) => expectStatus(answer, { type: "evaluate", expression }, "passed");
+    value("\\ln2\\cdot\\ln12", "\\ln(2)\\ln(12)"); // Compute Engine alone: ln(2 ln 12)
+    value("\\ln 2 \\ln 12", "\\ln(2)\\ln(12)");
+    value("\\sin30^{\\circ}\\cdot2", "1"); // Compute Engine alone: sin 60°
+    value("\\log_{10}2\\cdot\\log_{10}5", "\\log_{10}(2)\\log_{10}(5)");
+    sameAs("\\cos t\\cdot2", "2\\cos(t)"); // Compute Engine alone: cos 2t
+    sameAs("\\cos t\\times2", "2\\cos(t)");
+    sameAs("\\sin x\\div2", "\\frac{\\sin(x)}{2}"); // Compute Engine alone: sin(x/2)
+    sameAs("e^{x}\\sin x\\cdot2", "2e^{x}\\sin(x)");
+    sameAs("\\ln x\\cdot y", "y\\ln(x)");
+    sameAs("\\sin^{-1}x\\cdot2", "2\\sin^{-1}(x)");
+    sameAs("\\cos\\theta\\cdot\\left(1+\\sin\\theta\\right)", "\\cos(\\theta)(1 + \\sin(\\theta))");
+    sameAs("\\frac{1}{2}\\sin\\left(2x\\right)", "\\sin(x)\\cos(x)");
+    sameAs("\\left(x+1\\right)^{2}", "x^2 + 2x + 1");
+    // Juxtaposition stays inside the argument, as in every textbook.
+    sameAs("\\sin2x", "\\sin(2x)");
+    sameAs("\\sin x y", "\\sin(xy)");
+    // A unit vector is never part of an argument.
+    expectStatus("\\sin t\\hat{i}+\\cos t\\hat{j}", { type: "matrix", operation: "value", expected: "\\begin{pmatrix}\\sin(t)\\\\ \\cos(t)\\end{pmatrix}" }, "passed");
+    // A determinant typed with the keyboard's vmatrix key.
+    value("\\begin{vmatrix}1 & 2\\\\ 3 & 4\\end{vmatrix}", "-2");
+  });
+
+  test("cosec (the Indian books' name) evaluates, and a scalar times a matrix is a matrix", () => {
+    expectStatus("2", { type: "evaluate", expression: "\\cosec 30^\\circ" }, "passed");
+    expectStatus("\\operatorname{cosec}30^{\\circ}", { type: "evaluate", expression: "2" }, "passed");
+    expectStatus("\\operatorname{cosech}x\\cdot2", { type: "equivalent", expected: "\\frac{2}{\\sinh(x)}" }, "passed");
+    const inverse: AnswerCheckVerify = { type: "matrix", operation: "inverse", of: "\\begin{pmatrix} 4 & -2 \\\\ -3 & 4 \\end{pmatrix}" };
+    expectStatus("\\frac{1}{10}\\begin{pmatrix}4 & 2\\\\ 3 & 4\\end{pmatrix}", inverse, "passed");
+    expectStatus("\\frac{1}{10}\\begin{bmatrix}4 & 2\\\\ 3 & 4\\end{bmatrix}", inverse, "passed");
+    expectStatus("\\frac{1}{5}\\begin{pmatrix}4 & 2\\\\ 3 & 4\\end{pmatrix}", inverse, "failed");
+    expectStatus("-\\begin{pmatrix}1\\\\ 2\\end{pmatrix}", { type: "matrix", operation: "value", expected: "\\begin{pmatrix}-1\\\\ -2\\end{pmatrix}" }, "passed");
+  });
+
+  test("\\frac{d^2}{dt^2} works inside evaluate with at, like the ∂ form", () => {
+    expectStatus("12", { type: "evaluate", expression: "\\frac{d^2}{dt^2}\\left(t^3\\right)", at: { t: "2" } }, "passed");
+    expectStatus("12", { type: "evaluate", expression: "\\left.\\frac{d^{2}}{dt^{2}}(t^3)\\right|_{t=2}" }, "passed");
+    expectStatus("12", { type: "evaluate", expression: "\\frac{\\partial^2}{\\partial t^2}(t^3)", at: { t: "2" } }, "passed");
+  });
+});
+
+describe("interval answers at double and triple roots", () => {
+  const interval = (predicate: string): AnswerCheckVerify => ({ type: "interval", variable: "x", predicate });
+
+  test("a touching root is a boundary: right answers pass, an answer that keeps the root fails", () => {
+    expectStatus("(-1, 2) \\cup (2, \\infty)", interval("(x - 2)^2(x + 1) > 0"), "passed");
+    expectStatus("(-1, \\infty)", interval("(x - 2)^2(x + 1) > 0"), "failed", /includes x = 2,/);
+    expectStatus("(-1, 2)", interval("(x - 2)^2(x + 1) > 0"), "failed");
+    expectStatus("[-1, \\infty)", interval("(x - 2)^2(x + 1) \\ge 0"), "passed");
+    expectStatus("[-1, 2) \\cup (2, \\infty)", interval("(x - 2)^2(x + 1) \\ge 0"), "failed", /leaves out x = 2,/);
+    expectStatus("\\{2\\}", interval("(x - 2)^2 \\le 0"), "passed");
+    expectStatus("\\text{no solution}", interval("(x - 2)^2 \\le 0"), "failed");
+  });
+
+  test("triple roots and irrational double roots", () => {
+    expectStatus("(-\\infty, -1) \\cup (2, \\infty)", interval("(x - 2)^3(x + 1) > 0"), "passed");
+    expectStatus("(-1, \\sqrt{2}) \\cup (\\sqrt{2}, \\infty)", interval("(x - \\sqrt{2})^2(x + 1) > 0"), "passed");
+    expectStatus("(-1, \\infty)", interval("(x - \\sqrt{2})^2(x + 1) > 0"), "failed", /includes x = 1\.41421/); // passed before: √2 was never tested
+    expectStatus("x < -3 \\text{ or } x > -3", interval("(x + 3)^2 > 0"), "passed");
+    expectStatus("\\mathbb{R} \\setminus \\{-3\\}", interval("(x + 3)^4 > 0"), "passed");
+    expectStatus("\\mathbb{R}", interval("(x + 3)^4 > 0"), "failed");
+  });
+});
+
+describe("limits of 0/0 forms that approach linearly", () => {
+  const limit = (expression: string, to = "0"): AnswerCheckVerify => ({ type: "limit", expression, variable: "x", to, side: "both" });
+
+  test("the two sides agree once the linear term is cancelled", () => {
+    expectStatus("\\frac{1}{2}", limit("\\frac{e^{x} - 1 - x}{x^2}"), "passed"); // ½ + x/6 + …: "DNE" before
+    expectStatus("\\frac{1}{2}", limit("\\frac{1}{x} - \\frac{1}{e^{x} - 1}"), "passed");
+    expectStatus("-\\frac{1}{2}", limit("\\frac{\\ln(1 + x) - x}{x^2}"), "passed");
+    expectStatus("-\\frac{1}{2}", limit("\\frac{1}{x - 1} - \\frac{1}{\\ln x}", "1"), "passed");
+    expectStatus("\\text{DNE}", limit("\\frac{e^{x} - 1 - x}{x^2}"), "failed", /the limit exists: it is 0\.5/);
+    expectStatus("\\frac{1}{3}", limit("\\frac{e^{x} - 1 - x}{x^2}"), "failed");
+  });
+
+  test("a real jump is still a limit that doesn't exist, however small", () => {
+    expectStatus("\\text{DNE}", limit("1 + 0.00001\\frac{|x|}{x}"), "passed");
+    expectStatus("1", limit("1 + 0.00001\\frac{|x|}{x}"), "failed");
+    expectStatus("\\text{DNE}", limit("\\frac{|x|}{x}"), "passed");
   });
 });

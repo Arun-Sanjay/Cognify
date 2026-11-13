@@ -1,0 +1,4 @@
+framework: TEST-DIPLOMA
+units:
+  - {id: D1, course_code: TD, semester: 1, unit: "1", title: Trigonometry, section_ref: {doc: Test diploma syllabus, page: "1"}, covers: [{skill: BND.BASE.TRIG, depth: core}]}
+  - {id: D2, course_code: TD, semester: 2, unit: "2", title: Matrices, section_ref: {doc: Test diploma syllabus, page: "2"}, covers: [{skill: BND.TOP.LINALG, depth: intro}]}

@@ -3,9 +3,9 @@
 // snake_case, these are camelCase. Every record keeps where it was written (file + line)
 // so a problem can point at it.
 
-import type { VerifyBlock } from "../grading/verifyTypes.js";
+import type { AnyVerifyBlock } from "../grading/verifyTypes.js";
 
-export type { VerifyBlock } from "../grading/verifyTypes.js";
+export type { AnyVerifyBlock, VerifyBlock } from "../grading/verifyTypes.js";
 
 /** A place in the graph folder: "src/skills/algebra.yaml", line 42. */
 export interface SourceLocation {
@@ -168,12 +168,32 @@ export interface CurriculumUnit {
   location: SourceLocation;
 }
 
+/**
+ * One framework on a route, optionally bounded to some of its classes (school) or
+ * semesters (diploma, BE): "KSEAB-2026-27@9-10" is KSEAB-2026-27's class 9 and 10 units only.
+ */
+export interface RouteFrameworkScope {
+  framework: string;
+  /** The lowest class or semester included; absent: no bound. */
+  from?: number;
+  /** The highest class or semester included; absent: no bound. */
+  to?: number;
+  /** As written in routes.yaml. */
+  text: string;
+}
+
 export interface Route {
   id: string;
   name: string;
   track: RouteTrack;
+  /** The framework ids the student comes from, each once, without class bounds. */
   origin: string[];
+  /** The framework ids the student is going to, each once, without class bounds. */
   destination: string[];
+  /** origin as written, with any class or semester bounds: what the route priors use. Absent: origin, unbounded. */
+  originScopes?: RouteFrameworkScope[];
+  /** destination as written, with any class or semester bounds. Absent: destination, unbounded. */
+  destinationScopes?: RouteFrameworkScope[];
   location: SourceLocation;
 }
 
@@ -193,7 +213,8 @@ export interface Item {
   answer?: string;
   choices?: ItemChoice[];
   solution: string[];
-  verify: VerifyBlock;
+  /** Any verify block, pde included. */
+  verify: AnyVerifyBlock;
   /** True when the verify block, the answer or a choice had errors (already reported): the item can't be checked. */
   uncheckable?: boolean;
   misconceptions: string[];

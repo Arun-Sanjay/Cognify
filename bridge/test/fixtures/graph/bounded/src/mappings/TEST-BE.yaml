@@ -1,0 +1,12 @@
+framework: TEST-BE
+units:
+  - id: B1
+    course_code: TB1
+    semester: 1
+    unit: "1"
+    title: Calculus and matrices
+    section_ref: {doc: Test BE syllabus, page: "1"}
+    covers:
+      - {skill: BND.TOP.CALC, depth: core, order: 1}
+      - {skill: BND.TOP.LINALG, depth: core, order: 2}
+  - {id: B2, course_code: TB2, semester: 2, unit: "1", title: More trigonometry, section_ref: {doc: Test BE syllabus, page: "2"}, covers: [{skill: BND.BASE.TRIG, depth: extended}]}

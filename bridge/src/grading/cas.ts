@@ -15,6 +15,7 @@
 
 import { cleanLatex, textWords } from "./latexNotation.js";
 import {
+  boxMathJson,
   compileRealFunction,
   containsOperator,
   equationResidual,
@@ -24,6 +25,7 @@ import {
   readLatex,
   type ComplexValue,
   type Expression,
+  type MathJsonExpression,
   type MathReading,
   type RealFunction,
 } from "./mathEngine.js";
@@ -206,6 +208,9 @@ export function compareExpressions(answer: Expression, expected: Expression, opt
 function provenIdentical(answer: Expression, expected: Expression): boolean {
   // Large expressions can make the symbolic proof slow; sampling alone decides those.
   if (JSON.stringify(answer.json).length + JSON.stringify(expected.json).length > 3000) return false;
+  // With an integral, Compute Engine's proof samples through its own numeric integration:
+  // seconds per call, and wrong for nested integrals. Our sampling (quadrature) decides.
+  if (containsOperator(answer.json, "Integrate") || containsOperator(expected.json, "Integrate")) return false;
   try {
     return answer.isIdenticallyEqual(expected) === true;
   } catch {
@@ -342,6 +347,10 @@ export function readExpressionOrExplain(latex: string, what: string): { expressi
   if (!reading.ok) return { problem: invalid(`${what} “${latex}” ${reading.error}`) };
   let expression = reading.expression;
   if (containsOperator(expression.json, "D")) {
+    // \frac{d^2}{dt^2}(f) reads as D(D(f, t), t), which Compute Engine can't evaluate;
+    // \frac{\partial^2}{\partial t^2}(f) reads as D(f, t, t), which it can. Make them one form.
+    const flattened = flattenNestedDerivatives(expression.json);
+    if (flattened !== expression.json) expression = boxMathJson(flattened);
     try {
       expression = expression.evaluate();
     } catch {
@@ -349,6 +358,18 @@ export function readExpressionOrExplain(latex: string, what: string): { expressi
     }
   }
   return { expression };
+}
+
+/** D(D(f, x), y) → D(f, x, y), the form Compute Engine evaluates; the same object when there's nothing to flatten. */
+export function flattenNestedDerivatives(json: MathJsonExpression): MathJsonExpression {
+  if (!Array.isArray(json)) return json;
+  const operands = (json.slice(1) as MathJsonExpression[]).map(flattenNestedDerivatives);
+  const changed = operands.some((operand, index) => operand !== json[index + 1]);
+  if (json[0] === "D" && Array.isArray(operands[0]) && operands[0][0] === "D") {
+    const inner = operands[0] as MathJsonExpression[];
+    if (!(Array.isArray(inner[1]) && inner[1][0] === "Function")) return ["D", ...(inner.slice(1) as MathJsonExpression[]), ...operands.slice(1)] as MathJsonExpression;
+  }
+  return changed ? ([json[0], ...operands] as MathJsonExpression) : json;
 }
 
 /** A constant's real value, for limits and bounds written in LaTeX (\infty and -\infty included). */

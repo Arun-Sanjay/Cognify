@@ -21,6 +21,14 @@ export interface RealSet {
   boundaryPoints: number[];
   /** The expressions a condition or domain is made of, as functions of the variable (to find their poles). */
   parts?: RealFunctionOfOne[];
+  /** A condition's relations as left − right: their roots, touching roots included, are its boundaries. */
+  boundaries?: RealFunctionOfOne[];
+  /**
+   * True where some relation's two sides are within the comparison tolerance of each other, so
+   * `contains` says "on the boundary" there. Right at a boundary that's the point; just beside a
+   * double root ((x − 2)² at 2 + 10⁻⁶ is 10⁻¹²) it isn't, and such a point proves nothing.
+   */
+  isBorderline?(x: number): boolean;
 }
 
 export type RealFunctionOfOne = (x: number) => number;
@@ -117,11 +125,11 @@ function buildSet(json: MathJsonExpression, variable: string): RealSet {
     }
     case "Union": {
       const parts = operands.map((operand) => buildSet(operand, variable));
-      return { contains: (x) => parts.some((part) => part.contains(x)), boundaryPoints: parts.flatMap((part) => part.boundaryPoints), parts: parts.flatMap((part) => part.parts ?? []) };
+      return { contains: (x) => parts.some((part) => part.contains(x)), ...combined(parts) };
     }
     case "Intersection": {
       const parts = operands.map((operand) => buildSet(operand, variable));
-      return { contains: (x) => parts.every((part) => part.contains(x)), boundaryPoints: parts.flatMap((part) => part.boundaryPoints), parts: parts.flatMap((part) => part.parts ?? []) };
+      return { contains: (x) => parts.every((part) => part.contains(x)), ...combined(parts) };
     }
     case "SetMinus": {
       const [kept, removed] = operands.map((operand) => buildSet(operand, variable));
@@ -142,15 +150,15 @@ function buildSet(json: MathJsonExpression, variable: string): RealSet {
     }
     case "And": {
       const parts = operands.map((operand) => buildSet(operand, variable));
-      return { contains: (x) => parts.every((part) => part.contains(x)), boundaryPoints: parts.flatMap((part) => part.boundaryPoints), parts: parts.flatMap((part) => part.parts ?? []) };
+      return { contains: (x) => parts.every((part) => part.contains(x)), ...combined(parts) };
     }
     case "Or": {
       const parts = operands.map((operand) => buildSet(operand, variable));
-      return { contains: (x) => parts.some((part) => part.contains(x)), boundaryPoints: parts.flatMap((part) => part.boundaryPoints), parts: parts.flatMap((part) => part.parts ?? []) };
+      return { contains: (x) => parts.some((part) => part.contains(x)), ...combined(parts) };
     }
     case "Not": {
       const inner = buildSet(operands[0], variable);
-      return { contains: (x) => !inner.contains(x), boundaryPoints: inner.boundaryPoints, parts: inner.parts };
+      return { contains: (x) => !inner.contains(x), ...combined([inner]) };
     }
     case "Less":
     case "LessEqual":
@@ -162,6 +170,17 @@ function buildSet(json: MathJsonExpression, variable: string): RealSet {
     default:
       throw new Error(`can't be read as a set of numbers (it reads as ${operator})`);
   }
+}
+
+// The boundary information of several sets combined (union, intersection, and, or, not).
+function combined(parts: readonly RealSet[]): Pick<RealSet, "boundaryPoints" | "parts" | "boundaries" | "isBorderline"> {
+  const borderline = parts.filter((part) => part.isBorderline);
+  return {
+    boundaryPoints: parts.flatMap((part) => part.boundaryPoints),
+    parts: parts.flatMap((part) => part.parts ?? []),
+    boundaries: parts.flatMap((part) => part.boundaries ?? []),
+    ...(borderline.length > 0 ? { isBorderline: (x: number) => borderline.some((part) => part.isBorderline!(x)) } : {}),
+  };
 }
 
 function interval(lower: Bound, upper: Bound): RealSet {
@@ -205,8 +224,18 @@ function relationSet(operator: string, operands: MathJsonExpression[], variable:
     return { evaluate: compileRealFunction(expression), constant: expression.unknowns.length === 0 ? numericValue(expression)?.re : undefined };
   });
   const boundaryPoints = sides.map((side) => side.constant).filter((value): value is number => value !== undefined && Number.isFinite(value));
+  const valuesAt = (x: number) => sides.map((side) => side.evaluate({ [variable]: x }));
   return {
     parts: sides.filter((side) => side.constant === undefined).map((side) => (x: number) => side.evaluate({ [variable]: x })),
+    boundaries: sides.slice(1).map((side, index) => (x: number) => sides[index].evaluate({ [variable]: x }) - side.evaluate({ [variable]: x })),
+    isBorderline: (x) => {
+      const values = valuesAt(x);
+      if (values.some((value) => !Number.isFinite(value))) return false;
+      for (let index = 1; index < values.length; index += 1) {
+        if (Math.abs(values[index - 1] - values[index]) <= relationTolerance(values[index - 1], values[index])) return true;
+      }
+      return false;
+    },
     contains: (x) => {
       const values = sides.map((side) => side.evaluate({ [variable]: x }));
       if (values.some((value) => !Number.isFinite(value))) return false;
@@ -219,9 +248,13 @@ function relationSet(operator: string, operands: MathJsonExpression[], variable:
   };
 }
 
+function relationTolerance(left: number, right: number): number {
+  return 1e-9 * Math.max(1, Math.abs(left), Math.abs(right));
+}
+
 function relationHolds(operator: string, left: number, right: number): boolean {
   const difference = left - right;
-  const tolerance = 1e-9 * Math.max(1, Math.abs(left), Math.abs(right));
+  const tolerance = relationTolerance(left, right);
   switch (operator) {
     case "Less":
       return difference < -tolerance;

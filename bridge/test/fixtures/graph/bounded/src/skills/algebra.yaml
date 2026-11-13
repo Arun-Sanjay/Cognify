@@ -1,0 +1,41 @@
+# Six stub skills in a chain, for route-prior tests: COUNT → ALG → QUAD → CALC, ALG → TRIG → CALC, ALG → LINALG.
+file: algebra
+strands:
+  - {id: BND, name: Bounded-route test strand}
+clusters:
+  - {id: BND.BASE, name: School skills, strand: BND}
+  - {id: BND.TOP, name: Engineering skills, strand: BND}
+skills:
+  - {id: BND.BASE.COUNT, name: Count, cluster: BND.BASE, grade: 8, kind: concept, tags: [foundation-root]}
+  - id: BND.BASE.ALG
+    name: Use letters for numbers
+    cluster: BND.BASE
+    grade: 9
+    kind: concept
+    requires: [{skill: BND.BASE.COUNT, strength: essential, weight: 0.5, rationale: Letters stand for counts.}]
+  - id: BND.BASE.QUAD
+    name: Solve a quadratic
+    cluster: BND.BASE
+    grade: 10
+    kind: procedure
+    requires: [{skill: BND.BASE.ALG, strength: essential, weight: 0.8, rationale: It's algebra.}]
+  - id: BND.BASE.TRIG
+    name: Use a trigonometric ratio
+    cluster: BND.BASE
+    grade: 10
+    kind: procedure
+    requires: [{skill: BND.BASE.ALG, strength: helpful, weight: 0.3, rationale: Rearranging a ratio.}]
+  - id: BND.TOP.CALC
+    name: Differentiate
+    cluster: BND.TOP
+    grade: 13
+    kind: procedure
+    requires:
+      - {skill: BND.BASE.QUAD, strength: essential, weight: 0.5, rationale: Stationary points of a cubic.}
+      - {skill: BND.BASE.TRIG, strength: helpful, weight: 0.3, rationale: Derivatives of sin and cos.}
+  - id: BND.TOP.LINALG
+    name: Multiply matrices
+    cluster: BND.TOP
+    grade: 13
+    kind: procedure
+    requires: [{skill: BND.BASE.ALG, strength: essential, weight: 0.4, rationale: Sums of products.}]

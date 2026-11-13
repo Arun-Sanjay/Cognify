@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { VerifyBlock } from "../grading/verifyTypes.js";
 import { learningCommonsExport } from "./learningCommonsExport.js";
-import type { RoutePrior } from "./routePriors.js";
+import { destinationScopesOf, originScopesOf, unitsInScopes, type FrameworkScope, type RoutePrior } from "./routePriors.js";
 import type { ValidationResult } from "./validateGraph.js";
 import type { ItemVerification } from "./verifyItems.js";
 import type { Alignment, Coverage, EdgeStrength, FrameworkLevel, GraphSource, ItemChoice, ItemKind, Provenance, RouteTrack, SectionReference, SkillKind } from "./types.js";
@@ -89,12 +89,27 @@ export interface CompiledUnit {
   covers: Coverage[];
 }
 
+/** A route framework with its optional class (school) or semester (diploma, BE) bound; no bound when from and to are absent. */
+export interface CompiledRouteScope {
+  framework: string;
+  from?: number;
+  to?: number;
+}
+
 export interface CompiledRoute {
   id: string;
   name: string;
   track: RouteTrack;
+  /** Origin framework ids, each once. A bounded route counts only some of their units: see originScopes. */
   origin: string[];
+  /** Destination framework ids, each once. A bounded route counts only some of their units: see destinationScopes. */
   destination: string[];
+  /** The origin frameworks with their class or semester bounds, as routes.yaml gives them. Absent in builds made before bounds existed: every framework unbounded. */
+  originScopes?: CompiledRouteScope[];
+  destinationScopes?: CompiledRouteScope[];
+  /** The units ("<framework>/<unit id>") inside the origin scopes: the ones the priors count. Absent in older builds: every unit of the origin frameworks. */
+  originUnits?: string[];
+  destinationUnits?: string[];
   destinationSkills: string[];
   /** One per skill in scope (the destination's skills and all their ancestors), sorted by skill. */
   priors: RoutePrior[];
@@ -109,6 +124,12 @@ export interface CompiledItem {
   answer?: string;
   choices?: ItemChoice[];
   solution: string[];
+  /**
+   * The item's verify block. Typed VerifyBlock so code that switches exhaustively over it
+   * keeps compiling, but it may also be a pde block ({type: "pde"}, or an mcq whose check is
+   * one; verifyTypes.ts PdeVerify): checkAnswer and checkVerifyBlock handle both. A reader
+   * that switches on verify.type must give "pde" a case before any item uses it.
+   */
   verify: VerifyBlock;
   misconceptions: string[];
   provenance: Provenance;
@@ -239,12 +260,18 @@ export function compileGraph(source: GraphSource, validation: ValidationResult, 
   const priorTables = new Map(validation.routePriors.map((table) => [table.route, table]));
   const routes: CompiledRoute[] = [...source.routes].sort(byId).map((route) => {
     const table = priorTables.get(route.id);
+    const originScopes = originScopesOf(route);
+    const destinationScopes = destinationScopesOf(route);
     return {
       id: route.id,
       name: route.name,
       track: route.track,
       origin: route.origin,
       destination: route.destination,
+      originScopes: originScopes.map(compiledScope),
+      destinationScopes: destinationScopes.map(compiledScope),
+      originUnits: unitsInScopes(source.units, originScopes),
+      destinationUnits: unitsInScopes(source.units, destinationScopes),
       destinationSkills: table?.destinationSkills ?? [],
       priors: table?.priors ?? [],
     };
@@ -259,7 +286,7 @@ export function compileGraph(source: GraphSource, validation: ValidationResult, 
     answer: item.answer,
     choices: item.choices,
     solution: item.solution,
-    verify: item.verify,
+    verify: item.verify as VerifyBlock,
     misconceptions: item.misconceptions,
     provenance: item.provenance,
     needsReview: item.verify.type === "manual" || verifications.get(item.id)?.status === "manual",
@@ -303,6 +330,10 @@ export function compileGraph(source: GraphSource, validation: ValidationResult, 
     contentHash,
     files: { [buildFileNames.graph]: graphJson, [buildFileNames.nodes]: lc.nodes, [buildFileNames.relationships]: lc.relationships },
   };
+}
+
+function compiledScope({ framework, from, to }: FrameworkScope): CompiledRouteScope {
+  return from === undefined && to === undefined ? { framework } : { framework, from, to };
 }
 
 export function buildDirectoryOf(graphDirectory: string): string {

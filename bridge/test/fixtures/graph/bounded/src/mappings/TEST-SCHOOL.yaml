@@ -1,0 +1,13 @@
+framework: TEST-SCHOOL
+units:
+  - {id: S8, course_code: TS, class: 8, unit: "1", title: Counting, section_ref: {doc: Test school syllabus, page: "1"}, covers: [{skill: BND.BASE.COUNT, depth: core}]}
+  - {id: S9, course_code: TS, class: 9, unit: "1", title: Algebra, section_ref: {doc: Test school syllabus, page: "2"}, covers: [{skill: BND.BASE.ALG, depth: core}]}
+  - id: S10
+    course_code: TS
+    class: 10
+    unit: "1"
+    title: Quadratics and ratios
+    section_ref: {doc: Test school syllabus, page: "3"}
+    covers:
+      - {skill: BND.BASE.QUAD, depth: core, order: 1}
+      - {skill: BND.BASE.TRIG, depth: intro, order: 2}

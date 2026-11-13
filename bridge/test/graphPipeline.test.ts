@@ -12,8 +12,9 @@ import { fileURLToPath } from "node:url";
 import { writeCompiledGraph } from "../src/graph/compileGraph.js";
 import { findCycles, findRedundantEdges, mergeEdgeProposals } from "../src/graph/graphEdges.js";
 import { fileMatches } from "../src/graph/graphLocations.js";
+import { readVerifyBlock } from "../src/graph/readVerifyBlock.js";
 import { runGraphCheck } from "../src/graph/graphPipeline.js";
-import { priorFor } from "../src/graph/routePriors.js";
+import { priorFor, readFrameworkScope, scopeKey } from "../src/graph/routePriors.js";
 import type { EdgeProposal, GraphProblem } from "../src/graph/types.js";
 
 const testDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -83,6 +84,127 @@ describe("route priors (plan §6.2)", () => {
     assert.equal(priorFor("intro", "none", { track: "board-switch" }), 0.75);
     assert.equal(priorFor("none", "intro", { track: "lateral" }), 0.5);
     assert.equal(priorFor("none", "none", { track: "lateral" }), 0.5);
+  });
+});
+
+describe("class- and semester-bounded routes (FRAMEWORK@9, FRAMEWORK@6-8)", () => {
+  const result = runGraphCheck(fixture("bounded"));
+  const priorsOf = (routeId: string) => Object.fromEntries(result.compiled!.content.routes.find((route) => route.id === routeId)!.priors.map((prior) => [prior.skill.replace("BND.", ""), prior.prior]));
+
+  test("bounds are read: one class, a range, an en dash, and none", () => {
+    assert.equal(readFrameworkScope("KSEAB-2026-27@9").ok && JSON.stringify(readFrameworkScope("KSEAB-2026-27@9")), JSON.stringify({ ok: true, scope: { framework: "KSEAB-2026-27", from: 9, to: 9, text: "KSEAB-2026-27@9" } }));
+    const range = readFrameworkScope("NCERT-2022@6-8");
+    assert.ok(range.ok && range.scope.from === 6 && range.scope.to === 8 && scopeKey(range.scope) === "NCERT-2022@6-8");
+    const dash = readFrameworkScope("NCERT-2022@6–8");
+    assert.ok(dash.ok && scopeKey(dash.scope) === "NCERT-2022@6-8");
+    const none = readFrameworkScope("DTE-C20");
+    assert.ok(none.ok && none.scope.from === undefined && scopeKey(none.scope) === "DTE-C20");
+    assert.equal(readFrameworkScope("X@nine").ok, false);
+    assert.equal(readFrameworkScope("X@10-8").ok, false);
+  });
+
+  test("the fixture has no errors and only the stubs' warnings", () => {
+    assert.deepEqual(result.problems.filter((problem) => problem.severity === "error"), []);
+    assert.deepEqual([...new Set(result.problems.map((problem) => problem.code))], ["too-few-items"]);
+  });
+
+  test("priors count only units inside the bound; several origins combine", () => {
+    // Class 10 (quadratics) is outside TEST-SCHOOL@8-9, so QUAD is neither taught nor a goal: 0.50.
+    // TEST-BE@1 leaves out semester 2's TRIG, which the diploma taught: 0.75.
+    assert.deepEqual(priorsOf("lateral-bounded"), { "BASE.ALG": 0.75, "BASE.COUNT": 0.75, "BASE.QUAD": 0.5, "BASE.TRIG": 0.75, "TOP.CALC": 0.3, "TOP.LINALG": 0.3 });
+    // Without bounds, class 10 counts as taught.
+    assert.deepEqual(priorsOf("lateral-unbounded"), { "BASE.ALG": 0.75, "BASE.COUNT": 0.75, "BASE.QUAD": 0.75, "BASE.TRIG": 0.75, "TOP.CALC": 0.3, "TOP.LINALG": 0.3 });
+    // One framework on both sides, bounded apart.
+    assert.deepEqual(priorsOf("board-switch-bounded"), { "BASE.ALG": 0.3, "BASE.COUNT": 0.75, "BASE.QUAD": 0.3, "BASE.TRIG": 0.5 });
+    assert.deepEqual(priorsOf("catch-up-bounded"), { "BASE.ALG": 0.6, "BASE.COUNT": 0.5, "BASE.QUAD": 0.3, "BASE.TRIG": 0.5 });
+  });
+
+  test("the compiled route keeps origin and destination as framework ids and adds the bounds and their units", () => {
+    const route = result.compiled!.content.routes.find((candidate) => candidate.id === "lateral-bounded")!;
+    assert.deepEqual(route.origin, ["TEST-SCHOOL", "TEST-DIPLOMA"]);
+    assert.deepEqual(route.destination, ["TEST-BE"]);
+    assert.deepEqual(route.originScopes, [{ framework: "TEST-SCHOOL", from: 8, to: 9 }, { framework: "TEST-DIPLOMA" }]);
+    assert.deepEqual(route.destinationScopes, [{ framework: "TEST-BE", from: 1, to: 1 }]);
+    assert.deepEqual(route.originUnits, ["TEST-DIPLOMA/D1", "TEST-DIPLOMA/D2", "TEST-SCHOOL/S8", "TEST-SCHOOL/S9"]);
+    assert.deepEqual(route.destinationUnits, ["TEST-BE/B1"]);
+    assert.deepEqual(route.destinationSkills, ["BND.TOP.CALC", "BND.TOP.LINALG"]);
+    const unbounded = result.compiled!.content.routes.find((candidate) => candidate.id === "lateral-unbounded")!;
+    assert.deepEqual(unbounded.originScopes, [{ framework: "TEST-SCHOOL" }, { framework: "TEST-DIPLOMA" }]);
+    const relationships = result.compiled!.files["relationships.jsonl"].trim().split("\n").map((line) => JSON.parse(line));
+    const origins = relationships.filter((record) => record.label === "hasOrigin" && record.source_identifier === "lateral-bounded");
+    assert.deepEqual(origins.map((record) => [record.target_identifier, record.properties.bounds]), [["TEST-SCHOOL", ["8-9"]], ["TEST-DIPLOMA", undefined]]);
+  });
+
+  test("bad bounds are errors; empty bounds, unmapped origins and overlapping sides are warnings", () => {
+    const directory = copyToTemporaryDirectory("bounded");
+    fs.writeFileSync(
+      path.join(directory, "src/routes.yaml"),
+      [
+        "routes:",
+        "  - {id: bad-one, name: Bad, track: lateral, origin: [TEST-SCHOOL@nine, TEST-SCHOOL@10-8], destination: [TEST-BE]}",
+        "  - {id: bad-two, name: Bad, track: lateral, origin: [TEST-SCHOOL@13, TEST-DIPLOMA@9], destination: [TEST-SCHOL@9]}",
+        "  - {id: odd-one, name: Odd, track: board-switch, origin: [TEST-SCHOOL@5-7, TEST-UNMAPPED], destination: [TEST-SCHOOL@9]}",
+        "  - {id: odd-two, name: Odd, track: board-switch, origin: [TEST-SCHOOL@8-9], destination: [TEST-SCHOOL@9-10]}",
+        "",
+      ].join("\n"),
+    );
+    const broken = runGraphCheck(directory);
+    const messages = (code: string, id: string) => broken.problems.filter((problem) => problem.code === code && problem.id === id).map((problem) => problem.message);
+    assert.equal(messages("bad-value", "bad-one").length, 2);
+    assert.match(messages("bad-value", "bad-one").join("\n"), /TEST-SCHOOL@nine.*FRAMEWORK@9 for one class or semester/);
+    assert.match(messages("bad-value", "bad-one").join("\n"), /runs backwards.*TEST-SCHOOL@8-10/);
+    assert.deepEqual(messages("out-of-range", "bad-two").length, 2);
+    assert.match(messages("out-of-range", "bad-two").join("\n"), /TEST-SCHOOL@13: TEST-SCHOOL is a school framework, so its bound is a class from 1 to 12 \(got 13\)/);
+    assert.match(messages("out-of-range", "bad-two").join("\n"), /TEST-DIPLOMA@9: .*semester from 1 to 8 \(got 9\)/);
+    assert.match(messages("dangling-reference", "bad-two")[0], /framework TEST-SCHOL isn't in frameworks\.yaml \(in TEST-SCHOL@9\) \(did you mean TEST-SCHOOL\?\)/);
+    assert.match(messages("empty-bound", "odd-one")[0], /origin TEST-SCHOOL@5-7 contains none of TEST-SCHOOL's units \(they are in class 8, 9, 10\)/);
+    assert.match(messages("no-mapping", "odd-one")[0], /origin TEST-UNMAPPED has no mapping yet/);
+    assert.match(messages("route-overlap", "odd-two")[0], /origin TEST-SCHOOL@8-9 and destination TEST-SCHOOL@9-10 share TEST-SCHOOL \(9\)/);
+    assert.equal(broken.problems.filter((problem) => problem.code === "route-overlap").length, 1, "classes 8 and 9, bounded apart, don't overlap");
+  });
+});
+
+describe("reading pde verify blocks", () => {
+  const read = (raw: unknown) => {
+    const problems: GraphProblem[] = [];
+    const verify = readVerifyBlock(raw, { file: "items/test.yaml", id: "TEST.PDE.ONE.I1", problems });
+    return { verify, messages: problems.map((problem) => `${problem.code}: ${problem.message}`) };
+  };
+
+  test("defaults, conditions and derivative names", () => {
+    const { verify, messages } = read({ type: "pde", equation: "u_{tt} = 4u_{xx}", variables: ["x", "t"], conditions: [{ at: { t: "0" }, derivative: "t", value: "0" }, { at: { x: "0" }, value: "0" }] });
+    assert.deepEqual(messages, []);
+    assert.deepEqual(verify, {
+      type: "pde",
+      function: "u",
+      variables: ["x", "t"],
+      equation: "u_{tt} = 4u_{xx}",
+      conditions: [
+        { at: { t: "0" }, derivative: ["t"], value: "0" },
+        { at: { x: "0" }, derivative: [], value: "0" },
+      ],
+      constants: undefined,
+      family: undefined,
+      parameters: undefined,
+      functions: undefined,
+      order: undefined,
+      domain: undefined,
+    });
+    const family = read({ type: "pde", family: "z = f(x + y)" });
+    assert.deepEqual(family.messages, []);
+    assert.equal(family.verify?.type === "pde" && family.verify.function, "z");
+    assert.deepEqual(family.verify?.type === "pde" && family.verify.variables, ["x", "y"]);
+  });
+
+  test("mistakes are reported precisely", () => {
+    assert.match(read({ type: "pde", equation: "u_t = u_{xx}", family: "z = ax", variables: ["x", "t"] }).messages.join("\n"), /exactly one of equation .* or family/);
+    assert.match(read({ type: "pde", variables: ["x", "t"] }).messages.join("\n"), /exactly one of equation/);
+    assert.match(read({ type: "pde", family: "z = ax + by", conditions: [{ at: { x: "0" }, value: "0" }] }).messages.join("\n"), /conditions go with equation/);
+    assert.match(read({ type: "pde", equation: "u_t = u_{xx}", variables: ["x", "t"], conditions: [{ at: { y: "0" }, value: "0" }] }).messages.join("\n"), /y isn't one of the variables x, t/);
+    assert.match(read({ type: "pde", equation: "u_t = u_{xx}", variables: ["x", "t"], conditions: [{ at: { t: "0" }, derivative: "q", value: "0" }] }).messages.join("\n"), /derivative must name the variables/);
+    assert.match(read({ type: "pde", equation: "u_t = u_{xx}", variables: ["x", "t"], order: 2 }).messages.join("\n"), /order goes with family/);
+    assert.match(read({ type: "pde", family: "z = ax", constants: 1 }).messages.join("\n"), /constants goes with equation/);
+    assert.match(read({ type: "pde", equation: "u_t = u_{xx}", variables: ["x", "t"], condition: [] }).messages.join("\n"), /unknown-field.*condition.*did you mean conditions/);
   });
 });
 

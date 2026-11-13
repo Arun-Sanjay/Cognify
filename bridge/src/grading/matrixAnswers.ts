@@ -25,6 +25,8 @@ export function matrixFromExpression(expression: Expression): MatrixReading {
   if (Array.isArray(json) && json[0] === "Determinant") {
     return { ok: false, error: "is a determinant |…| (vmatrix), not a matrix; use pmatrix or bmatrix" };
   }
+  const scaled = scalarTimesMatrix(json);
+  if (scaled) return scaled;
   if (Array.isArray(json) && json[0] === "Matrix") json = json[1] as MathJsonExpression;
   if (Array.isArray(json) && json[0] === "List" && (json.slice(1) as MathJsonExpression[]).every((row) => Array.isArray(row) && row[0] === "List")) {
     const rows = (json.slice(1) as MathJsonExpression[][]).map((row) => row.slice(1).map((entry) => boxMathJson(entry)));
@@ -35,6 +37,28 @@ export function matrixFromExpression(expression: Expression): MatrixReading {
   const vector = vectorComponents(expression);
   if (vector) return { ok: true, rows: vector.map((component) => [component]) };
   return { ok: false, error: "isn't a matrix: write \\begin{pmatrix} … \\end{pmatrix}" };
+}
+
+// \frac{1}{5}\begin{pmatrix}…\end{pmatrix}, 2\begin{pmatrix}…\end{pmatrix}, −\begin{pmatrix}…\end{pmatrix}:
+// a scalar times one matrix, read as the matrix with every entry multiplied out.
+function scalarTimesMatrix(json: MathJsonExpression): MatrixReading | undefined {
+  const isMatrix = (node: MathJsonExpression) => Array.isArray(node) && node[0] === "Matrix";
+  let scalars: MathJsonExpression[];
+  let matrix: MathJsonExpression;
+  if (Array.isArray(json) && json[0] === "Negate" && isMatrix(json[1] as MathJsonExpression)) {
+    scalars = [-1];
+    matrix = json[1] as MathJsonExpression;
+  } else if (Array.isArray(json) && json[0] === "Multiply") {
+    const factors = json.slice(1) as MathJsonExpression[];
+    const matrices = factors.filter(isMatrix);
+    if (matrices.length !== 1) return undefined;
+    scalars = factors.filter((factor) => !isMatrix(factor));
+    if (scalars.some((factor) => JSON.stringify(factor).includes('"Matrix"'))) return undefined;
+    matrix = matrices[0];
+  } else return undefined;
+  const inner = matrixFromExpression(boxMathJson(matrix));
+  if (!inner.ok) return inner;
+  return { ok: true, rows: inner.rows.map((row) => row.map((entry) => boxMathJson(["Multiply", ...scalars, entry.json] as MathJsonExpression))) };
 }
 
 // (1, 2, 3), [1, 2, 3], or a combination of \hat{i}, \hat{j}, \hat{k}.

@@ -11,15 +11,29 @@
 import { cleanLatex, usesBareLog } from "../grading/latexNotation.js";
 import { closestMatch, didYouMean } from "./sourceFields.js";
 import { findCycles, findRedundantEdges, mergeEdgeProposals, prerequisiteMap, edgeKey, type RedundantEdge } from "./graphEdges.js";
-import { computeRoutePriors, coverageByFramework, type RoutePriorTable } from "./routePriors.js";
+import {
+  computeRoutePriors,
+  coverageByFramework,
+  destinationScopesOf,
+  isBounded,
+  originScopesOf,
+  routeScopes,
+  scopeKey,
+  unitInScope,
+  unitLevel,
+  type RoutePriorTable,
+} from "./routePriors.js";
 import { slowItemMilliseconds, type ItemVerification } from "./verifyItems.js";
 import {
   foundationRootTag,
+  type CurriculumUnit,
   type Edge,
+  type FrameworkLevel,
   type GraphProblem,
   type GraphSource,
   type Item,
   type ProblemSeverity,
+  type Route,
   type SourceLocation,
 } from "./types.js";
 
@@ -218,17 +232,12 @@ export function validateGraph(source: GraphSource, verifications: ReadonlyMap<st
       seen.add(coverage.skill);
     }
   }
-  const coverage = coverageByFramework(source.units);
+  const coverage = coverageByFramework(source.units, routeScopes(source.routes));
   const routePriors: RoutePriorTable[] = [];
   const cyclic = new Set(cycles.flat());
   for (const route of source.routes) {
     if (!idFormats.route.test(route.id)) collector.error("bad-id", route.location, route.id, `route id ${route.id} must be lower-case words joined by hyphens, like lateral-c20`);
-    for (const framework of [...route.origin, ...route.destination]) {
-      if (!frameworkIds.has(framework)) collector.error("dangling-reference", route.location, route.id, `framework ${framework} isn't in frameworks.yaml${didYouMean(closestMatch(framework, frameworkIds))}`);
-    }
-    for (const framework of route.destination) {
-      if (frameworkIds.has(framework) && !coverage.has(framework)) collector.warning("no-mapping", route.location, route.id, `destination ${framework} has no mapping yet (src/mappings/${framework}.yaml), so the route has no goal skills from it`);
-    }
+    checkRouteScopes(collector, route, frameworkIds, frameworkLevels, source.units, coverage);
     const table = computeRoutePriors(route, coverage, prerequisites, skillIds);
     routePriors.push(table);
     const unreachable = table.scope.filter((skill) => cyclic.has(skill));
@@ -243,6 +252,66 @@ export function validateGraph(source: GraphSource, verifications: ReadonlyMap<st
   }
 
   return { problems: collector.problems, mergedEdges, reducedEdges, redundantEdges, cycles, routePriors };
+}
+
+/** The classes a school framework's bound may name, and the semesters a diploma or BE one's may. */
+export const routeBoundLimits = { school: { lowest: 1, highest: 12, unit: "class" }, semester: { lowest: 1, highest: 8, unit: "semester" } } as const;
+
+// A route's frameworks: each must exist, a bound must fit the framework's classes or
+// semesters and contain some of its units, and origin and destination shouldn't share units.
+function checkRouteScopes(
+  collector: ProblemCollector,
+  route: Route,
+  frameworkIds: ReadonlySet<string>,
+  frameworkLevels: ReadonlyMap<string, FrameworkLevel>,
+  units: readonly CurriculumUnit[],
+  coverage: ReadonlyMap<string, unknown>,
+): void {
+  const sides = [
+    { side: "origin", scopes: originScopesOf(route) },
+    { side: "destination", scopes: destinationScopesOf(route) },
+  ] as const;
+  for (const { side, scopes } of sides) {
+    const warnedUnmapped = new Set<string>();
+    for (const scope of scopes) {
+      const written = scope.text ?? scopeKey(scope);
+      if (!frameworkIds.has(scope.framework)) {
+        const where = isBounded(scope) ? ` (in ${written})` : "";
+        collector.error("dangling-reference", route.location, route.id, `framework ${scope.framework} isn't in frameworks.yaml${where}${didYouMean(closestMatch(scope.framework, frameworkIds))}`);
+        continue;
+      }
+      const mapped = coverage.has(scope.framework);
+      const firstMention = !warnedUnmapped.has(scope.framework);
+      warnedUnmapped.add(scope.framework);
+      if (!mapped && firstMention && side === "destination") {
+        collector.warning("no-mapping", route.location, route.id, `destination ${scope.framework} has no mapping yet (src/mappings/${scope.framework}.yaml), so the route has no goal skills from it`);
+      }
+      if (!mapped && firstMention && side === "origin") {
+        collector.warning("no-mapping", route.location, route.id, `origin ${scope.framework} has no mapping yet (src/mappings/${scope.framework}.yaml), so every goal skill counts as a gap (prior 0.30)`);
+      }
+      if (!isBounded(scope)) continue;
+      const limits = frameworkLevels.get(scope.framework) === "school" ? routeBoundLimits.school : routeBoundLimits.semester;
+      const outside = [scope.from, scope.to].find((value) => value !== undefined && (value < limits.lowest || value > limits.highest));
+      if (outside !== undefined) {
+        collector.error("out-of-range", route.location, route.id, `${side} ${written}: ${scope.framework} is a ${frameworkLevels.get(scope.framework)} framework, so its bound is a ${limits.unit} from ${limits.lowest} to ${limits.highest} (got ${outside})`);
+        continue;
+      }
+      if (mapped && !units.some((unit) => unitInScope(unit, scope))) {
+        const levels = [...new Set(units.filter((unit) => unit.framework === scope.framework).map(unitLevel).filter((level): level is number => level !== undefined))].sort((a, b) => a - b);
+        collector.warning("empty-bound", route.location, route.id, `${side} ${written} contains none of ${scope.framework}'s units (they are in ${limits.unit} ${levels.join(", ")}), so it counts for nothing`);
+      }
+    }
+  }
+  for (const origin of originScopesOf(route)) {
+    for (const destination of destinationScopesOf(route)) {
+      if (origin.framework !== destination.framework) continue;
+      const low = Math.max(origin.from ?? -Infinity, destination.from ?? -Infinity);
+      const high = Math.min(origin.to ?? Infinity, destination.to ?? Infinity);
+      if (low > high) continue;
+      const shared = Number.isFinite(low) && Number.isFinite(high) ? (low === high ? ` ${low}` : ` ${low}–${high}`) : "";
+      collector.warning("route-overlap", route.location, route.id, `origin ${scopeKey(origin)} and destination ${scopeKey(destination)} share ${origin.framework}${shared ? ` (${shared.trim()})` : ""}: those units count on both sides, so they are never a gap; bound them apart (${origin.framework}@6-8 → ${origin.framework}@9)`);
+    }
+  }
 }
 
 function checkUniqueIds(collector: ProblemCollector, records: ReadonlyArray<{ id: string; location: SourceLocation }>, what: string): Set<string> {

@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { LineCounter, parseDocument, isMap, isSeq, type Document } from "yaml";
 import { readVerifyBlock } from "./readVerifyBlock.js";
+import { readFrameworkScope } from "./routePriors.js";
 import { FieldReader, closestMatch, didYouMean, isMapping, report, type RecordContext } from "./sourceFields.js";
 import {
   coverageDepths,
@@ -29,6 +30,7 @@ import {
   type ItemChoice,
   type Misconception,
   type Route,
+  type RouteFrameworkScope,
   type Skill,
   type SourceFileSummary,
   type Strand,
@@ -467,16 +469,36 @@ function readRoutesFile(graphDirectory: string, file: string, source: GraphSourc
     fields.rejectUnknownFields(["id", "name", "track", "origin", "destination"]);
     const id = fields.text("id");
     if (!id) continue;
+    const originScopes = readRouteScopes(fields, "origin", "the framework ids the student comes from, each optionally bounded: DTE-C20, KSEAB-2026-27@9-10");
+    const destinationScopes = readRouteScopes(fields, "destination", "the framework ids the student is going to, each optionally bounded: VTU-2025, CBSE-2026-27@10-12");
     const route: Route = {
       id,
       name: fields.text("name", { required: true }) ?? "",
       track: fields.choice("track", routeTracks, { required: true }) ?? "lateral",
-      origin: fields.textList("origin", { required: true, single: true, hint: "the framework ids the student comes from" }),
-      destination: fields.textList("destination", { required: true, single: true, hint: "the framework ids the student is going to" }),
+      origin: [...new Set(originScopes.map((scope) => scope.framework))],
+      destination: [...new Set(destinationScopes.map((scope) => scope.framework))],
+      originScopes,
+      destinationScopes,
       location: { file: parsed.relativePath, line: context.line },
     };
     source.routes.push(route);
   }
+}
+
+// "KSEAB-2026-27@9-10": a framework and the classes (or semesters) of it the route counts.
+// A bound that can't be read is an error; the framework is kept unbounded so its other
+// checks still run.
+function readRouteScopes(fields: FieldReader, field: "origin" | "destination", hint: string): RouteFrameworkScope[] {
+  const scopes: RouteFrameworkScope[] = [];
+  for (const text of fields.textList(field, { required: true, single: true, hint })) {
+    const reading = readFrameworkScope(text);
+    if (reading.ok) scopes.push(reading.scope);
+    else {
+      fields.error("bad-value", `${fields.name(field)} ${reading.error}`);
+      if (reading.framework) scopes.push({ framework: reading.framework, text });
+    }
+  }
+  return scopes;
 }
 
 // ── items/*.yaml ────────────────────────────────────────────────────────────

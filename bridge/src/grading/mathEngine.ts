@@ -11,7 +11,8 @@
 
 import { ComputeEngine, compile, isFunction, isSymbol } from "@cortex-js/compute-engine";
 import type { Expression, MathJsonExpression } from "@cortex-js/compute-engine";
-import { cleanLatex } from "./latexNotation.js";
+import { bracketImplicitArguments, cleanLatex } from "./latexNotation.js";
+import { compileWithQuadrature, hasIntegral, valueWithQuadrature } from "./numericIntegrals.js";
 
 export type { Expression, MathJsonExpression };
 
@@ -48,11 +49,16 @@ export type MathReading =
 export interface ReadLatexOptions {
   /** Allow \text{…} inside the expression (the answer is then usually not maths). */
   allowText?: boolean;
+  /** Names that may be applied as unknown functions: the arbitrary f and g of a PDE's solution family. */
+  functions?: readonly string[];
 }
 
-/** Reads LaTeX into a Compute Engine expression, or says precisely why it can't. */
+/**
+ * Reads LaTeX into a Compute Engine expression, or says precisely why it can't. A function's
+ * implicit argument ends where it conventionally does (bracketImplicitArguments).
+ */
 export function readLatex(latex: string, options: ReadLatexOptions = {}): MathReading {
-  const cleaned = cleanLatex(latex);
+  const cleaned = bracketImplicitArguments(cleanLatex(latex).replace(/\\(?:operatorname|mathrm)\{\s*cosech\s*\}|\\cosech(?![a-zA-Z])/g, "\\operatorname{csch}"));
   if (cleaned.length === 0) return { ok: false, latex, error: "is empty" };
   let expression: Expression;
   try {
@@ -60,6 +66,8 @@ export function readLatex(latex: string, options: ReadLatexOptions = {}): MathRe
   } catch (error) {
     return { ok: false, latex, error: `could not be read: ${(error as Error).message}` };
   }
+  // Compute Engine reads \cosec as Cosec but evaluates only Csc (cosec is what Indian books write).
+  if (containsOperator(expression.json, "Cosec")) expression = computeEngine().box(renameOperator(expression.json, "Cosec", "Csc"));
   const json = expression.json;
   const parseErrors = collectParseErrors(json);
   if (parseErrors.length > 0 || expression.isValid === false) {
@@ -69,7 +77,7 @@ export function readLatex(latex: string, options: ReadLatexOptions = {}): MathRe
   if (!options.allowText && containsOperator(json, "Text")) {
     return { ok: false, latex, error: "has \\text{…} where maths was expected" };
   }
-  const unknownFunction = findUnknownFunctionApplication(json);
+  const unknownFunction = findUnknownFunctionApplication(json, options.functions ?? []);
   if (unknownFunction) {
     return {
       ok: false,
@@ -78,6 +86,12 @@ export function readLatex(latex: string, options: ReadLatexOptions = {}): MathRe
     };
   }
   return { ok: true, latex, expression };
+}
+
+function renameOperator(json: MathJsonExpression, from: string, to: string): MathJsonExpression {
+  if (!Array.isArray(json)) return json;
+  const [head, ...operands] = json as [MathJsonExpression, ...MathJsonExpression[]];
+  return [head === from ? to : head, ...operands.map((operand) => renameOperator(operand, from, to))] as MathJsonExpression;
 }
 
 /** Boxes MathJSON with the shared engine. */
@@ -124,10 +138,10 @@ export function containsOperator(json: MathJsonExpression, operator: string): bo
 
 // Compute Engine's own operators are PascalCase (Add, Sin, Matrix); a lower-case head is a
 // function the LaTeX invented, like f(x) or u(t-2), which can't be evaluated.
-function findUnknownFunctionApplication(json: MathJsonExpression): string | undefined {
+function findUnknownFunctionApplication(json: MathJsonExpression, allowed: readonly string[]): string | undefined {
   let name: string | undefined;
   walkMathJson(json, (node) => {
-    if (name === undefined && Array.isArray(node) && typeof node[0] === "string" && /^[a-z]/.test(node[0])) name = node[0];
+    if (name === undefined && Array.isArray(node) && typeof node[0] === "string" && /^[a-z]/.test(node[0]) && !allowed.includes(node[0])) name = node[0];
   });
   return name;
 }
@@ -154,9 +168,15 @@ export interface ComplexValue {
 
 /**
  * The numeric value of an expression with no free variables (Compute Engine's N(), at
- * 21 significant digits), or undefined when it isn't a finite number.
+ * 21 significant digits), or undefined when it isn't a finite number. Definite integrals
+ * in it are worked out by the bridge's adaptive Gauss–Kronrod quadrature (numericIntegrals.ts):
+ * Compute Engine's own numeric integration gets nested integrals with variable limits wrong.
  */
 export function numericValue(expression: Expression): ComplexValue | undefined {
+  if (hasIntegral(expression.json)) {
+    const integralValue = valueWithQuadrature(expression.json, compileStrictly);
+    if (integralValue !== undefined) return { re: integralValue, im: 0 };
+  }
   let value: Expression;
   try {
     value = expression.N();
@@ -197,6 +217,14 @@ export function compileRealFunction(expression: Expression): RealFunction {
   const cached = compiledFunctionCache.get(key);
   if (cached) return cached;
   let realFunction: RealFunction;
+  // Definite integrals are done by our own quadrature, around a compiled integrand.
+  const withIntegrals = hasIntegral(expression.json) ? compileWithQuadrature(expression.json, compileStrictly) : undefined;
+  if (withIntegrals) {
+    realFunction = withIntegrals;
+    if (compiledFunctionCache.size > 5000) compiledFunctionCache.clear();
+    compiledFunctionCache.set(key, realFunction);
+    return realFunction;
+  }
   try {
     const compilable = boxMathJson(rewriteForCompilation(expression.json));
     const compiled = compile(compilable, { fallback: false });
@@ -218,6 +246,37 @@ export function compileRealFunction(expression: Expression): RealFunction {
   if (compiledFunctionCache.size > 5000) compiledFunctionCache.clear();
   compiledFunctionCache.set(key, realFunction);
   return realFunction;
+}
+
+const strictlyCompiledCache = new Map<string, RealFunction | null>();
+
+/**
+ * Compiles integral-free MathJSON to JavaScript, or undefined when Compute Engine can't:
+ * no fallback to its interpreter, which is far too slow inside a quadrature.
+ */
+function compileStrictly(json: MathJsonExpression): RealFunction | undefined {
+  const key = JSON.stringify(json);
+  const cached = strictlyCompiledCache.get(key);
+  if (cached !== undefined) return cached ?? undefined;
+  let realFunction: RealFunction | null = null;
+  try {
+    const compiled = compile(boxMathJson(rewriteForCompilation(json)), { fallback: false });
+    const run = compiled.run as unknown as (values: Record<string, number>) => unknown;
+    if (compiled.success && typeof run === "function") {
+      realFunction = (values) => {
+        try {
+          return realNumberFrom(run({ ...values }));
+        } catch {
+          return Number.NaN;
+        }
+      };
+    }
+  } catch {
+    realFunction = null;
+  }
+  if (strictlyCompiledCache.size > 5000) strictlyCompiledCache.clear();
+  strictlyCompiledCache.set(key, realFunction);
+  return realFunction ?? undefined;
 }
 
 function realNumberFrom(result: unknown): number {

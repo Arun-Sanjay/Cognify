@@ -13,7 +13,7 @@
 // diffs of the build stay reviewable. No timestamps, so a rebuild of the same source is
 // byte-for-byte the same.
 
-import type { CompiledGraphContent } from "./compileGraph.js";
+import type { CompiledGraphContent, CompiledRouteScope } from "./compileGraph.js";
 
 export const exportProvider = "Cognify";
 
@@ -115,8 +115,14 @@ export function learningCommonsExport(graph: CompiledGraphContent): { nodes: str
   }
   for (const route of graph.routes) {
     nodes.push(node("Route", route.id, { name: route.name, track: route.track }));
-    for (const framework of route.origin) relationships.push(relationship("hasOrigin", "Route", route.id, "Framework", framework));
-    for (const framework of route.destination) relationships.push(relationship("hasDestination", "Route", route.id, "Framework", framework));
+    // One relationship per framework; a class or semester bound is a property ("9-10"), several if it's named twice.
+    const bounds = (scopes: CompiledRouteScope[] | undefined, framework: string): string[] | undefined => {
+      const named = (scopes ?? []).filter((scope) => scope.framework === framework);
+      const written = named.filter((scope) => scope.from !== undefined || scope.to !== undefined);
+      return written.length === 0 || written.length < named.length ? undefined : written.map((scope) => (scope.from === scope.to ? `${scope.from}` : `${scope.from ?? ""}-${scope.to ?? ""}`));
+    };
+    for (const framework of route.origin) relationships.push(relationship("hasOrigin", "Route", route.id, "Framework", framework, { bounds: bounds(route.originScopes, framework) }));
+    for (const framework of route.destination) relationships.push(relationship("hasDestination", "Route", route.id, "Framework", framework, { bounds: bounds(route.destinationScopes, framework) }));
   }
   for (const item of graph.items) {
     nodes.push(node("Item", item.id, { ...item, id: undefined }));

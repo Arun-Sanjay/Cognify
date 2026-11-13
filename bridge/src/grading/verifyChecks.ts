@@ -76,9 +76,14 @@ import {
   type NumericTolerance,
 } from "./numericSampling.js";
 import { readSolutionList, unexpectedSymbols, type SolutionAssignment } from "./solutionLists.js";
+import { checkComplexForm } from "./complexForms.js";
+import { checkPde } from "./pdeChecks.js";
 import type {
-  AnswerCheckVerify,
+  AnyAnswerCheckVerify,
+  AnyMcqVerify,
+  AnyVerifyBlock,
   AntiderivativeVerify,
+  ComplexAnswerForm,
   DefiniteIntegralVerify,
   DerivativeVerify,
   EquivalentVerify,
@@ -87,14 +92,12 @@ import type {
   LaplaceVerify,
   LimitVerify,
   MatrixVerify,
-  McqVerify,
   OdeVerify,
   SolutionsVerify,
   SubstituteVerify,
   TaylorVerify,
   VariableDomains,
   IntervalVerify,
-  VerifyBlock,
 } from "./verifyTypes.js";
 
 export interface CheckContext {
@@ -102,14 +105,14 @@ export interface CheckContext {
   seed: string;
 }
 
-/** Runs `verify` (any type but mcq and manual) on one answer. Never throws. */
-export function checkAnswer(answerLatex: string, verify: AnswerCheckVerify, context: CheckContext): CheckResult {
+/** Runs `verify` (any type but mcq and manual; pde included) on one answer. Never throws. */
+export function checkAnswer(answerLatex: string, verify: AnyAnswerCheckVerify, context: CheckContext): CheckResult {
   try {
     switch (verify.type) {
       case "evaluate":
-        return checkEvaluate(answerLatex, verify);
+        return withForm(checkEvaluate(answerLatex, verify), answerLatex, verify);
       case "equivalent":
-        return checkEquivalent(answerLatex, verify, context);
+        return withForm(checkEquivalent(answerLatex, verify, context), answerLatex, verify);
       case "substitute":
         return checkSubstitute(answerLatex, verify);
       case "solutions":
@@ -133,10 +136,19 @@ export function checkAnswer(answerLatex: string, verify: AnswerCheckVerify, cont
         return checkLaplace(answerLatex, verify, context);
       case "taylor":
         return checkTaylor(answerLatex, verify, context);
+      case "pde":
+        return checkPde(answerLatex, verify, context);
     }
   } catch (error) {
     return invalid(`the check crashed: ${(error as Error).message}`);
   }
+}
+
+// A right value must also be written in the asked-for form (a + ib, polar, exponential).
+function withForm(result: CheckResult, answerLatex: string, verify: ComplexAnswerForm): CheckResult {
+  if (result.status !== "passed" || verify.form === undefined) return result;
+  const form = checkComplexForm(answerLatex, verify.form, verify.argumentRange);
+  return form.status === "passed" ? passed(`${result.message}, ${form.message}`) : form;
 }
 
 export interface ChoiceToCheck {
@@ -152,7 +164,7 @@ export interface MultipleChoiceResult extends CheckResult {
 export const choiceLetter = (index: number): string => String.fromCharCode(65 + index);
 
 /** An mcq passes when its one correct choice passes `check` and every distractor fails it. */
-export function checkMultipleChoice(choices: readonly ChoiceToCheck[], verify: McqVerify, context: CheckContext): MultipleChoiceResult {
+export function checkMultipleChoice(choices: readonly ChoiceToCheck[], verify: AnyMcqVerify, context: CheckContext): MultipleChoiceResult {
   const results = choices.map((choice) => checkAnswer(choice.latex, verify.check, context));
   const correctIndices = choices.flatMap((choice, index) => (choice.correct ? [index] : []));
   if (correctIndices.length !== 1) {
@@ -178,7 +190,7 @@ export function checkMultipleChoice(choices: readonly ChoiceToCheck[], verify: M
 
 /** Any verify block: manual is not checked, mcq runs on the choices, everything else on the answer. */
 export function checkVerifyBlock(
-  verify: VerifyBlock,
+  verify: AnyVerifyBlock,
   answerLatex: string | undefined,
   choices: readonly ChoiceToCheck[] | undefined,
   context: CheckContext,
@@ -641,6 +653,7 @@ function checkLimit(answerLatex: string, verify: LimitVerify): CheckResult {
     const left = estimateLimit(g, point.value, "left");
     const right = estimateLimit(g, point.value, "right");
     limit = combineSides(left, right);
+    limit = symmetricLimitWhenSidesNearlyAgree(limit, left, right, g, point.value);
   }
   if (limit.kind === "none") limit = { kind: "does-not-exist", reason: limit.reason };
 
@@ -658,6 +671,32 @@ function checkLimit(answerLatex: string, verify: LimitVerify): CheckResult {
   if (limit.kind !== "finite") return failed(`the limit is ${describeLimit(limit)}`);
   const expected: ExpectedNumber = { kind: "approximate", value: { re: limit.value, im: 0 }, description: formatNumber(limit.value) };
   return compareNumericWithTolerance(answerLatex, expected, verify, { absolute: 1e-6, relative: 1e-6 });
+}
+
+// A 0/0 form that approaches its limit linearly, like (eˣ − 1 − x)/x² = ½ + x/6 + …, settles
+// too slowly from either side for the two estimates to agree to 1e-6 before rounding noise
+// takes over, so it looked like a limit that doesn't exist. When the sides agree to 1e-4, the
+// average of the two sides, g(h) = (f(a + h) + f(a − h))/2, has no odd powers of h, so one
+// Richardson step (4g(h/2) − g(h))/3 at a moderate h removes the h² term too. It must give the
+// same value at h = 10⁻² and 10⁻³ (scaled), or the sides are left as they were.
+const nearlyAgree: NumericTolerance = { absolute: 1e-4, relative: 1e-4 };
+
+function symmetricLimitWhenSidesNearlyAgree(limit: LimitValue, left: LimitEstimate, right: LimitEstimate, f: (x: number) => number, point: number): LimitValue {
+  if (limit.kind !== "does-not-exist" || left.kind !== "finite" || right.kind !== "finite" || !numbersMatch(left.value, right.value, nearlyAgree)) return limit;
+  const scale = Math.max(1, Math.abs(point));
+  const average = (h: number) => (f(point + h) + f(point - h)) / 2;
+  const richardson = (h: number) => (4 * average(h / 2) - average(h)) / 3;
+  const coarse = richardson(1e-2 * scale);
+  const fine = richardson(1e-3 * scale);
+  if (!Number.isFinite(coarse) || !Number.isFinite(fine) || !numbersMatch(coarse, fine, { absolute: 1e-6, relative: 1e-6 })) return limit;
+  if (!numbersMatch(fine, left.value, nearlyAgree) || !numbersMatch(fine, right.value, nearlyAgree)) return limit;
+  // A real jump, however small, settles on each side to a different value; a linear approach
+  // doesn't settle, but one Richardson step from each side, 2f(a ± h/2) − f(a ± h), lands on the limit.
+  const h = 1e-4 * scale;
+  const fromRight = 2 * f(point + h / 2) - f(point + h);
+  const fromLeft = 2 * f(point - h / 2) - f(point - h);
+  if (!numbersMatch(fromRight, fromLeft, { absolute: 1e-6, relative: 1e-6 })) return limit;
+  return { kind: "finite", value: fine };
 }
 
 function combineSides(left: LimitEstimate, right: LimitEstimate): LimitValue {
@@ -989,19 +1028,50 @@ function checkInterval(answerLatex: string, verify: IntervalVerify, context: Che
   // Isolated points the condition leaves out (x = 2 for 1/(x − 2)) never show up as a change
   // on a grid: they're the poles of its parts, found as roots of 1/part.
   const poles = (truthSet.parts ?? []).flatMap((part) => findRealRoots((x) => 1 / part(x), -reach, reach));
-  const nudge = (value: number) => 1e-6 * Math.max(1, Math.abs(value));
-  const points = new Set<number>();
-  for (const end of answerEnds) [end, end - nudge(end), end + nudge(end)].forEach((value) => points.add(value));
+  const nudge = (value: number, size = 1e-6) => size * Math.max(1, Math.abs(value));
+  // Points on a boundary, compared whatever the values there; and points beside one (or on
+  // the grid), compared only where the condition is clear-cut (not within rounding of a boundary).
+  const onBoundary = new Set<number>();
+  const beside = new Set<number>();
+  for (const end of answerEnds) {
+    onBoundary.add(end);
+    [end - nudge(end), end + nudge(end)].forEach((value) => beside.add(value));
+  }
   for (const end of [...truthEnds, ...poles]) {
-    [end - nudge(end), end + nudge(end), ...nicePointsNear(end)].forEach((value) => points.add(value));
+    [end - nudge(end), end + nudge(end)].forEach((value) => beside.add(value));
+    nicePointsNear(end).forEach((value) => onBoundary.add(value));
+  }
+  // Every root of a relation's left − right, touching roots included ((x − 2)²(x + 1) > 0 leaves
+  // out x = 2, where membership doesn't change on either side). A root found numerically is
+  // tested at the answer's own endpoint or a simple value when one is that close, and beside it
+  // ever further out, so a double or triple root is tested where the condition is clear-cut.
+  for (const boundary of truthSet.boundaries ?? []) {
+    // Zero along a whole stretch (sin⁻¹(sin y) = y): that's an interval of the set, which the
+    // membership scan already finds, not a list of boundary points (and the root scan would crawl).
+    let zeros = 0;
+    for (let index = 0; index <= 400; index += 1) {
+      const x = -reach + (2 * reach * index) / 400 + 1e-3;
+      if (Math.abs(boundary(x)) <= 1e-12 * Math.max(1, Math.abs(x))) zeros += 1;
+    }
+    if (zeros > 20) continue;
+    const roots = findRealRoots(boundary, -reach, reach);
+    if (roots.length > 40) continue;
+    for (const root of roots) {
+      const close = (value: number) => Math.abs(value - root) <= 1e-7 * Math.max(1, Math.abs(root));
+      const snapped = answerEnds.find(close) ?? nicePointsNear(root)[0] ?? root;
+      onBoundary.add(snapped);
+      for (const size of [1e-6, 1e-4, 1e-3, 1e-2]) [snapped - nudge(snapped, size), snapped + nudge(snapped, size)].forEach((value) => beside.add(value));
+    }
   }
   // A domain's poles are tested where they were found too, so an irrational one (±√2) counts.
-  if (verify.definedFor !== undefined) poles.forEach((pole) => points.add(pole));
-  for (let index = 0; index <= 800; index += 1) points.add(-reach + (2 * reach * index) / 800 + 1e-3);
+  if (verify.definedFor !== undefined) poles.forEach((pole) => onBoundary.add(pole));
+  for (let index = 0; index <= 800; index += 1) beside.add(-reach + (2 * reach * index) / 800 + 1e-3);
   const random = seededRandom(`${context.seed}|interval`);
-  for (let index = 0; index < 100; index += 1) points.add(-reach + 2 * reach * random());
-  [1e3, -1e3, 1e6, -1e6].forEach((value) => points.add(value));
+  for (let index = 0; index < 100; index += 1) beside.add(-reach + 2 * reach * random());
+  [1e3, -1e3, 1e6, -1e6].forEach((value) => beside.add(value));
+  const points = new Set<number>([...onBoundary, ...beside]);
   for (const x of points) {
+    if (!onBoundary.has(x) && truthSet.isBorderline?.(x)) continue;
     const inAnswer = answerSet.contains(x);
     const holds = truthSet.contains(x);
     if (inAnswer !== holds) {

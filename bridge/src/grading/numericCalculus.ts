@@ -125,6 +125,138 @@ function simpsonStep(
   return { value: leftResult.value + rightResult.value, converged: leftResult.converged && rightResult.converged };
 }
 
+// ── Gauss–Kronrod ──────────────────────────────────────────────────────────
+
+// The 15-point Kronrod rule and its embedded 7-point Gauss rule (QUADPACK's qk15): nodes on
+// [−1, 1] from the outside in, the last one the centre.
+const kronrodNodes = [
+  0.991455371120812639206854697526329, 0.949107912342758524526189684047851, 0.864864423359769072789712788640926, 0.741531185599394439863864773280788,
+  0.586087235467691130294144845693013, 0.405845151377397166906606412076961, 0.207784955007898467600689403773245, 0,
+];
+const kronrodWeights = [
+  0.02293532201052922496373200805897, 0.063092092629978553290700663189204, 0.104790010322250183839876322541518, 0.140653259715525918745189590510238,
+  0.16900472663926790282658342659855, 0.190350578064785409913256402421014, 0.204432940075298892414161999234649, 0.209482141084727828012999174891714,
+];
+// Weights of the Gauss nodes kronrodNodes[1], [3], [5] and the centre.
+const gaussWeights = [0.129484966168869693270611432679082, 0.27970539148927666790146777142378, 0.381830050505118944950369775488975, 0.417959183673469387755102040816327];
+
+export interface QuadratureTolerance {
+  absolute: number;
+  /** Relative to the integral's own size. */
+  relative: number;
+}
+
+/** The evaluations one Gauss–Kronrod integral may use, inner integrals of a nested one included. */
+export const gaussKronrodEvaluationBudget = 2_000_000;
+
+class GaussKronrodBudgetExceeded extends Error {}
+
+let gaussKronrodDepth = 0;
+let gaussKronrodEvaluations = 0;
+
+/**
+ * ∫_lower^upper f(x) dx by adaptive Gauss–Kronrod (G7/K15), bisecting the panels whose
+ * Kronrod and Gauss estimates disagree. A smooth integrand needs 15 evaluations, which is
+ * what makes nested integrals affordable (a triple integral by adaptive Simpson needs ~10⁸).
+ * The nodes never touch an endpoint, so integrable endpoint behaviour (sin x / x at 0, √x)
+ * needs no nudge. Infinite limits are mapped onto a finite interval. Calls nested inside
+ * the integrand share one evaluation budget; past it the value is NaN.
+ */
+export function integrateGaussKronrod(
+  integrand: UnivariateFunction,
+  lower: number,
+  upper: number,
+  tolerance: QuadratureTolerance = { absolute: 1e-13, relative: 1e-11 },
+  maximumBisections = 45,
+): QuadratureResult {
+  const outermost = gaussKronrodDepth === 0;
+  if (outermost) gaussKronrodEvaluations = 0;
+  gaussKronrodDepth += 1;
+  try {
+    return integrateGaussKronrodMapped(integrand, lower, upper, tolerance, maximumBisections);
+  } catch (error) {
+    if (!(error instanceof GaussKronrodBudgetExceeded)) throw error;
+    if (!outermost) throw error;
+    return { value: Number.NaN, converged: false };
+  } finally {
+    gaussKronrodDepth -= 1;
+  }
+}
+
+function integrateGaussKronrodMapped(f: UnivariateFunction, lower: number, upper: number, tolerance: QuadratureTolerance, maximumBisections: number): QuadratureResult {
+  if (lower === upper) return { value: 0, converged: true };
+  if (lower > upper) {
+    const flipped = integrateGaussKronrodMapped(f, upper, lower, tolerance, maximumBisections);
+    return { ...flipped, value: -flipped.value };
+  }
+  if (lower === -Infinity && upper === Infinity) {
+    const left = integrateGaussKronrodMapped(f, -Infinity, 0, tolerance, maximumBisections);
+    const right = integrateGaussKronrodMapped(f, 0, Infinity, tolerance, maximumBisections);
+    return { value: left.value + right.value, converged: left.converged && right.converged, undefinedAt: left.undefinedAt ?? right.undefinedAt };
+  }
+  if (upper === Infinity) {
+    const result = gaussKronrodFinite((t) => f(lower + t / (1 - t)) / ((1 - t) * (1 - t)), 0, 1, tolerance, maximumBisections);
+    return result.undefinedAt === undefined ? result : { ...result, undefinedAt: lower + result.undefinedAt / (1 - result.undefinedAt) };
+  }
+  if (lower === -Infinity) {
+    const result = gaussKronrodFinite((t) => f(upper - t / (1 - t)) / ((1 - t) * (1 - t)), 0, 1, tolerance, maximumBisections);
+    return result.undefinedAt === undefined ? result : { ...result, undefinedAt: upper - result.undefinedAt / (1 - result.undefinedAt) };
+  }
+  return gaussKronrodFinite(f, lower, upper, tolerance, maximumBisections);
+}
+
+interface KronrodPanel {
+  value: number;
+  error: number;
+  /** ∫|f|, the scale rounding error is judged against. */
+  absolute: number;
+}
+
+function gaussKronrodFinite(f: UnivariateFunction, lower: number, upper: number, tolerance: QuadratureTolerance, maximumBisections: number): QuadratureResult {
+  let undefinedAt: number | undefined;
+  const evaluate = (x: number): number => {
+    gaussKronrodEvaluations += 1;
+    if (gaussKronrodEvaluations > gaussKronrodEvaluationBudget) throw new GaussKronrodBudgetExceeded();
+    const value = f(x);
+    if (!Number.isFinite(value)) {
+      undefinedAt ??= x;
+      return 0;
+    }
+    return value;
+  };
+  const panel = (a: number, b: number): KronrodPanel => {
+    const centre = (a + b) / 2;
+    const halfLength = (b - a) / 2;
+    const fc = evaluate(centre);
+    let kronrod = fc * kronrodWeights[7];
+    let gauss = fc * gaussWeights[3];
+    let absolute = Math.abs(fc) * kronrodWeights[7];
+    for (let index = 0; index < 7; index += 1) {
+      const offset = halfLength * kronrodNodes[index];
+      const left = evaluate(centre - offset);
+      const right = evaluate(centre + offset);
+      kronrod += kronrodWeights[index] * (left + right);
+      absolute += kronrodWeights[index] * (Math.abs(left) + Math.abs(right));
+      if (index % 2 === 1) gauss += gaussWeights[(index - 1) / 2] * (left + right);
+    }
+    return { value: kronrod * halfLength, error: Math.abs((kronrod - gauss) * halfLength), absolute: absolute * Math.abs(halfLength) };
+  };
+  const whole = panel(lower, upper);
+  const allowed = Math.max(tolerance.absolute, tolerance.relative * Math.abs(whole.value));
+  const refine = (a: number, b: number, estimate: KronrodPanel, panelTolerance: number, bisectionsLeft: number): { value: number; converged: boolean } => {
+    // Settled, or as close as rounding allows (the integrand's own size limits what can be told apart).
+    if (estimate.error <= panelTolerance || estimate.error <= 50 * Number.EPSILON * estimate.absolute) return { value: estimate.value, converged: true };
+    if (bisectionsLeft <= 0) return { value: estimate.value, converged: false };
+    const middle = (a + b) / 2;
+    const left = refine(a, middle, panel(a, middle), panelTolerance / 2, bisectionsLeft - 1);
+    const right = refine(middle, b, panel(middle, b), panelTolerance / 2, bisectionsLeft - 1);
+    return { value: left.value + right.value, converged: left.converged && right.converged };
+  };
+  const result = refine(lower, upper, whole, allowed, maximumBisections);
+  if (undefinedAt !== undefined) return { value: Number.NaN, converged: false, undefinedAt };
+  return result;
+}
+
 export type LimitEstimate =
   | { kind: "finite"; value: number }
   | { kind: "positive-infinity" }

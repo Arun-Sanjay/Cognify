@@ -3,20 +3,23 @@
 // the fields of each type with an example.
 
 import {
+  complexForms,
   matrixOperations,
   verifyTypes,
-  type AnswerCheckVerify,
+  type ComplexAnswerForm,
+  type AnyAnswerCheckVerify,
+  type AnyVerifyBlock,
   type NumericAnswerTolerance,
+  type PdeCondition,
   type VariableDomains,
-  type VerifyBlock,
 } from "../grading/verifyTypes.js";
 import { FieldReader, isMapping, type RecordContext } from "./sourceFields.js";
 
 const toleranceFields = ["tolerance", "decimals"];
 
 const fieldsByType: Record<string, readonly string[]> = {
-  evaluate: ["type", "expression", "at", "angle", ...toleranceFields],
-  equivalent: ["type", "expected", "domain"],
+  evaluate: ["type", "expression", "at", "angle", "form", "argument_range", ...toleranceFields],
+  equivalent: ["type", "expected", "domain", "form", "argument_range"],
   substitute: ["type", "equation", "equations", "variable", "variables", ...toleranceFields],
   solutions: ["type", "equation", "equations", "variable", "variables", "expected_count", "domain", ...toleranceFields],
   derivative: ["type", "of", "variable", "order", "variables", "parametric", "implicit", "function", "domain"],
@@ -29,12 +32,13 @@ const fieldsByType: Record<string, readonly string[]> = {
   laplace: ["type", "of", "variable", "transform_variable", "converges_for"],
   inverse_laplace: ["type", "of", "variable", "transform_variable", "converges_for"],
   taylor: ["type", "of", "variable", "variables", "at", "order"],
+  pde: ["type", "function", "variable", "variables", "equation", "conditions", "constants", "family", "parameters", "functions", "order", "domain"],
   mcq: ["type", "check"],
   manual: ["type", "reason"],
 };
 
 /** Reads `raw` as a verify block; undefined (with problems reported) when it can't be used. */
-export function readVerifyBlock(raw: unknown, context: RecordContext, path = "verify"): VerifyBlock | undefined {
+export function readVerifyBlock(raw: unknown, context: RecordContext, path = "verify"): AnyVerifyBlock | undefined {
   const fields = FieldReader.of(raw, context, path, "verify");
   if (!fields) return undefined;
   const type = fields.choice("type", verifyTypes, { required: true });
@@ -46,7 +50,7 @@ export function readVerifyBlock(raw: unknown, context: RecordContext, path = "ve
   return problemCountAfter > problemCountBefore ? undefined : block;
 }
 
-function readTyped(type: (typeof verifyTypes)[number], fields: FieldReader, context: RecordContext, path: string): VerifyBlock | undefined {
+function readTyped(type: (typeof verifyTypes)[number], fields: FieldReader, context: RecordContext, path: string): AnyVerifyBlock | undefined {
   switch (type) {
     case "evaluate":
       return {
@@ -55,9 +59,15 @@ function readTyped(type: (typeof verifyTypes)[number], fields: FieldReader, cont
         at: readLatexMap(fields, "at"),
         angle: fields.choice("angle", ["degrees", "radians"] as const),
         ...readTolerance(fields),
+        ...readComplexForm(fields),
       };
     case "equivalent":
-      return { type, expected: fields.latex("expected", { required: true, hint: "an expression equal to the answer, written differently" }) ?? "", domain: readLatexMap(fields, "domain") };
+      return {
+        type,
+        expected: fields.latex("expected", { required: true, hint: "an expression equal to the answer, written differently" }) ?? "",
+        domain: readLatexMap(fields, "domain"),
+        ...readComplexForm(fields),
+      };
     case "substitute":
       return { type, equations: readEquations(fields), variables: readVariables(fields, undefined), ...readTolerance(fields) };
     case "solutions": {
@@ -183,6 +193,8 @@ function readTyped(type: (typeof verifyTypes)[number], fields: FieldReader, cont
       const at = fields.has("at") ? fields.textList("at", { single: true, latex: true }) : variables.map(() => "0");
       return { type, of: fields.latex("of", { required: true }) ?? "", variables, at, order: fields.number("order", { required: true, min: 0, max: 8, integer: true }) ?? 0 };
     }
+    case "pde":
+      return readPdeVerify(fields, context, path);
     case "mcq": {
       if (!fields.has("check")) {
         fields.missing("check", "the verify block every choice is run through, e.g. check: {type: evaluate, expression: …}");
@@ -194,11 +206,82 @@ function readTyped(type: (typeof verifyTypes)[number], fields: FieldReader, cont
         return undefined;
       }
       const check = readVerifyBlock(inner, context, `${path}.check`);
-      return check ? { type, check: check as AnswerCheckVerify } : undefined;
+      return check ? { type, check: check as AnyAnswerCheckVerify } : undefined;
     }
     case "manual":
       return { type, reason: fields.text("reason") };
   }
+}
+
+// verify: {type: pde, equation: 'u_t = 4u_{xx}', variables: [x, t], conditions: [{at: {x: '0'}, value: '0'}, …]}
+// verify: {type: pde, family: 'z = ax + by + ab', parameters: [a, b]}
+function readPdeVerify(fields: FieldReader, context: RecordContext, path: string): AnyVerifyBlock | undefined {
+  const equation = fields.latex("equation");
+  const family = fields.latex("family");
+  if ((equation === undefined) === (family === undefined)) {
+    fields.error("missing-field", `${fields.name("equation")}: give exactly one of equation (the answer is a solution of it) or family (the answer is the PDE the family satisfies)`);
+  }
+  const variables = readVariables(fields, ["x", "y"]) ?? ["x", "y"];
+  const conditions: PdeCondition[] = [];
+  for (const [index, entry] of fields.list("conditions").entries()) {
+    const condition = FieldReader.of(entry, context, `${path}.conditions[${index}]`, "condition");
+    if (!condition) continue;
+    condition.rejectUnknownFields(["at", "value", "derivative"]);
+    const at = readLatexMap(condition, "at");
+    if (!condition.has("at")) condition.missing("at", "the variables it fixes, e.g. at: {x: '0'} for u(0, t)");
+    for (const name of Object.keys(at ?? {})) {
+      if (!variables.includes(name)) condition.error("bad-value", `${condition.name("at")}.${name}: ${name} isn't one of the variables ${variables.join(", ")}`);
+    }
+    let derivative: string[] = [];
+    if (condition.has("derivative")) {
+      const raw = condition.values.derivative;
+      const names = Array.isArray(raw) ? condition.textList("derivative") : splitVariableNames(condition.text("derivative") ?? "", variables);
+      if (!names || names.length === 0 || names.some((name) => !variables.includes(name))) {
+        condition.error("bad-value", `${condition.name("derivative")} must name the variables to differentiate by, e.g. t for u_t or xx for u_xx (the variables are ${variables.join(", ")})`);
+      } else derivative = names;
+    }
+    const value = condition.latex("value", { required: true, hint: "what the solution equals there, e.g. '0' or '5\\sin 3x'" });
+    if (at && value !== undefined) conditions.push({ at, derivative, value });
+  }
+  if (family !== undefined && conditions.length > 0) fields.error("bad-value", `${fields.name("conditions")}: conditions go with equation (the answer is a solution), not with family`);
+  const constants = fields.number("constants", { min: 0, max: 6, integer: true });
+  if (family !== undefined && constants !== undefined) fields.error("bad-value", `${fields.name("constants")} goes with equation; a family's constants are its parameters`);
+  const order = fields.number("order", { min: 1, max: 4, integer: true });
+  if (equation !== undefined && order !== undefined) fields.error("bad-value", `${fields.name("order")} goes with family (the order the answer PDE must have)`);
+  return {
+    type: "pde",
+    function: fields.text("function") ?? (family !== undefined ? "z" : "u"),
+    variables,
+    equation,
+    conditions,
+    constants,
+    family,
+    parameters: fields.has("parameters") ? fields.textList("parameters") : undefined,
+    functions: fields.has("functions") ? fields.textList("functions") : undefined,
+    order,
+    domain: readLatexMap(fields, "domain"),
+  };
+}
+
+// "tt" → [t, t] and "xt" → [x, t] when every letter is a variable; "theta" → [theta].
+function splitVariableNames(text: string, variables: readonly string[]): string[] | undefined {
+  const trimmed = text.trim();
+  if (variables.includes(trimmed)) return [trimmed];
+  const letters = [...trimmed.replace(/[\s,]/g, "")];
+  return letters.every((letter) => variables.includes(letter)) ? letters : undefined;
+}
+
+// form: polar | exponential | cartesian, and argument_range: '(-\pi, \pi]' for polar and exponential.
+function readComplexForm(fields: FieldReader): ComplexAnswerForm {
+  const form = fields.choice("form", complexForms);
+  const argumentRange = fields.latex("argument_range");
+  if (argumentRange !== undefined && form !== "polar" && form !== "exponential") {
+    fields.error("bad-value", `${fields.name("argument_range")} goes with form: polar or form: exponential`);
+  }
+  const result: ComplexAnswerForm = {};
+  if (form !== undefined) result.form = form;
+  if (argumentRange !== undefined) result.argumentRange = argumentRange;
+  return result;
 }
 
 function readTolerance(fields: FieldReader): NumericAnswerTolerance {

@@ -11,11 +11,24 @@ export interface NumericAnswerTolerance {
   decimals?: number;
 }
 
+export const complexForms = ["cartesian", "polar", "exponential"] as const;
+export type ComplexForm = (typeof complexForms)[number];
+
+/**
+ * How a complex-number answer must be written, on top of having the right value (evaluate and
+ * equivalent): cartesian a + ib, polar r(cos θ + i sin θ), exponential re^{iθ} (r > 0 in both).
+ */
+export interface ComplexAnswerForm {
+  form?: ComplexForm;
+  /** With polar or exponential form: the interval the argument θ must lie in, e.g. '(-\pi, \pi]'. */
+  argumentRange?: string;
+}
+
 /** Per-variable sample domains, each a LaTeX set: { x: '(0, \infty)' }. */
 export type VariableDomains = Record<string, string>;
 
 /** The answer is the value of `expression` (with `at` substituted). */
-export interface EvaluateVerify extends NumericAnswerTolerance {
+export interface EvaluateVerify extends NumericAnswerTolerance, ComplexAnswerForm {
   type: "evaluate";
   expression: string;
   at?: Record<string, string>;
@@ -24,7 +37,7 @@ export interface EvaluateVerify extends NumericAnswerTolerance {
 }
 
 /** The answer is the same expression (or the same equation, up to a constant multiple) as `expected`. */
-export interface EquivalentVerify {
+export interface EquivalentVerify extends ComplexAnswerForm {
   type: "equivalent";
   expected: string;
   domain?: VariableDomains;
@@ -178,6 +191,51 @@ export interface TaylorVerify {
   order: number;
 }
 
+/** A condition on a PDE's solution: u (or a partial derivative of it) along a line or curve, e.g. u(0, t) = 0, u_t(x, 0) = 0, z = 0 on y = 2x. */
+export interface PdeCondition {
+  /** Values for some of the variables, as LaTeX; they may use the others ({y: '2x'} is the line y = 2x). */
+  at: Record<string, string>;
+  /** The variables to differentiate by first, in order: [t] for u_t(x, 0). Empty for u itself. */
+  derivative: string[];
+  /** What it equals there, in the remaining variables. */
+  value: string;
+}
+
+/**
+ * A partial differential equation, checked by substitution at sample points. Two directions:
+ * - `equation`: the answer is a solution of it (u = …, or for a first-order PDE an implicit
+ *   relation like z − x = f(x − y)), and satisfies every condition;
+ * - `family`: the answer is the PDE formed by eliminating the family's arbitrary constants
+ *   (or functions f, g). Every member of the family must satisfy it, and it must be a real
+ *   restriction (not true for every z).
+ * With variables [x, y], p, q, r, s, t in a PDE mean z_x, z_y, z_xx, z_xy, z_yy.
+ *
+ * Not a member of AnswerCheckVerify (or VerifyBlock), so code that switches exhaustively over
+ * those keeps compiling; checkAnswer and checkVerifyBlock take it all the same (AnyAnswerCheckVerify).
+ */
+export interface PdeVerify {
+  type: "pde";
+  /** The unknown function: u (z when a family is given). */
+  function: string;
+  /** Its independent variables, in order: [x, t]. */
+  variables: string[];
+  /** The PDE the answer must solve. */
+  equation?: string;
+  /** Conditions the answer must meet (with equation). */
+  conditions: PdeCondition[];
+  /** How many arbitrary constants the answer may have (with equation; 0, a particular solution, by default). */
+  constants?: number;
+  /** The family whose PDE the answer must be, e.g. 'z = ax + by + ab' or 'z = f(x^2 + y^2)'. */
+  family?: string;
+  /** The family's arbitrary constants (default: every symbol in it that isn't a variable or the function). */
+  parameters?: string[];
+  /** Arbitrary functions, f and g: in the family, or allowed in the answer (default: every f(…), g(…) used). */
+  functions?: string[];
+  /** The order the answer PDE must have (with family). */
+  order?: number;
+  domain?: VariableDomains;
+}
+
 /** Every verify type except mcq and manual: what an mcq's `check` may be. */
 export type AnswerCheckVerify =
   | EvaluateVerify
@@ -209,6 +267,18 @@ export interface ManualVerify {
 
 export type VerifyBlock = AnswerCheckVerify | McqVerify | ManualVerify;
 
+/** Every answer check, pde included: what checkAnswer accepts. */
+export type AnyAnswerCheckVerify = AnswerCheckVerify | PdeVerify;
+
+/** An mcq whose check may be any answer check, pde included. */
+export interface AnyMcqVerify {
+  type: "mcq";
+  check: AnyAnswerCheckVerify;
+}
+
+/** Every verify block, pde included: what graph items hold and checkVerifyBlock accepts. */
+export type AnyVerifyBlock = AnyAnswerCheckVerify | AnyMcqVerify | ManualVerify;
+
 export const verifyTypes = [
   "evaluate",
   "equivalent",
@@ -224,6 +294,7 @@ export const verifyTypes = [
   "laplace",
   "inverse_laplace",
   "taylor",
+  "pde",
   "mcq",
   "manual",
 ] as const;

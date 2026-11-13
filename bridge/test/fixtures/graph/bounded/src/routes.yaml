@@ -1,0 +1,26 @@
+# Bounded routes: only the units in the named classes (school) or semesters (diploma, BE) count.
+routes:
+  # School classes 8–9 plus a whole diploma, to BE semester 1. Class 10 (quadratics) is outside
+  # the origin, so BND.BASE.QUAD is no longer "taught".
+  - id: lateral-bounded
+    name: School to class 9, then a diploma, to BE semester 1
+    track: lateral
+    origin: [TEST-SCHOOL@8-9, TEST-DIPLOMA]
+    destination: [TEST-BE@1]
+  # The same framework on both sides, bounded apart: class 8 to classes 9–10 (an en dash works too).
+  - id: board-switch-bounded
+    name: Class 8 to classes 9 and 10
+    track: board-switch
+    origin: [TEST-SCHOOL@8]
+    destination: [TEST-SCHOOL@9–10]
+  - id: catch-up-bounded
+    name: Class 9 to class 10
+    track: catch-up
+    origin: [TEST-SCHOOL@9]
+    destination: [TEST-SCHOOL@10]
+  # No bounds: every unit counts, as before.
+  - id: lateral-unbounded
+    name: Whole school and diploma to the whole BE year
+    track: lateral
+    origin: [TEST-SCHOOL, TEST-DIPLOMA]
+    destination: [TEST-BE]
