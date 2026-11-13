@@ -115,7 +115,7 @@ export class ProjectStore {
   /** A new, empty project. A name already taken becomes "<name> 2" (like chats). */
   createProject(name: string): Promise<ProjectSummary> {
     const folderName = makeSafeFolderName(name);
-    if (!folderName) return Promise.reject(new Error("A project name needs at least one letter or number"));
+    if (!folderName) return Promise.reject(new Error("A subject name needs at least one letter or number"));
 
     const thisCreation = this.pendingProjectCreation
       .catch(() => {})
@@ -151,7 +151,7 @@ export class ProjectStore {
   ): Promise<ProjectSummary> {
     return this.change(projectId, async (projectFolderPath) => {
       const requestedFolderName = changes.name === undefined ? null : makeSafeFolderName(changes.name);
-      if (requestedFolderName === "") throw new Error("A project name needs at least one letter or number");
+      if (requestedFolderName === "") throw new Error("A subject name needs at least one letter or number");
       if (changes.defaultModel !== undefined && changes.defaultModel !== null && !companionModelAliases.includes(changes.defaultModel)) {
         throw new Error(`Unknown model ${String(changes.defaultModel)} (sonnet, opus or haiku)`);
       }
@@ -233,10 +233,10 @@ export class ProjectStore {
       const realLinkedFolderPath = await fs.realpath(linkedFolderPath);
       const realProjectFolderPath = await fs.realpath(projectFolderPath);
       if (isSameOrInside(realLinkedFolderPath, realProjectFolderPath)) {
-        throw new Error("That folder is inside the project already");
+        throw new Error("That folder is inside the subject's folder already");
       }
       if (isSameOrInside(realProjectFolderPath, realLinkedFolderPath)) {
-        throw new Error("That folder holds the project itself: link a folder of notes inside it instead");
+        throw new Error("That folder holds the subject's own folder: link a folder of notes inside it instead");
       }
 
       const linksFile = await readLinksFile(projectFolderPath);
@@ -272,7 +272,7 @@ export class ProjectStore {
       const lessonsDirectory = path.join(projectFolderPath, lessonsFolderName);
       await fs.mkdir(lessonsDirectory, { recursive: true });
       const identity = await readIdentityFile(projectFolderPath);
-      if (!identity) throw new Error(`The project folder ${projectFolderPath} lost its identity file`);
+      if (!identity) throw new Error(`The subject's folder ${projectFolderPath} lost its identity file`);
 
       const existingLessonNumbers = (await fs.readdir(lessonsDirectory, { withFileTypes: true }))
         .filter((entry) => entry.isDirectory())

@@ -69,6 +69,9 @@ struct CompanionIslandRootView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .environment(\.colorScheme, .dark)
+        // Violet, the one accent, for the island's controls (its own hosting
+        // root, so the window's tint doesn't reach it).
+        .tint(CognifyDesign.Palette.accent)
         // A citation in the island (a reply's chip, a guide answer's link) opens from the chat's project.
         .opensMaterialCitations { [companionCoordinator] citation in
             companionCoordinator.projectsSession.openCitation(citation, inProject: companionCoordinator.activeChatSummary?.projectId)
@@ -263,7 +266,12 @@ struct IslandStatusGlyph: View {
     var body: some View {
         switch status {
         case .listening, .thinking, .speaking:
-            Button(action: onStopSpeaking) {
+            // One Button for all three, so the bars stay the same view as they
+            // collapse into the dots and the stop symbol fades in. Only a
+            // spoken reply can be stopped: the action checks, because
+            // VoiceOver can press a button that pointer hit testing ignores,
+            // and stopping while thinking would silently cancel the turn.
+            Button(action: { if status == .speaking { onStopSpeaking() } }) {
                 HStack(spacing: 6) {
                     VoiceActivityIndicator(
                         state: status.glowState(speakingLevel: Double(voiceLevelMeter.speechOutputLevel)),
@@ -286,6 +294,8 @@ struct IslandStatusGlyph: View {
             .allowsHitTesting(status == .speaking)
             .help(status == .speaking ? "Stop speaking" : "")
             .accessibilityLabel(status == .speaking ? "Stop speaking" : (status == .listening ? "Listening" : "Thinking"))
+            // Listening and thinking read as a status, not a button.
+            .accessibilityRemoveTraits(status == .speaking ? [] : .isButton)
         case .problem(let problem):
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 12, weight: .semibold))
@@ -486,8 +496,8 @@ private struct MiniIslandContent: View {
 /// Five silver bars. Listening and speaking follow the real level (the
 /// microphone, or the voice as it plays); thinking is a slow shimmer moving
 /// across the bars. Since Cognify Phase 1 the island itself uses
-/// `IslandStatusGlyph` (the shared AudioLevelBars and ThinkingDots); these
-/// stay for the composer's talk button and the guide's mic, which use them.
+/// `IslandStatusGlyph` (the shared AudioLevelBars and ThinkingDots), and so
+/// does the guide's mic; these stay only for the composer's talk button.
 struct VoiceBars: View {
     enum Mode: Equatable {
         case level(Float)
@@ -1195,7 +1205,7 @@ private struct IslandPrepProgressChip: View {
     }
 
     private func helpText(for prepJob: PrepJob) -> String {
-        let projectName = projectsSession.project(withID: prepJob.projectId)?.name ?? "its project"
+        let projectName = projectsSession.project(withID: prepJob.projectId)?.name ?? "its subject"
         switch prepJob.status {
         case .awaitingApproval: return "Check the plan in \(projectName), then approve it"
         case .preparing, .planning: return "\(prepJob.currentActivity.isEmpty ? "Preparing" : prepJob.currentActivity) · open \(projectName)"

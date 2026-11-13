@@ -417,7 +417,7 @@ export class ChatStore {
     try {
       await fs.access(projectFolderPath);
     } catch {
-      throw new Error(`No project folder at ${projectFolderPath}`);
+      throw new Error(`No subject folder at ${projectFolderPath}`);
     }
   }
 

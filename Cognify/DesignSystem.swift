@@ -54,12 +54,11 @@ import SwiftUI
 
 enum CognifyDesign {
     enum Palette {
-        /// The island, matching the hardware notch exactly.
+        /// The island, mini and open alike, matching the hardware notch
+        /// exactly: solid, not glass (Curzor's open island was black Liquid
+        /// Glass, the user's choice on 2026-10-16; the Phase 1 spec asks for
+        /// a solid fill, so it reads as the notch growing, over anything).
         static let notchBlack = Color(hex: 0x000000)
-        /// The open island's body is black Liquid Glass (user's choice, 2026-10-16):
-        /// a translucent black base, then glass tinted black on top.
-        static let islandBodyOpacity: Double = 0.7
-        static let islandGlassTintOpacity: Double = 0.9
         // Ink: the window and the two surfaces on it, each a step lighter.
         // A touch of blue keeps them from reading as flat gray-black.
         /// The full window's background.

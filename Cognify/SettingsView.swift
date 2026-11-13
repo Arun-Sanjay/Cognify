@@ -226,7 +226,12 @@ struct SettingsView: View {
         } header: {
             SettingsSectionHeader("Companion")
         } footer: {
-            Text("Off: the pointer appears only while you talk to Cognify and while it points at something. On: it stays next to your cursor, and hides while you type, like the cursor does.")
+            // Each toggle by name: the footer sits under the last row (the glow),
+            // so a bare "Off: … On: …" read as if it described the glow.
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Keep the companion next to your cursor: off, the pointer appears only while you talk to Cognify and while it points at something; on, it stays next to your cursor, and hides while you type, like the cursor does.")
+                Text("Screen-edge glow: the edges of the screen light up while Cognify listens, thinks, speaks or draws on your screen, with a quick mint flash when it takes a screenshot.")
+            }
         }
     }
 

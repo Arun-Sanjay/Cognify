@@ -473,8 +473,8 @@ test("a finished lesson plays again from the top; a paused check asks its questi
 test("a lesson only plays in a chat of its project, and only once it's prepared", async () => {
   const environment = await makePlayerEnvironment();
   const player = environment.makePlayer();
-  await assert.rejects(player.startLesson("loose-chat", projectId, "lesson-tcp"), /isn't in a project/);
-  await assert.rejects(player.startLesson(sessionId, "p2", "lesson-tcp"), /different project/);
+  await assert.rejects(player.startLesson("loose-chat", projectId, "lesson-tcp"), /isn't in a subject/);
+  await assert.rejects(player.startLesson(sessionId, "p2", "lesson-tcp"), /different subject/);
   await assert.rejects(player.startLesson(sessionId, projectId, "no-such-lesson"), /doesn't exist/);
   environment.lesson.preparedAt = null;
   await assert.rejects(player.startLesson(sessionId, projectId, "lesson-tcp"), /isn't ready yet/);

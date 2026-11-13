@@ -20,6 +20,23 @@
 import AppKit
 import SwiftUI
 
+/// Where the sidebar's rows sit in the system sidebar List, so their hover
+/// and selection capsules line up with the search field above them and the
+/// Settings button below.
+enum FullWindowSidebarMetrics {
+    /// The search field (`.searchable(placement: .sidebar)`) is 10 pt in from
+    /// the sidebar column's edges, and Settings is padded to match.
+    static let rowEdgeInset: CGFloat = 10
+    /// The List puts each cell 16 pt in from the column's edges (where the
+    /// system's own selection would draw 6 pt of padding around the content),
+    /// so a row reaches this far out of its cell to start at `rowEdgeInset`.
+    /// Measured on macOS 27 with a NavigationSplitView laid out in a window
+    /// that was never shown: search field x = 10…290 in a 300 pt column,
+    /// cells 16…284, rows with this outset 10…290 (the same at 370 pt wide);
+    /// nothing between the row and its cell clips.
+    static let rowOutsetFromListCell: CGFloat = 6
+}
+
 private enum SidebarRowMetrics {
     /// Where a chat row's unread dot sits; the other rows leave it empty.
     static let leadingGutterWidth: CGFloat = 18

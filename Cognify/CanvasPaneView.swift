@@ -18,7 +18,8 @@
 //    more) and close; the buttons inside a group are plain, never glass on
 //    glass;
 //  - `glassEffectID`s let the shapes morph: the pen colours flow out of the
-//    tools while a tool that draws is picked (pen, box, circle, arrow,
+//    tools (to their left, into a slot that keeps its width, so no button
+//    moves) while a tool that draws is picked (pen, box, circle, arrow,
 //    text) and back in for select and the eraser, where a colour has
 //    nothing to apply to (a colour only ever applied to what's drawn next);
 //  - close is a `.glass` button.
@@ -111,8 +112,9 @@ struct CanvasPaneView: View {
 
     /// The title, then the palette. The title truncates first (its ideal
     /// width here is its 60 pt minimum, so `ViewThatFits` keeps this layout
-    /// while that much is left); in a pane too narrow even for that (the pen
-    /// colours make the palette wider), the title gives way.
+    /// while that much is left); in a pane too narrow even for that, the
+    /// title gives way. The palette is as wide with the pen colours folded
+    /// away as with them out, so picking a tool never flips the layout.
     private var toolbar: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
@@ -233,13 +235,29 @@ struct CanvasToolPalette: View {
         offersColors && CanvasToolChoice.drawsWithColor(activeToolName)
     }
 
+    /// The colours sit left of the tools in a slot that keeps its width while
+    /// they're folded away, so no button ever moves. Excalidraw goes back to
+    /// select after every box, circle, arrow or text on a board, so the
+    /// colours come and go with each shape; to the right of the tools in this
+    /// right-aligned bar they pushed the tools about 148 pt sideways each
+    /// time, from under the pointer (a quick second click on Box landed on a
+    /// swatch). Reserving the width also keeps the pane's toolbar from
+    /// trading the canvas title for the colours (`ViewThatFits`) on every shape.
     var body: some View {
         GlassEffectContainer(spacing: Self.glassSpacing) {
             HStack(spacing: Self.glassSpacing) {
-                toolGroup
-                if showsColors {
-                    colorGroup
+                if offersColors {
+                    ZStack(alignment: .trailing) {
+                        colorSwatches
+                            .hidden()
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                        if showsColors {
+                            colorGroup
+                        }
+                    }
                 }
+                toolGroup
                 historyGroup
                 closeButton
             }
@@ -264,6 +282,13 @@ struct CanvasToolPalette: View {
     }
 
     private var colorGroup: some View {
+        colorSwatches
+            .canvasPaletteGlass(id: "colors", namespace: glassNamespace, drawsFlatStandIn: drawsGlassAsFlatStandIn)
+    }
+
+    /// The swatches without their glass: also the hidden placeholder that
+    /// holds their place while they're folded away.
+    private var colorSwatches: some View {
         HStack(spacing: 5) {
             ForEach(CanvasColorChoice.choices(forDarkBoard: isDarkBoard)) { colorChoice in
                 CanvasColorSwatchButton(
@@ -274,7 +299,6 @@ struct CanvasToolPalette: View {
         }
         .padding(.horizontal, 8)
         .frame(height: Self.height)
-        .canvasPaletteGlass(id: "colors", namespace: glassNamespace, drawsFlatStandIn: drawsGlassAsFlatStandIn)
     }
 
     private var historyGroup: some View {

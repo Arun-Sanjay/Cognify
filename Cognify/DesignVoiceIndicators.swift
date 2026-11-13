@@ -12,8 +12,10 @@
 //  - `VoiceActivityIndicator`: picks between them for a `GlowState`; the
 //    bars collapse into the dots when listening turns into thinking.
 //
-//  The island's own `VoiceBars` (CompanionIslandView.swift) predates these;
-//  they are here so the island can adopt them.
+//  Used by the island's status glyph (`IslandStatusGlyph`), the pointer's
+//  activity pill, the guide and the reply's "Thinking…". The older five
+//  silver `VoiceBars` (CompanionIslandView.swift) are left only in the
+//  composer's talk button.
 //
 //  Levels are passed in (0...1), not read from VoiceLevelMeter, so a view
 //  that uses these decides where the level comes from; `fixedTime` draws

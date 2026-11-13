@@ -9,7 +9,8 @@ MD=<swift-markdown .build folder> tools/ui-snapshots/run.sh <output-dir> [name-f
 ```
 
 - Renders every registered case to `<output-dir>/<case>.png` at 2x and
-  prints each path. A name filter renders only the cases whose name contains it.
+  prints each path. A name filter renders only the cases whose name starts
+  with it: `island-` for one area, `surface-guide` for a family of cases.
 - Takes about 20 s, mostly compiling.
 - Exits 1 if a case fails to render or two cases share a name.
 
@@ -53,8 +54,8 @@ without touching each other's files.
 |---|---|---|
 | `Cases/FoundationCases.swift` | tokens, shared components, the screen-edge glow | `foundation-` |
 | `Cases/IslandCases.swift` | the notch island | `island-` |
-| `Cases/WindowCases.swift` | the full window's shell | `window-` |
-| `Cases/SurfaceCases.swift` | the full window's screens | `surface-` |
+| `Cases/WindowCases.swift` | the full window's screens: its shell and sidebar, Today, Learn, Map, Practice, a subject's page, the conversation | `window-` |
+| `Cases/SurfaceCases.swift` | the pointer (flight, landing, colours, activity pill), the Quick Step Guide card, the lesson controls, the canvas palette, a material page, Settings' pieces | `surface-` |
 
 Each file has one function returning `[UISnapshotCase]`, and
 `UISnapshotRegistry.allCases()` in `UISnapshotRunner.swift` calls all four.
@@ -108,7 +109,10 @@ The edge-glow **shader does render**. `ImageRenderer` runs SwiftUI
 CPU copy of its maths. Without the Metal toolchain, those cases show a note
 instead.
 
-**`.borderedProminent` and system accents.** Buttons drawn this way
-render in system blue here, and in the app too: the app has no
-AccentColor asset. To make them Violet, set
-`.tint(CognifyDesign.Palette.accent)` or add an AccentColor asset.
+**`.borderedProminent` and system accents.** Buttons drawn this way take
+the accent from `.tint`. The app's AccentColor asset (Violet, #A56BFF)
+isn't in this program, which has no asset catalog, so a case without
+`.tint(CognifyDesign.Palette.accent)` draws them in system blue, although
+the app draws them Violet. In the app, every hosting root with controls
+(the window, Settings, the island, the floating guide, the live canvas's
+toolbar, the material viewer) sets that tint too.

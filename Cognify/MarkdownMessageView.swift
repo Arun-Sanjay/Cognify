@@ -60,7 +60,9 @@ struct MarkdownMessageView: View {
         }
         .font(proseStyle.bodyFont)
         .foregroundStyle(CognifyDesign.Palette.primaryText)
-        // Links in Violet, the one accent (the app has no AccentColor asset, so they'd be system blue).
+        // Links in Violet, the one accent. The AccentColor asset makes them
+        // Violet too; this keeps them on the token in views drawn without the
+        // app's asset catalog (snapshots, previews).
         .tint(CognifyDesign.Palette.accent)
         .textSelection(.enabled)
         // A citation chip is a cite: link; no app opens those, so they're handled here.

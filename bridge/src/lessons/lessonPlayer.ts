@@ -135,7 +135,7 @@ export class LessonPlayer {
     return this.runInChat(sessionId, async () => {
       const chatProjectId = this.projectStore.projectIdForChatFolder(await this.chatFolderPath(sessionId));
       if (chatProjectId !== projectId) {
-        throw new Error(chatProjectId === null ? "This chat isn't in a project; a lesson plays in a chat of its project" : "This chat is in a different project from the lesson");
+        throw new Error(chatProjectId === null ? "This chat isn't in a subject; a lesson plays in a chat of its subject" : "This chat is in a different subject from the lesson");
       }
       const lesson = await this.loadPlayableLesson(projectId, lessonId);
       const now = new Date().toISOString();
@@ -533,7 +533,7 @@ export class LessonPlayer {
   /** A prepared lesson that can play (its shape is right; Opus-level style checks are only logged). */
   private async loadPlayableLesson(projectId: string, lessonId: string): Promise<Lesson> {
     const { lesson } = await this.prepRunner.getLesson(projectId, lessonId);
-    if (!lesson) throw new Error("That lesson doesn't exist in this project");
+    if (!lesson) throw new Error("That lesson doesn't exist in this subject");
     if (!lesson.preparedAt) throw new Error("That lesson isn't ready yet");
     const shapeCheck = lessonSchema.safeParse(lesson);
     if (!shapeCheck.success) throw new Error(`The lesson's lesson.json has problems: ${shapeCheck.error.issues.slice(0, 3).map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ")}`);

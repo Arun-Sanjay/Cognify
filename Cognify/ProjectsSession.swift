@@ -32,6 +32,10 @@ final class ProjectsSession: ObservableObject {
 
     /// Every project, by name.
     @Published private(set) var projects: [ProjectSummary] = []
+    /// Whether `projects` has come from the bridge yet. Until then it's empty
+    /// for every subject, so a missing one can't be told from one not loaded
+    /// (the full window waits for this before leaving a restored subject page).
+    @Published private(set) var hasLoadedProjects = false
     /// Each project's materials, once something asked for them (kept current by material_updated).
     @Published private(set) var materialsByProjectID: [String: [StoredMaterial]] = [:]
     /// Each project's lessons, once something asked for them (kept current by prep_updated).
@@ -135,6 +139,7 @@ final class ProjectsSession: ObservableObject {
     func bridgeDidBecomeReady() async {
         do {
             setProjects(try await claudeBridgeClient.listProjects())
+            hasLoadedProjects = true
             let loadedPrepJobs = try await claudeBridgeClient.listPrepJobs()
             // What's already so isn't news: only changes from here on notify.
             for prepJob in loadedPrepJobs { lastSeenPrepStatusByJobID[prepJob.jobId] = prepJob.status }
@@ -204,7 +209,7 @@ final class ProjectsSession: ObservableObject {
             problemMessage = nil
             return createdProject
         } catch {
-            problemMessage = "Couldn't create the project: \(error.localizedDescription)"
+            problemMessage = "Couldn't create the subject: \(error.localizedDescription)"
             return nil
         }
     }
@@ -218,7 +223,7 @@ final class ProjectsSession: ObservableObject {
             problemMessage = nil
             await refreshChats(inProject: projectID)
         } catch {
-            problemMessage = "Couldn't rename the project: \(error.localizedDescription)"
+            problemMessage = "Couldn't rename the subject: \(error.localizedDescription)"
         }
     }
 
@@ -239,7 +244,7 @@ final class ProjectsSession: ObservableObject {
         do {
             upsertProject(try await claudeBridgeClient.updateProject(projectID: projectID, defaultModel: .some(modelAlias)))
         } catch {
-            problemMessage = "Couldn't change the project's model: \(error.localizedDescription)"
+            problemMessage = "Couldn't change the subject's model: \(error.localizedDescription)"
         }
     }
 
@@ -324,7 +329,7 @@ final class ProjectsSession: ObservableObject {
         guard let projectID else {
             Self.showProblemAlert(
                 title: "Can't open “\(citation.label.isEmpty ? citation.materialID : citation.label)”",
-                detail: "This chat isn't in a project any more, so its sources aren't here. Move it back into its project to open them."
+                detail: "This chat isn't in a subject any more, so its sources aren't here. Move it back into its subject to open them."
             )
             return
         }
@@ -645,7 +650,7 @@ final class ProjectsSession: ObservableObject {
     /// A prep that needs the user (its plan), or is done, or stopped: a macOS
     /// notification, since prep runs in the background while they do other things.
     private func notifyIfTheUserShouldKnow(_ prepJob: PrepJob) {
-        let projectName = project(withID: prepJob.projectId)?.name ?? "your project"
+        let projectName = project(withID: prepJob.projectId)?.name ?? "your subject"
         let lessonTitle = prepJob.displayTitle
         switch prepJob.status {
         case .ready:
@@ -653,7 +658,7 @@ final class ProjectsSession: ObservableObject {
             prepNotifier.post(
                 identifier: "prep-\(prepJob.jobId)-ready",
                 title: "Lesson ready",
-                body: "“\(lessonTitle)” is ready in \(projectName) (\(unitCountText)). Open the project to start it.",
+                body: "“\(lessonTitle)” is ready in \(projectName) (\(unitCountText)). Open the subject to start it.",
                 projectID: prepJob.projectId
             )
         case .awaitingApproval:
@@ -689,6 +694,7 @@ extension ProjectsSession {
         preparedLessons previewPreparedLessons: [Lesson]
     ) {
         setProjects(previewProjects)
+        hasLoadedProjects = true
         materialsByProjectID = previewMaterials
         lessonsByProjectID = previewLessons
         prepJobs = Self.sortedForDisplay(previewPrepJobs)

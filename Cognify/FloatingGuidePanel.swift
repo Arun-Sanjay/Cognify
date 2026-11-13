@@ -267,6 +267,8 @@ private struct FloatingGuideRootView: View {
         .padding(FloatingGuidePanelController.shadowMargin)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .environment(\.colorScheme, .dark)
+        // Violet for its controls and focus rings (a hosting root of its own).
+        .tint(CognifyDesign.Palette.accent)
     }
 }
 

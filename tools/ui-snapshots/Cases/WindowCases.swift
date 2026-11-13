@@ -43,7 +43,7 @@ func windowSnapshotCases() -> [UISnapshotCase] {
         UISnapshotCase("window-practice", size: CGSize(width: detailWidth, height: 600)) {
             WindowScreenPage { PracticeScreenContent() }
         },
-        UISnapshotCase("window-subject-page", size: CGSize(width: detailWidth, height: 690)) {
+        UISnapshotCase("window-subject-page", size: CGSize(width: detailWidth, height: 800)) {
             WindowSubjectPageSample()
         },
         UISnapshotCase("window-conversation", size: CGSize(width: 760, height: 560)) {
@@ -107,11 +107,39 @@ private struct WindowShellSample: View {
 }
 
 /// The sidebar's rows as they stack in the system sidebar, on a stand-in
-/// for its floating panel (the real one is Liquid Glass, which doesn't draw offscreen).
+/// for its panel (the real one is Liquid Glass, which doesn't draw offscreen).
+/// The horizontal geometry is the app's, measured in a NavigationSplitView
+/// laid out offscreen (FullWindowSidebarMetrics): the glass spans the
+/// column, the search field and every row are 10 pt in from its edges, and
+/// a section's title is 20 pt in (its header view is 14 pt in, the label
+/// pads 6 more).
 private struct WindowSidebarSample: View {
     private typealias Sample = WindowSampleData
 
+    /// The section header's view sits this much further in than the rows.
+    private static let sectionHeaderExtraInset: CGFloat = 14 - FullWindowSidebarMetrics.rowEdgeInset
+
     var body: some View {
+        VStack(spacing: 0) {
+            // minHeight 0: the list's area can be shorter than its rows.
+            rows
+                .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
+                .clipped()
+            // Pinned under the list, as the app's safeAreaInset does: in a
+            // short window the rows scroll (here: are cut) above it.
+            SidebarSettingsButton(action: {})
+                .padding(.vertical, 10)
+        }
+        .padding(.horizontal, FullWindowSidebarMetrics.rowEdgeInset)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(CognifyDesign.Palette.surface1)
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(CognifyDesign.Palette.hairline, lineWidth: 1))
+        )
+    }
+
+    private var rows: some View {
         VStack(alignment: .leading, spacing: 2) {
             // Where the search field sits.
             RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -123,38 +151,30 @@ private struct WindowSidebarSample: View {
                         .foregroundStyle(CognifyDesign.Palette.tertiaryText)
                         .padding(.leading, 8)
                 }
-                .padding(.horizontal, 6)
                 .padding(.top, 44)
                 .padding(.bottom, 10)
             ForEach(FullWindowDestination.screens, id: \.self) { screen in
                 SidebarDestinationRow(destination: screen, isSelected: screen == .today, onSelect: {})
             }
             SidebarSectionHeader("Library")
+                .padding(.leading, Self.sectionHeaderExtraInset)
                 .padding(.top, 12)
                 .padding(.bottom, 4)
             ProjectSidebarRow(project: Sample.computerNetworks, isSelected: false, isExpanded: true, isPreparing: false, needsApproval: false, onOpen: {}, onToggleExpanded: {})
-            ChatRowView(chat: Sample.slowStartChat, density: .sidebar, onSelect: {})
-                .padding(.leading, 14)
+            ForEach(Sample.computerNetworksChats) { chat in
+                ChatRowView(chat: chat, density: .sidebar, onSelect: {})
+                    .padding(.leading, 14)
+            }
             SidebarActionRow(title: "New Chat in Computer Networks", systemImageName: "plus", isIndented: true, action: {})
             ProjectSidebarRow(project: Sample.engineeringMathematics, isSelected: false, isExpanded: false, isPreparing: false, needsApproval: true, onOpen: {}, onToggleExpanded: {})
             SidebarActionRow(title: "New Subject…", systemImageName: "folder.badge.plus", action: {})
             SidebarSectionHeader("Chats")
+                .padding(.leading, Self.sectionHeaderExtraInset)
                 .padding(.top, 12)
                 .padding(.bottom, 4)
             ChatRowView(chat: Sample.inequalitiesChat, density: .sidebar, onSelect: {})
             ChatRowView(chat: Sample.obsidianChat, density: .sidebar, onSelect: {})
-            Spacer(minLength: 12)
-            SidebarSettingsButton(action: {})
         }
-        .padding(.horizontal, 10)
-        .padding(.bottom, 10)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(CognifyDesign.Palette.surface1)
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(CognifyDesign.Palette.hairline, lineWidth: 1))
-                .padding(8)
-        )
     }
 }
 
@@ -215,7 +235,12 @@ private struct WindowSubjectPageSample: View {
                 Button(action: {}) { Label("New Chat", systemImage: "plus") }
                     .buttonStyle(CognifySecondaryCapsuleButtonStyle(isSmall: true))
             }) {
-                ProjectPageEmptyText("No chats yet. Chats here get the instructions above, and answers from the materials cite the file and page.")
+                VStack(spacing: 0) {
+                    ForEach(Sample.computerNetworksChats) { chat in
+                        ChatRowView(chat: chat, density: .sidebar, onSelect: {})
+                    }
+                }
+                .rowsBleedToCardPadding()
             }
         }
         .padding(.horizontal, 32)
@@ -267,8 +292,10 @@ private struct WindowProseComparisonSample: View {
                     .padding(.horizontal, 28)
                 WindowConversationSample(proseStyle: .interface, horizontalPadding: 28)
             }
-            .frame(width: 560, alignment: .top)
             .padding(.vertical, 20)
+            // The island's black runs the case's whole height, not just the messages'.
+            .frame(width: 560, alignment: .top)
+            .frame(maxHeight: .infinity, alignment: .top)
             .background(CognifyDesign.Palette.notchBlack)
             VStack(alignment: .leading, spacing: 14) {
                 SnapshotSectionTitle("Window: New York 15 on a 22 pt line")
@@ -295,10 +322,12 @@ private enum WindowSampleData {
     private static let now = "2026-11-13T13:10:00.000Z"
     private static let earlier = "2026-11-12T09:30:00.000Z"
 
+    /// Its counts match what the samples show of it: the two chats under it
+    /// in the sidebar and on its page, the three materials, the two lessons.
     static let computerNetworks = ProjectSummary(
         projectId: "sample-networks", name: "Computer Networks", folderPath: "/tmp/Computer Networks",
         createdAt: earlier, updatedAt: now, instructions: "", defaultModel: nil,
-        materialCount: 6, chatCount: 4, lessonCount: 2
+        materialCount: 3, chatCount: 2, lessonCount: 2
     )
     static let engineeringMathematics = ProjectSummary(
         projectId: "sample-maths", name: "Engineering Mathematics", folderPath: "/tmp/Engineering Mathematics",
@@ -315,6 +344,9 @@ private enum WindowSampleData {
     }
 
     static let slowStartChat = chat("TCP slow start", preview: "So the window doubles every round trip until…", role: "assistant", at: earlier, readAt: now, projectID: "sample-networks")
+    static let dnsCachingChat = chat("DNS caching", preview: "Why does my laptop still go to the old address?", role: "user", at: "2026-11-11T16:20:00.000Z", readAt: now, projectID: "sample-networks")
+    /// Computer Networks' chats, newest first (the sidebar's order).
+    static let computerNetworksChats = [slowStartChat, dnsCachingChat]
     /// Unread: its reply is newer than when it was last seen.
     static let inequalitiesChat = chat("Flipping inequalities", preview: "Because dividing by a negative reverses the order…", role: "assistant", at: now, readAt: earlier, projectID: nil)
     static let obsidianChat = chat("Obsidian sync", preview: "Turn on Sync in Settings › Core plugins", role: "user", at: earlier, readAt: now, projectID: nil)
@@ -345,10 +377,12 @@ private enum WindowSampleData {
             linkId: nil, kind: .slides, pageCount: 38, status: .indexed, errorMessage: nil, sourceSize: 5_200_000,
             sourceModifiedAt: earlier, indexedAt: earlier
         ),
+        // Indexed, not "Reading…": that row's spinner is an AppKit
+        // ProgressView, which draws as a "prohibited" box offscreen.
         StoredMaterial(
             materialId: "m3", title: "Networks notes", fileName: "networks.md", filePath: "/tmp/vault/networks.md",
-            linkId: "link-1", kind: .note, pageCount: 12, status: .indexing, errorMessage: nil, sourceSize: 18_000,
-            sourceModifiedAt: now, indexedAt: nil
+            linkId: "link-1", kind: .note, pageCount: 12, status: .indexed, errorMessage: nil, sourceSize: 18_000,
+            sourceModifiedAt: earlier, indexedAt: now
         ),
     ]
 

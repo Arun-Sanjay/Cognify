@@ -167,7 +167,7 @@ struct MaterialViewerView: View {
             MaterialViewerMessage(
                 systemImageName: "questionmark.folder",
                 title: "The file isn't there any more",
-                detail: "It was at \(model.material.filePath). Add it to the project again to cite it."
+                detail: "It was at \(model.material.filePath). Add it to the subject again to cite it."
             )
         } else {
             switch model.material.kind {

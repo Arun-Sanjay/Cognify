@@ -158,7 +158,7 @@ export class PrepRunner {
     await this.projectStore.getProject(request.projectId); // throws "No project …" for an unknown one
     const requestText = request.request.trim();
     if (!requestText) throw new Error("A prep needs a request: what to teach or help with");
-    if (requestText.length > 4000) throw new Error("The request is too long (4000 characters at most); put the details in the project's instructions or materials");
+    if (requestText.length > 4000) throw new Error("The request is too long (4000 characters at most); put the details in the subject's instructions or materials");
     if (!["explain", "work", "edit"].includes(request.taskType)) throw new Error(`Unknown task type ${JSON.stringify(request.taskType)}`);
     const focus = request.focus?.trim() || null;
 
@@ -167,7 +167,7 @@ export class PrepRunner {
       const projectMaterialIds = new Set((await this.materialIndex.listMaterials(request.projectId)).map((material) => material.materialId));
       materialIds = [...new Set(request.materialIds)];
       const unknownMaterialId = materialIds.find((materialId) => !projectMaterialIds.has(materialId));
-      if (unknownMaterialId) throw new Error(`This project has no material ${unknownMaterialId}`);
+      if (unknownMaterialId) throw new Error(`This subject has no material ${unknownMaterialId}`);
     }
 
     const { folderName } = await this.projectStore.createLessonFolder(request.projectId, provisionalLessonTitle(requestText, focus));

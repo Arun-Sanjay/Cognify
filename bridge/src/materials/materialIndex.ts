@@ -202,7 +202,7 @@ export class MaterialIndex {
   async removeMaterial(projectId: string, materialId: string): Promise<void> {
     await this.changeIndex(projectId, async (indexFile, folders) => {
       const material = indexFile.materials.find((candidate) => candidate.materialId === materialId);
-      if (!material) throw new Error(`There's no material ${materialId} in this project`);
+      if (!material) throw new Error(`There's no material ${materialId} in this subject`);
       indexFile.materials = indexFile.materials.filter((candidate) => candidate !== material);
       if (material.linkId === null) {
         await fs.rm(material.filePath, { recursive: true, force: true });
@@ -614,7 +614,7 @@ export class MaterialIndex {
 
   private async findMaterialOrThrow(projectId: string, materialId: string): Promise<StoredMaterial> {
     const material = (await this.readIndexAfterPendingChanges(projectId)).materials.find((candidate) => candidate.materialId === materialId);
-    if (!material) throw new Error(`There's no material ${materialId} in this project`);
+    if (!material) throw new Error(`There's no material ${materialId} in this subject`);
     return material;
   }
 

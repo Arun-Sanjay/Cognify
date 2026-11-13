@@ -84,13 +84,27 @@ struct FullAppView: View {
             detailPane
         }
         .preferredColorScheme(.dark)
+        // Violet, the one accent, for every control in the window. The
+        // AccentColor asset does the same for AppKit's parts (alerts, open
+        // panels, focus rings, text selection); this keeps SwiftUI's own
+        // controls on the token rather than on whatever the asset compiles to.
+        .tint(CognifyDesign.Palette.accent)
         // A citation anywhere in the window (a reply's chip, a guide answer's link) opens from the chat's subject.
         .opensMaterialCitations { [companionCoordinator] citation in
             companionCoordinator.projectsSession.openCitation(citation, inProject: companionCoordinator.activeChatSummary?.projectId)
         }
         // A notification or the island's prep chip asked for a subject's page.
-        .onAppear { showRequestedProjectPage() }
+        // Then a page restored from the last launch is checked: the window is
+        // created on its first show, usually after the subjects have loaded,
+        // so the change handlers below would never see a subject that's gone.
+        .onAppear {
+            showRequestedProjectPage()
+            leaveProjectPageIfItsSubjectIsGone()
+        }
         .onChange(of: projectsSession.requestedProjectPageID) { _, _ in showRequestedProjectPage() }
+        // The subjects arrived (the window opened before the bridge was ready;
+        // also when the user has no subjects at all, where the list stays empty).
+        .onChange(of: projectsSession.hasLoadedProjects) { _, _ in leaveProjectPageIfItsSubjectIsGone() }
         // The chat changed from elsewhere (the island, a new chat): the window
         // shows it. Not the first chat arriving at launch (none → one), which
         // would pull the window off the screen it reopened on.
@@ -106,10 +120,12 @@ struct FullAppView: View {
             if companionCoordinator.isFullWindowVisible { navigation.showConversation() }
         }
         // A subject that's gone (its folder moved away) has no page to show.
-        .onChange(of: projectsSession.projects.map(\.projectId)) { _, projectIDs in
-            if let shownProjectPageID = navigation.shownProjectPageID, !projectIDs.contains(shownProjectPageID) {
-                navigation.showConversation()
-            }
+        .onChange(of: projectsSession.projects.map(\.projectId)) { _, _ in leaveProjectPageIfItsSubjectIsGone() }
+        // A new guide shows the inspector again, wherever the window is: set
+        // here, not on the conversation, which isn't in the view tree while
+        // Today or a subject's page shows, so a guide made meanwhile was missed.
+        .onChange(of: companionCoordinator.activeChatGuide?.id) { _, newGuideID in
+            if newGuideID != nil { isGuideInspectorShown = true }
         }
         .alert("Rename chat", isPresented: isRenaming) {
             TextField("Name", text: $renameText)
@@ -142,9 +158,26 @@ struct FullAppView: View {
 
     /// On a subject's page, the new chat goes in that subject.
     private func startNewChatFromToolbar() {
-        let projectIDForNewChat = navigation.shownProjectPageID
-        navigation.showConversation()
-        Task { await companionCoordinator.createNewChat(inProject: projectIDForNewChat) }
+        createNewChatThenShowIt(inProject: navigation.shownProjectPageID)
+    }
+
+    // Switching chats from the window: the chat first, then the conversation.
+    // Showing the conversation counts the window's active chat as read at
+    // once, so showing it first marked the chat being left as read, even when
+    // the user had never seen its reply (they were on Today when it came).
+
+    private func openChatThenShowIt(_ sessionID: String) {
+        Task {
+            await companionCoordinator.openChat(sessionID: sessionID)
+            navigation.showConversation()
+        }
+    }
+
+    private func createNewChatThenShowIt(inProject projectID: String? = nil) {
+        Task {
+            await companionCoordinator.createNewChat(inProject: projectID)
+            navigation.showConversation()
+        }
     }
 
     // MARK: - Detail
@@ -170,10 +203,7 @@ struct FullAppView: View {
                 .navigationTitle("Today")
         case .learn:
             LearnView(
-                onStartChat: {
-                    navigation.showConversation()
-                    Task { await companionCoordinator.createNewChat() }
-                },
+                onStartChat: { createNewChatThenShowIt() },
                 pushToTalkKeyName: companionCoordinator.pushToTalkKey.nameInText
             )
             .navigationTitle("Learn")
@@ -203,9 +233,6 @@ struct FullAppView: View {
                 .inspector(isPresented: guideInspectorBinding) {
                     guideInspector
                         .inspectorColumnWidth(min: 260, ideal: 300, max: 380)
-                }
-                .onChange(of: companionCoordinator.activeChatGuide?.id) { _, newGuideID in
-                    if newGuideID != nil { isGuideInspectorShown = true }
                 }
         }
     }
@@ -309,7 +336,7 @@ struct FullAppView: View {
         }
         .safeAreaInset(edge: .bottom) {
             SidebarSettingsButton(action: onOpenSettings)
-                .padding(.horizontal, 10)
+                .padding(.horizontal, FullWindowSidebarMetrics.rowEdgeInset)
                 .padding(.vertical, 10)
         }
     }
@@ -358,8 +385,7 @@ struct FullAppView: View {
             }
             if searchQuery.isEmpty {
                 SidebarActionRow(title: "New Chat in \(project.name)", systemImageName: "plus", isIndented: true) {
-                    Task { await companionCoordinator.createNewChat(inProject: project.projectId) }
-                    navigation.showConversation()
+                    createNewChatThenShowIt(inProject: project.projectId)
                 }
                 .sidebarRowChrome()
             }
@@ -371,10 +397,7 @@ struct FullAppView: View {
             chat: chat,
             density: .sidebar,
             isSelected: navigation.isShowingConversation && chat.sessionId == companionCoordinator.activeChatSessionID,
-            onSelect: {
-                navigation.showConversation()
-                Task { await companionCoordinator.openChat(sessionID: chat.sessionId) }
-            }
+            onSelect: { openChatThenShowIt(chat.sessionId) }
         )
         .padding(.leading, isInProject ? 14 : 0)
         .contextMenu { chatActions(for: chat) }
@@ -384,10 +407,7 @@ struct FullAppView: View {
     @ViewBuilder
     private func projectActions(for project: ProjectSummary) -> some View {
         Button("Open Subject") { navigation.showSubject(projectID: project.projectId) }
-        Button("New Chat in Subject") {
-            navigation.showConversation()
-            Task { await companionCoordinator.createNewChat(inProject: project.projectId) }
-        }
+        Button("New Chat in Subject") { createNewChatThenShowIt(inProject: project.projectId) }
         Divider()
         Button("Show in Finder") {
             NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: project.folderPath)])
@@ -422,6 +442,17 @@ struct FullAppView: View {
         projectsSession.requestedProjectPageID = nil
         expandProject(requestedProjectPageID)
         navigation.showSubject(projectID: requestedProjectPageID)
+    }
+
+    /// A subject's page whose subject is gone (its folder moved away, or a
+    /// page restored from the last launch) gives way to the conversation, but
+    /// only once the subjects have loaded: before the bridge is ready the
+    /// list is empty for every subject.
+    private func leaveProjectPageIfItsSubjectIsGone() {
+        guard projectsSession.hasLoadedProjects,
+              let shownProjectPageID = navigation.shownProjectPageID,
+              projectsSession.project(withID: shownProjectPageID) == nil else { return }
+        navigation.showConversation()
     }
 
     @ViewBuilder
@@ -589,10 +620,13 @@ struct FullAppView: View {
 
 private extension View {
     /// The sidebar's row insets and clear background (the rows draw their own
-    /// selection; they're in FullWindowSidebarRows.swift).
+    /// selection; they're in FullWindowSidebarRows.swift). The negative
+    /// sides take each row out to the search field's edges (with zero, its
+    /// selection sat 6 pt inside them; FullWindowSidebarMetrics has the numbers).
     func sidebarRowChrome() -> some View {
-        self
-            .listRowInsets(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
+        let outset = -FullWindowSidebarMetrics.rowOutsetFromListCell
+        return self
+            .listRowInsets(EdgeInsets(top: 1, leading: outset, bottom: 1, trailing: outset))
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
     }

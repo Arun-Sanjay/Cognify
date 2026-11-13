@@ -2171,7 +2171,10 @@ final class CompanionCoordinator: ObservableObject {
         projectsSession.chatDidChange(to: nil)
         Task {
             if let nextChat = chatSummaries.first {
-                await openChat(sessionID: nextChat.sessionId)
+                // Read only if a conversation view shows it: deleted from the
+                // window while it shows Today or a subject's page, the next
+                // chat becomes active there unseen.
+                await openChat(sessionID: nextChat.sessionId, marksAsRead: isActiveChatOnScreen)
             } else {
                 await createNewChat()
             }

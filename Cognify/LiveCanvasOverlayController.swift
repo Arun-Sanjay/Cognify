@@ -263,5 +263,7 @@ private struct LiveCanvasToolbar: View {
         .animation(.spring(response: 0.3, dampingFraction: 0.82), value: canvasSession.isDrawingOnLiveCanvas)
         .padding(6)
         .preferredColorScheme(.dark)
+        // Violet for its controls (a hosting root of its own).
+        .tint(CognifyDesign.Palette.accent)
     }
 }

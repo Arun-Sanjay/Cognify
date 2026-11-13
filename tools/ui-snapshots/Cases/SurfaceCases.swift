@@ -299,38 +299,56 @@ private struct PointerPillStatesSheet: View {
         ("problem", .notice(text: "MacBook Pro Microphone is silent. Check it in Settings.", isProblem: true)),
     ]
 
+    /// Every row is this tall in all three columns, so a caption lines up
+    /// with its pills (the notices take two lines).
+    private static let rowHeight: CGFloat = 60
+    private static let columnVerticalPadding: CGFloat = 26
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             SnapshotSectionTitle("The pill beside the cursor: solid ink, the state's glow on its edge (t = 1.0 s)")
             HStack(alignment: .top, spacing: 20) {
-                column(onLight: false)
-                column(onLight: true)
+                // The captions on the window's ink, off both backdrops (on the
+                // light document they ran into its text).
+                captionColumn
+                pillColumn(onLight: false)
+                pillColumn(onLight: true)
             }
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private func column(onLight: Bool) -> some View {
+    private var captionColumn: some View {
+        VStack(alignment: .trailing, spacing: 0) {
+            ForEach(Array(pillContents.enumerated()), id: \.offset) { _, shownPill in
+                Text(shownPill.caption)
+                    .font(CognifyDesign.Typography.meta)
+                    .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                    .frame(height: Self.rowHeight)
+            }
+        }
+        .padding(.vertical, Self.columnVerticalPadding)
+        .frame(width: 150, alignment: .trailing)
+    }
+
+    private func pillColumn(onLight: Bool) -> some View {
         ZStack(alignment: .topLeading) {
             if onLight { SurfaceLightDocumentBackdrop() } else { SurfaceDarkBackdrop() }
-            VStack(alignment: .leading, spacing: 30) {
+            VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(pillContents.enumerated()), id: \.offset) { _, shownPill in
                     HStack(alignment: .center, spacing: 6) {
                         CompanionPointerView(pointerColor: .violet, size: CGSize(width: 14, height: 16))
                         CompanionActivityPill(content: shownPill.content, fixedTime: 1.0)
                             .fixedSize()
-                        Spacer(minLength: 8)
-                        Text(shownPill.caption)
-                            .font(CognifyDesign.Typography.meta)
-                            .foregroundStyle(onLight ? Color.black.opacity(0.5) : CognifyDesign.Palette.tertiaryText)
                     }
+                    .frame(height: Self.rowHeight)
                 }
             }
             .padding(.horizontal, 30)
-            .padding(.vertical, 26)
+            .padding(.vertical, Self.columnVerticalPadding)
         }
-        .frame(width: 516, height: 470)
+        .frame(width: 431, height: 2 * Self.columnVerticalPadding + CGFloat(pillContents.count) * Self.rowHeight)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
@@ -549,8 +567,8 @@ private struct CanvasPaletteSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             SnapshotSectionTitle("Canvas tool palette. GLASS DRAWN FLAT: ImageRenderer can't draw Liquid Glass; in the app each capsule is glass in one GlassEffectContainer(spacing: 12)")
-            row("select: no pen colours (they morph back into the tools)", toolName: "selection", colorHex: "#1e1e1e", isCompact: false)
-            row("pen: the colours flow out beside the tools; red in use", toolName: "freedraw", colorHex: "#e03131", isCompact: false)
+            row("select: no pen colours (they morph back into the tools; their slot keeps its width, so nothing moves)", toolName: "selection", colorHex: "#1e1e1e", isCompact: false)
+            row("pen: the colours flow out to the left of the tools; red in use; tools, history and close stay put", toolName: "freedraw", colorHex: "#e03131", isCompact: false)
             row("island (compact): no colours, box selected", toolName: "rectangle", colorHex: "#1e1e1e", isCompact: true)
         }
         .padding(24)
@@ -599,7 +617,7 @@ private struct MaterialPageSheet: View {
                 MaterialViewerMessage(
                     systemImageName: "questionmark.folder",
                     title: "The file isn't there any more",
-                    detail: "It was at ~/Documents/Cognify/projects/Networks/materials/Lecture 7.pdf. Add it to the project again to cite it."
+                    detail: "It was at ~/Documents/Cognify/projects/Networks/materials/Lecture 7.pdf. Add it to the subject again to cite it."
                 )
                 .frame(width: 300)
             }

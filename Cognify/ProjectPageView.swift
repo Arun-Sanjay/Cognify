@@ -120,7 +120,13 @@ struct ProjectPageView: View {
         }
         .background(CognifyDesign.Palette.contentBlack)
         .environment(\.colorScheme, .dark)
-        .task(id: projectID) {
+        // Loaded once the subject is known, and again if it only became known
+        // later. A page restored at launch can show before the bridge has
+        // listed the subjects: a load then failed ("Claude bridge is not
+        // running"), left its banner up, and never ran again. Waiting also
+        // keeps a subject that's gone from leaving a "No project …" banner.
+        .task(id: ProjectPageLoadTrigger(projectID: projectID, isProjectKnown: projectsSession.project(withID: projectID) != nil)) {
+            guard projectsSession.project(withID: projectID) != nil else { return }
             await projectsSession.loadProjectPage(projectID: projectID, chatSessionIDs: projectChats.map(\.sessionId))
         }
         .onChange(of: projectID) { previousProjectID, _ in
@@ -133,6 +139,13 @@ struct ProjectPageView: View {
 
     private var projectChats: [CompanionChatSummary] {
         companionCoordinator.chatSummaries.filter { $0.projectId == projectID }
+    }
+
+    /// What the page's load runs again for: another subject, or this one
+    /// becoming known (the subjects arrived from the bridge).
+    private struct ProjectPageLoadTrigger: Hashable {
+        let projectID: String
+        let isProjectKnown: Bool
     }
 
     // MARK: - Header
@@ -510,9 +523,13 @@ struct ProjectPageView: View {
                             chat: chat,
                             density: .sidebar,
                             isSelected: false,
+                            // The chat first, then the conversation (FullAppView's
+                            // openChatThenShowIt says why: read state).
                             onSelect: {
-                                Task { await companionCoordinator.openChat(sessionID: chat.sessionId) }
-                                onShowConversation()
+                                Task {
+                                    await companionCoordinator.openChat(sessionID: chat.sessionId)
+                                    onShowConversation()
+                                }
                             }
                         )
                     }

@@ -12,7 +12,8 @@
 #    *.swift and Cases/*.swift, with the app's own compiler settings.
 # 3. Runs it: each registered case is rendered with SwiftUI's ImageRenderer
 #    (offscreen) to <output-dir>/<case>.png at 2x. With a name filter, only
-#    cases whose name contains it. The PNG paths are printed, one per line.
+#    cases whose name starts with it (island-, window-subject). The PNG
+#    paths are printed, one per line.
 #
 # Nothing is launched, no window opens, the app's data and permissions are
 # untouched. The program is built in a throwaway folder.

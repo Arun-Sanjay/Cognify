@@ -41,8 +41,9 @@ func islandSnapshotCases() -> [UISnapshotCase] {
         ("done", .done),
     ]
 
-    let miniSceneSize = CGSize(width: 720, height: 170)
-    let compactSceneSize = CGSize(width: 720, height: 400)
+    // Each includes the 26 pt caption strip under the screen.
+    let miniSceneSize = CGSize(width: 720, height: 196)
+    let compactSceneSize = CGSize(width: 720, height: 426)
     let miniCases = miniStates.map { miniState in
         UISnapshotCase("island-mini-\(miniState.name)", size: miniSceneSize) {
             IslandSnapshotScene(size: miniSceneSize, caption: "Mini island, \(miniState.name.replacingOccurrences(of: "-", with: " ")) · sample values") {
@@ -128,13 +129,34 @@ private enum IslandSnapshotSamples {
 // MARK: - Scene
 
 /// The top middle of the mock MacBook screen (desktop, menu bar, notch),
-/// with the island hanging from the notch and a caption at the bottom.
+/// with the island hanging from the notch, and a caption on an opaque strip
+/// along the bottom (over the mock's text and windows it was hard to read).
 private struct IslandSnapshotScene<Island: View>: View {
     let size: CGSize
     let caption: String
     @ViewBuilder let island: () -> Island
 
+    /// A computed property: a generic type can't hold a static stored one.
+    private static var captionStripHeight: CGFloat { 26 }
+
     var body: some View {
+        VStack(spacing: 0) {
+            screen(height: size.height - Self.captionStripHeight)
+            Text(caption)
+                .font(CognifyDesign.Typography.meta)
+                .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                .lineLimit(1)
+                .padding(.horizontal, 10)
+                .frame(width: size.width, height: Self.captionStripHeight, alignment: .leading)
+                .background(CognifyDesign.Palette.windowBackground)
+                .overlay(alignment: .top) {
+                    Rectangle().fill(CognifyDesign.Palette.hairline).frame(height: 1)
+                }
+        }
+        .frame(width: size.width, height: size.height)
+    }
+
+    private func screen(height: CGFloat) -> some View {
         // A fixed frame smaller than the 1512 pt desktop, aligned to the top:
         // the desktop's top middle shows, and the notch and the island sit on
         // the scene's centre line, as on screen. (A flexible frame grew to
@@ -150,17 +172,8 @@ private struct IslandSnapshotScene<Island: View>: View {
                 .fill(Color.black)
                 .frame(width: CognifyDesign.Metrics.fallbackNotchWidth, height: CognifyDesign.Metrics.fallbackMenuBarHeight)
         }
-        .frame(width: size.width, height: size.height, alignment: .top)
+        .frame(width: size.width, height: height, alignment: .top)
         .clipped()
-        .overlay(alignment: .bottomLeading) {
-            Text(caption)
-                .font(CognifyDesign.Typography.meta)
-                .foregroundStyle(CognifyDesign.Palette.secondaryText)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(Capsule().fill(Color.black.opacity(0.6)))
-                .padding(10)
-        }
     }
 }
 

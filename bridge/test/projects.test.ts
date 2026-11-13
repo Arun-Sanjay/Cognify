@@ -176,8 +176,8 @@ test("links: a folder is linked once and IDs count up; files and the project's o
 
   await assert.rejects(projectStore.addLink(project.projectId, path.join(rootDirectory, "vault", "a note.md")), /is a file/);
   await assert.rejects(projectStore.addLink(project.projectId, path.join(rootDirectory, "missing")), /no folder/);
-  await assert.rejects(projectStore.addLink(project.projectId, path.join(project.folderPath, "materials")), /inside the project/);
-  await assert.rejects(projectStore.addLink(project.projectId, rootDirectory), /holds the project/);
+  await assert.rejects(projectStore.addLink(project.projectId, path.join(project.folderPath, "materials")), /inside the subject's folder/);
+  await assert.rejects(projectStore.addLink(project.projectId, rootDirectory), /holds the subject's own folder/);
 });
 
 test("lesson folders are \"NNN Title\" and a number is never reused, even after a folder is deleted", async (testContext) => {
@@ -276,7 +276,7 @@ test("chats can't be created in or moved to a folder the rescan doesn't look in"
   await assert.rejects(chatStore.moveChat(chat.sessionId, path.join(project.folderPath, "lessons")), /can only live in/);
   await assert.rejects(chatStore.createChat({ chatsDirectory: path.join(project.folderPath, "chats", "nested") }), /can only live in/);
   // A project folder that doesn't exist isn't created by a move.
-  await assert.rejects(chatStore.moveChat(chat.sessionId, path.join(projectsRootDirectory, "Missing", "chats")), /No project folder/);
+  await assert.rejects(chatStore.moveChat(chat.sessionId, path.join(projectsRootDirectory, "Missing", "chats")), /No subject folder/);
   assert.equal(await pathExists(path.join(projectsRootDirectory, "Missing")), false);
   assert.equal((await chatStore.getChatSummary(chat.sessionId)).folderPath, chat.folderPath);
 });

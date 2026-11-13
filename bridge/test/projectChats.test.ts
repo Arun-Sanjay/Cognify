@@ -88,7 +88,7 @@ test("a project chat's prompt carries the project's name, instructions, material
     instructions: "Exam focus: TCP congestion control. I'm a second-year student.",
     materials: [makeMaterial(1, { title: "Kurose & Ross", pageCount: 852 }), makeMaterial(2, { title: "Lecture 5", kind: "slides", pageCount: 40 })],
   });
-  assert.ok(prompt.includes('This chat is in their project "Computer Networks"'));
+  assert.ok(prompt.includes('This chat is in their subject "Computer Networks"'));
   assert.ok(prompt.includes('"""\nExam focus: TCP congestion control. I\'m a second-year student.\n"""'));
   assert.ok(prompt.includes("m1 Kurose & Ross (pdf, 852 pages); m2 Lecture 5 (slides, 40 slides)"));
   assert.ok(prompt.includes("[Kurose & Ross, p. 245](cite:m3?page=260)"), "the citation format, label and file page apart");
@@ -96,7 +96,7 @@ test("a project chat's prompt carries the project's name, instructions, material
   assert.ok(prompt.includes("Voice replies: no links"));
   assert.ok(prompt.includes("queue_prep"));
   // The base abilities no longer deny reading these materials.
-  assert.ok(prompt.includes("the one exception: this project's materials"));
+  assert.ok(prompt.includes("the one exception: this subject's materials"));
   assert.ok(!prompt.includes("This chat isn't in one"));
 });
 
