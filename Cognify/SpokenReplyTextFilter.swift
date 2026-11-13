@@ -32,6 +32,9 @@
 //     needs the single "[" the marker stage lets through, and a wiki link's
 //     text can hold a citation.
 //
+//  What gets through is cut into sentences by `SpokenSentenceSplitter`, at
+//  the end of this file, which both speech players share.
+//
 
 import Foundation
 
@@ -354,5 +357,58 @@ nonisolated struct CitationLinkSpeechFilter {
 
     private static func isCitationTarget(_ target: String) -> Bool {
         target.lowercased().hasPrefix(citationScheme)
+    }
+}
+
+/// Cuts what the filter lets through into sentences for the speech players,
+/// and cleans each sentence for speaking. Both voices use it: the English
+/// one (`ElevenLabsStreamingSpeechPlayer`) and the Kannada one
+/// (`ElevenLabsDialogueSpeechPlayer`), so a reply is split the same way in
+/// every language.
+nonisolated enum SpokenSentenceSplitter {
+    /// A sentence ends at . ! ? … or a Devanagari danda (। or ॥, how Hindi
+    /// ends a sentence), with any closing quotes or brackets, followed by
+    /// whitespace; or at a line break. Without the dandas a Hindi sentence
+    /// would wait for `maximumCharactersWithoutBoundary` or a newline.
+    /// Kannada uses the full stop, so it needs nothing extra.
+    private static let sentenceBoundaryRegex = try! NSRegularExpression(pattern: #"[.!?…।॥]["'”’)\]]*\s+|\n+"#)
+    static let maximumCharactersWithoutBoundary = 220
+
+    /// Where the first complete sentence in `text` ends, or nil while it's
+    /// still being written. Very long runs without punctuation are cut at a
+    /// comma or space so speech never waits too long.
+    static func indexAfterFirstSentenceBoundary(in text: String) -> String.Index? {
+        let fullRange = NSRange(text.startIndex..., in: text)
+        if let boundaryMatch = sentenceBoundaryRegex.firstMatch(in: text, range: fullRange),
+           let matchRange = Range(boundaryMatch.range, in: text) {
+            return matchRange.upperBound
+        }
+
+        guard text.count > maximumCharactersWithoutBoundary else { return nil }
+        let searchableText = text.prefix(maximumCharactersWithoutBoundary)
+        if let lastCommaIndex = searchableText.lastIndex(of: ",") {
+            return text.index(after: lastCommaIndex)
+        }
+        if let lastSpaceIndex = searchableText.lastIndex(of: " ") {
+            return text.index(after: lastSpaceIndex)
+        }
+        return nil
+    }
+
+    /// The persona already writes voice replies as plain speech; this is a
+    /// safety net so stray markdown is never read aloud.
+    static func makeTextSpeakable(_ rawText: String) -> String {
+        var speakableText = rawText
+        // [link text](url) → link text
+        speakableText = speakableText.replacingOccurrences(
+            of: #"\[([^\]]*)\]\([^)]*\)"#, with: "$1", options: .regularExpression
+        )
+        // Code fences and inline code markers, emphasis, heading hashes, list bullets.
+        speakableText = speakableText.replacingOccurrences(of: "```", with: "")
+        speakableText = speakableText.replacingOccurrences(of: #"[`*_#]"#, with: "", options: .regularExpression)
+        speakableText = speakableText.replacingOccurrences(
+            of: #"(?m)^\s*([-•]|\d+\.)\s+"#, with: "", options: .regularExpression
+        )
+        return speakableText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

@@ -396,17 +396,16 @@ final class ElevenLabsStreamingSpeechPlayer {
     // MARK: - Sentence Splitting
 
     /// Sends every complete sentence in unspokenReplyText, keeping the tail.
-    /// A sentence ends at . ! ? or … followed by whitespace, or at a line break.
-    /// Very long runs without punctuation are cut at a comma or space so
-    /// speech never waits too long.
+    /// A sentence ends at . ! ? … । or ॥ followed by whitespace, or at a line
+    /// break (`SpokenSentenceSplitter`, shared with the Kannada voice).
     private func sendCompleteSentencesFromUnspokenText() {
         guard let currentReplyContextID else { return }
 
-        while let sentenceEndIndex = Self.indexAfterFirstSentenceBoundary(in: unspokenReplyText) {
+        while let sentenceEndIndex = SpokenSentenceSplitter.indexAfterFirstSentenceBoundary(in: unspokenReplyText) {
             let completeSentence = String(unspokenReplyText[..<sentenceEndIndex])
             unspokenReplyText = String(unspokenReplyText[sentenceEndIndex...])
 
-            sendSpeakableText(Self.makeTextSpeakable(completeSentence), contextID: currentReplyContextID)
+            sendSpeakableText(SpokenSentenceSplitter.makeTextSpeakable(completeSentence), contextID: currentReplyContextID)
         }
     }
 
@@ -414,7 +413,7 @@ final class ElevenLabsStreamingSpeechPlayer {
     /// words just before a point_at).
     private func sendUnspokenTailNow() {
         guard let currentReplyContextID else { return }
-        let remainingText = Self.makeTextSpeakable(unspokenReplyText)
+        let remainingText = SpokenSentenceSplitter.makeTextSpeakable(unspokenReplyText)
         unspokenReplyText = ""
         sendSpeakableText(remainingText, contextID: currentReplyContextID)
     }
@@ -427,44 +426,6 @@ final class ElevenLabsStreamingSpeechPlayer {
         hasSentTextForCurrentReply = true
         lastSentSentenceStartOffset = sentCharacterCount
         sentCharacterCount += sentText.unicodeScalars.count
-    }
-
-    private static let sentenceBoundaryRegex = try! NSRegularExpression(pattern: #"[.!?…]["'”’)\]]*\s+|\n+"#)
-    private static let maximumCharactersWithoutBoundary = 220
-
-    private static func indexAfterFirstSentenceBoundary(in text: String) -> String.Index? {
-        let fullRange = NSRange(text.startIndex..., in: text)
-        if let boundaryMatch = sentenceBoundaryRegex.firstMatch(in: text, range: fullRange),
-           let matchRange = Range(boundaryMatch.range, in: text) {
-            return matchRange.upperBound
-        }
-
-        guard text.count > maximumCharactersWithoutBoundary else { return nil }
-        let searchableText = text.prefix(maximumCharactersWithoutBoundary)
-        if let lastCommaIndex = searchableText.lastIndex(of: ",") {
-            return text.index(after: lastCommaIndex)
-        }
-        if let lastSpaceIndex = searchableText.lastIndex(of: " ") {
-            return text.index(after: lastSpaceIndex)
-        }
-        return nil
-    }
-
-    /// The persona already writes voice replies as plain speech; this is a
-    /// safety net so stray markdown is never read aloud.
-    static func makeTextSpeakable(_ rawText: String) -> String {
-        var speakableText = rawText
-        // [link text](url) → link text
-        speakableText = speakableText.replacingOccurrences(
-            of: #"\[([^\]]*)\]\([^)]*\)"#, with: "$1", options: .regularExpression
-        )
-        // Code fences and inline code markers, emphasis, heading hashes, list bullets.
-        speakableText = speakableText.replacingOccurrences(of: "```", with: "")
-        speakableText = speakableText.replacingOccurrences(of: #"[`*_#]"#, with: "", options: .regularExpression)
-        speakableText = speakableText.replacingOccurrences(
-            of: #"(?m)^\s*([-•]|\d+\.)\s+"#, with: "", options: .regularExpression
-        )
-        return speakableText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     // MARK: - Websocket
