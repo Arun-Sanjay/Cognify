@@ -76,8 +76,13 @@ test("the openings follow the marker grammar and don't collide with the existing
   }
 });
 
-test("until they're wired into replyMarkers.ts the stream parser passes them through as text (what the integration changes)", () => {
+test("wired into replyMarkers.ts (Phase 5 integration): the stream parser takes them out of the text as markers", () => {
   const parser = new ReplyMarkerStreamParser();
-  const pieces = [...parser.feed("Your turn. [[practice:A.i2]] Go."), ...parser.finish()];
-  assert.deepEqual(pieces, [{ kind: "text", text: "Your turn. [[practice:A.i2]] Go." }]);
+  const pieces = [...parser.feed("Your turn. [[practice:A.i2]] Go. [[hint:0]]"), ...parser.finish()];
+  assert.deepEqual(pieces, [
+    { kind: "text", text: "Your turn. " },
+    { kind: "marker", name: "practice", raw: "[[practice:A.i2]]" },
+    { kind: "text", text: " Go. " },
+    { kind: "marker", name: "hint", raw: "[[hint:0]]" },
+  ]);
 });

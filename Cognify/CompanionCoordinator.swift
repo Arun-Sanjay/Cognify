@@ -31,6 +31,14 @@
 //  same states itself, plus two moments only it has (`islandStatusFlash`):
 //  a voice-turn problem (3 s) and a spoken reply that played to its end.
 //
+//  Learning (docs/learning-protocol.md): `learning` holds the graph, the
+//  student, placement, practice, reviews, Today and the active chat's tutor
+//  session for every learning screen. The coordinator connects it to the
+//  bridge, refreshes it when the bridge is ready, hands it the learning
+//  events (a tutor card waits for its sentence to be spoken, like a point),
+//  and sends its tutor turns as turns of the chat (`runTutorTurn`), so voice,
+//  canvas and interruptions work as for a typed message.
+//
 
 import AppKit
 import ApplicationServices
@@ -127,7 +135,11 @@ final class CompanionCoordinator: ObservableObject {
     @Published private(set) var claudeBridgeStatus: ClaudeBridgeStatus = .notStarted
     /// All chats, most recently updated first.
     @Published private(set) var chatSummaries: [CompanionChatSummary] = []
-    @Published private(set) var activeChatSessionID: String?
+    @Published private(set) var activeChatSessionID: String? {
+        didSet {
+            if activeChatSessionID != oldValue { learning.activeChatDidChange(to: activeChatSessionID) }
+        }
+    }
     @Published private(set) var activeChatMessages: [CompanionChatMessage] = []
     /// Text of the reply currently streaming in. Empty when no reply is in progress.
     @Published private(set) var streamingReplyText: String = ""
@@ -288,6 +300,8 @@ final class CompanionCoordinator: ObservableObject {
     // MARK: - Components
 
     private let claudeBridgeClient = ClaudeBridgeClient()
+    /// The learning state every learning screen reads (LearningController.swift).
+    let learning = LearningController()
     private let pushToTalkShortcutMonitor = PushToTalkShortcutMonitor()
     private let pushToTalkAudioRecorder = PushToTalkAudioRecorder()
     private let voiceTurnLatencyRecorder = VoiceTurnLatencyRecorder()
@@ -461,6 +475,9 @@ final class CompanionCoordinator: ObservableObject {
         speechPlayer = (elevenLabsAPIKey.isEmpty || elevenLabsVoiceID.isEmpty)
             ? nil
             : ElevenLabsStreamingSpeechPlayer(elevenLabsAPIKey: elevenLabsAPIKey, elevenLabsVoiceID: elevenLabsVoiceID)
+        learning.connect(bridge: claudeBridgeClient)
+        learning.tutorTurnRunner = { [weak self] tutorTurnAction in self?.runTutorTurn(tutorTurnAction) }
+        learning.openTutorChat = { [weak self] tutorChat in await self?.openTutorChat(tutorChat) }
     }
 
     // MARK: - Lifecycle
@@ -1293,6 +1310,7 @@ final class CompanionCoordinator: ObservableObject {
         let previousBridgeStatus = claudeBridgeStatus
         claudeBridgeStatus = newBridgeStatus
         guard previousBridgeStatus == .ready, newBridgeStatus != .ready else { return }
+        learning.bridgeDidStop()
         let hadReplyInProgress = isReplyInProgress
         stopSpeakingImmediately()
         settleReplyInProgressLocally(completionStatus: "error")
@@ -1310,6 +1328,7 @@ final class CompanionCoordinator: ObservableObject {
         case .ready:
             Task { await loadChatsAfterBridgeBecameReady() }
             Task { await projectsSession.bridgeDidBecomeReady() }
+            Task { await learning.bridgeDidBecomeReady() }
 
         case .turnStarted(let sessionID, let turnID, let source):
             // A lesson unit the bridge plays itself: no message of the app's named it.
@@ -1399,7 +1418,47 @@ final class CompanionCoordinator: ObservableObject {
             projectsSession.handlePrepUpdated(prepJob)
         case .lessonProgress(let sessionID, let lessonProgress):
             projectsSession.handleLessonProgress(lessonProgress, inChat: sessionID)
+
+        case .learning(let learningEvent):
+            handleLearningEvent(learningEvent)
         }
+    }
+
+    // MARK: - Learning
+
+    /// A tutor card belongs at its place in the reply: in a spoken reply it
+    /// waits for the sentence before it, like a point. Everything else goes
+    /// straight to the learning controller.
+    private func handleLearningEvent(_ learningEvent: LearningBridgeEvent) {
+        if case .practiceItem(let sessionID, let turnID, _) = learningEvent,
+           sessionID == activeChatSessionID, turnID != nil, turnID == activeTurnID {
+            if lessonSpeechWaitingForPreviousReply != nil {
+                lessonSpeechWaitingForPreviousReply?.append { [weak self] in self?.learning.handle(learningEvent) }
+                return
+            }
+            if let speechPlayer, speechPlayer.isSpeaking {
+                speechPlayer.runWhenSpeechReachesCurrentText { [weak self] in self?.learning.handle(learningEvent) }
+                return
+            }
+        }
+        learning.handle(learningEvent)
+    }
+
+    /// Sends a tutor action as a turn of the active chat (the tutor session's).
+    func runTutorTurn(_ tutorTurnAction: TutorTurnAction) {
+        guard activeChatSessionID != nil else {
+            learning.handleTutorActionFailure(ClaudeBridgeError(message: "Open the session's chat to carry on."))
+            return
+        }
+        Task { await sendMessageToClaude(messageText: tutorTurnAction.displayText, inputMode: .typed, tutorTurnAction: tutorTurnAction) }
+    }
+
+    /// A new tutor session's chat: open it, then start the session's first turn.
+    private func openTutorChat(_ tutorChat: CompanionChatSummary) async {
+        upsertChatSummary(tutorChat)
+        await openChat(sessionID: tutorChat.sessionId)
+        guard activeChatSessionID == tutorChat.sessionId else { return }
+        runTutorTurn(.continueSession)
     }
 
     // MARK: - Lessons
@@ -2214,7 +2273,14 @@ final class CompanionCoordinator: ObservableObject {
     /// Sends one message to the active chat (creating a chat if needed).
     /// Sending while a reply streams interrupts it; the bridge keeps the
     /// message log in order. The reply arrives as bridge events.
-    private func sendMessageToClaude(messageText: String, inputMode: CompanionTurnInputMode, aboutStepID: String? = nil) async {
+    /// `tutorTurnAction`: a tutor action (an answer, a hint request…) sent as
+    /// this turn instead of a plain message; its reply goes to `learning`.
+    private func sendMessageToClaude(
+        messageText: String,
+        inputMode: CompanionTurnInputMode,
+        aboutStepID: String? = nil,
+        tutorTurnAction: TutorTurnAction? = nil
+    ) async {
         if activeChatSessionID == nil {
             await createNewChat()
         }
@@ -2284,9 +2350,10 @@ final class CompanionCoordinator: ObservableObject {
         isReplyInProgress = true
         lastErrorMessage = nil
 
-        // Screenshot-chord (fn+S) captures go with this message, whether typed or spoken.
-        let attachedScreenSets = queuedManualScreenSets
-        queuedManualScreenSets = []
+        // Screenshot-chord (fn+S) captures go with this message, whether typed or spoken
+        // (a tutor action carries none: they wait for the next message).
+        let attachedScreenSets = tutorTurnAction == nil ? queuedManualScreenSets : []
+        if tutorTurnAction == nil { queuedManualScreenSets = [] }
         let canvasState = canvasSession.stateForMessage
         canvasSession.didSendMessage()
         // A lesson unit that started unheard is the one this message cuts off:
@@ -2300,6 +2367,18 @@ final class CompanionCoordinator: ObservableObject {
         // bridge below before this task waits for anything (so they stay in order).
         finishPreparingMessage()
         do {
+            if let tutorTurnAction {
+                let tutorReply = try await claudeBridgeClient.runTutorTurn(
+                    tutorTurnAction,
+                    sessionID: activeChatSessionID,
+                    turnID: turnID,
+                    inputMode: inputMode,
+                    canvasState: canvasState,
+                    interruptedReplyHeardText: heardTextOfInterruptedReply
+                )
+                learning.handleTutorActionReply(tutorReply)
+                return
+            }
             let sendResult = try await claudeBridgeClient.sendMessage(
                 sessionID: activeChatSessionID,
                 messageText: messageText,
@@ -2315,6 +2394,7 @@ final class CompanionCoordinator: ObservableObject {
                 activeChatMessages[sentMessageIndex].screenshotNumbers = sendResult.attachedScreenshotNumbers
             }
         } catch {
+            if tutorTurnAction != nil { learning.handleTutorActionFailure(error) }
             // Keep the captures for the next attempt.
             queuedManualScreenSets = attachedScreenSets + queuedManualScreenSets
             guard activeTurnID == turnID else { return }

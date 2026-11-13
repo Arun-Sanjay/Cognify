@@ -53,10 +53,27 @@ compile_and_run MathAnswerFieldChecks \
   "$CHECKS_DIRECTORY/MathAnswerFieldChecks.swift" \
   "$REPOSITORY_ROOT/Cognify/MathAnswerFieldProtocol.swift"
 
+# The learning protocol's mirrors read what the bridge writes (bridge/test/fixtures/learning/protocol-samples.json).
+compile_and_run LearningProtocolChecks \
+  "$CHECKS_DIRECTORY/LearningProtocolChecks.swift" \
+  "$REPOSITORY_ROOT/Cognify/LearningProtocol.swift"
+
 # On-device speech: locale matching, asset states, transcript drafts and finals.
 compile_and_run OnDeviceSpeechChecks \
   "$CHECKS_DIRECTORY/OnDeviceSpeechChecks.swift" \
   "$REPOSITORY_ROOT/Cognify/OnDeviceSpeechSupport.swift"
+
+# The Kannada voice's socket messages, cues and PCM decoding, and the shared sentence splitter (। and ॥).
+compile_and_run ElevenLabsDialogueChecks \
+  "$CHECKS_DIRECTORY/ElevenLabsDialogueChecks.swift" \
+  "$REPOSITORY_ROOT/Cognify/ElevenLabsDialogueMessages.swift" \
+  "$REPOSITORY_ROOT/Cognify/SpokenReplyTextFilter.swift"
+
+# The widget and reminder snapshot moved forward in time, its file, cognify:// links, the reminder's words and week.
+compile_and_run HabitsChecks \
+  "$CHECKS_DIRECTORY/HabitsChecks.swift" \
+  "$REPOSITORY_ROOT/Cognify/WidgetSnapshot.swift" \
+  "$REPOSITORY_ROOT/Cognify/ReminderDigest.swift"
 
 echo ""
 if [ -n "$FAILED_CHECK_PROGRAMS" ]; then

@@ -36,6 +36,12 @@ targets:
     dependencies:
       - package: swift-markdown
         product: Markdown
+      # The Today widget (CognifyWidget, below). Not embedded yet: it was
+      # written and typechecked without xcodebuild (off limits from the
+      # terminal), so it stays out of the app's build until it has built on
+      # its own in Xcode (its CognifyWidget scheme). Then uncomment the line
+      # below and run `xcodegen generate`: the app embeds it in PlugIns.
+      # - target: CognifyWidget
     info:
       path: Cognify/Info.plist
       properties:
@@ -54,12 +60,22 @@ targets:
           - UTTypeIdentifier: com.arunsanjay.cognify.guide-step
             UTTypeDescription: Cognify guide step
             UTTypeConformsTo: [public.data]
+        # cognify://today, cognify://reviews, cognify://map?skill=… : where a
+        # click on the widget goes (HabitsLink in WidgetSnapshot.swift).
+        CFBundleURLTypes:
+          - CFBundleURLName: com.arunsanjay.cognify
+            CFBundleURLSchemes: [cognify]
     entitlements:
       path: Cognify/Cognify.entitlements
       properties:
         # Not sandboxed: Cognify launches the Node bridge and reads/writes ~/Documents/Cognify.
         com.apple.security.app-sandbox: false
         com.apple.security.device.audio-input: true
+        # Shared with the widget, which reads the snapshot the app writes
+        # there. The macOS form (team ID + name) needs no provisioning
+        # profile; WidgetSnapshotPublisher checks it before writing.
+        com.apple.security.application-groups:
+          - X9QBNJ3K9M.com.arunsanjay.cognify
     settings:
       base:
         PRODUCT_NAME: Cognify
@@ -73,3 +89,42 @@ targets:
         CODE_SIGN_IDENTITY: Apple Development
         ENABLE_HARDENED_RUNTIME: NO
         GENERATE_INFOPLIST_FILE: NO
+
+  # The Today widget: due reviews, the streak and the next session, from
+  # the snapshot the app writes into the app group (WidgetSnapshot.swift).
+  # Sandboxed, as WidgetKit requires. It shares the snapshot model, the
+  # widget's views and the design tokens with the app (the files below).
+  CognifyWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: CognifyWidget
+      - path: Cognify/WidgetSnapshot.swift
+      - path: Cognify/WidgetSnapshotViews.swift
+      - path: Cognify/DesignSystem.swift
+      - path: Cognify/DesignCards.swift
+      - path: Cognify/DesignGlow.swift
+    info:
+      path: CognifyWidget/Info.plist
+      properties:
+        CFBundleName: CognifyWidget
+        CFBundleDisplayName: Cognify
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSMinimumSystemVersion: "27.0"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: CognifyWidget/CognifyWidget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups:
+          - X9QBNJ3K9M.com.arunsanjay.cognify
+    settings:
+      base:
+        PRODUCT_NAME: CognifyWidget
+        PRODUCT_BUNDLE_IDENTIFIER: com.arunsanjay.cognify.widget
+        CODE_SIGN_IDENTITY: Apple Development
+        ENABLE_HARDENED_RUNTIME: NO
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES

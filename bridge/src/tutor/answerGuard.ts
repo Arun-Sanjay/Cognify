@@ -27,8 +27,8 @@
 // as the question or the student wrote it is never a leak.
 //
 // Streaming: `AnswerGuardStream` sits after the reply marker parser. Text is
-// cut into sentences the way the speech player cuts them
-// (ElevenLabsStreamingSpeechPlayer's `[.!?…]["'”’)\]]*\s+|\n+`), each
+// cut into sentences the way the speech players cut them
+// (SpokenSentenceSplitter's `[.!?…।॥]["'”’)\]]*\s+|\n+`), each
 // sentence is judged once it is complete, and markers keep their place.
 // With nothing to protect it passes everything straight through.
 
@@ -684,8 +684,12 @@ export type GuardedPiece<Marker> =
   /** A marker whose visible text (a drawn label, a guide step) gave the answer away. */
   | { kind: "held-marker"; marker: Marker; verdict: Extract<GuardVerdict, { verdict: "hold" }> };
 
-/** The speech player's sentence boundary (ElevenLabsStreamingSpeechPlayer.sentenceBoundaryRegex). */
-const sentenceBoundaryPattern = /[.!?…]["'”’)\]]*\s+|\n+/g;
+/**
+ * The speech players' sentence boundary (SpokenSentenceSplitter.sentenceBoundaryRegex
+ * in SpokenReplyTextFilter.swift), Hindi's danda (। ॥) included, so a guarded
+ * Hindi reply is released a sentence at a time like an English one.
+ */
+const sentenceBoundaryPattern = /[.!?…।॥]["'”’)\]]*\s+|\n+/g;
 
 type PendingPiece<Marker> = { kind: "text"; text: string } | { kind: "marker"; marker: Marker; visibleText?: string };
 

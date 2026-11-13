@@ -72,6 +72,9 @@ final class CognifyAppDelegate: NSObject, NSApplicationDelegate {
             onOpenSettings: { [weak self] in self?.showSettings() }
         )
         companionCoordinator.start()
+        // Phase 6 habits: the daily reminder, the widget snapshot, Spotlight,
+        // Shortcut phrases and cognify:// links.
+        HabitsServices.shared.start(companionCoordinator: companionCoordinator, showFullWindow: { [weak self] in self?.showFullApp() })
 
         // First launch (or a permission was revoked): open Settings, whose
         // Permissions section shows what still needs granting.
@@ -88,6 +91,20 @@ final class CognifyAppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if !flag { showFullApp() }
         return true
+    }
+
+    /// A cognify:// link that launched Cognify, or arrived while it runs.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        HabitsServices.shared.open(urls)
+    }
+
+    /// A Spotlight result or Handoff activity for one of Cognify's items.
+    func application(
+        _ application: NSApplication,
+        continue userActivity: NSUserActivity,
+        restorationHandler: @escaping ([any NSUserActivityRestoring]) -> Void
+    ) -> Bool {
+        HabitsServices.shared.continueUserActivity(userActivity)
     }
 
     func applicationWillTerminate(_ notification: Notification) {

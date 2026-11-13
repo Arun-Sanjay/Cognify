@@ -28,10 +28,17 @@
 //  - Hover, measured from HeyClicky's recording: touching the notch opens
 //    compact almost at once (~50 ms); leaving closes it ~70 ms later. A click
 //    on the mini island pins it open until a click elsewhere or Esc.
+//  - Tutor sessions (Cognify Phase 5): a new practice card in the tutor's
+//    reply opens the island expanded on the chat, pinned, when the full
+//    window isn't on screen (as a new board does), so a session carried on
+//    by voice away from the window still shows its problem. The window, when
+//    on screen, shows it in the session instead; a card put back when a chat
+//    opens or the app relaunches opens nothing.
 //
 
 import AppKit
 import Combine
+import Observation
 import SwiftUI
 
 enum IslandPresentation: Equatable {
@@ -94,6 +101,8 @@ final class CompanionIslandModel: ObservableObject {
     /// Set by the expanded island: while a text field is focused or the
     /// composer holds a draft, leaving the island with the mouse doesn't close it.
     var isTextInputActive = false
+    /// The tutor card's maths field has the keyboard: Esc is the field's, not the island's.
+    var isMathAnswerFieldFocused = false
     /// The expanded composer's draft; kept when the island closes.
     @Published var expandedDraft = ""
     /// What the expanded island's right side shows: the conversation, or the open canvas.
@@ -332,6 +341,8 @@ final class CompanionIslandController {
     private var coordinatorCancellables: Set<AnyCancellable> = []
     private var guideRevealTimer: Timer?
     private var guideRevealElapsedSeconds: TimeInterval = 0
+    /// The tutor's card the island last opened for (each new card opens it once).
+    private var revealedTutorCardItemID: String?
 
     /// How long the revealed guide stays once Cognify has finished talking (the mouse on it pauses it).
     private static let guideRevealSeconds: TimeInterval = 8
@@ -367,6 +378,9 @@ final class CompanionIslandController {
         islandModel = CompanionIslandModel(companionCoordinator: companionCoordinator, geometry: IslandScreenGeometry(screen: initialScreen))
         islandModel.controller = self
         currentScreen = initialScreen
+        // Learn draws the tutor chat's conversation, which is the coordinator's;
+        // the window gives Learn only the learning state (LearnSessionView.swift).
+        LearnCoordinatorDirectory.register(companionCoordinator)
     }
 
     func start() {
@@ -445,6 +459,37 @@ final class CompanionIslandController {
         companionCoordinator.guideRevealRequests
             .sink { [weak self] in self?.revealGuide() }
             .store(in: &coordinatorCancellables)
+        observeTutorCards()
+    }
+
+    // MARK: - Tutor Cards
+
+    /// LearningController is @Observable, not Combine: watch its card with
+    /// observation tracking, again after every change.
+    private func observeTutorCards() {
+        let learning = companionCoordinator.learning
+        withObservationTracking {
+            _ = learning.tutorCard?.itemId
+        } onChange: { [weak self] in
+            // Called just before the change lands: look once it has.
+            Task { @MainActor in
+                self?.tutorCardDidChange()
+                self?.observeTutorCards()
+            }
+        }
+    }
+
+    private func tutorCardDidChange() {
+        guard let itemID = companionCoordinator.learning.tutorCard?.itemId, itemID != revealedTutorCardItemID else { return }
+        revealedTutorCardItemID = itemID
+        // Only a card the tutor sets now, in its reply (the voice reaching it):
+        // not one put back when the chat opens or the app relaunches.
+        let isTutorTalking = companionCoordinator.isReplyInProgress || companionCoordinator.activityState != .idle
+        guard isTutorTalking else { return }
+        // On screen, the window shows the card in the session.
+        guard !companionCoordinator.isFullWindowVisible, islandModel.presentation != .guideReveal else { return }
+        islandModel.expandedPane = .chat
+        if islandModel.presentation != .expanded { open(.expanded, pinned: true) }
     }
 
     func stop() {
@@ -697,6 +742,7 @@ final class CompanionIslandController {
         hoverLeaveStartedAt = nil
         hoverOpenStartedAt = nil
         islandModel.isTextInputActive = false
+        islandModel.isMathAnswerFieldFocused = false
         // A step's ask field opened here closes with the island; otherwise the
         // next spoken message would silently become a question about that step.
         companionCoordinator.closeGuideQuestion(ifOpenIn: .sidebar)
@@ -748,9 +794,11 @@ final class CompanionIslandController {
             escapeKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] keyEvent in
                 guard keyEvent.keyCode == 53, let self, self.islandPanel?.isKeyWindow == true else { return keyEvent }
                 // Esc in a guide step's ask or edit field closes that field, not the island.
-                // A guide field, or a label being typed on the canvas: Esc is theirs.
+                // A guide field, a label being typed on the canvas, or the tutor
+                // card's maths field (MathLive's own Esc): Esc is theirs.
                 let guideFieldHasEscape = MainActor.assumeIsolated {
                     self.companionCoordinator.isGuideTextFieldOpen || self.companionCoordinator.canvasSession.isEditingCanvasText
+                        || self.islandModel.isMathAnswerFieldFocused
                 }
                 if guideFieldHasEscape { return keyEvent }
                 MainActor.assumeIsolated { self.close() }

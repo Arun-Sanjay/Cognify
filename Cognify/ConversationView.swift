@@ -32,6 +32,13 @@
 //  in the full window the lesson controls sit above the composer while the
 //  chat plays a lesson (the island puts them under the chat's title).
 //
+//  Tutor sessions (Cognify Phase 5): a tutor session runs in an ordinary
+//  chat, and while its problem is open the tutor's practice card sits at
+//  the end of the conversation (LearnPracticeCard.swift; the island draws
+//  it in its narrower style). Maths in a tutor chat's messages is shown as
+//  readable text (√72, x², a/b) until the conversation can draw LaTeX.
+//  Every other chat looks exactly as before.
+//
 
 import AppKit
 import SwiftUI
@@ -44,18 +51,44 @@ struct ConversationMessageList: View {
     /// Observed so a lesson's narration is labelled with its unit once the lesson is loaded.
     @ObservedObject private var projectsSession: ProjectsSession
 
-    init(companionCoordinator: CompanionCoordinator, horizontalPadding: CGFloat = 20) {
+    /// How a tutor session's practice card is drawn here (the island's is narrower).
+    var tutorCardStyle: TutorPracticeCardStyle = .window
+    /// The tutor card's answer field took or lost the keyboard (the island stays open while it has it).
+    var onAnswerFieldFocusChange: (Bool) -> Void = { _ in }
+
+    init(
+        companionCoordinator: CompanionCoordinator,
+        horizontalPadding: CGFloat = 20,
+        tutorCardStyle: TutorPracticeCardStyle = .window,
+        onAnswerFieldFocusChange: @escaping (Bool) -> Void = { _ in }
+    ) {
         self.companionCoordinator = companionCoordinator
         self.horizontalPadding = horizontalPadding
+        self.tutorCardStyle = tutorCardStyle
+        self.onAnswerFieldFocusChange = onAnswerFieldFocusChange
         _canvasSession = ObservedObject(wrappedValue: companionCoordinator.canvasSession)
         _projectsSession = ObservedObject(wrappedValue: companionCoordinator.projectsSession)
     }
 
     private static let streamingReplyAnchorID = "streaming-reply"
     private static let bottomAnchorID = "conversation-bottom"
+
+    private var learning: LearningController { companionCoordinator.learning }
+
+    /// This chat runs a tutor session (LearningController only keeps the active chat's).
+    private var isTutorChat: Bool {
+        guard let tutor = learning.tutor else { return false }
+        return tutor.chatSessionId == companionCoordinator.activeChatSessionID
+    }
+
+    /// The tutor session's open problem, while there is one.
+    private var tutorCard: TutorPracticeCard? {
+        isTutorChat ? learning.tutorCard : nil
+    }
     /// False once the user scrolls up to read; streaming text then stops
     /// pulling the list down until they scroll back to the bottom (or send).
     @State private var isFollowingBottom = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollViewReader { scrollViewProxy in
@@ -65,6 +98,7 @@ struct ConversationMessageList: View {
                         emptyState
                     }
 
+                    let showsMathAsText = isTutorChat
                     ForEach(companionCoordinator.activeChatMessages) { chatMessage in
                         ConversationMessageRow(
                             chatMessage: chatMessage,
@@ -73,7 +107,8 @@ struct ConversationMessageList: View {
                             openScreenshot: companionCoordinator.openScreenshot(number:),
                             canvases: (chatMessage.canvasNumbers ?? []).compactMap { canvasSession.canvas(number: $0) },
                             openCanvas: { canvasNumber in Task { await canvasSession.openCanvas(number: canvasNumber) } },
-                            lessonUnitLabel: lessonUnitLabel(for: chatMessage)
+                            lessonUnitLabel: lessonUnitLabel(for: chatMessage),
+                            showsMathAsText: showsMathAsText
                         )
                         .id(chatMessage.id)
                     }
@@ -90,10 +125,26 @@ struct ConversationMessageList: View {
                                 ReplyThinkingIndicator()
                                     .padding(.vertical, 4)
                             } else {
-                                AssistantMessageText(text: companionCoordinator.streamingReplyText)
+                                AssistantMessageText(text: showsMathAsText
+                                    ? TutorChatText.readable(companionCoordinator.streamingReplyText)
+                                    : companionCoordinator.streamingReplyText)
                             }
                         }
                         .id(Self.streamingReplyAnchorID)
+                    }
+
+                    // The tutor's open problem, after everything said about it so far.
+                    if let tutorCard {
+                        TutorPracticeCardContainer(
+                            learning: learning,
+                            card: tutorCard,
+                            style: tutorCardStyle,
+                            pushToTalkKeyName: companionCoordinator.pushToTalkKey.nameInText,
+                            onAnswerFieldFocusChange: onAnswerFieldFocusChange
+                        )
+                        .padding(.top, 4)
+                        .id("tutor-card-\(tutorCard.itemId)")
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
                     }
 
                     Color.clear.frame(height: 1).id(Self.bottomAnchorID)
@@ -128,11 +179,19 @@ struct ConversationMessageList: View {
                 isFollowingBottom = true
                 scrollViewProxy.scrollTo(Self.bottomAnchorID, anchor: .bottom)
             }
+            // A new problem from the tutor always shows.
+            .onChange(of: tutorCard?.itemId) { _, newItemID in
+                guard newItemID != nil else { return }
+                isFollowingBottom = true
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { scrollViewProxy.scrollTo(Self.bottomAnchorID, anchor: .bottom) }
+            }
         }
         // A citation chip opens its material, from the chat's project.
         .opensMaterialCitations { [companionCoordinator] citation in
             companionCoordinator.projectsSession.openCitation(citation, inProject: companionCoordinator.activeChatSummary?.projectId)
         }
+        // A session carried on away from Learn (in the island, or the chat) is still remembered for Carry on.
+        .remembersUnfinishedTutorSession(learning)
     }
 
     /// "Lesson · Slow start" for a lesson's narration (just "Lesson" until the lesson is loaded); nil otherwise.
@@ -181,14 +240,20 @@ struct ConversationMessageRow: View {
     var openCanvas: (Int) -> Void = { _ in }
     /// A lesson's narration: which unit it presented.
     var lessonUnitLabel: String? = nil
+    /// A tutor chat's message: its maths as readable text (TutorChatText); copying keeps the original.
+    var showsMathAsText = false
 
     @State private var isHovered = false
+
+    private var shownText: String {
+        showsMathAsText ? TutorChatText.readable(chatMessage.text) : chatMessage.text
+    }
 
     var body: some View {
         if chatMessage.isFromUser {
             VStack(alignment: .trailing, spacing: 6) {
                 screenshotStrip
-                UserMessageBubble(text: chatMessage.text, wasSpoken: chatMessage.inputMode == "voice")
+                UserMessageBubble(text: shownText, wasSpoken: chatMessage.inputMode == "voice")
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         } else {
@@ -200,7 +265,7 @@ struct ConversationMessageRow: View {
                         .lineLimit(1)
                 }
                 if !chatMessage.text.isEmpty {
-                    AssistantMessageText(text: chatMessage.text)
+                    AssistantMessageText(text: shownText)
                 }
                 screenshotStrip
                 if !canvases.isEmpty {
@@ -337,6 +402,46 @@ struct UserMessageBubble: View {
                 .background(bubbleShape.fill(CognifyDesign.Palette.userBubble))
                 .overlay(bubbleShape.strokeBorder(CognifyDesign.Palette.hoverRim, lineWidth: 1))
         }
+    }
+}
+
+/// A tutor chat's maths as readable text: $\sqrt{72}$ reads √72, $x^2$ x²,
+/// $\frac{a}{b}$ a/b (MathAnswerReadableText), until the conversation draws
+/// LaTeX itself. Code (fenced blocks and `inline` spans) is left as written.
+enum TutorChatText {
+    static func readable(_ markdown: String) -> String {
+        guard markdown.contains("$") || markdown.contains("\\(") || markdown.contains("\\[") else { return markdown }
+        var result: [String] = []
+        var proseLines: [String] = []
+        var isInCodeFence = false
+        func flushProse() {
+            guard !proseLines.isEmpty else { return }
+            result.append(readableOutsideInlineCode(proseLines.joined(separator: "\n")))
+            proseLines = []
+        }
+        for line in markdown.components(separatedBy: "\n") {
+            let trimmedLine = line.trimmingCharacters(in: .whitespaces)
+            let isFenceLine = trimmedLine.hasPrefix("```") || trimmedLine.hasPrefix("~~~")
+            if isInCodeFence || isFenceLine {
+                flushProse()
+                result.append(line)
+                if isFenceLine { isInCodeFence.toggle() }
+            } else {
+                proseLines.append(line)
+            }
+        }
+        flushProse()
+        return result.joined(separator: "\n")
+    }
+
+    /// Inline code spans (between single backticks) keep their text; an unclosed backtick is prose.
+    private static func readableOutsideInlineCode(_ prose: String) -> String {
+        let pieces = prose.components(separatedBy: "`")
+        return pieces.enumerated().map { pieceIndex, piece in
+            let isCode = pieceIndex % 2 == 1 && pieceIndex < pieces.count - 1
+            return isCode ? piece : MathAnswerReadableText.readable(fromMarkdownWithMath: piece)
+        }
+        .joined(separator: "`")
     }
 }
 

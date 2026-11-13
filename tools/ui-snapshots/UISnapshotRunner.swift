@@ -27,6 +27,10 @@ enum UISnapshotRegistry {
             + windowSnapshotCases()
             + surfaceSnapshotCases()
             + practiceSnapshotCases()
+            + placementSnapshotCases()
+            + learnSnapshotCases()
+            + mapSnapshotCases()
+            + habitsSnapshotCases()
     }
 }
 

@@ -10,10 +10,12 @@
 // against the level the ladder allowed; going over is logged and the next
 // brief says so (stepMachine.ts "hint-reported").
 //
-// Wiring (Phase 5 integration): add `tutorMarkerOpenings` to replyMarkers.ts
-// `markerOpenings` and "practice" | "hint" to `ReplyMarkerName`, and the two
-// words to the Swift MarkerShapedTextSpeechFilter's marker words, so a
-// half-written one is never read aloud either.
+// Wiring (Phase 5 integration, done): replyMarkers.ts's `markerOpenings`
+// include `tutorMarkerOpenings` and `ReplyMarkerName` has "practice" | "hint";
+// main.ts applies them in a tutor chat (learning/tutorSessions.ts) and drops
+// them, logged, anywhere else. Still to do in Swift: the two words in
+// MarkerShapedTextSpeechFilter's marker words, so a half-written one is never
+// read aloud either.
 
 import { isHintLevel, type HintLevel } from "./tutorTypes.js";
 

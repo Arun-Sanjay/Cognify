@@ -17,6 +17,25 @@
 //     guide), so drawings land on the spoken word; Claude only comes in when
 //     the user talks, with a note about the lesson on every message, and its
 //     [[lesson:…]] markers move the lesson on once its reply has ended.
+//
+// Learning (Phases 3–6; docs/learning-protocol.md): the learning runtime
+// (learner.sqlite, the compiled graph, the learner model) opens after
+// "ready", in the background, or on the first learning command. Learning
+// commands go to learning/learningCommands.ts and the tutor's to
+// learning/tutorCommands.ts. The blocks marked "Learning" were written by the
+// learning contract and are bridge-tutor's to grow.
+//
+// Tutor sessions (Phase 5; learning/tutorSessions.ts): a chat that holds a
+// tutor session (tutor-session.json in its folder) gets the persona's tutor
+// section, and every turn of it (send_message, or a tutor command carrying
+// the same turn fields) is planned by the engine first: the student's action
+// is applied (an answer graded by code), the engine's brief goes after the
+// message like the lesson note, and Claude's reply runs through the answer
+// guard (tutor/answerGuard.ts) on its way out, so a sentence that gives the
+// answer away too early is never spoken, shown or saved. [[practice:id]] puts
+// the engine's card up at its place in the reply; [[hint:n]] goes back to the
+// engine. The guard is only on Claude's replies, never on a lesson's own text.
+// Every other chat works exactly as before.
 
 import { parseCanvasMarker, parseDrawMarker } from "./canvasMarkers.js";
 import { CanvasStore, type AppCanvasState, type CanvasMarkerOutcome, type CanvasReconcileResult, type CanvasTurnContext } from "./canvasStore.js";
@@ -32,7 +51,9 @@ import {
   chatIndexFilePath,
   chatsRootDirectory,
   claudeSessionWorkingDirectory,
+  compiledGraphFilePath,
   latencyLogFilePath,
+  learnerDatabaseFilePath,
   pdfHelperPath,
   prepQueueFilePath,
   projectsRootDirectory,
@@ -44,6 +65,20 @@ import { buildCompanionSystemPrompt, formatUserMessageWithInputMode, type Compan
 import { createCompanionToolServer, makeScreenshotContent, type ClaudePrepRequest, type CompanionToolContext } from "./companionToolServer.js";
 import { lessonTextDeltas } from "./lessons/lessonNarration.js";
 import { LessonPlayer, parseLessonMarker, type LessonMarker, type LessonTurnRequest } from "./lessons/lessonPlayer.js";
+import { createLearningCommandHandler } from "./learning/learningCommands.js";
+import { isLearningCommand, isTutorCommand, LearningCommandError, type TutorTurnFields } from "./learning/learningProtocol.js";
+import { LearningRuntime } from "./learning/learningRuntime.js";
+import { createTutorCommandHandler, tutorCommandHandlers, type TutorChatHost, type TutorTurnRunResult } from "./learning/tutorCommands.js";
+import { ScriptedClaudeChatSession, scriptedClaudeSettingsFromEnvironment } from "./learning/tutorScriptedClaude.js";
+import {
+  TutorSessions,
+  tutorSessionIndexFileName,
+  type PreparedTeachUnit,
+  type TutorTurnAction,
+  type TutorTurnPlan,
+} from "./learning/tutorSessions.js";
+import { AnswerGuard, AnswerGuardStream, type GuardedPiece } from "./tutor/answerGuard.js";
+import { checkPracticeMarker, parseHintMarker, parsePracticeMarker, TutorReplyMarkers } from "./tutor/tutorMarkers.js";
 import { describeMaterialImageWithHaiku } from "./materials/imageDescriber.js";
 import { MaterialIndex } from "./materials/materialIndex.js";
 import { PrepRunner } from "./prep/prepRunner.js";
@@ -64,7 +99,7 @@ import { describeScreenshotForFileName } from "./screenshotNamer.js";
 import { locateTargetOnScreen } from "./screenTargetLocator.js";
 import { ScreenshotStore } from "./screenshotStore.js";
 
-const bridgeVersion = "0.6.0";
+const bridgeVersion = "0.7.0";
 
 /** How long take_screenshot waits for the app (a first-time permission prompt can take a while). */
 const screenCaptureTimeoutMilliseconds = 20_000;
@@ -110,7 +145,23 @@ type CurrentTurnState = {
   drawingCanvas: { number: number | null };
   /** [[lesson:…]] markers in Claude's reply, applied by the lesson player once the reply has ended. */
   lessonMarkers: LessonMarker[];
+  /** A turn of a tutor chat: the engine's plan for it, and its reply's guard and markers (null in any other chat). */
+  tutorReply: TutorReplyState | null;
 };
+
+/** One reply of a tutor chat on its way out (see the file header, "Tutor sessions"). */
+type TutorReplyState = {
+  plan: TutorTurnPlan;
+  /** Built once, before the reply starts (the guard's setup takes about 75 ms). Passes everything when nothing is protected. */
+  guardStream: AnswerGuardStream<ReplyStreamPiece>;
+  hintMarkers: TutorReplyMarkers;
+  shownCardItemIds: string[];
+  /** Sentences (and drawn labels) the guard held: never spoken, shown or saved. */
+  heldCount: number;
+};
+
+/** What main.ts uses of a chat's Claude session: the real one, or the scripted stand-in (COGNIFY_SCRIPTED_CLAUDE, tests only). */
+type CompanionChatSession = ClaudeChatSession | ScriptedClaudeChatSession;
 
 function makeCurrentTurnState(sessionId: string, turnId: string, source: CurrentTurnState["source"]): CurrentTurnState {
   return {
@@ -128,6 +179,7 @@ function makeCurrentTurnState(sessionId: string, turnId: string, source: Current
     canvasNumbers: [],
     drawingCanvas: { number: null },
     lessonMarkers: [],
+    tutorReply: null,
   };
 }
 
@@ -177,6 +229,15 @@ type UserTurnRequest = {
   liveCanvasScreenSet?: CapturedScreenSet;
   /** The lesson turn this message cut off (taken the moment it arrived), if any. */
   lessonTurnCutOffOnArrival: LessonTurnRecord | null;
+  /** A tutor command's action (an answer, a hint request, "go on"); a plain message in a tutor chat has none. */
+  tutorAction?: TutorTurnAction;
+};
+
+/** What startTurn replies with: send_message's fields, and a tutor turn's state once its action is applied. */
+type StartedTurn = {
+  turnId: string;
+  attachedScreenshotNumbers: number[];
+  tutorResult: Omit<TutorTurnRunResult, "turnId"> | null;
 };
 
 /** Spoken words required between two points in one reply, so the pointer never races ahead of the voice. */
@@ -187,6 +248,9 @@ type PendingScreenCapture = {
   reject: (error: Error) => void;
   timeout: NodeJS.Timeout;
 };
+
+/** Tests and the offline audit harness only (COGNIFY_SCRIPTED_CLAUDE): scripted replies instead of Claude Code. */
+const scriptedClaudeSettings = scriptedClaudeSettingsFromEnvironment();
 
 function writeOutgoingLine(outgoingLine: BridgeOutgoingLine): void {
   process.stdout.write(JSON.stringify(outgoingLine) + "\n");
@@ -232,7 +296,7 @@ class BridgeController {
   private currentTurn: CurrentTurnState | null = null;
   private readonly pendingScreenCapturesByRequestId = new Map<string, PendingScreenCapture>();
   /** Only one chat has a warm Claude Code process at a time; switching chats swaps it. */
-  private activeChatSession: ClaudeChatSession | null = null;
+  private activeChatSession: CompanionChatSession | null = null;
   /** What the active session was built from (its project), to know when it must start again. */
   private activeChatSessionContext: ChatSessionContext | null = null;
   private selectedModelAlias: CompanionModelAlias = "sonnet";
@@ -261,6 +325,239 @@ class BridgeController {
   /** Each prep job's last status seen, so project_updated goes out when one starts or finishes, not on every unit. */
   private readonly lastSeenPrepStatusByJobId = new Map<string, PrepJobStatus>();
 
+  // MARK: Learning (the learning contract; bridge-tutor's from here)
+
+  private learningRuntimeInstance: LearningRuntime | null = null;
+  /** Why learner.sqlite wouldn't open, and when: tried again at most once a minute. */
+  private learningRuntimeFailure: { message: string; at: number } | null = null;
+  private readonly learningCommandHandler = createLearningCommandHandler(() => this.learningRuntime(), writeOutgoingLine);
+  /** Tutor sessions in chats: each chat's tutor-session.json, the engine, its briefs and events. */
+  private readonly tutorSessions = new TutorSessions({
+    runtime: () => this.learningRuntime(),
+    chatFolderPath: (sessionId) => this.chatStore.resolveChatFolderPath(sessionId),
+    emitEvent: writeOutgoingLine,
+    indexFilePath: path.join(appSupportDirectory, tutorSessionIndexFileName),
+    findPreparedTeachUnit: (request) => this.findPreparedTeachUnit(request),
+    ...(scriptedClaudeSettings?.secondsPerTutorTurn ? { simulatedMillisecondsPerTurn: scriptedClaudeSettings.secondsPerTutorTurn * 1000 } : {}),
+  });
+  private readonly tutorCommandHandler = createTutorCommandHandler(() => this.learningRuntime(), writeOutgoingLine, tutorCommandHandlers, {
+    sessions: this.tutorSessions,
+    host: this.makeTutorChatHost(),
+  });
+
+  /** The learning runtime, opened on first use. Its failure is a learning error, never the bridge's. */
+  private learningRuntime(): LearningRuntime {
+    if (this.learningRuntimeInstance) return this.learningRuntimeInstance;
+    const failure = this.learningRuntimeFailure;
+    if (failure && Date.now() - failure.at < 60_000) {
+      throw new LearningCommandError("learner-data-unavailable", `Cognify couldn't open its learning data: ${failure.message}`);
+    }
+    try {
+      this.learningRuntimeInstance = LearningRuntime.open({ databasePath: learnerDatabaseFilePath, graphFilePath: compiledGraphFilePath });
+      this.learningRuntimeFailure = null;
+      console.error(`[learning] opened ${learnerDatabaseFilePath}; graph ${this.learningRuntimeInstance.graphStatus.status}`);
+      return this.learningRuntimeInstance;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.learningRuntimeFailure = { message, at: Date.now() };
+      console.error(`[learning] couldn't open ${learnerDatabaseFilePath}: ${message}`);
+      throw new LearningCommandError("learner-data-unavailable", `Cognify couldn't open its learning data: ${message}`);
+    }
+  }
+
+  /** After "ready": open the learner data and the graph in the background, so the first learning command is quick. */
+  startLearningInBackground(): void {
+    if (scriptedClaudeSettings) console.error("[bridge] WARNING scripted Claude replies (COGNIFY_SCRIPTED_CLAUDE): tests and the offline audit only");
+    setImmediate(() => {
+      try {
+        this.learningRuntime();
+      } catch {
+        // Already logged; each learning command reports it.
+      }
+    });
+  }
+
+  // MARK: Tutor sessions (Phase 5)
+
+  /** What the tutor's commands need from here: the session's chat, and its turns. */
+  private makeTutorChatHost(): TutorChatHost {
+    return {
+      createTutorChat: async ({ projectId, title }) => {
+        const chatsDirectory = projectId ? await this.projectStore.projectChatsDirectory(projectId) : undefined;
+        const createdChat = await this.chatStore.createChat(chatsDirectory ? { chatsDirectory } : {});
+        // Named for the session: its first message is "Got it, carry on.", which makes a poor title.
+        const chat = await this.chatStore.renameChat(createdChat.sessionId, title).catch((error) => {
+          console.error(`[tutor] couldn't name the session's chat: ${String(error)}`);
+          return createdChat;
+        });
+        writeOutgoingLine({ type: "event", event: "chat_updated", chat });
+        this.emitProjectUpdatedSoon(chat.projectId);
+        return chat;
+      },
+      chatSummary: (chatSessionId) => this.chatStore.getChatSummary(chatSessionId),
+      openTutorChat: async (chatSessionId) => {
+        // Starts it again if it was open with the ordinary persona (the tutor's section joins its prompt).
+        await this.activateChatSession(chatSessionId, { refreshContext: true });
+      },
+      runTutorTurn: (fields, action) => this.runTutorTurnCommand(fields, action),
+    };
+  }
+
+  /** A tutor command's turn: queued like send_message, with its action applied once it's this turn's go. */
+  private runTutorTurnCommand(fields: TutorTurnFields, action: TutorTurnAction): Promise<TutorTurnRunResult> {
+    const lessonTurnCutOffOnArrival = this.takeLessonTurnCutOffByMessage(fields.sessionId);
+    this.changePendingUserMessageCount(fields.sessionId, 1);
+    const turnStart = this.turnStartQueue
+      .catch(() => {})
+      .then(() =>
+        this.startTurn({
+          sessionId: fields.sessionId,
+          messageText: fields.displayText,
+          inputMode: fields.inputMode,
+          attachedScreenSets: [],
+          requestedTurnId: fields.turnId,
+          interruptedReplyHeardText: fields.interruptedReplyHeardText,
+          canvasState: fields.canvasState,
+          lessonTurnCutOffOnArrival,
+          tutorAction: action,
+        }),
+      )
+      .finally(() => this.changePendingUserMessageCount(fields.sessionId, -1));
+    this.turnStartQueue = turnStart;
+    return turnStart.then((startedTurn) => {
+      if (!startedTurn.tutorResult) throw new LearningCommandError("no-tutor-session", "This chat has no tutor session.");
+      return { turnId: startedTurn.turnId, ...startedTurn.tutorResult };
+    });
+  }
+
+  /**
+   * The engine's plan for this turn of a tutor chat, or null for any other
+   * chat. A tutor command's failure (an answer to a problem that's gone, no
+   * session) fails the command; a plain message in a tutor chat always goes,
+   * without a brief if the engine can't be reached.
+   */
+  private async planTutorTurn(request: UserTurnRequest, turnId: string): Promise<TutorTurnPlan | null> {
+    if (request.tutorAction) return this.tutorSessions.beginTurn(request.sessionId, request.tutorAction, turnId);
+    if (!(await this.tutorSessions.hasSession(request.sessionId).catch(() => false))) return null;
+    try {
+      return await this.tutorSessions.beginTurn(request.sessionId, { kind: "message", text: request.messageText }, turnId);
+    } catch (error) {
+      console.error(`[tutor] ${request.sessionId.slice(0, 8)}: the message goes without a brief: ${String(error)}`);
+      return null;
+    }
+  }
+
+  private makeTutorReplyState(plan: TutorTurnPlan): TutorReplyState {
+    let guard: AnswerGuard | null = null;
+    if (plan.guardPolicy) {
+      try {
+        guard = new AnswerGuard(plan.guardPolicy);
+      } catch (error) {
+        // A guard that can't be built must not take the reply down; logged so the audit finds it.
+        console.error(`[tutor] WARNING couldn't build the answer guard for ${plan.expectedCard.openItemId ?? "this turn"}: ${String(error)}`);
+      }
+    }
+    return { plan, guardStream: new AnswerGuardStream<ReplyStreamPiece>(guard), hintMarkers: new TutorReplyMarkers(), shownCardItemIds: [], heldCount: 0 };
+  }
+
+  /**
+   * A skill's prepared teach unit: a concept unit of a ready lesson in the
+   * session's subject (or, outside a subject, in any subject) whose title,
+   * request or focus names the skill (its ID, or its name). The angle-th
+   * concept unit is a re-teach from another angle; none means Claude
+   * teaches from the brief.
+   */
+  private async findPreparedTeachUnit(request: { projectId: string | null; skillId: string; skillName: string; angle: number }): Promise<PreparedTeachUnit | null> {
+    const projectIds = request.projectId ? [request.projectId] : (await this.projectStore.listProjects()).map((project) => project.projectId);
+    const skillName = request.skillName.trim().toLowerCase();
+    const namesSkill = (text: string | null | undefined) =>
+      typeof text === "string" && (text.includes(request.skillId) || (skillName.length >= 4 && text.toLowerCase().includes(skillName)));
+    for (const projectId of projectIds) {
+      const lessons = await this.prepRunner.listLessons(projectId).catch(() => []);
+      for (const summary of lessons) {
+        if (summary.status !== "ready") continue;
+        const { lesson } = await this.prepRunner.getLesson(projectId, summary.lessonId).catch(() => ({ lesson: null }));
+        if (!lesson || !(namesSkill(lesson.title) || namesSkill(lesson.request) || namesSkill(lesson.focus))) continue;
+        const conceptUnits = lesson.units.filter((unit): unit is Extract<typeof unit, { type: "concept" }> => unit.type === "concept");
+        const unit = conceptUnits[request.angle];
+        if (!unit) continue;
+        return { lessonId: lesson.lessonId, unitId: unit.unitId, title: unit.title, narration: unit.narration, skillId: request.skillId, skillName: request.skillName };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Plays a prepared teach unit as this turn's reply, the way the lesson
+   * player plays a unit (lessonTextDeltas, a sentence and its markers at a
+   * time, through the same marker pipeline), so the board builds in step
+   * with the voice. No Claude call; the next brief says what they heard.
+   */
+  private async playPreparedTeachUnit(currentTurn: CurrentTurnState, unit: PreparedTeachUnit, inputMode: TurnInputMode) {
+    const startedAtMilliseconds = Date.now();
+    let firstTextMilliseconds: number | null = null;
+    for (const lessonTextDelta of lessonTextDeltas(unit.narration)) {
+      if (this.currentTurn !== currentTurn) break; // a newer message took over
+      this.feedReplyPieces(currentTurn, currentTurn.replyMarkerParser.feed(lessonTextDelta));
+      await currentTurn.outputChain;
+      if (firstTextMilliseconds === null && currentTurn.streamedText.length > 0) firstTextMilliseconds = Date.now() - startedAtMilliseconds;
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    const completionStatus: "completed" | "interrupted" = this.currentTurn === currentTurn ? "completed" : "interrupted";
+    return {
+      completionStatus,
+      fullText: currentTurn.streamedText,
+      errorMessage: undefined as string | undefined,
+      calledToolNames: [] as string[],
+      latency: {
+        resolvedModel: "lesson",
+        modelAlias: this.activeChatSession?.currentModelAlias ?? this.selectedModelAlias,
+        inputMode,
+        sessionWasColdStarted: false,
+        firstTokenMilliseconds: firstTextMilliseconds,
+        firstSentenceMilliseconds: firstTextMilliseconds,
+        totalMilliseconds: Date.now() - startedAtMilliseconds,
+      } satisfies TurnLatencyMeasurement,
+    };
+  }
+
+  /**
+   * Pieces from the marker parser go out in order. In a tutor chat they pass
+   * the answer guard first: a sentence that gives the answer away is held
+   * (counted and logged, never sent), and a marker comes out right after
+   * the sentence it followed. `isEndOfReply` judges what's left.
+   */
+  private feedReplyPieces(currentTurn: CurrentTurnState, pieces: ReplyStreamPiece[], isEndOfReply = false): void {
+    const tutorReply = currentTurn.tutorReply;
+    if (!tutorReply) {
+      for (const piece of pieces) this.enqueueReplyStreamPiece(currentTurn, piece);
+      return;
+    }
+    const guarded: GuardedPiece<ReplyStreamPiece>[] = [];
+    for (const piece of pieces) {
+      guarded.push(...(piece.kind === "text" ? tutorReply.guardStream.feedText(piece.text) : tutorReply.guardStream.feedMarker(piece, visibleTextOfMarker(piece))));
+    }
+    if (isEndOfReply) guarded.push(...tutorReply.guardStream.finish());
+    for (const guardedPiece of guarded) {
+      switch (guardedPiece.kind) {
+        case "text":
+          this.enqueueReplyStreamPiece(currentTurn, { kind: "text", text: guardedPiece.text });
+          break;
+        case "marker":
+          this.enqueueReplyStreamPiece(currentTurn, guardedPiece.marker);
+          break;
+        case "held":
+          tutorReply.heldCount += 1;
+          console.error(`[tutor] held a sentence of ${currentTurn.turnId}: ${guardedPiece.verdict.reason}`);
+          break;
+        case "held-marker":
+          tutorReply.heldCount += 1;
+          console.error(`[tutor] held a ${guardedPiece.marker.kind === "marker" ? guardedPiece.marker.name : ""} marker of ${currentTurn.turnId}: ${guardedPiece.verdict.reason}`);
+          break;
+      }
+    }
+  }
+
   async initialize(): Promise<void> {
     this.canvasStore.screenshotImagePathFinder = (sessionId, screenshotNumber, displayNumber) =>
       this.screenshotStore.imageFilePath(sessionId, screenshotNumber, displayNumber);
@@ -278,11 +575,16 @@ class BridgeController {
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
       console.error(`[bridge] command ${command.type} failed: ${errorMessage}`);
-      writeOutgoingLine({ type: "reply", requestId: command.requestId, ok: false, error: errorMessage });
+      // Learning: the code tells the app "not enrolled yet" or "map not ready" from a real failure.
+      const errorCode = error instanceof LearningCommandError ? error.code : undefined;
+      writeOutgoingLine({ type: "reply", requestId: command.requestId, ok: false, error: errorMessage, ...(errorCode ? { errorCode } : {}) });
     }
   }
 
   private async executeCommand(command: BridgeCommand): Promise<unknown> {
+    // Learning: the learner, placement, practice, reviews, Today; then the tutor.
+    if (isLearningCommand(command)) return this.learningCommandHandler(command);
+    if (isTutorCommand(command)) return this.tutorCommandHandler(command);
     switch (command.type) {
       case "list_chats":
         return { chats: await this.chatStore.listChats() };
@@ -571,13 +873,13 @@ class BridgeController {
    * transcript) if its project's part of the prompt changed since it started
    * (instructions, materials, or the chat moved). Never while it's replying.
    */
-  private activateChatSession(sessionId: string, options: { refreshContext?: boolean } = {}): Promise<ClaudeChatSession> {
+  private activateChatSession(sessionId: string, options: { refreshContext?: boolean } = {}): Promise<CompanionChatSession> {
     const activation = this.chatActivationQueue.catch(() => {}).then(() => this.activateChatSessionNow(sessionId, options.refreshContext ?? false));
     this.chatActivationQueue = activation;
     return activation;
   }
 
-  private async activateChatSessionNow(sessionId: string, refreshContext: boolean): Promise<ClaudeChatSession> {
+  private async activateChatSessionNow(sessionId: string, refreshContext: boolean): Promise<CompanionChatSession> {
     const currentSessionOfThisChat = this.activeChatSession?.sessionId === sessionId ? this.activeChatSession : null;
     if (currentSessionOfThisChat && !refreshContext) return currentSessionOfThisChat;
 
@@ -604,13 +906,15 @@ class BridgeController {
 
     // The same chat starting again keeps its model; otherwise the project's default, or the app's choice.
     const modelAlias = currentSessionOfThisChat?.currentModelAlias ?? sessionContext.projectDefaultModel ?? this.selectedModelAlias;
-    const chatSession = new ClaudeChatSession({
-      sessionId,
-      modelAlias,
-      startMode: transcriptAvailability === "no_transcript_exists" ? "create_with_preassigned_id" : "resume_existing",
-      mcpServers: { cognify: createCompanionToolServer(this.makeToolContext(sessionId, sessionContext.projectId)) },
-      systemPrompt: sessionContext.systemPrompt,
-    });
+    const chatSession: CompanionChatSession = scriptedClaudeSettings
+      ? new ScriptedClaudeChatSession({ sessionId, modelAlias, systemPrompt: sessionContext.systemPrompt }, scriptedClaudeSettings)
+      : new ClaudeChatSession({
+          sessionId,
+          modelAlias,
+          startMode: transcriptAvailability === "no_transcript_exists" ? "create_with_preassigned_id" : "resume_existing",
+          mcpServers: { cognify: createCompanionToolServer(this.makeToolContext(sessionId, sessionContext.projectId)) },
+          systemPrompt: sessionContext.systemPrompt,
+        });
     this.activeChatSession = chatSession;
     this.activeChatSessionContext = sessionContext;
 
@@ -622,22 +926,32 @@ class BridgeController {
     return chatSession;
   }
 
-  /** The chat's project (from where its folder is) and the persona with that project's section. */
+  /**
+   * The chat's project (from where its folder is) and the persona with that
+   * project's section, and the tutor's section when the chat holds a tutor
+   * session (Phase 5; the key then changes too, so the session starts again
+   * with it). Every other chat's prompt is exactly as before.
+   */
   private async buildChatSessionContext(sessionId: string): Promise<ChatSessionContext> {
     const projectId = this.projectStore.projectIdForChatFolder(await this.chatStore.resolveChatFolderPath(sessionId));
+    const isTutorChat = await this.tutorSessions.hasSession(sessionId).catch(() => false);
+    const promptOptions = isTutorChat ? { tutorSession: true } : {};
+    const keyPrefix = isTutorChat ? "tutor session|" : "";
     if (projectId) {
       try {
         const [project, materials] = await Promise.all([this.projectStore.getProject(projectId), this.materialIndex.listMaterials(projectId)]);
         const projectContext: CompanionProjectContext = { name: project.name, instructions: project.instructions, materials };
         return {
           projectId,
-          systemPrompt: buildCompanionSystemPrompt(projectContext),
-          contextKey: JSON.stringify([
-            projectId,
-            project.name,
-            project.instructions,
-            materials.map((material) => [material.materialId, material.title, material.kind, material.status === "failed"]),
-          ]),
+          systemPrompt: buildCompanionSystemPrompt(projectContext, promptOptions),
+          contextKey:
+            keyPrefix +
+            JSON.stringify([
+              projectId,
+              project.name,
+              project.instructions,
+              materials.map((material) => [material.materialId, material.title, material.kind, material.status === "failed"]),
+            ]),
           projectDefaultModel: project.defaultModel,
         };
       } catch (error) {
@@ -645,7 +959,7 @@ class BridgeController {
         console.error(`[bridge] couldn't read project ${projectId} for chat ${sessionId.slice(0, 8)}; starting it without the project: ${String(error)}`);
       }
     }
-    return { projectId: null, systemPrompt: buildCompanionSystemPrompt(null), contextKey: "no project", projectDefaultModel: null };
+    return { projectId: null, systemPrompt: buildCompanionSystemPrompt(null, promptOptions), contextKey: `${keyPrefix}no project`, projectDefaultModel: null };
   }
 
   /**
@@ -680,7 +994,7 @@ class BridgeController {
    * Starts a turn and replies immediately with its turnId. The reply text
    * streams afterwards as text_delta events, ending with turn_finished.
    */
-  private async startTurn(request: UserTurnRequest) {
+  private async startTurn(request: UserTurnRequest): Promise<StartedTurn> {
     const { sessionId, messageText, inputMode, attachedScreenSets, aboutStepId, requestedTurnId, interruptedReplyHeardText, canvasState, liveCanvasScreenSet } = request;
     const chatSessionBeforeRefresh = await this.activateChatSession(sessionId);
     // Interrupt any reply still streaming before logging the new user message,
@@ -708,7 +1022,12 @@ class BridgeController {
     // The app names the turn itself, so it can ignore late events from a
     // reply it already moved on from (see CompanionCoordinator).
     const turnId = requestedTurnId && requestedTurnId.length <= 80 ? requestedTurnId : `turn-${this.nextTurnNumber++}`;
+    // Tutor chats: the student's action is applied now, after the previous
+    // reply's hints and held sentences reached the engine (its bookkeeping,
+    // awaited above), and before anything of this turn is saved.
+    const tutorTurnPlan = await this.planTutorTurn(request, turnId);
     const currentTurn = makeCurrentTurnState(sessionId, turnId, "user");
+    currentTurn.tutorReply = tutorTurnPlan ? this.makeTutorReplyState(tutorTurnPlan) : null;
     this.currentTurn = currentTurn;
 
     const attachedScreenshots = await this.saveAttachedScreenSets(sessionId, attachedScreenSets);
@@ -730,6 +1049,7 @@ class BridgeController {
       canvasState,
       liveCanvasScreenshot,
       lessonNote,
+      tutorBrief: tutorTurnPlan?.brief ?? null,
     });
     // Claude draws on the canvas the app has open now (reconciled just above), until its own markers say otherwise.
     currentTurn.drawingCanvas.number = await this.canvasStore.getActiveCanvasNumber(sessionId).catch(() => null);
@@ -744,21 +1064,24 @@ class BridgeController {
     writeOutgoingLine({ type: "event", event: "chat_updated", chat: chatAfterUserMessage });
     writeOutgoingLine({ type: "event", event: "turn_started", sessionId, turnId, source: "user" });
 
-    this.previousTurnBookkeeping = chatSession
-      .sendTurn({
-        userMessageContent,
-        inputMode,
-        callbacks: {
-          onTextDelta: (text) => {
-            for (const piece of currentTurn.replyMarkerParser.feed(text)) this.enqueueReplyStreamPiece(currentTurn, piece);
+    // A prepared teach unit is this turn's reply (no Claude call); otherwise Claude replies.
+    const preparedTeachUnit = tutorTurnPlan?.preparedTeachUnit ?? null;
+    const replyOutcome = preparedTeachUnit
+      ? this.playPreparedTeachUnit(currentTurn, preparedTeachUnit, inputMode)
+      : chatSession.sendTurn({
+          userMessageContent,
+          inputMode,
+          callbacks: {
+            onTextDelta: (text) => this.feedReplyPieces(currentTurn, currentTurn.replyMarkerParser.feed(text)),
           },
-        },
-      })
+        });
+    this.previousTurnBookkeeping = replyOutcome
       .then(async (rawTurnOutcome) => {
-        for (const piece of currentTurn.replyMarkerParser.finish()) this.enqueueReplyStreamPiece(currentTurn, piece);
+        this.feedReplyPieces(currentTurn, currentTurn.replyMarkerParser.finish(), true);
         // Markers apply in the background, in order; finish them before the turn ends.
         await currentTurn.outputChain;
         await currentTurn.pendingGuideChanges;
+        await this.finishTutorReply(currentTurn);
         // What was shown and spoken: the reply without its point markers.
         const turnOutcome = { ...rawTurnOutcome, fullText: currentTurn.streamedText };
         // Save even partial (interrupted) replies so the log matches what the
@@ -774,6 +1097,7 @@ class BridgeController {
               ? { screenshotNumbers: currentTurn.takenScreenshotNumbers }
               : {}),
             ...(currentTurn.canvasNumbers.length > 0 ? { canvasNumbers: currentTurn.canvasNumbers } : {}),
+            ...(preparedTeachUnit ? { lessonUnitId: preparedTeachUnit.unitId } : {}),
             timestamp: new Date().toISOString(),
           });
           writeOutgoingLine({ type: "event", event: "chat_updated", chat: chatAfterReply });
@@ -817,7 +1141,37 @@ class BridgeController {
         });
       });
 
-    return { turnId, attachedScreenshotNumbers: attachedScreenshots.map((screenshot) => screenshot.number) };
+    return {
+      turnId,
+      attachedScreenshotNumbers: attachedScreenshots.map((screenshot) => screenshot.number),
+      tutorResult: tutorTurnPlan ? { tutor: tutorTurnPlan.tutor, feedback: tutorTurnPlan.feedback } : null,
+    };
+  }
+
+  /**
+   * A tutor chat's reply has ended: Claude's [[hint:n]] and the held
+   * sentences go back to the engine, and the card this turn should have put
+   * up goes out now if the reply never wrote its [[practice:id]] (cut off,
+   * or forgotten). Before turn_finished, so the app ties it to this turn.
+   */
+  private async finishTutorReply(currentTurn: CurrentTurnState): Promise<void> {
+    const tutorReply = currentTurn.tutorReply;
+    if (!tutorReply) return;
+    if (tutorReply.hintMarkers.malformed.length > 0) console.error(`[tutor] dropped malformed tutor markers: ${tutorReply.hintMarkers.malformed.join(" ")}`);
+    try {
+      const unshownCard = await this.tutorSessions.finishTurn(currentTurn.sessionId, {
+        turnId: currentTurn.turnId,
+        reportedHintLevel: tutorReply.hintMarkers.highestReportedHint,
+        heldSentenceCount: tutorReply.heldCount,
+        shownCardItemIds: tutorReply.shownCardItemIds,
+      });
+      if (unshownCard) {
+        console.error(`[tutor] the reply never put up ${unshownCard.itemId}'s card; showing it at the end`);
+        writeOutgoingLine({ type: "event", event: "practice_item", sessionId: currentTurn.sessionId, turnId: currentTurn.turnId, card: unshownCard });
+      }
+    } catch (error) {
+      console.error(`[tutor] couldn't finish ${currentTurn.turnId}'s tutor reply: ${String(error)}`);
+    }
   }
 
   /**
@@ -1225,6 +1579,7 @@ class BridgeController {
       await this.applyCanvasMarker(currentTurn, piece.raw, piece.name);
       return;
     }
+    if (piece.name === "practice" || piece.name === "hint") return this.applyTutorMarker(currentTurn, piece.name, piece.raw);
     if (piece.name === "lesson") {
       // Only Claude moves a lesson on; a prepared unit's text never does.
       if (currentTurn.source === "lesson") return void console.error(`[lesson] ignored a lesson marker in a lesson's own text: ${piece.raw}`);
@@ -1285,6 +1640,35 @@ class BridgeController {
       displayFrame: display.frame,
       label,
     });
+  }
+
+  // MARK: Tutor markers
+
+  /**
+   * [[practice:id]] puts the engine's card up here in the reply (practice_item
+   * at this place in the text, so the app shows it when the voice gets
+   * there); only the card the engine chose this turn, or the one already
+   * open, is honoured. [[hint:n]] is kept for the engine (finishTutorReply).
+   * Outside a tutor chat both are dropped, logged.
+   */
+  private applyTutorMarker(currentTurn: CurrentTurnState, markerName: "practice" | "hint", rawMarker: string): void {
+    const tutorReply = currentTurn.tutorReply;
+    if (!tutorReply) return void console.error(`[tutor] dropped a tutor marker outside a tutor session: ${rawMarker}`);
+    if (markerName === "hint") {
+      const hintMarker = parseHintMarker(rawMarker);
+      tutorReply.hintMarkers.add("hint", rawMarker);
+      if (hintMarker) console.error(`[tutor] ${currentTurn.turnId} reported hint level ${hintMarker.level}`);
+      return;
+    }
+    const practiceMarker = parsePracticeMarker(rawMarker);
+    if (!practiceMarker) return void console.error(`[tutor] dropped a malformed marker: ${rawMarker}`);
+    const check = checkPracticeMarker(practiceMarker, tutorReply.plan.expectedCard);
+    if (!check.accepted) return void console.error(`[tutor] refused ${rawMarker}: ${check.reason === "other-item" ? "not the engine's problem" : "no card this turn"}`);
+    if (tutorReply.shownCardItemIds.includes(check.itemId)) return;
+    const card = this.tutorSessions.cardFor(currentTurn.sessionId, check.itemId);
+    if (!card) return void console.error(`[tutor] no card for ${check.itemId} (the problem isn't open)`);
+    tutorReply.shownCardItemIds.push(check.itemId);
+    writeOutgoingLine({ type: "event", event: "practice_item", sessionId: currentTurn.sessionId, turnId: currentTurn.turnId, card });
   }
 
   // MARK: Canvas
@@ -1403,8 +1787,10 @@ class BridgeController {
     liveCanvasScreenshot: StoredScreenshot | null;
     /** describeLessonForClaude's note (null: no lesson playing in this chat). */
     lessonNote: string | null;
+    /** The tutor engine's brief for this turn (null: not a tutor chat, or nothing to say). */
+    tutorBrief?: string | null;
   }): Promise<UserMessageContent> {
-    const { sessionId, messageText, inputMode, attachedScreenshots, aboutStepId, interruptedReplyHeardText, canvasState, liveCanvasScreenshot, lessonNote } = params;
+    const { sessionId, messageText, inputMode, attachedScreenshots, aboutStepId, interruptedReplyHeardText, canvasState, liveCanvasScreenshot, lessonNote, tutorBrief } = params;
     // The guide as it is now (with the user's ticks and edits) travels with
     // every message, so Claude never works from the version it first wrote.
     const guide = await this.guideStore.getGuide(sessionId);
@@ -1455,7 +1841,10 @@ class BridgeController {
       : "";
     // A lesson playing in this chat: where they are, what they heard, and what to do (lessonPlayer.ts composeLessonNote).
     const lessonContext = lessonNote ? `\n\n${lessonNote}` : "";
-    const markedMessageText = formatUserMessageWithInputMode(messageTextForClaude, inputMode) + guideContext + canvasContext + interruptionContext + lessonContext;
+    // A tutor session's turn brief (tutor/turnBrief.ts), the same way as the lesson's note.
+    const tutorContext = tutorBrief ? `\n\n${tutorBrief}` : "";
+    const markedMessageText =
+      formatUserMessageWithInputMode(messageTextForClaude, inputMode) + guideContext + canvasContext + interruptionContext + lessonContext + tutorContext;
     if (liveCanvasScreenshot) {
       const contentBlocks: Array<Record<string, unknown>> = [{ type: "text", text: markedMessageText }];
       await this.appendScreenshotBlocks(contentBlocks, sessionId, attachedScreenshots, "attached by the user");
@@ -1552,7 +1941,30 @@ class BridgeController {
       await Promise.race([this.previousTurnBookkeeping, new Promise((resolve) => setTimeout(resolve, 3_000))]);
       await this.backUpTranscriptQuietly(activeChatSession.sessionId);
     }
+    // Learning: checkpoints learner.sqlite's WAL so the file on its own is complete.
+    try {
+      this.learningRuntimeInstance?.close();
+    } catch (error) {
+      console.error(`[learning] couldn't close the learner data: ${String(error)}`);
+    }
   }
+}
+
+/**
+ * What a marker would put on screen: a drawn label or note, a canvas title,
+ * a guide step and its target, a pointer's label (the fields after the first
+ * "|", without options like shape= or color=). The answer guard judges these
+ * like a sentence, so the board can't show an answer the voice may not say.
+ * Lesson and tutor markers show nothing.
+ */
+function visibleTextOfMarker(piece: ReplyStreamPiece): string | undefined {
+  if (piece.kind !== "marker" || piece.name === "lesson" || piece.name === "practice" || piece.name === "hint") return undefined;
+  const fields = piece.raw.replace(/^\[\[/, "").replace(/\]\]$/, "").split("|").slice(1);
+  const shown = fields
+    .map((field) => field.trim())
+    .filter((field) => field.length > 0 && !/^(?:shape|color|under)=/i.test(field))
+    .map((field) => field.replace(/^target=/i, ""));
+  return shown.length > 0 ? shown.join(". ") : undefined;
 }
 
 /**
@@ -1593,6 +2005,7 @@ async function runBridge(): Promise<void> {
   const bridgeController = new BridgeController();
   await bridgeController.initialize();
   writeOutgoingLine({ type: "event", event: "ready", bridgeVersion });
+  bridgeController.startLearningInBackground();
 
   const stdinLineReader = createInterface({ input: process.stdin });
   stdinLineReader.on("line", (line) => {

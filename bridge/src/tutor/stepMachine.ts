@@ -286,7 +286,13 @@ export type TutorEvent =
   /** The answer guard held `sentences` of the reply that just ended. */
   | { type: "reply-guarded"; at: string; sentences: number }
   /** The student stops, or the time is up: go to the closing problem and retrieval. */
-  | { type: "end-session"; at: string };
+  | { type: "end-session"; at: string }
+  /**
+   * The student pressed End: the session finishes now, without the closing
+   * problem and retrieval (integration: the app's End button, end_tutor_session).
+   * What was left is recorded as stopped or skipped, like an early end.
+   */
+  | { type: "stop"; at: string };
 
 /** What the engine reads from the rest of the bridge. Tests pass fakes. */
 export interface TutorEngineContext {
@@ -451,6 +457,8 @@ class SessionRun {
         return this.handleHelpRequest(event);
       case "end-session":
         return this.handleEndSession();
+      case "stop":
+        return this.handleStop();
     }
   }
 
@@ -948,12 +956,19 @@ class SessionRun {
   private handleHintReport(event: Extract<TutorEvent, { type: "hint-reported" }>): void {
     const itemRun = this.top?.item;
     if (!itemRun) return;
-    const report = recordReportedHint(itemRun.ladder, { at: event.at, level: event.level });
+    // Integration: a report over the allowed level is logged and named in the
+    // next brief, but counted at the allowed level, so Claude can't climb the
+    // ladder past the engine. It still counts as help (at least level 1), so
+    // the next attempt earns no mastery credit (rule 12).
+    const allowedLevel = itemRun.ladder.turnLevel;
+    const overAllowed = allowedLevel === null ? event.level > 0 : event.level > allowedLevel;
+    const countedLevel: HintLevel = overAllowed ? (Math.max(1, allowedLevel ?? 0) as HintLevel) : event.level;
+    const report = recordReportedHint(itemRun.ladder, { at: event.at, level: countedLevel });
     itemRun.ladder = report.state;
     if (event.level > 0) this.markInstructed(this.top!.skillId);
-    if (report.overAllowed) {
-      this.log({ kind: "hint-over-allowed", at: event.at, itemId: itemRun.item.itemId, reported: event.level, allowed: report.allowedLevel });
-      this.state.pendingHintOverAllowed = { reported: event.level, allowed: report.allowedLevel };
+    if (overAllowed) {
+      this.log({ kind: "hint-over-allowed", at: event.at, itemId: itemRun.item.itemId, reported: event.level, allowed: allowedLevel });
+      this.state.pendingHintOverAllowed = { reported: event.level, allowed: allowedLevel };
     }
   }
 
@@ -990,6 +1005,24 @@ class SessionRun {
     state.segmentIndex = closingIndex;
     this.startSegment();
     this.setTransition("session-ended-early");
+  }
+
+  /** The End button: finish now, with what was left recorded as stopped (the segment on) or skipped (the rest). */
+  private handleStop(): void {
+    const { state } = this;
+    state.endedEarly = true;
+    if (state.status === "running") {
+      const frame = state.stack[0];
+      if (frame) this.recordOutcome("stopped", frame.skillId);
+      for (let index = state.segmentIndex + (frame ? 1 : 0); index < state.plan.segments.length; index += 1) {
+        const segment = state.plan.segments[index];
+        this.log({ kind: "segment-skipped", at: this.event.at, segmentIndex: index, reason: "the session was stopped" });
+        state.outcomes.push({ segmentIndex: index, kind: segment.kind, skillId: segment.kind === "retrieval" ? segment.skillIds[0] : segment.skillId, result: "skipped" });
+      }
+    }
+    state.remediationStartedAt = null;
+    state.remediationItem = null;
+    this.finishSession();
   }
 
   // MARK: Items

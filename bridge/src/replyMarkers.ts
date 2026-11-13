@@ -8,6 +8,11 @@
 //   [[lesson:…]]  move a playing lesson on: passed, retry, struggle, resume, skip
 //                 (grammar in lessons/lessonPlayer.ts; collected per reply and
 //                 applied by the lesson player once the reply has ended)
+//   [[practice:…]] put the tutor engine's problem card on screen, here in the
+//                 reply (tutor sessions only; grammar in tutor/tutorMarkers.ts;
+//                 only the item the engine chose is honoured)
+//   [[hint:n]]    the hint level this reply used, 0–4 (tutor sessions only;
+//                 checked against the level the engine allowed)
 //
 // The bridge strips every marker from the stream (never shown, spoken or
 // saved) and acts on it at its place in the text. Markers replaced tool calls
@@ -48,6 +53,7 @@
 // something. A mark's shape (a verb, then "5,1,") never occurs in a link.
 
 import { parseDrawMarker } from "./canvasMarkers.js";
+import { tutorMarkerOpenings } from "./tutor/tutorMarkers.js";
 
 export type PointMarker = {
   screenshotNumber: number;
@@ -58,7 +64,7 @@ export type PointMarker = {
 };
 
 /** A marker's kind is the word after "[[" ("draw" for a repaired [[box …]] mark). */
-export type ReplyMarkerName = "point" | "guide" | "step" | "canvas" | "draw" | "lesson";
+export type ReplyMarkerName = "point" | "guide" | "step" | "canvas" | "draw" | "lesson" | "practice" | "hint";
 
 export type ReplyStreamPiece =
   | { kind: "text"; text: string }
@@ -91,6 +97,8 @@ const markerOpenings: MarkerOpening[] = [
   { name: "draw", opening: "[[draw:", maximumLength: 600 },
   // Lesson markers (Phase 6): a struggle carries a concept and a sentence or two.
   { name: "lesson", opening: "[[lesson:", maximumLength: 600 },
+  // Tutor markers (Phase 5): an item ID, or a hint level.
+  ...tutorMarkerOpenings.map(({ name, opening, maximumLength }): MarkerOpening => ({ name, opening, maximumLength })),
   // Screenshot marks without "draw:". On 2026-11-12 Sonnet wrote all 15 marks
   // of a live drawing this way; nothing was drawn and the coordinates were
   // read aloud.

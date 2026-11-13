@@ -649,6 +649,8 @@ enum ClaudeBridgeEvent {
     case prepUpdated(PrepJob)
     /// nil: the chat no longer plays a lesson.
     case lessonProgress(sessionID: String, progress: LessonProgress?)
+    /// Learning (docs/learning-protocol.md): learner_updated, graph_updated and the tutor's events.
+    case learning(LearningBridgeEvent)
 }
 
 enum ClaudeBridgeStatus: Equatable {
@@ -660,6 +662,8 @@ enum ClaudeBridgeStatus: Equatable {
 
 struct ClaudeBridgeError: LocalizedError {
     let message: String
+    /// Learning and tutor commands say what kind of failure it was ("no-student", "graph-not-ready"…).
+    var code: LearningErrorCode? = nil
     var errorDescription: String? { message }
 }
 
@@ -833,13 +837,7 @@ final class ClaudeBridgeClient: ObservableObject {
         // The user cut the last spoken reply off: what they'd heard of it.
         if let interruptedReplyHeardText { command["interruptedReplyHeardText"] = interruptedReplyHeardText }
         // What canvas is open and what of Claude's drawing was really drawn (the bridge follows it).
-        if let canvasState {
-            command["canvasState"] = [
-                "openCanvasNumber": canvasState.openCanvasNumber.map { $0 as Any } ?? NSNull(),
-                "appliedClaudeElementIds": canvasState.appliedClaudeElementIDs,
-                "shownCanvasNumbers": canvasState.shownCanvasNumbers,
-            ] as [String: Any]
-        }
+        if let canvasState { command["canvasState"] = Self.canvasStateObject(canvasState) }
         if let liveCanvasScreenSet { command["liveCanvasScreenSet"] = try Self.jsonObject(liveCanvasScreenSet) }
         return try await sendCommand(command, replyType: SendMessageResult.self)
     }
@@ -1194,6 +1192,15 @@ final class ClaudeBridgeClient: ObservableObject {
         try await sendCommand(["type": "get_lesson_progress", "sessionId": sessionID], replyType: LessonProgressReply.self).progress
     }
 
+    /// send_message's canvasState (also sent with the tutor's turn commands).
+    private static func canvasStateObject(_ canvasState: CanvasSession.MessageState) -> [String: Any] {
+        [
+            "openCanvasNumber": canvasState.openCanvasNumber.map { $0 as Any } ?? NSNull(),
+            "appliedClaudeElementIds": canvasState.appliedClaudeElementIDs,
+            "shownCanvasNumbers": canvasState.shownCanvasNumbers,
+        ]
+    }
+
     /// Encodable value → the plain JSON object JSONSerialization accepts.
     private static func jsonObject<Value: Encodable>(_ value: Value) throws -> Any {
         try JSONSerialization.jsonObject(with: JSONEncoder().encode(value))
@@ -1273,7 +1280,8 @@ final class ClaudeBridgeClient: ObservableObject {
             continuation.resume(returning: replyData)
         } else {
             let errorMessage = replyObject["error"] as? String ?? "Unknown bridge error"
-            continuation.resume(throwing: ClaudeBridgeError(message: errorMessage))
+            let errorCode = (replyObject["errorCode"] as? String).map { LearningErrorCode(rawValue: $0) ?? .unrecognized }
+            continuation.resume(throwing: ClaudeBridgeError(message: errorMessage, code: errorCode))
         }
     }
 
@@ -1399,7 +1407,14 @@ final class ClaudeBridgeClient: ObservableObject {
             bridgeEventPublisher.send(.bridgeError(message: message))
 
         default:
-            break
+            guard LearningBridgeEvent.eventNames.contains(eventName) else { break }
+            do {
+                if let learningEvent = try LearningBridgeEvent.decode(eventName: eventName, from: lineData) {
+                    bridgeEventPublisher.send(.learning(learningEvent))
+                }
+            } catch {
+                print("⚠️ Claude bridge: could not decode \(eventName): \(error)")
+            }
         }
     }
 
@@ -1481,6 +1496,171 @@ final class ClaudeBridgeClient: ObservableObject {
         let existingPath = bridgeEnvironment["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin"
         bridgeEnvironment["PATH"] = "\(nodeDirectoryPath):\(existingPath)"
         return bridgeEnvironment
+    }
+}
+
+// MARK: - Learning commands (docs/learning-protocol.md; types in LearningProtocol.swift)
+
+/// start_tutor_session's reply: the chat the session runs in, and the session.
+struct StartTutorSessionReply: Decodable, Equatable {
+    let chat: CompanionChatSummary
+    let tutor: TutorStateView
+    let resumed: Bool
+}
+
+extension ClaudeBridgeClient: LearningBridgeCommanding {
+    /// A JSON value for an optional field: the value, or null.
+    private static func jsonValue(_ value: Any?) -> Any { value ?? NSNull() }
+
+    func getLearningGraph(knownContentHash: String?) async throws -> GraphGetReply {
+        try await sendCommand(["type": "graph_get", "knownContentHash": Self.jsonValue(knownContentHash)], replyType: GraphGetReply.self)
+    }
+
+    func getLearnerState() async throws -> LearnerState {
+        try await sendCommand(["type": "learner_get"], replyType: LearnerState.self)
+    }
+
+    func listLearningRoutes() async throws -> LearningRoutes {
+        try await sendCommand(["type": "routes_list"], replyType: LearningRoutes.self)
+    }
+
+    func enrolLearner(track: LearningTrack, routeID: String) async throws -> LearnerEnrolReply {
+        try await sendCommand(["type": "learner_enrol", "track": track.rawValue, "routeId": routeID], replyType: LearnerEnrolReply.self)
+    }
+
+    func changeLearnerRoute(track: LearningTrack, routeID: String) async throws -> LearnerEnrolReply {
+        try await sendCommand(["type": "learner_change_route", "track": track.rawValue, "routeId": routeID], replyType: LearnerEnrolReply.self)
+    }
+
+    func startPlacement(abandoningCurrent: Bool) async throws -> PlacementState {
+        try await sendCommand(["type": "placement_start", "abandonCurrent": abandoningCurrent], replyType: PlacementStateReply.self).placement
+    }
+
+    func resumePlacement() async throws -> PlacementState {
+        try await sendCommand(["type": "placement_resume"], replyType: PlacementStateReply.self).placement
+    }
+
+    func answerPlacement(placementID: String, itemID: String, answer: LearnerAnswer, timeTakenMilliseconds: Int?) async throws -> PlacementAnswerReply {
+        try await sendCommand([
+            "type": "placement_answer",
+            "placementId": placementID,
+            "itemId": itemID,
+            "answer": try Self.jsonObject(answer),
+            "timeTakenMs": Self.jsonValue(timeTakenMilliseconds),
+        ], replyType: PlacementAnswerReply.self)
+    }
+
+    func pausePlacement(placementID: String) async throws -> PlacementState {
+        try await sendCommand(["type": "placement_pause", "placementId": placementID], replyType: PlacementStateReply.self).placement
+    }
+
+    func abandonPlacement(placementID: String) async throws -> PlacementState {
+        try await sendCommand(["type": "placement_abandon", "placementId": placementID], replyType: PlacementStateReply.self).placement
+    }
+
+    func getPlacementResult(placementID: String?) async throws -> PlacementResultView {
+        try await sendCommand(["type": "placement_result", "placementId": Self.jsonValue(placementID)], replyType: PlacementResultReply.self).result
+    }
+
+    func nextPractice(skillID: String?) async throws -> PracticeNextReply {
+        try await sendCommand(["type": "practice_next", "skillId": Self.jsonValue(skillID)], replyType: PracticeNextReply.self)
+    }
+
+    func submitPractice(attemptID: String, answer: LearnerAnswer, timeTakenMilliseconds: Int?) async throws -> AttemptSubmitReply {
+        try await sendCommand([
+            "type": "practice_submit",
+            "attemptId": attemptID,
+            "answer": try Self.jsonObject(answer),
+            "timeTakenMs": Self.jsonValue(timeTakenMilliseconds),
+        ], replyType: AttemptSubmitReply.self)
+    }
+
+    func practiceHint(attemptID: String) async throws -> AttemptHintReply {
+        try await sendCommand(["type": "practice_hint", "attemptId": attemptID], replyType: AttemptHintReply.self)
+    }
+
+    func nextReview() async throws -> ReviewNextReply {
+        try await sendCommand(["type": "review_next"], replyType: ReviewNextReply.self)
+    }
+
+    func submitReview(attemptID: String, answer: LearnerAnswer, timeTakenMilliseconds: Int?) async throws -> ReviewSubmitReply {
+        try await sendCommand([
+            "type": "review_submit",
+            "attemptId": attemptID,
+            "answer": try Self.jsonObject(answer),
+            "timeTakenMs": Self.jsonValue(timeTakenMilliseconds),
+        ], replyType: ReviewSubmitReply.self)
+    }
+
+    func reviewHint(attemptID: String) async throws -> AttemptHintReply {
+        try await sendCommand(["type": "review_hint", "attemptId": attemptID], replyType: AttemptHintReply.self)
+    }
+
+    func getToday() async throws -> TodaySummary {
+        try await sendCommand(["type": "today_get"], replyType: TodayGetReply.self).today
+    }
+
+    /// `date` is YYYY-MM-DD; nil clears it.
+    func setExamDate(_ date: String?, label: String?) async throws -> ExamCountdown? {
+        try await sendCommand(["type": "set_exam_date", "date": Self.jsonValue(date), "label": Self.jsonValue(label)], replyType: SetExamDateReply.self).exam
+    }
+
+    func exportLearnerData(folderPath: String) async throws -> LearnerExportReply {
+        try await sendCommand(["type": "learner_export", "folderPath": folderPath], replyType: LearnerExportReply.self)
+    }
+
+    func eraseLearnerData() async throws -> LearnerEraseReply {
+        try await sendCommand(["type": "learner_erase", "confirm": true], replyType: LearnerEraseReply.self)
+    }
+
+    func startTutorSession(projectID: String?, sessionMinutes: Int?, language: ExplanationLanguage?) async throws -> StartTutorSessionReply {
+        try await sendCommand([
+            "type": "start_tutor_session",
+            "projectId": Self.jsonValue(projectID),
+            "sessionMinutes": Self.jsonValue(sessionMinutes),
+            "language": Self.jsonValue(language?.rawValue),
+        ], replyType: StartTutorSessionReply.self)
+    }
+
+    /// A tutor turn (CompanionCoordinator sends it like a message, with the same turn fields).
+    func runTutorTurn(
+        _ action: TutorTurnAction,
+        sessionID: String,
+        turnID: String,
+        inputMode: CompanionTurnInputMode,
+        canvasState: CanvasSession.MessageState?,
+        interruptedReplyHeardText: String?
+    ) async throws -> TutorActionReply {
+        var command: [String: Any] = [
+            "type": action.commandType,
+            "sessionId": sessionID,
+            "turnId": turnID,
+            "inputMode": inputMode.rawValue,
+            "displayText": action.displayText,
+        ]
+        switch action {
+        case .submitAnswer(let itemID, let answer, let timeTakenMilliseconds):
+            command["itemId"] = itemID
+            command["answer"] = try Self.jsonObject(answer)
+            command["timeTakenMs"] = Self.jsonValue(timeTakenMilliseconds)
+        case .dontKnow(let itemID):
+            command["itemId"] = itemID
+        case .help(let kind):
+            command["kind"] = kind.rawValue
+        case .continueSession:
+            break
+        }
+        if let canvasState { command["canvasState"] = Self.canvasStateObject(canvasState) }
+        if let interruptedReplyHeardText { command["interruptedReplyHeardText"] = interruptedReplyHeardText }
+        return try await sendCommand(command, replyType: TutorActionReply.self)
+    }
+
+    func endTutorSession(sessionID: String) async throws -> EndTutorSessionReply {
+        try await sendCommand(["type": "end_tutor_session", "sessionId": sessionID], replyType: EndTutorSessionReply.self)
+    }
+
+    func getTutorState(sessionID: String) async throws -> TutorStateView? {
+        try await sendCommand(["type": "tutor_get", "sessionId": sessionID], replyType: TutorGetReply.self).tutor
     }
 }
 

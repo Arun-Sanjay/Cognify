@@ -28,6 +28,13 @@
 //  The guide is an inspector column on the right. It opens by itself when a
 //  new guide appears; hiding it is remembered until the next new guide.
 //
+//  Learning (docs/learning-protocol.md): the four screens read the
+//  coordinator's LearningController. Its full-window flows (track setup, the
+//  placement test and its result, a review session) are drawn over the whole
+//  window by LearningFlowHost, and a learning action can ask the window for a
+//  screen (`learning.windowRequest`). A tutor session's chat shows on Learn,
+//  not as a plain conversation.
+//
 
 import AppKit
 import SwiftUI
@@ -50,6 +57,9 @@ struct FullAppView: View {
         _projectsSession = ObservedObject(wrappedValue: companionCoordinator.projectsSession)
     }
 
+    /// The learning state, observed through its own properties (it's @Observable).
+    private var learning: LearningController { companionCoordinator.learning }
+
     @State private var searchText = ""
     @State private var draft = ""
     @State private var chatBeingRenamed: CompanionChatSummary?
@@ -67,22 +77,7 @@ struct FullAppView: View {
     static let modelChoices: [(alias: String, name: String)] = [("sonnet", "Sonnet"), ("opus", "Opus"), ("haiku", "Haiku")]
 
     var body: some View {
-        NavigationSplitView {
-            sidebar
-                .searchable(text: $searchText, placement: .sidebar, prompt: "Search")
-                .toolbar {
-                    ToolbarItem {
-                        Button(action: startNewChatFromToolbar) {
-                            Label("New Chat", systemImage: "square.and.pencil")
-                        }
-                        .help(projectsSession.project(withID: navigation.shownProjectPageID).map { "New chat in \($0.name)" } ?? "New chat")
-                    }
-                }
-                // Wide enough for a row's name, time and thumbnail side by side.
-                .navigationSplitViewColumnWidth(min: 270, ideal: 300, max: 400)
-        } detail: {
-            detailPane
-        }
+        splitViewWithLearningFlows
         .preferredColorScheme(.dark)
         // Violet, the one accent, for every control in the window. The
         // AccentColor asset does the same for AppKit's parts (alerts, open
@@ -110,7 +105,12 @@ struct FullAppView: View {
         // would pull the window off the screen it reopened on.
         .onChange(of: companionCoordinator.activeChatSessionID) { previousSessionID, newSessionID in
             guard previousSessionID != nil, newSessionID != nil else { return }
-            navigation.showConversation()
+            // A tutor session's chat is shown on Learn, with its practice card.
+            if let newSessionID, learning.tutor?.chatSessionId == newSessionID {
+                navigation.show(.learn)
+            } else {
+                navigation.showConversation()
+            }
         }
         // Claude opened a board, or the user reopened one: it shows beside the
         // chat, so a window on screen goes to the conversation (hidden, the
@@ -185,6 +185,38 @@ struct FullAppView: View {
     /// The selected destination. Screens cross-fade (FullWindowNavigation
     /// animates the change); two subjects' pages are one view with another
     /// project, so it isn't rebuilt between them.
+    /// The sidebar and the detail pane, with learning's full-window flows over both.
+    private var splitViewWithLearningFlows: some View {
+        NavigationSplitView {
+            sidebar
+                .searchable(text: $searchText, placement: .sidebar, prompt: "Search")
+                .toolbar {
+                    ToolbarItem {
+                        Button(action: startNewChatFromToolbar) {
+                            Label("New Chat", systemImage: "square.and.pencil")
+                        }
+                        .help(projectsSession.project(withID: navigation.shownProjectPageID).map { "New chat in \($0.name)" } ?? "New chat")
+                    }
+                }
+                // Wide enough for a row's name, time and thumbnail side by side.
+                .navigationSplitViewColumnWidth(min: 270, ideal: 300, max: 400)
+        } detail: {
+            detailPane
+        }
+        // Learning's full-window flows cover the sidebar and the screen beneath.
+        .overlay {
+            if let presentedFlow = learning.presentedFlow {
+                LearningFlowHost(learning: learning)
+                    .id(presentedFlow)
+                    .transition(.opacity)
+            }
+        }
+        .animation(FullWindowNavigation.destinationChangeAnimation, value: learning.presentedFlow)
+        .onChange(of: learning.windowRequest) { _, request in
+            if let request { showLearningScreen(request.screen) }
+        }
+    }
+
     private var detailPane: some View {
         ZStack {
             destinationView
@@ -199,19 +231,20 @@ struct FullAppView: View {
     private var destinationView: some View {
         switch navigation.destination {
         case .today:
-            TodayView()
+            TodayView(learning: learning)
                 .navigationTitle("Today")
         case .learn:
             LearnView(
+                learning: learning,
                 onStartChat: { createNewChatThenShowIt() },
                 pushToTalkKeyName: companionCoordinator.pushToTalkKey.nameInText
             )
             .navigationTitle("Learn")
         case .map:
-            KnowledgeMapView()
+            KnowledgeMapView(learning: learning)
                 .navigationTitle("Map")
         case .practice:
-            PracticeView()
+            PracticeView(learning: learning)
                 .navigationTitle("Practice")
         case .subject(let projectID):
             ProjectPageView(
@@ -234,6 +267,18 @@ struct FullAppView: View {
                     guideInspector
                         .inspectorColumnWidth(min: 260, ideal: 300, max: 380)
                 }
+        }
+    }
+
+    /// A screen a learning action asked for. Map and Practice take the skill from
+    /// `learning.windowRequest` themselves (they're showing it when they read it).
+    private func showLearningScreen(_ screen: LearningWindowScreen) {
+        switch screen {
+        case .today: navigation.show(.today)
+        case .learn: navigation.show(.learn)
+        case .map: navigation.show(.map)
+        case .practice: navigation.show(.practice)
+        case .conversation: navigation.showConversation()
         }
     }
 

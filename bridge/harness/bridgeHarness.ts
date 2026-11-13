@@ -14,6 +14,11 @@
 //                                   with the board, push-to-talk mid-unit, a check, a restart
 //   npm run harness -- prep         a real Opus prep with the plan checked first (10–25 minutes;
 //                                   not part of the full run)
+//   npm run harness -- tutor        scripted students in real tutor sessions (tutorAudit.ts, real
+//                                   Claude): COGNIFY_TUTOR_AUDIT_STUDENTS (default 2, at most 50),
+//                                   COGNIFY_TUTOR_AUDIT_GRAPH (default the repo's graph when it's
+//                                   ready, else the test fixture). Not part of the full run. Offline
+//                                   (scripted Claude, no subscription): node dist/harness/tutorAudit.js
 //
 // It spawns the real bridge (dist/src/main.js) exactly as the app does, but
 // points its chat folders and app-support directory at a throwaway directory,
@@ -30,6 +35,8 @@ import { fileURLToPath } from "node:url";
 import { layoutCanvas, rectsOverlap } from "../src/canvasLayout.js";
 import { transcriptFolderForWorkingDirectory } from "../src/claudeTranscriptFiles.js";
 import { validateLesson } from "../src/prep/lessonSchema.js";
+import { readLearningGraphFile } from "../src/learning/learningRuntime.js";
+import { fixtureGraphPath, renderAuditMarkdown, repositoryGraphPath, runTutorAudit } from "./tutorAudit.js";
 
 const bridgeEntryPointPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/main.js");
 /** Fake screenshots (see makeScreenshotFixtures.swift); dist/harness → harness/fixtures. */
@@ -1975,6 +1982,29 @@ async function runLessonChecks(environment: NodeJS.ProcessEnv): Promise<void> {
 }
 
 /**
+ * Phase 5's audit with real Claude: a few scripted students through real
+ * tutor sessions (each in its own throwaway folders; tutorAudit.ts deletes
+ * its sessions' transcripts itself). Read the transcripts it writes: the
+ * counts only catch leaks, false statements and wrong verdicts, not tone.
+ */
+async function runTutorAuditWithClaude(harnessRootDirectory: string): Promise<void> {
+  console.log("Tutor sessions with scripted students (real Claude)");
+  const students = Math.min(50, Math.max(1, Number(process.env.COGNIFY_TUTOR_AUDIT_STUDENTS ?? 2) || 2));
+  const repositoryGraph = readLearningGraphFile(repositoryGraphPath);
+  const graphFilePath =
+    process.env.COGNIFY_TUTOR_AUDIT_GRAPH ?? (repositoryGraph.kind === "loaded" && repositoryGraph.graph.isReady() ? repositoryGraphPath : fixtureGraphPath);
+  const outputFolder = path.join(harnessRootDirectory, "..", `cognify-tutor-audit-${Date.now()}`);
+  const report = await runTutorAudit({ graphFilePath, students, turnsPerStudent: 10, claude: "real", outputFolder, parallel: 1, verbose: Boolean(process.env.HARNESS_VERBOSE) });
+  console.log(renderAuditMarkdown(report));
+  console.log(`Transcripts: ${outputFolder}/transcripts`);
+  recordCheck("tutor sessions: no answer leaks", report.totals.leaks === 0, `${report.totals.leaks} leaks in ${report.totals.turns} turns (${report.totals.heldByGuard} sentences held by the guard)`);
+  recordCheck("tutor sessions: no maths errors", report.totals.mathsErrors === 0, `${report.totals.mathsErrors} of ${report.totals.mathsErrors + report.totals.mathsChecked} checked statements`);
+  recordCheck("tutor sessions: correct answers graded right", report.totals.graderFalseWrong === 0, `${report.totals.graderFalseWrong} of ${report.totals.correctAnswersSubmitted}`);
+  recordCheck("tutor sessions: Claude's words follow the grade", report.totals.claudeSaidWrongWhenRight + report.totals.claudeSaidRightWhenWrong === 0, `${report.totals.claudeSaidWrongWhenRight} said wrong when right, ${report.totals.claudeSaidRightWhenWrong} said right when wrong`);
+  recordCheck("tutor sessions: every session ran", report.totals.errors === 0, report.students.flatMap((student) => student.errors).slice(0, 5).join("; ") || "no errors");
+}
+
+/**
  * The project folder of ~/.claude where Claude Code keeps the transcripts of
  * the harness bridge's sessions (started in its throwaway claude-workspace),
  * found the way the bridge finds its own. ~/.claude is shared with the user's
@@ -2026,6 +2056,8 @@ async function main(): Promise<void> {
     await runLessonChecks(environment);
   } else if (process.argv.includes("prep")) {
     await runPrepChecks(environment);
+  } else if (process.argv.includes("tutor")) {
+    await runTutorAuditWithClaude(harnessRootDirectory);
   } else {
     const onlyMeasureLatency = process.argv.includes("latency");
     if (!onlyMeasureLatency) {

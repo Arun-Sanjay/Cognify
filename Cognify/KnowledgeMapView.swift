@@ -2,252 +2,601 @@
 //  KnowledgeMapView.swift
 //  Cognify
 //
-//  Map: the student's own knowledge graph, by strand and grade (plan §7;
-//  the graph itself is Phase 2). Until then, an honest empty state and a
-//  preview of how the map will read:
-//  - mastered skills glow Mint;
-//  - skills you're ready to learn pulse Violet;
-//  - gaps show Amber, labelled with where they come from ("from class 8").
+//  Map: the student's own knowledge graph (plan §7 and §8, Phase 2). The
+//  whole graph at once, strands down the side and classes across, every
+//  skill a dot: mastered glows Mint, ready to learn pulses Violet, gaps are
+//  Amber with the class they come from, unknown is dim, a due review is a
+//  hollow Mint ring, and the route's goals are diamonds. Clicking a skill
+//  zooms into its cluster (what it builds on from elsewhere, its skills in
+//  order, what comes next), and the detail panel has Learn this and
+//  Practise this. Search finds a skill by name; "My route" narrows the map
+//  to the route's goals and everything under them; the list view is the
+//  way through for VoiceOver and the keyboard.
 //
-//  The preview's skills are examples, so that card carries the Sample badge.
-//  The pulse is a 1.6 s opacity breath (the same curve as the glow's Reduce
-//  Motion pulse), driven by a timeline only while the Map is on screen.
+//  Honest states: no map yet (loading, not built, missing, still being
+//  written, unreadable) gets a notice instead of a drawing; a graph with no
+//  student, or no finished placement, is drawn with every skill "not placed
+//  yet" and a button to take the placement test.
+//
+//  `KnowledgeMapView` reads LearningController; `KnowledgeMapScreenContent`
+//  is the pure page (what the snapshots draw). Map takes the skill from a
+//  `.map(skillID:)` window request itself (FullAppView only switches screens).
 //
 
 import SwiftUI
 
 struct KnowledgeMapView: View {
+    /// The graph and the student's place on it (`learning.graph`, `learning.learner`).
+    let learning: LearningController
+
+    /// The window request already acted on, so coming back to Map later doesn't reopen its skill.
+    private static var lastHandledWindowRequestID: UUID?
+
+    @State private var focusRequest: KnowledgeMapFocusRequest?
+
     var body: some View {
-        FullWindowScreenScroll {
-            KnowledgeMapScreenContent()
+        KnowledgeMapScrollPage { scrollToMapSection in
+            KnowledgeMapScreenContent(
+                screen: KnowledgeMapScreenState(learning: learning),
+                actions: actions,
+                focusRequest: focusRequest,
+                scrollToMapSection: scrollToMapSection
+            )
         }
+        .onAppear { take(learning.windowRequest) }
+        .onChange(of: learning.windowRequest) { _, request in take(request) }
+    }
+
+    private var actions: KnowledgeMapActions {
+        KnowledgeMapActions(
+            practise: { skillID in learning.requestWindowScreen(.practice(skillID: skillID)) },
+            // start_tutor_session can't name a skill yet; the session plans its own start.
+            learn: { _ in Task { await learning.startTutorSession() } },
+            takePlacementTest: { takePlacementTest() }
+        )
+    }
+
+    private func takePlacementTest() {
+        guard learning.hasStudent else {
+            learning.present(.trackSetup)
+            return
+        }
+        if learning.learner?.latestPlacement?.status == .inProgress {
+            Task { await learning.resumePlacement() }
+        } else {
+            Task { await learning.startPlacement() }
+        }
+    }
+
+    private func take(_ request: LearningWindowRequest?) {
+        guard let request, request.id != Self.lastHandledWindowRequestID else { return }
+        guard case .map(let skillID) = request.screen else { return }
+        Self.lastHandledWindowRequestID = request.id
+        if let skillID { focusRequest = KnowledgeMapFocusRequest(skillID: skillID) }
     }
 }
 
-/// The Map's page as a pure view. `fixedTime` draws one moment of the
-/// "ready to learn" pulse instead of running a timeline (snapshots).
+/// "Show this skill": from a window request (Today, Practice, the tutor).
+struct KnowledgeMapFocusRequest: Equatable {
+    let id = UUID()
+    let skillID: String
+}
+
+/// The plain values the Map draws, read from LearningController (or built for snapshots).
+struct KnowledgeMapScreenState {
+    var isBridgeReady = true
+    var graphStatus: LearningGraphStatus?
+    var graph: LearningGraphView?
+    var learner: LearnerState?
+    var isShowingSampleData = false
+    var isStartingTutorSession = false
+    /// False when the bridge said graph_get isn't built yet.
+    var isGraphCommandBuilt = true
+}
+
+extension KnowledgeMapScreenState {
+    init(learning: LearningController) {
+        self.init(
+            isBridgeReady: learning.isBridgeReady,
+            graphStatus: learning.graphStatus,
+            graph: learning.graph,
+            learner: learning.learner,
+            isShowingSampleData: learning.isShowingSampleData,
+            isStartingTutorSession: learning.isStartingTutorSession,
+            isGraphCommandBuilt: learning.isBuilt(.graph)
+        )
+    }
+
+    /// LearningController's sample scenarios (previews and snapshots).
+    static func sample(_ scenario: LearningController.SampleScenario = .placed) -> KnowledgeMapScreenState {
+        KnowledgeMapScreenState(learning: .sample(scenario))
+    }
+}
+
+/// What the Map's buttons do (the wrapper sends them to LearningController).
+struct KnowledgeMapActions {
+    var practise: (String) -> Void = { _ in }
+    var learn: (String) -> Void = { _ in }
+    var takePlacementTest: () -> Void = {}
+}
+
+/// Where the student is on the Map: the scope, map or list, the search,
+/// the cluster zoomed into and the skill shown. Snapshots start from any of these.
+struct KnowledgeMapViewState: Equatable {
+    enum DisplayMode: Hashable {
+        case map
+        case list
+    }
+
+    var scope: KnowledgeMapScope = .route
+    var displayMode: DisplayMode = .map
+    var searchText = ""
+    var zoomedClusterID: String?
+    var selectedSkillID: String?
+    var expandedStrandIDs: Set<String> = []
+    /// A skill drawn as pointed at (snapshots; the app follows the pointer).
+    var highlightedSkillID: String?
+}
+
+enum KnowledgeMapScreenMetrics {
+    /// Wider than the other screens' column: a map uses the room it's given.
+    static let maximumContentWidth: CGFloat = 1180
+    /// The detail panel sits beside a zoomed cluster from this wide (otherwise under it).
+    static let detailPanelWidth: CGFloat = 330
+    static let zoomedClusterMinimumWidth: CGFloat = 600
+    static let mapSectionID = "knowledge-map-section"
+}
+
+// MARK: - Page
+
+/// The Map's scrolling page: the window's margins and ink, like the other
+/// screens, but a wider column; it can scroll to the map's controls when a
+/// cluster opens.
+private struct KnowledgeMapScrollPage<Content: View>: View {
+    @ViewBuilder let content: (_ scrollToMapSection: @escaping () -> Void) -> Content
+
+    var body: some View {
+        ScrollViewReader { scrollProxy in
+            ScrollView(.vertical) {
+                content({
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        scrollProxy.scrollTo(KnowledgeMapScreenMetrics.mapSectionID, anchor: .top)
+                    }
+                })
+                .frame(maxWidth: KnowledgeMapScreenMetrics.maximumContentWidth, alignment: .leading)
+                .padding(.horizontal, FullWindowScreenMetrics.horizontalMargin)
+                .padding(.top, 20)
+                .padding(.bottom, 36)
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .background(CognifyDesign.Palette.windowBackground)
+        .environment(\.colorScheme, .dark)
+    }
+}
+
+// MARK: - Screen Content
+
+/// The Map's page as a pure view of plain values. `fixedTime` draws one
+/// moment of the Violet pulse instead of running a timeline; `reduceMotion`
+/// forces the Reduce Motion look; `drawsSearchFieldAsStandIn` draws the
+/// search field without a TextField (ImageRenderer can't draw one).
 struct KnowledgeMapScreenContent: View {
+    let screen: KnowledgeMapScreenState
+    var actions = KnowledgeMapActions()
+    var focusRequest: KnowledgeMapFocusRequest?
+    var scrollToMapSection: (() -> Void)?
     var fixedTime: TimeInterval?
+    var reduceMotion: Bool?
+    var drawsSearchFieldAsStandIn = false
+
+    @State private var viewState: KnowledgeMapViewState
 
     private typealias Palette = CognifyDesign.Palette
+
+    init(
+        screen: KnowledgeMapScreenState,
+        actions: KnowledgeMapActions = KnowledgeMapActions(),
+        focusRequest: KnowledgeMapFocusRequest? = nil,
+        scrollToMapSection: (() -> Void)? = nil,
+        initialViewState: KnowledgeMapViewState = KnowledgeMapViewState(),
+        fixedTime: TimeInterval? = nil,
+        reduceMotion: Bool? = nil,
+        drawsSearchFieldAsStandIn: Bool = false
+    ) {
+        self.screen = screen
+        self.actions = actions
+        self.focusRequest = focusRequest
+        self.scrollToMapSection = scrollToMapSection
+        self.fixedTime = fixedTime
+        self.reduceMotion = reduceMotion
+        self.drawsSearchFieldAsStandIn = drawsSearchFieldAsStandIn
+        _viewState = State(initialValue: initialViewState)
+    }
+
+    /// The sample student's map, as the window's own snapshots draw it.
+    init(fixedTime: TimeInterval?) {
+        self.init(screen: .sample(.placed), fixedTime: fixedTime, drawsSearchFieldAsStandIn: true)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: FullWindowScreenMetrics.sectionSpacing) {
             FullWindowScreenHeader(
                 overline: "Knowledge map",
                 title: "Map",
-                subtitle: "Your own map of maths, by strand and class: what you've mastered, what you're ready to learn next, and the gaps underneath. Tap a skill to learn it or practise it."
+                subtitle: "Your maths, skill by skill, by strand and class: what you've mastered, what you're ready for next, and the gaps underneath. Click a skill to learn it or practise it."
             )
-            CognifyCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    CardTitleLine(title: "Coming in Phase 2", systemImageName: "hourglass")
-                    Text("Your map arrives with the knowledge graph, and fills in from your placement test.")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(Palette.primaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("About 300 to 400 skills for the lateral-entry route, each linked to what it builds on, so a gap from an earlier class shows where it starts.")
+            if let graph = screen.graph {
+                mapPage(KnowledgeMapContent(graph: graph, learner: screen.learner, scope: viewState.scope))
+            } else {
+                noMapNotice
+            }
+        }
+        .onAppear { apply(focusRequest) }
+        .onChange(of: focusRequest) { _, request in apply(request) }
+        .onChange(of: viewState.zoomedClusterID) { _, clusterID in
+            if clusterID != nil { scrollToMapSection?() }
+        }
+    }
+
+    // MARK: The Map
+
+    @ViewBuilder
+    private func mapPage(_ map: KnowledgeMapContent) -> some View {
+        let query = viewState.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let resultIDs = query.isEmpty ? [] : map.skillIDs(matching: query, limit: 1_000)
+        statusNotice(map)
+        summaryCard(map)
+        VStack(alignment: .leading, spacing: 14) {
+            controls(map, resultIDs: resultIDs)
+            if !query.isEmpty {
+                KnowledgeMapSearchResults(map: map, query: query, resultIDs: resultIDs, onOpenSkill: { open($0, in: map) })
+            }
+            if let clusterID = viewState.zoomedClusterID, map.cluster(withID: clusterID) != nil, !map.visibleSkillIDs(inCluster: clusterID).isEmpty {
+                zoomedCluster(clusterID, map: map)
+                    .transition(.opacity)
+            } else if viewState.displayMode == .list {
+                KnowledgeMapSkillList(map: map, expandedStrandIDs: $viewState.expandedStrandIDs, onOpenSkill: { open($0, in: map) })
+                    .transition(.opacity)
+            } else {
+                overviewCard(map, searchMatchIDs: query.isEmpty ? nil : Set(resultIDs))
+                    .transition(.opacity)
+            }
+        }
+        .id(KnowledgeMapScreenMetrics.mapSectionID)
+    }
+
+    private func summaryCard(_ map: KnowledgeMapContent) -> some View {
+        CognifyCard {
+            VStack(alignment: .leading, spacing: 12) {
+                CardTitleLine(title: map.hasLearnerData ? "Where you are" : "How to read it", isSample: screen.isShowingSampleData)
+                Text(summaryLine(map))
+                    .font(CognifyDesign.Typography.body)
+                    .foregroundStyle(Palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                KnowledgeMapLegend(map: map)
+                if screen.isShowingSampleData {
+                    SampleDataFootnote("Example skills and states. Yours come from Cognify's maths map and your placement test.")
+                }
+            }
+        }
+    }
+
+    /// "31 skills on your route, from Class 8 to BE semester 1, with 26 links between them. Your route: …".
+    private func summaryLine(_ map: KnowledgeMapContent) -> String {
+        let skills = map.visibleSkillIDs.compactMap { map.skill(withID: $0) }
+        var line = map.scope == .route ? "\(KnowledgeMapLegend.skillCount(skills.count)) on your route" : KnowledgeMapLegend.skillCount(skills.count)
+        if let lowest = skills.min(by: { $0.grade < $1.grade }), let highest = skills.max(by: { $0.grade < $1.grade }) {
+            line += lowest.grade == highest.grade ? ", all \(lowest.gradeLabel)" : ", from \(lowest.gradeLabel) to \(highest.gradeLabel)"
+        }
+        line += map.visibleEdges.count == 1 ? ", with 1 link between them." : ", with \(map.visibleEdges.count.formatted()) links between them."
+        if let routeName = screen.learner?.student?.routeName {
+            line += " Your route: \(routeName)."
+        }
+        return line
+    }
+
+    /// Search on the left, the two switches on the right; in a narrow window
+    /// the search takes its own line (the switches never truncate).
+    private func controls(_ map: KnowledgeMapContent, resultIDs: [String]) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                searchField(map, resultIDs: resultIDs)
+                    .frame(minWidth: 200, idealWidth: 260, maxWidth: 300)
+                Spacer(minLength: 0)
+                switches(map)
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                searchField(map, resultIDs: resultIDs)
+                HStack(spacing: 10) {
+                    switches(map)
+                }
+            }
+        }
+    }
+
+    private func searchField(_ map: KnowledgeMapContent, resultIDs: [String]) -> some View {
+        KnowledgeMapSearchField(
+            text: $viewState.searchText,
+            drawsAsStandIn: drawsSearchFieldAsStandIn,
+            onSubmit: { if let first = resultIDs.first { open(first, in: map) } }
+        )
+    }
+
+    @ViewBuilder
+    private func switches(_ map: KnowledgeMapContent) -> some View {
+        KnowledgeMapChoiceSwitch(
+            accessibilityTitle: "Which skills",
+            choices: [
+                .init(
+                    value: KnowledgeMapScope.route,
+                    title: "My route",
+                    systemImageName: "point.topleft.down.to.point.bottomright.curvepath",
+                    isEnabled: map.canShowRouteOnly,
+                    unavailableReason: map.canShowRouteOnly ? nil : "Once you've picked your route"
+                ),
+                .init(value: KnowledgeMapScope.everything, title: "Everything", systemImageName: "square.grid.3x3"),
+            ],
+            selection: Binding(get: { map.scope }, set: { newScope in withAnimation(.easeInOut(duration: 0.18)) { viewState.scope = newScope } })
+        )
+        .fixedSize()
+        KnowledgeMapChoiceSwitch(
+            accessibilityTitle: "Show as",
+            choices: [
+                .init(value: KnowledgeMapViewState.DisplayMode.map, title: "Map", systemImageName: "circle.grid.3x3"),
+                .init(value: KnowledgeMapViewState.DisplayMode.list, title: "List", systemImageName: "list.bullet"),
+            ],
+            selection: Binding(
+                get: { viewState.zoomedClusterID == nil ? viewState.displayMode : .map },
+                set: { mode in
+                    withAnimation(.easeInOut(duration: 0.18)) {
+                        viewState.displayMode = mode
+                        viewState.zoomedClusterID = nil
+                        viewState.selectedSkillID = nil
+                    }
+                }
+            )
+        )
+        .fixedSize()
+    }
+
+    private func overviewCard(_ map: KnowledgeMapContent, searchMatchIDs: Set<String>?) -> some View {
+        CognifyCard {
+            VStack(alignment: .leading, spacing: 12) {
+                if map.strands.isEmpty {
+                    Text("Nothing to show here yet.")
                         .font(CognifyDesign.Typography.body)
                         .foregroundStyle(Palette.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: 560, alignment: .leading)
-                }
-            }
-            CognifyCard {
-                VStack(alignment: .leading, spacing: 16) {
-                    CardTitleLine(title: "How to read it")
-                    FullWindowCardRow(minimumCardWidth: 180, spacing: 18) {
-                        legendEntry(.mastered, title: "Mastered", explanation: "Glows Mint: you've shown it, more than once.")
-                        legendEntry(.readyToLearn, title: "Ready to learn", explanation: "Pulses Violet: everything it builds on is in place.")
-                        legendEntry(.gap, title: "A gap", fromClassLabel: "from class 8", explanation: "Amber, with the class it comes from: an earlier skill that's in the way.")
-                    }
-                }
-            }
-            CognifyCard {
-                VStack(alignment: .leading, spacing: 14) {
-                    CardTitleLine(title: "A preview", isSample: true)
-                    KnowledgeMapSamplePreview(fixedTime: fixedTime)
-                        .frame(height: 236)
-                    SampleDataFootnote("Example skills. Your own map arrives in Phase 2, built from your placement test.")
-                }
-            }
-        }
-    }
-
-    /// A legend entry: the state's own chip (named for the state, not a made-up
-    /// skill, so the legend isn't sample data) and what it means.
-    private func legendEntry(_ state: KnowledgeMapSkillState, title: String, fromClassLabel: String? = nil, explanation: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            KnowledgeMapSkillChip(title: title, state: state, fromClassLabel: fromClassLabel, fixedTime: fixedTime)
-            Text(explanation)
-                .font(CognifyDesign.Typography.meta.weight(.regular))
-                .foregroundStyle(Palette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-// MARK: - Skill States
-
-/// How a skill shows on the map.
-enum KnowledgeMapSkillState: Equatable {
-    case mastered
-    case readyToLearn
-    case gap
-    /// Not reachable yet: something it builds on isn't mastered.
-    case notYet
-
-    var color: Color {
-        switch self {
-        case .mastered: CognifyDesign.Palette.spectrumMint
-        case .readyToLearn: CognifyDesign.Palette.spectrumViolet
-        case .gap: CognifyDesign.Palette.spectrumAmber
-        case .notYet: CognifyDesign.Palette.tertiaryText
-        }
-    }
-
-    var accessibilityName: String {
-        switch self {
-        case .mastered: "mastered"
-        case .readyToLearn: "ready to learn"
-        case .gap: "a gap"
-        case .notYet: "not yet"
-        }
-    }
-}
-
-/// One skill as a chip: a dot and the name on a tinted capsule. Mastered
-/// glows Mint, ready-to-learn breathes Violet, a gap is Amber with where it
-/// comes from under it.
-struct KnowledgeMapSkillChip: View {
-    let title: String
-    let state: KnowledgeMapSkillState
-    var fromClassLabel: String?
-    var fixedTime: TimeInterval?
-
-    var body: some View {
-        VStack(spacing: 4) {
-            if state == .readyToLearn {
-                if let fixedTime {
-                    chip(pulse: GlowTiming.reducedMotionPulse(time: fixedTime))
                 } else {
-                    // Only opacity changes, so 30 fps is smooth.
-                    TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timelineContext in
-                        chip(pulse: GlowTiming.reducedMotionPulse(time: timelineContext.date.timeIntervalSinceReferenceDate))
-                    }
+                    KnowledgeMapOverview(
+                        map: map,
+                        searchMatchIDs: searchMatchIDs,
+                        highlightedSkillID: viewState.highlightedSkillID,
+                        fixedTime: fixedTime,
+                        reduceMotion: reduceMotion,
+                        onOpenSkill: { open($0, in: map) },
+                        onShowList: { viewState.displayMode = .list }
+                    )
                 }
-            } else {
-                chip(pulse: 1)
-            }
-            if let fromClassLabel {
-                Text(fromClassLabel)
-                    .font(.system(size: 10.5, weight: .semibold))
-                    .foregroundStyle(state.color)
-            }
-        }
-        .fixedSize()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([title, state.accessibilityName, fromClassLabel].compactMap { $0 }.joined(separator: ", "))
-    }
-
-    private func chip(pulse: Double) -> some View {
-        let chipShape = Capsule()
-        let isLit = state != .notYet
-        return HStack(spacing: 7) {
-            Circle()
-                .fill(state.color)
-                .frame(width: 7, height: 7)
-            Text(title)
-                .font(CognifyDesign.Typography.body.weight(.medium))
-                .foregroundStyle(isLit ? CognifyDesign.Palette.primaryText : CognifyDesign.Palette.secondaryText)
-                .lineLimit(1)
-        }
-        .padding(.horizontal, 11)
-        .frame(height: 28)
-        .background {
-            // Opaque under the tint, so the map's lines pass beneath the chip.
-            ZStack {
-                chipShape.fill(CognifyDesign.Palette.surface2)
-                chipShape.fill(state.color.opacity(isLit ? 0.16 : 0))
+                Text("Lines join each skill to what it builds on. Point at a skill to light its own; click it to open its cluster.")
+                    .font(CognifyDesign.Typography.meta.weight(.regular))
+                    .foregroundStyle(Palette.tertiaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .overlay(chipShape.strokeBorder(isLit ? state.color.opacity(0.55) : CognifyDesign.Palette.strongHairline, lineWidth: 1))
-        .shadow(color: state.color.opacity(glowOpacity * pulse), radius: state == .readyToLearn ? 10 : 7)
     }
 
-    /// Mastered glows steadily, ready-to-learn breathes, the others don't glow.
-    private var glowOpacity: Double {
-        switch state {
-        case .mastered: 0.45
-        case .readyToLearn: 0.7
-        case .gap, .notYet: 0
+    // MARK: A Cluster, Zoomed In
+
+    @ViewBuilder
+    private func zoomedCluster(_ clusterID: String, map: KnowledgeMapContent) -> some View {
+        let selectedSkillID = viewState.selectedSkillID.flatMap { map.skill(withID: $0)?.clusterId == clusterID ? $0 : nil }
+        let clusterCard = CognifyCard {
+            KnowledgeMapClusterView(
+                map: map,
+                clusterID: clusterID,
+                selectedSkillID: selectedSkillID,
+                fixedTime: fixedTime,
+                reduceMotion: reduceMotion,
+                onOpenSkill: { open($0, in: map) },
+                onBack: { closeCluster() }
+            )
+            .id(clusterID)
         }
-    }
-}
-
-// MARK: - Sample Preview
-
-/// A small made-up corner of a map: three classes left to right, skills
-/// joined to what they build on.
-private struct KnowledgeMapSamplePreview: View {
-    var fixedTime: TimeInterval?
-
-    private struct SampleSkill {
-        let title: String
-        let state: KnowledgeMapSkillState
-        var fromClassLabel: String?
-        /// Where its centre sits, as a share of the preview's width and height.
-        let place: UnitPoint
-    }
-
-    /// Index pairs: (what it builds on, the skill).
-    private static let prerequisiteLinks: [(Int, Int)] = [(0, 1), (1, 2), (3, 4), (1, 4), (4, 5), (2, 5)]
-    private static let skills: [SampleSkill] = [
-        SampleSkill(title: "Whole numbers", state: .mastered, place: UnitPoint(x: 0.14, y: 0.3)),
-        SampleSkill(title: "Fractions", state: .mastered, place: UnitPoint(x: 0.47, y: 0.3)),
-        SampleSkill(title: "Ratios", state: .readyToLearn, place: UnitPoint(x: 0.82, y: 0.3)),
-        SampleSkill(title: "Negative numbers", state: .gap, fromClassLabel: "from class 7", place: UnitPoint(x: 0.14, y: 0.74)),
-        SampleSkill(title: "Linear equations", state: .gap, fromClassLabel: "from class 8", place: UnitPoint(x: 0.47, y: 0.74)),
-        SampleSkill(title: "Simultaneous equations", state: .notYet, place: UnitPoint(x: 0.82, y: 0.74)),
-    ]
-    private static let classColumns: [(title: String, x: CGFloat)] = [("Class 6–7", 0.14), ("Class 8", 0.47), ("Class 9–10", 0.82)]
-
-    var body: some View {
-        GeometryReader { geometry in
-            let size = geometry.size
-            ZStack(alignment: .topLeading) {
-                ForEach(Self.classColumns, id: \.title) { classColumn in
-                    Text(classColumn.title)
-                        .overlineStyle()
-                        .position(x: classColumn.x * size.width, y: 8)
+        if let selectedSkillID {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: CognifyDesign.Metrics.cardSpacing) {
+                    clusterCard
+                        .frame(minWidth: KnowledgeMapScreenMetrics.zoomedClusterMinimumWidth, idealWidth: KnowledgeMapScreenMetrics.zoomedClusterMinimumWidth, maxWidth: .infinity)
+                    detailPanel(selectedSkillID, map: map, isNarrow: true)
+                        .frame(width: KnowledgeMapScreenMetrics.detailPanelWidth)
                 }
-                ForEach(Array(Self.prerequisiteLinks.enumerated()), id: \.offset) { _, link in
-                    linkLine(from: Self.skills[link.0], to: Self.skills[link.1], in: size)
-                }
-                ForEach(Array(Self.skills.enumerated()), id: \.offset) { _, skill in
-                    KnowledgeMapSkillChip(title: skill.title, state: skill.state, fromClassLabel: skill.fromClassLabel, fixedTime: fixedTime)
-                        // The chip's centre on its place (the class label hangs under it).
-                        .offset(y: skill.fromClassLabel == nil ? 0 : 8)
-                        .position(x: skill.place.x * size.width, y: skill.place.y * size.height)
+                VStack(alignment: .leading, spacing: CognifyDesign.Metrics.cardSpacing) {
+                    clusterCard
+                    detailPanel(selectedSkillID, map: map, isNarrow: false)
                 }
             }
+        } else {
+            clusterCard
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Example map")
     }
 
-    /// A line from a prerequisite to the skill built on it, coloured by what
-    /// it leads from: Amber out of a gap, faint otherwise.
-    private func linkLine(from prerequisite: SampleSkill, to skill: SampleSkill, in size: CGSize) -> some View {
-        let start = CGPoint(x: prerequisite.place.x * size.width, y: prerequisite.place.y * size.height)
-        let end = CGPoint(x: skill.place.x * size.width, y: skill.place.y * size.height)
-        let lineColor: Color = prerequisite.state == .gap
-            ? CognifyDesign.Palette.spectrumAmber.opacity(0.45)
-            : (skill.state == .readyToLearn ? CognifyDesign.Palette.spectrumViolet.opacity(0.5) : Color.white.opacity(0.18))
-        return Path { path in
-            path.move(to: start)
-            path.addLine(to: end)
+    private func detailPanel(_ skillID: String, map: KnowledgeMapContent, isNarrow: Bool) -> some View {
+        KnowledgeMapSkillDetailPanel(
+            map: map,
+            skillID: skillID,
+            actions: skillActions(for: skillID, map: map),
+            isNarrow: isNarrow,
+            onPractise: { actions.practise(skillID) },
+            onLearn: { actions.learn(skillID) },
+            onOpenSkill: { open($0, in: map) },
+            onClose: { viewState.selectedSkillID = nil }
+        )
+        .id(skillID)
+    }
+
+    /// Learning and practice need a ready graph and a student; practice needs questions.
+    private func skillActions(for skillID: String, map: KnowledgeMapContent) -> KnowledgeMapSkillActions {
+        var skillActions = KnowledgeMapSkillActions(isStartingTutorSession: screen.isStartingTutorSession)
+        guard screen.graphStatus?.isReady == true else {
+            let reason = "Learning and practice open once Cognify's maths map is ready."
+            skillActions.learnUnavailableReason = reason
+            skillActions.practiseUnavailableReason = reason
+            return skillActions
         }
-        .stroke(lineColor, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: prerequisite.state == .gap ? [4, 4] : []))
+        guard screen.learner?.student != nil else {
+            let reason = "Pick your route and take the placement test first."
+            skillActions.learnUnavailableReason = reason
+            skillActions.practiseUnavailableReason = reason
+            return skillActions
+        }
+        skillActions.canLearn = true
+        if (map.skill(withID: skillID)?.itemCount ?? 0) > 0 {
+            skillActions.canPractise = true
+        } else {
+            skillActions.practiseUnavailableReason = "No practice questions for this skill yet."
+        }
+        if map.nextSkillIDs.first != skillID {
+            skillActions.learnCaption = "Cognify plans each session from your next steps, so it may start somewhere else first."
+        }
+        return skillActions
+    }
+
+    // MARK: Opening Skills
+
+    private func open(_ skillID: String, in map: KnowledgeMapContent) {
+        guard let skill = map.skill(withID: skillID) else { return }
+        withAnimation(.easeInOut(duration: 0.18)) {
+            if !map.isVisible(skillID) { viewState.scope = .everything }
+            viewState.zoomedClusterID = skill.clusterId
+            viewState.selectedSkillID = skillID
+            viewState.searchText = ""
+            viewState.displayMode = .map
+        }
+    }
+
+    private func closeCluster() {
+        withAnimation(.easeInOut(duration: 0.18)) {
+            viewState.zoomedClusterID = nil
+            viewState.selectedSkillID = nil
+        }
+    }
+
+    private func apply(_ request: KnowledgeMapFocusRequest?) {
+        guard let request, let graph = screen.graph else { return }
+        open(request.skillID, in: KnowledgeMapContent(graph: graph, learner: screen.learner, scope: viewState.scope))
+    }
+
+    // MARK: Notices
+
+    /// The one thing standing between the student and their own map, if anything.
+    @ViewBuilder
+    private func statusNotice(_ map: KnowledgeMapContent) -> some View {
+        let status = screen.graphStatus?.status
+        let placement = screen.learner?.latestPlacement
+        if status == .building || status == .unreadable || status == .missing {
+            KnowledgeMapNoticeCard(
+                systemImageName: "pencil.and.outline",
+                tint: Palette.info,
+                title: "Your map is on its way",
+                message: screen.graphStatus?.message ?? "Cognify's maths map is still being written. Placement and practice open once it's ready.",
+                detail: graphCountsLine(map)
+            )
+        } else if screen.learner?.student == nil {
+            KnowledgeMapNoticeCard(
+                systemImageName: "scope",
+                tint: Palette.accent,
+                title: "Not placed yet",
+                message: "Take the placement test, about 30 questions with an I don't know button, and your map fills in: what you know, what you're ready for next, and where the gaps are.",
+                actionTitle: "Take the placement test",
+                actionSystemImageName: "arrow.right",
+                isActionEnabled: screen.isBridgeReady,
+                actionUnavailableReason: screen.isBridgeReady ? nil : "Once Cognify has started.",
+                action: actions.takePlacementTest
+            )
+        } else if placement?.status == .inProgress, let placement {
+            KnowledgeMapNoticeCard(
+                systemImageName: "scope",
+                tint: Palette.accent,
+                title: "Your placement test is part-way through",
+                message: "You've answered \(placement.answeredCount) of about \(placement.aboutTotal). Carry on and your map fills in.",
+                actionTitle: "Carry on with the test",
+                actionSystemImageName: "arrow.right",
+                action: actions.takePlacementTest
+            )
+        } else if !map.hasLearnerData {
+            KnowledgeMapNoticeCard(
+                systemImageName: "scope",
+                tint: Palette.accent,
+                title: "Not placed yet",
+                message: "Take the placement test, about 30 questions with an I don't know button, and your map fills in: what you know, what you're ready for next, and where the gaps are.",
+                actionTitle: "Take the placement test",
+                actionSystemImageName: "arrow.right",
+                action: actions.takePlacementTest
+            )
+        }
+    }
+
+    /// "404 skills and 818 links so far" from the graph's own counts.
+    private func graphCountsLine(_ map: KnowledgeMapContent?) -> String? {
+        let skillCount = screen.graphStatus?.counts?.skills ?? map?.graph.skills.count
+        let edgeCount = screen.graphStatus?.counts?.edges ?? map?.graph.edges.count
+        guard let skillCount, skillCount > 0 else { return nil }
+        switch edgeCount ?? 0 {
+        case 0: return "\(KnowledgeMapLegend.skillCount(skillCount)) so far."
+        case 1: return "\(KnowledgeMapLegend.skillCount(skillCount)) and 1 link so far."
+        case let count: return "\(KnowledgeMapLegend.skillCount(skillCount)) and \(count.formatted()) links so far."
+        }
+    }
+
+    /// No graph to draw: say why, plainly.
+    @ViewBuilder
+    private var noMapNotice: some View {
+        let status = screen.graphStatus
+        if !screen.isGraphCommandBuilt {
+            KnowledgeMapNoticeCard(
+                systemImageName: "hammer",
+                title: "The map isn't connected yet",
+                message: "This part of Cognify isn't built yet, so there's nothing to draw. Your map appears here once it is."
+            )
+        } else if let status {
+            switch status.status {
+            case .missing:
+                KnowledgeMapNoticeCard(
+                    systemImageName: "pencil.and.outline",
+                    title: "Cognify's maths map isn't here yet",
+                    message: status.message ?? "The skills and how they link are still being put together. Your map appears here once they're ready."
+                )
+            case .building:
+                KnowledgeMapNoticeCard(
+                    systemImageName: "pencil.and.outline",
+                    title: "Your map is on its way",
+                    message: status.message ?? "Cognify's maths map is still being written. Placement and practice open once it's ready.",
+                    detail: graphCountsLine(nil),
+                    isSample: screen.isShowingSampleData
+                )
+            case .unreadable:
+                KnowledgeMapNoticeCard(
+                    systemImageName: "exclamationmark.triangle",
+                    tint: Palette.almost,
+                    title: "Cognify couldn't read its maths map",
+                    message: status.message ?? "The file is there but couldn't be read. Cognify tries again whenever you open a learning screen."
+                )
+            case .ready, .unrecognized:
+                loadingNotice
+            }
+        } else {
+            loadingNotice
+        }
+    }
+
+    private var loadingNotice: some View {
+        KnowledgeMapNoticeCard(
+            systemImageName: "point.3.connected.trianglepath.dotted",
+            title: "Getting your map ready",
+            message: screen.isBridgeReady ? "Loading Cognify's maths map." : "Your map appears once Cognify has started.",
+            showsActivity: screen.isBridgeReady,
+            fixedTime: fixedTime
+        )
     }
 }

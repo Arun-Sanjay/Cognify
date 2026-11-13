@@ -35,6 +35,15 @@ export const claudeConfigDirectory =
 /** Deleted chats are moved here (the user's Trash, so Finder can put them back). */
 export const trashDirectory = process.env.COGNIFY_TRASH_DIRECTORY ?? path.join(homeDirectory, ".Trash");
 
+// MARK: - Learning (Phases 3–6)
+
+/** The learner model's database: evidence, mastery cache, sessions, placements, FSRS cards (plan §6.6). */
+export const learnerDatabaseFilePath = process.env.COGNIFY_LEARNER_DATABASE ?? path.join(appSupportDirectory, "learner.sqlite");
+
+/** The compiled knowledge graph, read by the learning runtime (reloaded when it changes). */
+export const compiledGraphFilePath =
+  process.env.COGNIFY_GRAPH_FILE ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "graph", "build", "graph.json");
+
 // MARK: - Projects (Phase 6)
 
 /**

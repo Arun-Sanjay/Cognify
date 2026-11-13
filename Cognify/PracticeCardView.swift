@@ -14,8 +14,57 @@
 //  (the page does that); the words stay until the owner changes them, so
 //  they can be read while fixing the answer.
 //
+//  Three modes (PracticeCardMode):
+//  - practice: the default, and the tutor's card in Learn. Free practice
+//    turns Example? off (it never calls Claude) and passes the hint ladder
+//    (hints given so far, what the next one is, what a hint costs), the
+//    worked solution once the attempt is over, and how mastery moved.
+//  - placement: no hints, no example and no right or wrong (plan decision
+//    5); "I don't know" is a full-size button with a line saying it's a real
+//    answer here.
+//  - review: practice's card for an FSRS review, with a Review tag.
+//
+//  Questions with choices (mcq) are drawn natively: the prompt and each
+//  choice as readable text (MathAnswerReadableText), with an Answer or Check
+//  button. The field's page always draws an answer box under its prompt,
+//  which would read as "type it" beside the choices.
+//
 
 import SwiftUI
+
+/// What the card is for: free practice (and the tutor's card), the placement test, or a review.
+enum PracticeCardMode: Equatable {
+    case practice
+    case placement
+    case review
+}
+
+/// How a choice looks after a check.
+enum PracticeChoiceMark: Equatable {
+    /// The student picked it and it isn't right.
+    case chosenWrong
+    /// The right answer (shown once the attempt is over).
+    case correct
+}
+
+/// A line under the answer in a meaning's colour, for what isn't a right or
+/// wrong check: "That's fine" after I don't know, "Got it." in the placement
+/// test, "Nothing was recorded".
+struct PracticeCardNote: Equatable {
+    var meaning: CognifyMeaning
+    /// Markdown with $…$ maths, one or two lines.
+    var text: String
+}
+
+/// How the skill's mastery moved with the last answer (the bridge's SkillStateChange, in words).
+struct PracticeMasteryChange: Equatable {
+    var skillName: String
+    var probabilityBefore: Double
+    var probabilityAfter: Double
+    /// "Now learning", "Back to learning"; nil says nothing about the status.
+    var statusText: String?
+    var becameMastered: Bool
+}
 
 /// What the card shows.
 struct PracticeCardState: Equatable {
@@ -41,6 +90,46 @@ struct PracticeCardState: Equatable {
     var offersHelp = true
     /// Give the field the keyboard on each new question (off for a card that appears by itself).
     var focusesOnNewQuestion = false
+
+    // Added for free practice, placement and reviews; the defaults draw the card as before.
+
+    var mode: PracticeCardMode = .practice
+    /// An mcq's choices in display order: drawn instead of the maths field.
+    var choices: [PresentedChoice]?
+    var selectedChoiceID: String?
+    /// After a check: the chosen wrong choice, and the right one once the attempt is over.
+    var choiceMarks: [String: PracticeChoiceMark] = [:]
+    /// Number keys 1–4 pick a choice. Only where nothing else on screen takes typing (the full-window flows).
+    var choiceKeysEnabled = false
+    /// What kind of answer to give ("A number. A fraction like 3/4 is fine."), under the answer.
+    var answerFormatHint: String?
+    /// Example? is offered with Hint (free practice turns it off: it never calls Claude).
+    var offersExample = true
+    /// The hint ladder's rungs given so far, lowest first.
+    var hintsGiven: [ItemHint] = []
+    /// The Hint button's words for the next rung ("Next hint", "Worked solution"); nil keeps "Hint".
+    var nextHintButtonTitle: String?
+    /// False once the ladder's top rung is given: Hint stays, disabled.
+    var hasMoreHints = true
+    /// What a hint costs, shown once one is given ("this one counts as practice, not as done on your own").
+    var hintCostNote: String?
+    /// The Hint button's tooltip before any hint, saying the same.
+    var hintHelpText = "A hint, one step at a time"
+    var note: PracticeCardNote?
+    /// The slip the wrong answer looks like, and how to fix it.
+    var misconception: MisconceptionNote?
+    /// The worked solution, once the attempt is over.
+    var solution: ItemSolution?
+    var masteryChange: PracticeMasteryChange?
+    /// "1 try left", after a wrong first try.
+    var triesLeftText: String?
+    var nextButtonTitle = "Next"
+    /// Snapshots: draw the mastery number at its new value at once.
+    var animatesMasteryChange = true
+    /// The card shows sample data (LearningController.sample): the Sample badge.
+    var showsSampleBadge = false
+
+    var hasChoices: Bool { !(choices ?? []).isEmpty }
 }
 
 /// What the student asked for. Every callback runs on the main actor.
@@ -59,6 +148,10 @@ struct PracticeCardActions {
     var next: (() -> Void)?
     /// The field took or lost the keyboard (the island stays open while it has it).
     var answerFocusChanged: (Bool) -> Void = { _ in }
+    /// A choice was picked (not yet sent).
+    var selectChoice: (String) -> Void = { _ in }
+    /// Answer or Check with the picked choice.
+    var submitChoice: (String) -> Void = { _ in }
 }
 
 struct PracticeCardView: View {
@@ -71,30 +164,101 @@ struct PracticeCardView: View {
     /// Snapshots: draw the checking dots at this moment instead of animating.
     var fixedTime: TimeInterval?
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     private typealias Palette = CognifyDesign.Palette
 
     var body: some View {
         CognifyCard {
             VStack(alignment: .leading, spacing: 14) {
                 header
-                answerField
+                if state.hasChoices {
+                    choicePrompt
+                    PracticeChoiceList(state: state, actions: actions)
+                } else {
+                    answerField
+                }
+                if let answerFormatHint = state.answerFormatHint, !state.isFinished, state.feedback == nil {
+                    Text(MathAnswerReadableText.readable(fromMarkdownWithMath: answerFormatHint))
+                        .font(CognifyDesign.Typography.meta.weight(.regular))
+                        .foregroundStyle(Palette.tertiaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !state.hintsGiven.isEmpty, state.mode != .placement {
+                    PracticeHintList(hints: state.hintsGiven)
+                        .transition(panelTransition)
+                }
                 if state.isChecking {
                     checkingLine
-                } else if let feedback = state.feedback {
+                } else if let feedback = state.feedback, state.mode != .placement {
                     PracticeFeedbackPanel(feedback: feedback)
-                        .transition(.opacity.combined(with: .move(edge: .top)))
+                        .transition(panelTransition)
+                }
+                if let note = state.note, !state.isChecking {
+                    PracticeMeaningPanel(meaning: note.meaning, text: note.text)
+                        .transition(panelTransition)
+                }
+                if let triesLeftText = state.triesLeftText, !state.isChecking {
+                    Text(triesLeftText)
+                        .font(CognifyDesign.Typography.meta)
+                        .foregroundStyle(Palette.secondaryText)
+                }
+                if let misconception = state.misconception, !misconception.text.isEmpty, state.mode != .placement {
+                    PracticeMisconceptionPanel(misconception: misconception)
+                        .transition(panelTransition)
+                }
+                if state.isFinished, let solution = state.solution, state.mode != .placement {
+                    PracticeSolutionPanel(solution: solution, choices: state.choices)
+                        .transition(panelTransition)
+                }
+                if let masteryChange = state.masteryChange, state.mode != .placement {
+                    PracticeMasteryChangeRow(change: masteryChange, animatesOnAppear: state.animatesMasteryChange)
+                        .transition(panelTransition)
                 }
                 buttons
+                if let hintCostNote = state.hintCostNote, !state.hintsGiven.isEmpty, !state.isFinished, state.mode != .placement {
+                    Label {
+                        Text(hintCostNote)
+                    } icon: {
+                        Image(systemName: CognifyMeaning.almost.symbolName)
+                            .foregroundStyle(Palette.almost)
+                    }
+                    .font(CognifyDesign.Typography.meta)
+                    .foregroundStyle(Palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            .animation(.easeOut(duration: 0.18), value: state.feedback)
-            .animation(.easeOut(duration: 0.18), value: state.isChecking)
+            .animation(panelAnimation, value: state.feedback)
+            .animation(panelAnimation, value: state.isChecking)
+            .animation(panelAnimation, value: state.hintsGiven)
+            .animation(panelAnimation, value: state.isFinished)
+            .animation(panelAnimation, value: state.note)
         }
+    }
+
+    /// Feedback slides in from above; under Reduce Motion it only fades.
+    private var panelTransition: AnyTransition {
+        reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top))
+    }
+
+    private var panelAnimation: Animation {
+        .easeOut(duration: reduceMotion ? 0.12 : 0.18)
     }
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             OverlineLabel(state.skillName)
                 .lineLimit(1)
+            // The Review tag, unless the detail already says it ("Review 1 of 3").
+            if state.mode == .review, !(state.detail ?? "").localizedCaseInsensitiveContains("review") {
+                Text("Review")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Palette.info)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(CognifyMeaning.info.tint()))
+                    .accessibilityLabel("A review")
+            }
             Spacer(minLength: 8)
             if let detail = state.detail {
                 Text(detail)
@@ -102,6 +266,7 @@ struct PracticeCardView: View {
                     .foregroundStyle(Palette.tertiaryText)
                     .lineLimit(1)
             }
+            if state.showsSampleBadge { SampleBadge() }
         }
     }
 
@@ -111,7 +276,8 @@ struct PracticeCardView: View {
             promptMarkdown: state.promptMarkdown,
             draftLatex: state.draftLatex,
             isDisabled: state.isChecking || state.isFinished,
-            feedback: state.feedback,
+            // The placement test shows no right or wrong, not even as the field's tint.
+            feedback: state.mode == .placement ? nil : state.feedback,
             focusesOnNewQuestion: state.focusesOnNewQuestion
         )
     }
@@ -133,30 +299,51 @@ struct PracticeCardView: View {
         }
     }
 
+    /// An mcq's question, drawn here (the field's page would add an answer box under it).
+    private var choicePrompt: some View {
+        Text(PracticeCardText.inlineMarkdown(MathAnswerReadableText.readable(fromMarkdownWithMath: state.promptMarkdown)))
+            .tutorProseStyle()
+            .foregroundStyle(Palette.primaryText)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isStaticText)
+    }
+
     private var checkingLine: some View {
         HStack(spacing: 8) {
             ThinkingDots(color: Palette.secondaryText, fixedTime: fixedTime)
-            Text("Checking…")
+            Text(state.mode == .placement ? "Saving your answer…" : "Checking…")
                 .font(CognifyDesign.Typography.body)
                 .foregroundStyle(Palette.secondaryText)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Checking your answer")
+        .accessibilityLabel(state.mode == .placement ? "Saving your answer" : "Checking your answer")
     }
 
     @ViewBuilder
     private var buttons: some View {
+        if state.mode == .placement {
+            placementButtons
+        } else {
+            practiceButtons
+        }
+    }
+
+    private var practiceButtons: some View {
         HStack(spacing: 8) {
             if !state.isFinished {
                 if state.offersHelp {
                     Button(action: actions.askForHint) {
-                        Label("Hint", systemImage: "lightbulb")
+                        Label(state.nextHintButtonTitle ?? "Hint", systemImage: "lightbulb")
                     }
-                    .help("A hint, one step at a time")
-                    Button(action: actions.askForExample) {
-                        Label("Example?", systemImage: "text.book.closed")
+                    .disabled(!state.hasMoreHints)
+                    .help(state.hasMoreHints ? state.hintHelpText : "That's every hint for this one")
+                    .accessibilityHint(state.hasMoreHints ? state.hintHelpText : "No more hints")
+                    if state.offersExample {
+                        Button(action: actions.askForExample) {
+                            Label("Example?", systemImage: "text.book.closed")
+                        }
+                        .help("A worked example like this one")
                     }
-                    .help("A worked example like this one")
                 }
                 Button(action: actions.dontKnow) {
                     Label("I don't know", systemImage: "questionmark.bubble")
@@ -170,9 +357,12 @@ struct PracticeCardView: View {
                 }
             }
             Spacer(minLength: 0)
+            if !state.isFinished, state.hasChoices {
+                choiceSubmitButton(title: "Check")
+            }
             if state.isFinished, let next = actions.next {
                 Button(action: next) {
-                    Label("Next", systemImage: "arrow.right")
+                    Label(state.nextButtonTitle, systemImage: "arrow.right")
                 }
                 .buttonStyle(CognifyProminentCapsuleButtonStyle(isSmall: true))
                 .keyboardShortcut(.defaultAction)
@@ -181,22 +371,197 @@ struct PracticeCardView: View {
         .buttonStyle(CognifySecondaryCapsuleButtonStyle(isSmall: true))
         .disabled(state.isChecking)
     }
+
+    /// I don't know as a real button with a line saying why it's welcome (a guess would mislead the test).
+    private var placementButtons: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Button(action: actions.dontKnow) {
+                    Label("I don't know", systemImage: "questionmark.bubble")
+                }
+                .buttonStyle(CognifySecondaryCapsuleButtonStyle())
+                .help("Skip it honestly: that helps the test find where to start")
+                .accessibilityHint("Counts as not known yet, which helps the test find your level")
+                Spacer(minLength: 0)
+                if state.hasChoices {
+                    choiceSubmitButton(title: "Answer", isSmall: false)
+                }
+            }
+            Text("Not sure? I don't know is a real answer here: a guess makes your starting point less accurate.")
+                .font(CognifyDesign.Typography.meta.weight(.regular))
+                .foregroundStyle(Palette.tertiaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .disabled(state.isChecking || state.isFinished)
+    }
+
+    /// Sends the picked choice (Return). Disabled until one is picked, and on a choice already marked wrong.
+    private func choiceSubmitButton(title: String, isSmall: Bool = true) -> some View {
+        let selectedChoiceID = state.selectedChoiceID
+        let canSubmit = selectedChoiceID != nil
+            && state.choiceMarks[selectedChoiceID ?? ""] == nil
+            && !state.isChecking
+        return Button {
+            if let selectedChoiceID { actions.submitChoice(selectedChoiceID) }
+        } label: {
+            Text(title)
+        }
+        .buttonStyle(CognifyProminentCapsuleButtonStyle(isSmall: isSmall))
+        .disabled(!canSubmit)
+        .keyboardShortcut(canSubmit ? .defaultAction : nil)
+        .accessibilityHint(canSubmit ? "Sends the choice you picked" : "Pick a choice first")
+    }
 }
 
-/// What the check said: the meaning's symbol and the words on its tint
-/// (Mint right, Amber almost, soft red wrong; never a full-screen flash).
-/// The words' maths is plain text here (MathAnswerReadableText); the
-/// field's page draws maths properly.
-struct PracticeFeedbackPanel: View {
-    let feedback: MathAnswerFeedback
+// MARK: - Choices
+
+/// An mcq's choices as rows: a letter, the choice's maths as readable text,
+/// and after a check a mark (the wrong pick in soft red, the right answer in Mint).
+private struct PracticeChoiceList: View {
+    let state: PracticeCardState
+    let actions: PracticeCardActions
+
+    private typealias Palette = CognifyDesign.Palette
 
     var body: some View {
-        let meaning = feedback.result.meaning
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array((state.choices ?? []).enumerated()), id: \.element.choiceId) { index, choice in
+                row(choice, index: index)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Choices")
+    }
+
+    private func row(_ choice: PresentedChoice, index: Int) -> some View {
+        let letter = PracticeCardText.choiceLetter(index)
+        let isSelected = state.selectedChoiceID == choice.choiceId
+        let mark = state.choiceMarks[choice.choiceId]
+        let readableChoice = MathAnswerReadableText.readable(fromLatex: choice.latex)
+        let isLocked = state.isChecking || state.isFinished || mark == .chosenWrong
+        let rowShape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        return Button {
+            if !isLocked { actions.selectChoice(choice.choiceId) }
+        } label: {
+            HStack(spacing: 10) {
+                Text(letter)
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(isSelected && mark == nil ? Palette.textOnAccent : Palette.secondaryText)
+                    .frame(width: 22, height: 22)
+                    .background(Circle().fill(isSelected && mark == nil ? Palette.accent : Color.white.opacity(0.07)))
+                Text(readableChoice)
+                    .font(.system(size: 16, design: .serif))
+                    .foregroundStyle(mark == .chosenWrong ? Palette.secondaryText : Palette.primaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let mark {
+                    let meaning: CognifyMeaning = mark == .correct ? .correct : .wrong
+                    Image(systemName: meaning.symbolName)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(meaning.color)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .frame(minHeight: 40)
+            .background(rowShape.fill(fill(isSelected: isSelected, mark: mark)))
+            .overlay(rowShape.strokeBorder(rim(isSelected: isSelected, mark: mark), lineWidth: 1))
+            .contentShape(rowShape)
+        }
+        .buttonStyle(.plain)
+        // Not `.disabled`: that greys the whole row, and the right answer's
+        // Mint mark must read clearly once the attempt is over.
+        .allowsHitTesting(!isLocked)
+        .modifier(PointingHandCursorUnlessLocked(isLocked: isLocked))
+        .keyboardShortcut(state.choiceKeysEnabled && index < 9 && !isLocked ? KeyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: []) : nil)
+        .accessibilityLabel("Choice \(letter): \(readableChoice)")
+        .accessibilityValue(accessibilityValue(mark: mark))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .help(state.choiceKeysEnabled && index < 9 ? "Choice \(letter) (press \(index + 1))" : "Choice \(letter)")
+    }
+
+    /// The pointing hand only on rows that can still be picked.
+    private struct PointingHandCursorUnlessLocked: ViewModifier {
+        let isLocked: Bool
+
+        func body(content: Content) -> some View {
+            if isLocked { content } else { content.pointingHandCursorOnHover() }
+        }
+    }
+
+    private func fill(isSelected: Bool, mark: PracticeChoiceMark?) -> Color {
+        switch mark {
+        case .correct: CognifyMeaning.correct.tint(opacity: 0.12)
+        case .chosenWrong: CognifyMeaning.wrong.tint(opacity: 0.1)
+        case nil: isSelected ? Palette.selectedFill : Palette.surface1
+        }
+    }
+
+    private func rim(isSelected: Bool, mark: PracticeChoiceMark?) -> Color {
+        switch mark {
+        case .correct: CognifyMeaning.correct.rim
+        case .chosenWrong: CognifyMeaning.wrong.rim
+        case nil: isSelected ? Palette.selectedRim : Palette.strongHairline
+        }
+    }
+
+    private func accessibilityValue(mark: PracticeChoiceMark?) -> String {
+        switch mark {
+        case .correct: "The right answer"
+        case .chosenWrong: "Your answer, not right"
+        case nil: ""
+        }
+    }
+}
+
+// MARK: - Hints, Notes, Solution, Mastery
+
+/// The hint ladder's rungs given so far, each on an Amber wash (Amber means a hint).
+private struct PracticeHintList: View {
+    let hints: [ItemHint]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(hints) { hint in
+                VStack(alignment: .leading, spacing: 5) {
+                    Label {
+                        Text("Hint \(hint.level) · \(hint.title)")
+                    } icon: {
+                        Image(systemName: CognifyMeaning.almost.symbolName)
+                            .foregroundStyle(CognifyDesign.Palette.almost)
+                    }
+                    .font(CognifyDesign.Typography.meta.weight(.semibold))
+                    .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                    Text(PracticeCardText.inlineMarkdown(MathAnswerReadableText.readable(fromMarkdownWithMath: hint.markdown)))
+                        .font(CognifyDesign.Typography.body)
+                        .lineSpacing(2)
+                        .foregroundStyle(CognifyDesign.Palette.primaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .meaningBackground(.almost, in: RoundedRectangle(cornerRadius: 10, style: .continuous), opacity: 0.08)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Hint \(hint.level), \(hint.title): \(MathAnswerReadableText.readable(fromMarkdownWithMath: hint.markdown))")
+            }
+        }
+    }
+}
+
+/// A meaning's symbol and words on its tint: the feedback panel's look, for any line.
+struct PracticeMeaningPanel: View {
+    let meaning: CognifyMeaning
+    /// Markdown with $…$ maths.
+    let text: String
+
+    var body: some View {
+        let readableText = MathAnswerReadableText.readable(fromMarkdownWithMath: text)
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: meaning.symbolName)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(meaning.color)
-            Text(Self.inlineMarkdown(MathAnswerReadableText.readable(fromMarkdownWithMath: feedback.text)))
+            Text(PracticeCardText.inlineMarkdown(readableText))
                 .font(CognifyDesign.Typography.body)
                 .lineSpacing(2)
                 .foregroundStyle(CognifyDesign.Palette.primaryText)
@@ -207,12 +572,190 @@ struct PracticeFeedbackPanel: View {
         .padding(.vertical, 9)
         .meaningBackground(meaning, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(meaning.accessibilityName): \(MathAnswerReadableText.readable(fromMarkdownWithMath: feedback.text))")
+        .accessibilityLabel(meaning == .info ? readableText : "\(meaning.accessibilityName): \(readableText)")
+    }
+}
+
+/// The slip a wrong answer looks like, and what to do instead (plan §5 rule
+/// 17: where the error is and what to do next; rule 19: the strategy, never the student).
+private struct PracticeMisconceptionPanel: View {
+    let misconception: MisconceptionNote
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: CognifyMeaning.info.symbolName)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(CognifyDesign.Palette.info)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("A common mix-up")
+                    .font(CognifyDesign.Typography.meta.weight(.semibold))
+                    .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                Text(MathAnswerReadableText.readable(fromMarkdownWithMath: misconception.text))
+                    .font(CognifyDesign.Typography.body)
+                    .foregroundStyle(CognifyDesign.Palette.primaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !misconception.remediation.isEmpty {
+                    Text("Try this: \(MathAnswerReadableText.readable(fromMarkdownWithMath: misconception.remediation))")
+                        .font(CognifyDesign.Typography.body)
+                        .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .meaningBackground(.info, in: RoundedRectangle(cornerRadius: 10, style: .continuous), opacity: 0.1)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The worked solution after the attempt: numbered steps and the answer.
+private struct PracticeSolutionPanel: View {
+    let solution: ItemSolution
+    let choices: [PresentedChoice]?
+
+    private typealias Palette = CognifyDesign.Palette
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            OverlineLabel("Worked solution")
+            ForEach(Array(solution.stepsMarkdown.enumerated()), id: \.offset) { index, step in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text("\(index + 1)")
+                        .font(CognifyDesign.Typography.metric(size: 12))
+                        .foregroundStyle(Palette.tertiaryText)
+                        .frame(minWidth: 14, alignment: .trailing)
+                    Text(PracticeCardText.inlineMarkdown(MathAnswerReadableText.readable(fromMarkdownWithMath: step)))
+                        .font(.system(size: 14, design: .serif))
+                        .lineSpacing(3)
+                        .foregroundStyle(Palette.primaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if let answerText {
+                Text(answerText)
+                    .font(CognifyDesign.Typography.body.weight(.semibold))
+                    .foregroundStyle(Palette.primaryText)
+                    .padding(.top, 2)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Palette.surface1))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Palette.hairline, lineWidth: 1))
+        .accessibilityElement(children: .combine)
     }
 
+    private var answerText: String? {
+        if let answerLatex = solution.answerLatex, !answerLatex.isEmpty {
+            return "Answer: \(MathAnswerReadableText.readable(fromLatex: answerLatex))"
+        }
+        if let correctChoiceID = solution.correctChoiceId, let index = choices?.firstIndex(where: { $0.choiceId == correctChoiceID }) {
+            return "Answer: \(PracticeCardText.choiceLetter(index))"
+        }
+        return nil
+    }
+}
+
+/// "Mastery 62% → 71%": the new number counts up from the old one (`.numericText`).
+private struct PracticeMasteryChangeRow: View {
+    let change: PracticeMasteryChange
+    let animatesOnAppear: Bool
+
+    @State private var shownProbability: Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private typealias Palette = CognifyDesign.Palette
+
+    init(change: PracticeMasteryChange, animatesOnAppear: Bool) {
+        self.change = change
+        self.animatesOnAppear = animatesOnAppear
+        _shownProbability = State(initialValue: animatesOnAppear ? change.probabilityBefore : change.probabilityAfter)
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: change.probabilityAfter >= change.probabilityBefore ? "arrow.up.right" : "arrow.down.right")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Palette.tertiaryText)
+            VStack(alignment: .leading, spacing: 2) {
+                // The card's overline already names the skill.
+                Text("Your mastery")
+                    .font(CognifyDesign.Typography.meta)
+                    .foregroundStyle(Palette.secondaryText)
+                    .lineLimit(1)
+                if let statusText = change.statusText {
+                    Text(statusText)
+                        .font(CognifyDesign.Typography.meta.weight(.regular))
+                        .foregroundStyle(Palette.tertiaryText)
+                }
+            }
+            Spacer(minLength: 8)
+            Text(PracticeCardText.percent(change.probabilityBefore))
+                .font(CognifyDesign.Typography.metric(size: 13))
+                .foregroundStyle(Palette.tertiaryText)
+            Image(systemName: "arrow.right")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(Palette.tertiaryText)
+            Text(PracticeCardText.percent(shownProbability))
+                .font(CognifyDesign.Typography.inlineMetric)
+                .foregroundStyle(Palette.primaryText)
+                .contentTransition(.numericText(value: shownProbability))
+            if change.becameMastered {
+                MeaningLabel(.correct, "Mastered")
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Palette.surface1))
+        .onAppear { settle(on: change.probabilityAfter) }
+        .onChange(of: change) { _, newChange in settle(on: newChange.probabilityAfter) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Mastery of \(change.skillName)")
+        .accessibilityValue("\(PracticeCardText.percent(change.probabilityBefore)) to \(PracticeCardText.percent(change.probabilityAfter))\(change.becameMastered ? ", mastered" : "")")
+    }
+
+    private func settle(on probability: Double) {
+        guard shownProbability != probability else { return }
+        if reduceMotion {
+            shownProbability = probability
+        } else {
+            withAnimation(CognifyDesign.Motion.numberChange) { shownProbability = probability }
+        }
+    }
+}
+
+// MARK: - Feedback
+
+/// What the check said: the meaning's symbol and the words on its tint
+/// (Mint right, Amber almost, soft red wrong; never a full-screen flash).
+/// The words' maths is plain text here (MathAnswerReadableText); the
+/// field's page draws maths properly.
+struct PracticeFeedbackPanel: View {
+    let feedback: MathAnswerFeedback
+
+    var body: some View {
+        PracticeMeaningPanel(meaning: feedback.result.meaning, text: feedback.text)
+    }
+}
+
+/// Small text helpers the card's parts share.
+enum PracticeCardText {
     /// Bold, italics and code; feedback is a line or two, never blocks.
-    private static func inlineMarkdown(_ text: String) -> AttributedString {
+    static func inlineMarkdown(_ text: String) -> AttributedString {
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
         return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
+    }
+
+    /// A, B, C… for a choice's place in the list.
+    static func choiceLetter(_ index: Int) -> String {
+        guard index >= 0, index < 26 else { return "\(index + 1)" }
+        return String(UnicodeScalar(UInt8(65 + index)))
+    }
+
+    /// 0.62 → "62%".
+    static func percent(_ share: Double) -> String {
+        share.formatted(.percent.precision(.fractionLength(0)))
     }
 }

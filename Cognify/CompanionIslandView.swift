@@ -29,6 +29,11 @@
 //  shows the chat's project by its name and, while the chat plays a lesson,
 //  the lesson controls under its title.
 //
+//  Tutor sessions (Cognify Phase 5): in a tutor chat, the expanded island's
+//  conversation ends with the tutor's practice card, in its island style.
+//  While its answer field has the keyboard the island stays open, and Esc
+//  is the field's (MathLive uses it), as with the composer and guide fields.
+//
 
 import AppKit
 import SwiftUI
@@ -876,6 +881,8 @@ private struct ExpandedIslandContent: View {
     @State private var searchText = ""
     @FocusState private var isSearchFocused: Bool
     @State private var isComposerFocused = false
+    /// The tutor card's answer field has the keyboard.
+    @State private var isAnswerFieldFocused = false
 
     var body: some View {
         let size = CognifyDesign.Metrics.expandedIslandSize
@@ -905,14 +912,19 @@ private struct ExpandedIslandContent: View {
         .onDisappear {
             companionCoordinator.conversationViewDidDisappear()
             islandModel.isTextInputActive = false
+            islandModel.isMathAnswerFieldFocused = false
         }
         .onChange(of: isSearchFocused) { _, _ in reportTextInputActivity() }
         .onChange(of: isComposerFocused) { _, _ in reportTextInputActivity() }
+        .onChange(of: isAnswerFieldFocused) { _, isFocused in
+            islandModel.isMathAnswerFieldFocused = isFocused
+            reportTextInputActivity()
+        }
     }
 
-    /// Typing (in the search field or the composer) keeps the island open when the mouse drifts off.
+    /// Typing (in the search field, the composer or a tutor card's answer) keeps the island open when the mouse drifts off.
     private func reportTextInputActivity() {
-        islandModel.isTextInputActive = isSearchFocused || isComposerFocused
+        islandModel.isTextInputActive = isSearchFocused || isComposerFocused || isAnswerFieldFocused
     }
 
     // MARK: Header
@@ -1049,7 +1061,12 @@ private struct ExpandedIslandContent: View {
             LessonControlsView(projectsSession: companionCoordinator.projectsSession, style: .island)
                 .padding(.horizontal, 24)
                 .padding(.bottom, 4)
-            ConversationMessageList(companionCoordinator: companionCoordinator, horizontalPadding: 28)
+            ConversationMessageList(
+                companionCoordinator: companionCoordinator,
+                horizontalPadding: 28,
+                tutorCardStyle: .island,
+                onAnswerFieldFocusChange: { isAnswerFieldFocused = $0 }
+            )
             ConversationComposer(
                 companionCoordinator: companionCoordinator,
                 draft: $islandModel.expandedDraft,

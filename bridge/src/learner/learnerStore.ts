@@ -505,6 +505,26 @@ export class LearnerStore {
     );
   }
 
+  /**
+   * Writes a skill's review card (Phase 6, bridge-learning's reviews): the
+   * ts-fsrs Card as JSON, with its due time pulled out for dueReviewSkillIds.
+   */
+  saveFsrsCard(input: { studentId: string; skillId: string; dueAt: Date; card: unknown; updatedAt?: Date }): void {
+    this.requireStudent(input.studentId);
+    this.database
+      .prepare(
+        `INSERT INTO fsrs_cards (student_id, skill_id, due_at, card_json, updated_at) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (student_id, skill_id) DO UPDATE SET
+          due_at = excluded.due_at, card_json = excluded.card_json, updated_at = excluded.updated_at`,
+      )
+      .run(input.studentId, input.skillId, input.dueAt.toISOString(), JSON.stringify(input.card ?? null), (input.updatedAt ?? this.now()).toISOString());
+  }
+
+  /** Removes a skill's review card (its skill left the graph, or a failed review sent it back to learning). */
+  deleteFsrsCard(studentId: string, skillId: string): void {
+    this.database.prepare("DELETE FROM fsrs_cards WHERE student_id = ? AND skill_id = ?").run(studentId, skillId);
+  }
+
   // MARK: Erasure
 
   /**

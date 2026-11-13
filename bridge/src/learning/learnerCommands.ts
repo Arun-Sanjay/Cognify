@@ -1,0 +1,145 @@
+// The student: learner_get, routes_list, learner_enrol, learner_change_route,
+// learner_export and learner_erase (docs/learning-protocol.md "The student").
+//
+// - learner_get works with no graph and no student: the app shows track
+//   setup or the "map isn't ready" state from it.
+// - Enrolling creates the one local student the first time and changes
+//   their route after that (the runtime does both). A route change sets a
+//   placement in progress aside first, because its priors changed and
+//   PlacementSession refuses to resume across a route change.
+// - The export is "Download my data" (plan §6.6): learner/learnerExport.ts's
+//   JSON and CSVs for the local student, their profile (the exam date), and
+//   evidence.jsonl in the evaluation format (docs/evaluation/
+//   data-and-analysis.md §4), one line per graded answer, which
+//   `evaluationCli learner-model` reads as it is.
+
+import fs from "node:fs/promises";
+import path from "node:path";
+import { writeLearnerDataExport } from "../learner/learnerExport.js";
+import type { EvidenceRecord } from "../learner/learnerTypes.js";
+import { learningCommandState, resetLearningCommandState } from "./learningCommandState.js";
+import type { LearningCommandContext } from "./learningCommands.js";
+import {
+  LearningCommandError,
+  type LearnerChangeRouteCommand,
+  type LearnerEnrolCommand,
+  type LearnerEnrolReply,
+  type LearnerEraseCommand,
+  type LearnerEraseReply,
+  type LearnerExportCommand,
+  type LearnerExportReply,
+  type LearnerGetCommand,
+  type LearnerStateReply,
+  type RoutesListCommand,
+  type RoutesListReply,
+} from "./learningProtocol.js";
+import { learnerStateReply } from "./learnerViews.js";
+import { learnerTrackFor } from "./learningRuntime.js";
+import { setAsidePlacementInProgress } from "./placementCommands.js";
+import { routesListReply } from "./routeOptions.js";
+
+export const learnerExportExtraFileNames = {
+  /** docs/evaluation/data-and-analysis.md §4. */
+  evaluationEvidence: "evidence.jsonl",
+  profile: "learner-profile.json",
+} as const;
+
+/** One evidence row in the evaluation's format: c is the graded correctness, pPredBefore the model's prediction. */
+export function evaluationEvidenceRecord(evidence: EvidenceRecord): {
+  studentId: string;
+  time: string;
+  skillId: string;
+  itemId: string;
+  phase: EvidenceRecord["phase"];
+  c: number;
+  pPredBefore: number;
+} {
+  return {
+    studentId: evidence.studentId,
+    time: evidence.recordedAt,
+    skillId: evidence.skillId,
+    itemId: evidence.itemId,
+    phase: evidence.phase,
+    c: evidence.gradedCorrectness,
+    pPredBefore: evidence.pPredBefore,
+  };
+}
+
+export function handleLearnerGet(command: LearnerGetCommand, context: LearningCommandContext): LearnerStateReply {
+  void command;
+  return learnerStateReply(context.runtime);
+}
+
+export function handleRoutesList(command: RoutesListCommand, context: LearningCommandContext): RoutesListReply {
+  void command;
+  return routesListReply(context.runtime);
+}
+
+/** Creates or moves the local student; `mustExist` is learner_change_route's "enrol first". */
+function enrol(context: LearningCommandContext, input: { track: LearnerEnrolCommand["track"]; routeId: string }, mustExist: boolean): LearnerEnrolReply {
+  const { runtime, emitEvent } = context;
+  if (typeof input.routeId !== "string" || input.routeId.length === 0) throw new LearningCommandError("invalid-request", "Choose a route first.");
+  const existing = runtime.localStudent();
+  if (mustExist && !existing) throw new LearningCommandError("no-student", "Nobody has set up Cognify on this Mac yet.");
+  // Checked before anything changes, so a bad request never sets a placement aside.
+  const graph = runtime.requireGraph();
+  const route = graph.route(input.routeId);
+  if (!route) throw new LearningCommandError("unknown-route", `There's no route ${input.routeId} in the maths map.`);
+  if (route.track !== input.track) throw new LearningCommandError("invalid-request", `Route ${input.routeId} is on the ${route.track} track, not ${input.track}.`);
+  if (existing && existing.routeId === route.id && existing.track === learnerTrackFor(input.track)) {
+    return { learner: learnerStateReply(runtime), created: false, abandonedPlacementId: null };
+  }
+  const abandonedPlacementId = existing ? setAsidePlacementInProgress(context, existing.studentId) : null;
+  const { created } = runtime.enrolLocalStudent({ track: input.track, routeId: route.id });
+  // Free practice was steering by the old route's goals.
+  learningCommandState(runtime).practice.focus = null;
+  emitEvent({ type: "event", event: "learner_updated", reason: created ? "enrolled" : "route-changed", changedSkillIds: [] });
+  return { learner: learnerStateReply(runtime), created, abandonedPlacementId };
+}
+
+export function handleLearnerEnrol(command: LearnerEnrolCommand, context: LearningCommandContext): LearnerEnrolReply {
+  return enrol(context, command, false);
+}
+
+export function handleLearnerChangeRoute(command: LearnerChangeRouteCommand, context: LearningCommandContext): LearnerEnrolReply {
+  return enrol(context, command, true);
+}
+
+export async function handleLearnerExport(command: LearnerExportCommand, context: LearningCommandContext): Promise<LearnerExportReply> {
+  const { runtime } = context;
+  const folderPath = typeof command.folderPath === "string" ? command.folderPath.trim() : "";
+  if (folderPath.length === 0 || !path.isAbsolute(folderPath)) throw new LearningCommandError("invalid-request", "Choose a folder to save your data in.");
+  const student = runtime.requireStudent();
+  const exportedAt = runtime.now();
+  // Read before the first await, so an answer recorded meanwhile can't split the export.
+  const evidenceLines = runtime.store.listEvidence(student.studentId).map((evidence) => JSON.stringify(evaluationEvidenceRecord(evidence)));
+  const profile = { formatVersion: 1, studentId: student.studentId, exam: runtime.exam(student.studentId), exportedAt: exportedAt.toISOString() };
+  try {
+    const files = await writeLearnerDataExport(runtime.store, folderPath, { studentIds: [student.studentId], exportedAt });
+    for (const [fileName, contents] of [
+      [learnerExportExtraFileNames.evaluationEvidence, evidenceLines.length > 0 ? `${evidenceLines.join("\n")}\n` : ""],
+      [learnerExportExtraFileNames.profile, `${JSON.stringify(profile, null, 2)}\n`],
+    ] as const) {
+      const filePath = path.join(folderPath, fileName);
+      const temporaryPath = `${filePath}.partial`;
+      await fs.writeFile(temporaryPath, contents, "utf8");
+      await fs.rename(temporaryPath, filePath);
+      files.push(filePath);
+    }
+    return { folderPath, files, exportedAt: exportedAt.toISOString() };
+  } catch (error) {
+    throw new LearningCommandError("invalid-request", `Cognify couldn't save your data in that folder: ${(error as Error).message}`);
+  }
+}
+
+export function handleLearnerErase(command: LearnerEraseCommand, context: LearningCommandContext): LearnerEraseReply {
+  const { runtime, emitEvent } = context;
+  if (command.confirm !== true) throw new LearningCommandError("not-confirmed", "Erasing needs your confirmation.");
+  const erased = runtime.eraseLocalStudent();
+  if (erased.erased) {
+    // Open attempts and sessions were the erased student's.
+    resetLearningCommandState(runtime);
+    emitEvent({ type: "event", event: "learner_updated", reason: "erased", changedSkillIds: [] });
+  }
+  return erased;
+}

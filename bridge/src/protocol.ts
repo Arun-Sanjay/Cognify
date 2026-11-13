@@ -8,6 +8,8 @@
 // exactly one `reply` carrying the same `requestId`. Streaming output for a
 // turn arrives as separate `event` lines that reference the turn's `turnId`.
 
+import type { LearningBridgeEvent, LearningCommand, LearningErrorCode, TutorCommand } from "./learning/learningProtocol.js";
+
 export type CompanionModelAlias = "sonnet" | "opus" | "haiku";
 
 /** How the user produced a message. Controls the reply style the persona uses. */
@@ -128,9 +130,27 @@ export type ReplacedQuickStepGuide = QuickStepGuide & {
   replacedBecause: "new_task" | "chat_switched" | "closed";
 };
 
+/**
+ * The canvas the app has open and the IDs of Claude's elements it actually
+ * drew there (its last applied change). Sent with send_message and with the
+ * tutor's turn commands (learning/learningProtocol.ts TutorTurnFields).
+ */
+export type AppCanvasStateRecord = {
+  openCanvasNumber: number | null;
+  appliedClaudeElementIds: string[];
+  /** Canvases the app showed since the last message: one Claude opened that isn't here never appeared. */
+  shownCanvasNumbers?: number[];
+};
+
 // MARK: - Commands (app → bridge)
 
 export type BridgeCommand =
+  // Learning (Phases 3–6): the graph, the student, placement, practice,
+  // reviews, Today, export and erasure (learning/learningCommands.ts), and
+  // the tutor session inside a chat (learning/tutorCommands.ts). The types
+  // and the guide: learning/learningProtocol.ts, docs/learning-protocol.md.
+  | LearningCommand
+  | TutorCommand
   | { type: "list_chats"; requestId: string }
   /** In a project (Phase 6) when projectId is given. */
   | { type: "create_chat"; requestId: string; projectId?: string | null }
@@ -161,12 +181,7 @@ export type BridgeCommand =
        * actually drew there (its last applied change). The bridge follows the
        * app: anything Claude wrote that isn't in this list wasn't drawn.
        */
-      canvasState?: {
-        openCanvasNumber: number | null;
-        appliedClaudeElementIds: string[];
-        /** Canvases the app showed since the last message: one Claude opened that isn't here never appeared. */
-        shownCanvasNumbers?: number[];
-      };
+      canvasState?: AppCanvasStateRecord;
       /**
        * The user drew over the live screen: a capture that includes their
        * drawing (saved as a screenshot and shown to Claude as such).
@@ -298,7 +313,8 @@ export type BridgeCommand =
 
 export type BridgeReply =
   | { type: "reply"; requestId: string; ok: true; data?: unknown }
-  | { type: "reply"; requestId: string; ok: false; error: string };
+  /** `errorCode`: set by learning and tutor commands (learningErrorCodes), so the app can tell "not enrolled yet" from a failure. */
+  | { type: "reply"; requestId: string; ok: false; error: string; errorCode?: LearningErrorCode };
 
 export type TurnLatencyMeasurement = {
   /** The concrete model ID Claude Code resolved the alias to, e.g. claude-sonnet-5-5. */
@@ -408,7 +424,10 @@ export type BridgeEvent =
   | { type: "event"; event: "project_updated"; project: ProjectSummary }
   | { type: "event"; event: "material_updated"; projectId: string; material: StoredMaterial }
   | { type: "event"; event: "prep_updated"; job: PrepJob }
-  | { type: "event"; event: "lesson_progress"; sessionId: string; progress: LessonProgress | null };
+  | { type: "event"; event: "lesson_progress"; sessionId: string; progress: LessonProgress | null }
+  // Learning (learning/learningProtocol.ts): learner_updated, graph_updated,
+  // and the tutor's practice_item, answer_graded, tutor_state, tutor_session_finished.
+  | LearningBridgeEvent;
 
 /** One thing the user did to Claude's elements (canvasStore.ts CanvasUserChange). */
 export type CanvasUserChangeRecord =
