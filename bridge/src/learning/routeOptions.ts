@@ -5,10 +5,19 @@
 // so the questions come from those: "Which diploma scheme did you study?"
 // (the route's most recent origin framework: the diploma after school, the
 // last board before the switch), "Where are you joining engineering?" (its
-// destination), and for school routes "Which class are you joining?" (the
-// destination's class bound). A question is asked only when the track's
-// routes differ on it; each route says its own answer to every question, so
-// the app narrows the list as the student answers.
+// destination), and the stage: "Which class are you joining?" / "Which
+// semester are you joining?" / "Which class are you in?" (`stageChoice`). A
+// question is asked only when the track's routes differ on it; each route
+// says its own answer to every question, so the app narrows the list as the
+// student answers.
+//
+// The stage is the class or semester the student is in or joins, never the
+// destination bound itself: routes.yaml's destination bound is what the new
+// classmates have ALREADY done (a class 11 joiner's destination is class 10,
+// a semester 3 lateral entrant's is semesters 1-2), so board switches and
+// lateral entry join the one after the bound's last class or semester. A
+// catch-up route's destination is the class the student is in now
+// (graph/sources/board-switch/routes-proposal.yaml), so that one is asked as is.
 //
 // Choice labels are worked out from the frameworks' own words: the board
 // when the boards differ ("CBSE", "KSEAB"), otherwise the part of the name
@@ -78,13 +87,23 @@ function primaryDestination(route: CompiledRoute): CompiledRouteScope | undefine
   return destinationScopes(route)[0];
 }
 
-function stageChoice(graph: LearningGraph, scope: CompiledRouteScope | undefined): RouteQuestionChoice | null {
+/**
+ * The stage question's choice for a route: the class (school) or semester
+ * the student joins, one after the destination bound's last (board switch,
+ * lateral entry), or for catch-up the class they're in, the bound itself
+ * (see the header). Null for a destination without a bound.
+ */
+export function stageChoice(graph: LearningGraph, track: LearningTrack, scope: CompiledRouteScope | undefined): RouteQuestionChoice | null {
   if (!scope || scope.from === undefined) return null;
   const isSchool = graph.framework(scope.framework)?.level === "school";
-  const to = scope.to ?? scope.from;
-  const single = to === scope.from;
-  const label = single ? `${isSchool ? "Class" : "Semester"} ${scope.from}` : `${isSchool ? "Classes" : "Semesters"} ${scope.from} to ${to}`;
-  return { choiceId: `${isSchool ? "class" : "semester"}-${scope.from}${single ? "" : `-${to}`}`, label, detail: null };
+  const lastDone = scope.to ?? scope.from;
+  const stage = track === "catch-up" ? lastDone : lastDone + 1;
+  return { choiceId: `${isSchool ? "class" : "semester"}-${stage}`, label: `${isSchool ? "Class" : "Semester"} ${stage}`, detail: null };
+}
+
+/** The number in a stage choice ("class-10" → 10), for putting the choices in order. */
+function stageNumber(choice: RouteQuestionChoice): number {
+  return Number(/(\d+)$/.exec(choice.choiceId)?.[1] ?? Number.POSITIVE_INFINITY);
 }
 
 function frameworkSummary(framework: CompiledFramework): LearningFrameworkSummary {
@@ -135,7 +154,7 @@ function routeAnswers(graph: LearningGraph, route: CompiledRoute): Record<string
   const destination = primaryDestination(route);
   if (origin) answers[routeQuestionIds.origin] = origin.framework;
   if (destination) answers[routeQuestionIds.destination] = destination.framework;
-  const stage = stageChoice(graph, destination);
+  const stage = stageChoice(graph, route.track, destination);
   if (stage) answers[routeQuestionIds.stage] = stage.choiceId;
   return answers;
 }
@@ -153,10 +172,13 @@ function trackQuestions(graph: LearningGraph, track: LearningTrack, routes: read
   }
   const stages = new Map<string, RouteQuestionChoice>();
   for (const route of routes) {
-    const stage = stageChoice(graph, primaryDestination(route));
+    const stage = stageChoice(graph, track, primaryDestination(route));
     if (stage) stages.set(stage.choiceId, stage);
   }
-  if (stages.size > 1) questions.push({ questionId: routeQuestionIds.stage, prompt: words.stage, choices: [...stages.values()] });
+  if (stages.size > 1) {
+    const choices = [...stages.values()].sort((first, second) => stageNumber(first) - stageNumber(second));
+    questions.push({ questionId: routeQuestionIds.stage, prompt: words.stage, choices });
+  }
   return questions;
 }
 

@@ -510,6 +510,27 @@ enum LearningSampleData {
         startedAt: sampleTime
     )
 
+    /// Before any try, the idea and the first step given: the worked solution waits for a try
+    /// (plan §5 rule 7), so there's no next hint yet, but more comes after a try.
+    static let practiceAttemptHintsAfterTry = LearningAttempt(
+        attemptId: "attempt-sample-3",
+        mode: .practice,
+        item: multipleChoiceItem,
+        skill: AttemptSkill(skillId: "ALG.QUAD.FACTOR", name: "Solve a quadratic by factorising", gradeLabel: "Class 10", clusterName: "Quadratics"),
+        detail: "Class 10 · 3 of 5",
+        triesUsed: 0,
+        maximumTries: 2,
+        hintsGiven: [
+            ItemHint(level: 1, title: "The idea", markdown: "This uses **Solve a quadratic by factorising**.", isFullSolution: false),
+            ItemHint(level: 2, title: "First step", markdown: "Start like this: $(x - 2)(x - 3) = 0$", isFullSolution: false),
+        ],
+        nextHintLevel: nil,
+        moreHintsAfterTry: true,
+        finished: false,
+        review: nil,
+        startedAt: sampleTime
+    )
+
     static let feedbackIncorrect = AnswerFeedback(
         itemId: multipleChoiceItem.itemId,
         verdict: .incorrect,

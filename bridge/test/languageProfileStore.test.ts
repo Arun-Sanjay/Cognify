@@ -1,7 +1,9 @@
 // The explanation language (plan §8 item 9; learning-contract C4):
-// learner_set_language, the language on learner_get, the profile and
+// learner_set_language (the language, "Move toward English", and "Not now"
+// to a suggested stage), the language on learner_get, the profile and
 // key-term ledger files beside learner.sqlite (learning/languageProfileStore.ts),
-// a choice made before enrolment, and the files in the export and erasure.
+// a choice made before enrolment, the files in the export and erasure, and
+// no writes for a student who is gone.
 
 process.env.TZ = "Asia/Kolkata";
 
@@ -144,6 +146,76 @@ test("the export has the language profile and the ledger; erasure deletes both f
     assert.equal(fs.existsSync(paths.profiles), false);
     assert.equal(fs.existsSync(paths.termExposure), false);
     assert.equal((await harness.run({ type: "learner_get" })).languageProfile.explanationLanguage, "english");
+  });
+});
+
+test("learner_set_language: Not now is saved without touching the language, and Move toward English switches on its own", async () => {
+  await withHarness(async (harness) => {
+    const studentId = await enrolFixtureStudent(harness);
+    const chosen = (await harness.run({ type: "learner_set_language", explanationLanguage: "kannada", englishStage: 1 })).languageProfile;
+    harness.advanceMinutes(30);
+    harness.events.length = 0;
+
+    // "Not now" to a suggested stage: only stageOfferDeclinedAt moves, so changedAt (when sessions start counting) stays.
+    const declined = (await harness.run({ type: "learner_set_language", declineStageSuggestion: true })).languageProfile;
+    assert.deepEqual(declined, { ...chosen, stageOfferDeclinedAt: harness.now().toISOString() });
+    assert.deepEqual(storedLanguageProfile(harness.runtime, studentId), declined);
+    assert.deepEqual(eventsNamed(harness, "learner_updated").map((event) => event.reason), ["language"]);
+
+    // The switch on its own: the language and stage stay, the change is dated.
+    harness.advanceMinutes(5);
+    const off = (await harness.run({ type: "learner_set_language", moveTowardEnglish: false })).languageProfile;
+    assert.deepEqual([off.explanationLanguage, off.englishStage, off.moveTowardEnglish, off.changedAt, off.stageOfferDeclinedAt], [
+      "kannada",
+      1,
+      false,
+      harness.now().toISOString(),
+      declined.stageOfferDeclinedAt,
+    ]);
+    // A stage on its own is the current language's.
+    assert.deepEqual([(await harness.run({ type: "learner_set_language", englishStage: 2 })).languageProfile.explanationLanguage, (await harness.run({ type: "learner_get" })).languageProfile.englishStage], ["kannada", 2]);
+
+    await rejectsWith(harness.run({ type: "learner_set_language" } as Parameters<typeof harness.run>[0]), "invalid-request");
+    await rejectsWith(harness.run({ type: "learner_set_language", moveTowardEnglish: "yes" as unknown as boolean }), "invalid-request");
+    await rejectsWith(harness.run({ type: "learner_set_language", declineStageSuggestion: 1 as unknown as boolean }), "invalid-request");
+  });
+});
+
+test("before enrolment, Move toward English is kept for whoever enrols, and Not now has nothing to decline", async () => {
+  await withHarness(async (harness) => {
+    await harness.run({ type: "learner_set_language", explanationLanguage: "hindi" });
+    await harness.run({ type: "learner_set_language", moveTowardEnglish: false });
+    const unchanged = await harness.run({ type: "learner_set_language", declineStageSuggestion: true });
+    assert.deepEqual([unchanged.languageProfile.explanationLanguage, unchanged.languageProfile.moveTowardEnglish, unchanged.languageProfile.stageOfferDeclinedAt], ["hindi", false, undefined]);
+    const studentId = await enrolFixtureStudent(harness);
+    const adopted = storedLanguageProfile(harness.runtime, studentId)!;
+    // Lateral entry's own default is on; the choice made before enrolment wins, at the track's stage.
+    assert.deepEqual([adopted.explanationLanguage, adopted.englishStage, adopted.moveTowardEnglish], ["hindi", 2, false]);
+  });
+});
+
+test("nothing is written for a student who isn't in learner.sqlite, and erasure drops entries of students who are gone", async () => {
+  await withHarness(async (harness) => {
+    const erasedId = await enrolFixtureStudent(harness);
+    await harness.run({ type: "learner_set_language", explanationLanguage: "kannada" });
+    const ledger = recordGlosses(readTermExposure(harness.runtime, erasedId), ["TERM.NUM.DENOMINATOR"], "session-1", harness.now().toISOString());
+    writeTermExposure(harness.runtime, erasedId, ledger);
+    await harness.run({ type: "learner_erase", confirm: true });
+    const paths = languageFilePaths(harness.runtime);
+    assert.equal(fs.existsSync(paths.termExposure), false);
+
+    // A tutor reply that ends just after the erasure records its glosses for the erased id: nothing comes back.
+    writeTermExposure(harness.runtime, erasedId, ledger);
+    assert.equal(fs.existsSync(paths.termExposure), false, "the erased student's ledger isn't written again");
+
+    // A ledger left by an older bridge for an erased id goes with the next erasure.
+    fs.writeFileSync(paths.termExposure, JSON.stringify({ formatVersion: 1, ledgersByStudentId: { [erasedId]: ledger } }));
+    fs.writeFileSync(paths.profiles, JSON.stringify({ formatVersion: 1, profilesByStudentId: { [erasedId]: { explanationLanguage: "kannada", englishStage: 2, moveTowardEnglish: true } }, beforeEnrolment: null }));
+    const nextId = await enrolFixtureStudent(harness);
+    writeTermExposure(harness.runtime, nextId, ledger);
+    await harness.run({ type: "learner_erase", confirm: true });
+    assert.equal(fs.existsSync(paths.termExposure), false, "no ledger left: the orphan went too");
+    assert.equal(fs.existsSync(paths.profiles), false, "no profile left: the orphan went too");
   });
 });
 

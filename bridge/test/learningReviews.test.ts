@@ -137,6 +137,52 @@ test("a fast clean answer is Easy (a longer gap than Good), and a hint makes it 
   assert.ok(intervals.easy > intervals.good && intervals.good > intervals.hard, JSON.stringify(intervals));
 });
 
+test("a review's hints stop before anything that gives the answer: no worked solution before its one try (plan §5 rule 7)", async () => {
+  await withStudent(async (harness, studentId) => {
+    await master(harness, "ALG.LIN.SOLVE");
+    harness.advanceDays(4);
+    const next = await harness.run({ type: "review_next" });
+    const attemptId = next.attempt!.attemptId;
+    const levels = next.attempt!.item.hintLevels;
+    // Before the try: the idea, and the first step when the item has one (neither states its answer here).
+    const allowedBeforeTry = levels.filter((level) => level <= 2);
+    const given: number[] = [];
+    for (const expected of allowedBeforeTry) {
+      const reply = await harness.run({ type: "review_hint", attemptId });
+      assert.equal(reply.hint.level, expected);
+      assert.equal(reply.hint.isFullSolution, false);
+      given.push(reply.hint.level);
+    }
+    const waiting = (await harness.run({ type: "review_next" })).attempt!;
+    assert.equal(waiting.attemptId, attemptId);
+    // One try, so nothing comes after it either: the button goes, and nothing says "after a try".
+    assert.deepEqual([waiting.nextHintLevel, waiting.moreHintsAfterTry, waiting.finished], [null, false, false]);
+    // Asking again and again never reaches the worked solution.
+    for (let index = 0; index < 3; index += 1) {
+      await assert.rejects(
+        harness.run({ type: "review_hint", attemptId }),
+        (error: unknown) => error instanceof LearningCommandError && error.code === "conflict" && /Have a go first/.test(error.message),
+      );
+    }
+    assert.ok(waiting.hintsGiven.every((hint) => !hint.isFullSolution && !hint.markdown.includes("**Answer:**")));
+    // The try itself is the student's: rated Hard for the hints, and graded as usual.
+    const reply = await harness.run({ type: "review_submit", attemptId, answer: answerFor(itemOf(harness, waiting), "right"), timeTakenMs: 30_000 });
+    assert.deepEqual([reply.rating, reply.attempt.finished, reply.attempt.nextHintLevel], ["hard", true, null]);
+    assert.equal(harness.runtime.store.listEvidence(studentId).at(-1)!.hintsUsed, Math.max(...given));
+  });
+});
+
+test("a wrong review says the answer and points at the worked solution, never \"have another look\"", async () => {
+  await withStudent(async (harness) => {
+    await master(harness, "ALG.LIN.SOLVE");
+    harness.advanceDays(3);
+    const { reply } = await review(harness, "wrong");
+    assert.equal(reply.attempt.finished, true);
+    assert.doesNotMatch(reply.feedback.feedbackMarkdown, /another look/);
+    assert.match(reply.feedback.feedbackMarkdown, /^Not quite[.:].* The answer is \$.+\$\. Here's how it goes\.$/);
+  });
+});
+
 test("a failed review sends the skill back to learning; mastering it again puts the card back with its memory", async () => {
   await withStudent(async (harness, studentId) => {
     await master(harness, "ALG.LIN.SOLVE");

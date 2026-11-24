@@ -14,7 +14,10 @@
 //
 //  Settings → Language (voice-language, Phase 7): the language list, the
 //  Preview line, the English stage in words and the tutor's suggestion are
-//  the real pieces; only the stage menu (an AppKit pop-up) is a stand-in.
+//  the real pieces; only the stage menu (an AppKit pop-up) and the "Move
+//  toward English" switch are stand-ins. Also drawn: the line said while a
+//  tutor session in another language runs in the chat on screen, and the
+//  reminder that's on while macOS has never been asked about notifications.
 //
 
 import SwiftUI
@@ -24,9 +27,9 @@ func habitsSnapshotCases() -> [UISnapshotCase] {
         UISnapshotCase("habits-widget-small", size: CGSize(width: 820, height: 470)) { HabitsSmallWidgetSheet() },
         UISnapshotCase("habits-widget-medium", size: CGSize(width: 820, height: 690)) { HabitsMediumWidgetSheet() },
         UISnapshotCase("habits-reminder-digests", size: CGSize(width: 620, height: 560)) { HabitsReminderDigestSheet() },
-        UISnapshotCase("habits-settings-sections", size: CGSize(width: 620, height: 1130)) { HabitsSettingsSheet() },
+        UISnapshotCase("habits-settings-sections", size: CGSize(width: 620, height: 1300)) { HabitsSettingsSheet() },
         UISnapshotCase("habits-settings-language", size: CGSize(width: 620, height: 1180)) { HabitsSettingsLanguageSheet() },
-        UISnapshotCase("habits-settings-language-states", size: CGSize(width: 620, height: 1720)) { HabitsSettingsLanguageStatesSheet() },
+        UISnapshotCase("habits-settings-language-states", size: CGSize(width: 620, height: 2150)) { HabitsSettingsLanguageStatesSheet() },
         UISnapshotCase("habits-settings-language-problems", size: CGSize(width: 620, height: 1180)) { HabitsSettingsLanguageProblemsSheet() },
     ]
 }
@@ -259,6 +262,16 @@ private struct HabitsSettingsSheet: View {
                     buttonAction: {}
                 )
             }
+            standInSection("Reminders, on but macOS never asked", footer: nil) {
+                standInRow("Daily reminder") { standInValue("On") }
+                SettingsNoticeBanner(
+                    meaning: .almost,
+                    title: "Cognify can't post notifications yet",
+                    detail: "macOS asks once whether Cognify may. Say yes, and the reminder starts.",
+                    buttonTitle: "Allow Notifications…",
+                    buttonAction: {}
+                )
+            }
             standInSection("Reminders, before Today's summary has arrived", footer: nil) {
                 standInRow("Daily reminder") { standInValue("On") }
                 SettingsReminderPreview(nextReminder: nil, hasPlan: false, now: HabitsSampleSnapshots.moment)
@@ -415,6 +428,35 @@ private struct HabitsStandInMenuRow: View {
     }
 }
 
+/// A switch with its two lines (title and what it does), drawn as a stand-in (the switch is AppKit).
+private struct HabitsStandInSwitchRow: View {
+    let title: String
+    let detail: String
+    let isOn: Bool
+
+    var body: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(CognifyDesign.Typography.body)
+                    .foregroundStyle(CognifyDesign.Palette.primaryText)
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 12)
+            Text(isOn ? "On" : "Off")
+                .font(CognifyDesign.Typography.body)
+                .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(CognifyDesign.Palette.surface2))
+                .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(CognifyDesign.Palette.strongHairline, style: StrokeStyle(lineWidth: 1, dash: [3, 2])))
+        }
+    }
+}
+
 /// The section's rows for one profile, as SettingsView lays them out.
 private struct HabitsLanguageRows: View {
     let profile: LearnerLanguageProfile?
@@ -423,6 +465,8 @@ private struct HabitsLanguageRows: View {
     var isSaving = false
     var isBridgeReady = true
     var lastResult: String?
+    /// A tutor session running in the chat on screen, in this language.
+    var runningSessionLanguage: ExplanationLanguage?
 
     var body: some View {
         if let suggestion {
@@ -433,7 +477,16 @@ private struct HabitsLanguageRows: View {
         if let profile, SettingsLanguageWords.hasStages(profile.explanationLanguage) {
             let stage = SettingsLanguageWords.shownStage(of: profile)
             HabitsStandInMenuRow(title: "How much English", value: SettingsLanguageWords.title(of: stage, in: profile.explanationLanguage))
-            SettingsEnglishStageSummary(stage: stage, language: profile.explanationLanguage, movesTowardEnglish: profile.moveTowardEnglish)
+            SettingsEnglishStageSummary(stage: stage, language: profile.explanationLanguage)
+            HabitsStandInSwitchRow(
+                title: SettingsLanguageWords.moveTowardEnglishTitle,
+                detail: SettingsLanguageWords.moveTowardEnglishDetail(isOn: profile.moveTowardEnglish),
+                isOn: profile.moveTowardEnglish
+            )
+        }
+        if let profile, let runningSessionLanguage,
+           let note = SettingsLanguageWords.runningSessionNote(sessionLanguage: runningSessionLanguage, chosenLanguage: profile.explanationLanguage) {
+            SettingsRunningSessionLanguageNote(text: note)
         }
         if let statusText = SettingsLanguageWords.statusText(
             isBridgeReady: isBridgeReady,
@@ -457,7 +510,7 @@ private func habitsLanguageProfile(_ language: ExplanationLanguage, stage: Int, 
 private struct HabitsSettingsLanguageSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SnapshotSectionTitle("Settings → Language: the real list, Preview line, stage words and suggestion; only the stage menu is a stand-in")
+            SnapshotSectionTitle("Settings → Language: the real list, Preview line, stage words and suggestion; the stage menu and the switch are stand-ins")
             HabitsStandInSection(title: "Language", caption: "English, the default (no stages)", footer: SettingsLanguageWords.footer) {
                 HabitsLanguageRows(profile: LearningSampleData.languageProfileEnglish)
             }
@@ -486,6 +539,9 @@ private struct HabitsSettingsLanguageStatesSheet: View {
             }
             HabitsStandInSection(title: "Language", caption: "Hindi at stage 3 (English), Move toward English off (catch-up)") {
                 HabitsLanguageRows(profile: habitsLanguageProfile(.hindi, stage: 3, movesTowardEnglish: false))
+            }
+            HabitsStandInSection(title: "Language", caption: "Switched to English while a Kannada session runs in the chat on screen") {
+                HabitsLanguageRows(profile: LearningSampleData.languageProfileEnglish, lastResult: SettingsLanguageWords.savedText, runningSessionLanguage: .kannada)
             }
             HabitsStandInSection(title: "Language", caption: "Hinglish saved at stage 0: shown at 2, where a mix starts; saving after Yes, Next Time") {
                 HabitsLanguageRows(

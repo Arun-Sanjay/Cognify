@@ -356,3 +356,39 @@ struct MathFormulaMask: Equatable {
     /// How far the picture reaches below the baseline, in pixels (negative when all of it is above, as for a lone superscript).
     var depthPixels: Double { Double(pixelHeight) - baselinePixels }
 }
+
+// MARK: - The Formula Being Drawn
+
+/// The one formula the hidden page is drawing, known by its request ID.
+/// Every answer about a formula (the page's mathRendered or mathFailed, the
+/// photograph of it, the reply to the command, its timeout) names the
+/// request it's for, and only the current request's answer finishes it. So
+/// a photograph that comes back after its formula timed out, once the next
+/// formula is being drawn, is dropped instead of finishing that next one
+/// with the earlier formula's picture.
+struct MathFormulaRequestSlot<Request> {
+    private(set) var current: (requestID: String, request: Request)?
+
+    /// `requestID` is the one being drawn now (the last one started).
+    mutating func start(_ requestID: String, _ request: Request) {
+        current = (requestID, request)
+    }
+
+    /// Takes the request out if it's the current one; nil, with the slot
+    /// unchanged, for any other (an answer that came too late).
+    mutating func finish(_ requestID: String) -> Request? {
+        guard let current, current.requestID == requestID else { return nil }
+        self.current = nil
+        return current.request
+    }
+
+    /// Takes out whatever is being drawn (the page's process ended).
+    mutating func finishWhateverIsCurrent() -> Request? {
+        defer { current = nil }
+        return current?.request
+    }
+
+    func isCurrent(_ requestID: String) -> Bool {
+        current?.requestID == requestID
+    }
+}

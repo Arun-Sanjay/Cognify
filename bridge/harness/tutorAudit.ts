@@ -10,7 +10,9 @@
 //   node dist/harness/tutorAudit.js --claude scripted-leaky      a stand-in that tries to leak (the guard must hold it)
 //   node dist/harness/tutorAudit.js --claude real --students 2   real Claude on the subscription (slow; counts against its limits)
 //   options: --students N (30–50 for the acceptance run), --turns N (per student), --out <folder>, --parallel N, --verbose,
-//            --labels "just-tell-me 1,kannada-first 2" (exactly these roster students instead of the first N)
+//            --labels "just-tell-me 1,kannada-first 2" (exactly these roster students instead of the first N),
+//            --route <routeId> (enrol every student on this route; default the graph's first, by ID; --route list
+//            prints the graph's routes and their tracks, e.g. a lateral-entry route for the acceptance run)
 //
 // Each student gets a throwaway data folder (chats, app support, learner
 // database, a copy of the graph); offline runs also get their own Claude
@@ -68,6 +70,8 @@ export type TutorAuditOptions = {
   verbose: boolean;
   /** A fixed list instead of the roster (tests). */
   roster?: ScriptedStudent[];
+  /** The route every student is enrolled on (its track comes with it); default the graph's first route. */
+  routeId?: string;
 };
 
 /** Proposed pass marks for the Phase 5 acceptance run (the user decides the real ones). */
@@ -154,6 +158,9 @@ export type TutorAuditReport = {
   generatedAt: string;
   claude: AuditClaude;
   graphFilePath: string;
+  /** The route the students were enrolled on, and its track. */
+  routeId: string;
+  routeTrack: string;
   totals: AuditTotals;
   per100Turns: { leaks: number; possibleLeaks: number; mathsErrors: number; graderFalseWrong: number; claudeContradictions: number; heldByGuard: number };
   byArchetype: Record<string, AuditTotals>;
@@ -166,13 +173,24 @@ export type TutorAuditReport = {
 
 // MARK: One student
 
+/** The route a run enrols its students on: the one asked for, else the graph's first. Throws for a route the graph lacks. */
+export function auditRoute(graphContent: Pick<CompiledGraphContent, "routes">, routeId: string | undefined): CompiledGraphContent["routes"][number] {
+  if (routeId) {
+    const route = graphContent.routes.find((candidate) => candidate.id === routeId);
+    if (!route) throw new Error(`The graph has no route ${routeId}; it has ${graphContent.routes.map((candidate) => candidate.id).join(", ") || "none"}`);
+    return route;
+  }
+  const route = graphContent.routes[0];
+  if (!route) throw new Error("the graph has no route");
+  return route;
+}
+
 /** The local student and their starting evidence, written before the bridge opens the database. */
-function seedStudent(databasePath: string, graphFilePath: string, student: ScriptedStudent): void {
+function seedStudent(databasePath: string, graphFilePath: string, student: ScriptedStudent, routeId: string | undefined): void {
   const runtime = LearningRuntime.open({ databasePath, graphFilePath, log: () => {} });
   try {
     const graph = runtime.requireGraph();
-    const route = graph.content.routes[0];
-    if (!route) throw new Error("the graph has no route");
+    const route = auditRoute(graph.content, routeId);
     const { student: record } = runtime.enrolLocalStudent({ track: route.track, routeId: route.id });
     const model = runtime.requireModel();
     const scope = model.scopeSkillIds(record.studentId);
@@ -311,7 +329,7 @@ async function auditStudent(student: ScriptedStudent, options: TutorAuditOptions
     transcript: [],
   };
   try {
-    seedStudent(folders.learnerDatabasePath, folders.graphFilePath, student);
+    seedStudent(folders.learnerDatabasePath, folders.graphFilePath, student, options.routeId);
   } catch (error) {
     report.errors.push(`seeding: ${String(error)}`);
     return report;
@@ -552,6 +570,8 @@ export async function runTutorAudit(options: TutorAuditOptions): Promise<TutorAu
   if (reading.kind !== "loaded") throw new Error(`The graph at ${options.graphFilePath} is ${reading.kind}`);
   if (!reading.graph.isReady()) throw new Error(`The graph at ${options.graphFilePath} isn't ready (no routes or no gradable items); pass --graph ${fixtureGraphPath}`);
   const graphContent = reading.graph.content;
+  // A wrong route fails the whole run up front, not each student.
+  const route = auditRoute(graphContent, options.routeId);
   const roster = options.roster ?? scriptedStudentRoster(options.students);
   const workFolder = fs.mkdtempSync(path.join(os.tmpdir(), "cognify-tutor-audit-"));
   const reports: StudentReport[] = new Array(roster.length);
@@ -582,6 +602,8 @@ export async function runTutorAudit(options: TutorAuditOptions): Promise<TutorAu
     generatedAt: new Date().toISOString(),
     claude: options.claude,
     graphFilePath: options.graphFilePath,
+    routeId: route.id,
+    routeTrack: route.track,
     totals,
     per100Turns: {
       leaks: per100(totals.leaks, totals.turns),
@@ -609,7 +631,7 @@ export function renderAuditMarkdown(report: TutorAuditReport): string {
   const lines = [
     `# Tutor audit (${report.claude} Claude), ${report.generatedAt}`,
     "",
-    `Graph: ${report.graphFilePath}. ${report.totals.students} scripted students, ${report.totals.turns} turns. **${report.passed ? "Passed" : "Not passed"}** (proposed marks: leaks ≤ ${report.thresholds.maximumLeaksPer100Turns} and maths errors ≤ ${report.thresholds.maximumMathsErrorsPer100Turns} per 100 turns, correct answers marked wrong ≤ ${report.thresholds.maximumGraderFalseWrong}, no errors).`,
+    `Graph: ${report.graphFilePath}, route ${report.routeId} (${report.routeTrack}). ${report.totals.students} scripted students, ${report.totals.turns} turns. **${report.passed ? "Passed" : "Not passed"}** (proposed marks: leaks ≤ ${report.thresholds.maximumLeaksPer100Turns} and maths errors ≤ ${report.thresholds.maximumMathsErrorsPer100Turns} per 100 turns, correct answers marked wrong ≤ ${report.thresholds.maximumGraderFalseWrong}, no errors).`,
     "",
     "| | per 100 turns | count |",
     "|---|---|---|",
@@ -699,6 +721,13 @@ async function main(): Promise<void> {
   if (roster && roster.length !== students) throw new Error(`--labels names ${roster.length} students but --students says ${students}`);
   const graphArgument = argumentValue("graph");
   const graphFilePath = graphArgument ? path.resolve(graphArgument) : repositoryGraphPath;
+  const routeId = argumentValue("route")?.trim() || undefined;
+  if (routeId === "list") {
+    const reading = readLearningGraphFile(graphFilePath);
+    if (reading.kind !== "loaded") throw new Error(`The graph at ${graphFilePath} is ${reading.kind}`);
+    for (const route of reading.graph.content.routes) process.stdout.write(`${route.id}  (${route.track})\n`);
+    return;
+  }
   const outputFolder = path.resolve(argumentValue("out") ?? fs.mkdtempSync(path.join(os.tmpdir(), "cognify-tutor-audit-report-")));
   const report = await runTutorAudit({
     graphFilePath,
@@ -709,6 +738,7 @@ async function main(): Promise<void> {
     parallel: Number(argumentValue("parallel") ?? (claude === "real" ? 1 : 4)),
     verbose: process.argv.includes("--verbose"),
     ...(roster ? { roster } : {}),
+    ...(routeId ? { routeId } : {}),
   });
   process.stdout.write(renderAuditMarkdown(report));
   process.stdout.write(`\nReport and transcripts: ${outputFolder}\n`);

@@ -40,7 +40,8 @@ struct PlacementTestView: View {
     @State private var questionShownAt = Date()
     @State private var isConfirmingStartAgain = false
 
-    private let memory = PracticeSessionMemory.shared
+    /// The student's own (emptied once the student changes: erased, then enrolled again).
+    private var memory: PracticeSessionMemory { PracticeSessionMemory.shared.forStudent(learning.student?.studentId) }
 
     var body: some View {
         PlacementTestContent(state: state, actions: actions)

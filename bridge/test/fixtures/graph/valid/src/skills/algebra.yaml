@@ -35,6 +35,7 @@ skills:
     mastery_check: Rewrites three products or rearranged quadratics as ax² + bx + c = 0.
     requires:
       - {skill: ALG.LIN.SOLVE, strength: essential, weight: 0.6, rationale: Moving terms across the equals sign is the same move.}
+    key_terms: [TERM.ALG.STANDARD_FORM]
     provenance: llm
     confidence: 0.6
     version: 1
@@ -69,6 +70,7 @@ skills:
         remediation: The formula starts with −b; substitute b with its sign in brackets.
     requires:
       - {skill: ALG.QUAD.STANDARD-FORM, strength: essential, weight: 0.9, rationale: 'The formula needs a, b and c from the standard form.'}
+    key_terms: [TERM.ALG.QUADRATIC_FORMULA, TERM.ALG.COEFFICIENT, TERM.ALG.QUADRATIC_EQUATION]
     provenance: llm
     confidence: 0.6
     version: 1

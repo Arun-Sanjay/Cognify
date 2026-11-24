@@ -4,8 +4,9 @@
 //
 //  Phase 8's welcome tour (onboarding): every step of OnboardingScreenContent
 //  at the window's size (760 × 700), in the states a student meets: the
-//  welcome; permissions missing and all granted; the microphone test ready,
-//  recording, heard, silent and without access; the talk key at the start
+//  welcome; permissions missing and all granted; the microphone test on the
+//  talk key ready, held, heard, silent, a tap and without access, and on
+//  the button (no Accessibility, or the button used); the talk key at the start
 //  (with macOS's fn notice), while held, done, and blocked without
 //  Accessibility; the sample lesson ready, running, finished and without
 //  Screen Recording; the track step before and after a route, and track
@@ -39,10 +40,22 @@ func onboardingSnapshotCases() -> [UISnapshotCase] {
             Samples.screen(Samples.microphone(.heard("The quick brown fox jumps over the lazy dog.")))
         },
         UISnapshotCase("onboarding-microphone-silent", size: window) {
-            Samples.screen(Samples.microphone(.problem(.silent(microphoneName: "MacBook Pro Microphone"))))
+            Samples.screen(Samples.microphone(.failed("MacBook Pro Microphone is silent. Check it isn't muted, or pick another microphone in Settings.")))
+        },
+        UISnapshotCase("onboarding-microphone-tap", size: window) {
+            Samples.screen(Samples.microphone(.problem(.tooShort)))
         },
         UISnapshotCase("onboarding-microphone-no-access", size: window) {
             Samples.screen(Samples.microphone(.ready, hasPermission: false))
+        },
+        UISnapshotCase("onboarding-microphone-button-no-accessibility", size: window) {
+            Samples.screen(Samples.microphone(.ready, hasAccessibilityPermission: false))
+        },
+        UISnapshotCase("onboarding-microphone-button-recording", size: window) {
+            Samples.screen(Samples.microphone(.recording, level: 0.75, source: .button))
+        },
+        UISnapshotCase("onboarding-microphone-button-silent", size: window) {
+            Samples.screen(Samples.microphone(.problem(.silent(microphoneName: "MacBook Pro Microphone")), source: .button))
         },
         UISnapshotCase("onboarding-talk-key-start", size: window) {
             Samples.screen(Samples.talkKey(activity: .idle, practice: OnboardingTalkKeyPractice(), showsGlobeKeyNotice: true))
@@ -147,13 +160,25 @@ private enum OnboardingSnapshotSamples {
         )
     }
 
-    static func microphone(_ phase: OnboardingMicrophoneTestPhase, level: Double = 0, hasPermission: Bool = true) -> OnboardingScreenState {
-        var state = state(at: .microphone, granted: hasPermission ? Set(OnboardingPermission.allCases) : [.accessibility])
+    static func microphone(
+        _ phase: OnboardingMicrophoneTestPhase,
+        level: Double = 0,
+        hasPermission: Bool = true,
+        hasAccessibilityPermission: Bool = true,
+        source: OnboardingMicrophoneTestSource = .talkKey
+    ) -> OnboardingScreenState {
+        var granted = Set(OnboardingPermission.allCases)
+        if !hasPermission { granted.remove(.microphone) }
+        if !hasAccessibilityPermission { granted.remove(.accessibility) }
+        var state = state(at: .microphone, granted: granted)
         state.microphone = OnboardingMicrophoneStepState(
             hasPermission: hasPermission,
             microphoneName: "MacBook Pro Microphone",
             phase: phase,
-            levelSource: .fixed(level)
+            source: source,
+            talkKeyUnavailableReason: OnboardingMicrophoneStepState.talkKeyUnavailableReason(hasAccessibilityPermission: hasAccessibilityPermission, hasVoiceKey: true),
+            levelSource: .fixed(level),
+            talkKeyLevelSource: .fixed(level)
         )
         return state
     }

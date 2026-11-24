@@ -2,10 +2,15 @@
 // Shape problems (a missing field, a wrong type, a YAML syntax error, LaTeX mangled by
 // YAML double quotes) are reported here with the file, line and id; problems that need
 // the whole graph (dangling references, cycles…) are validateGraph.ts's job.
+//
+// graph/glossary/ (kind: glossary, the languages team's file) is never read as graph
+// source: only its term ids are taken, through the glossary's own reader, so skills'
+// key_terms can be checked against them.
 
 import fs from "node:fs";
 import path from "node:path";
 import { LineCounter, parseDocument, isMap, isSeq, type Document } from "yaml";
+import { readGlossary } from "../languages/glossary.js";
 import { readVerifyBlock } from "./readVerifyBlock.js";
 import { readFrameworkScope } from "./routePriors.js";
 import { FieldReader, closestMatch, didYouMean, isMapping, report, type RecordContext } from "./sourceFields.js";
@@ -24,6 +29,7 @@ import {
   type CurriculumUnit,
   type EdgeProposal,
   type Framework,
+  type GraphGlossary,
   type GraphProblem,
   type GraphSource,
   type Item,
@@ -90,8 +96,28 @@ export function loadGraphSource(graphDirectory: string): LoadedGraph {
 
   for (const file of yamlFilesIn(graphDirectory, path.join(graphDirectory, "items"), problems)) readItemsFile(graphDirectory, file, source, problems);
 
+  source.glossary = readGraphGlossary(graphDirectory);
+
   return { source, problems };
 }
+
+/** Where a graph folder keeps its glossary, relative to the folder. */
+export const glossaryFile = "glossary/maths-terms.yaml";
+
+// The glossary's term ids, read with the languages team's own reader (bridge/src/languages/glossary.ts).
+// Its own problems (a Kannada field in the wrong script…) are that reader's tests' business; graph:check
+// only needs the ids, and says so when it can't get them.
+function readGraphGlossary(graphDirectory: string): GraphGlossary | undefined {
+  const full = path.join(graphDirectory, glossaryFile);
+  if (!fs.existsSync(full)) return undefined;
+  const glossary = readGlossary(full);
+  const fatal = glossary.problems.find((problem) => problem.severity === "error" && unreadableGlossaryCodes.has(problem.code));
+  if (fatal) return { file: glossaryFile, readable: false, termIds: [], error: fatal.message };
+  return { file: glossaryFile, readable: true, termIds: glossary.terms.map((term) => term.id) };
+}
+
+/** The glossary reader's codes for a file it couldn't read at all. */
+const unreadableGlossaryCodes = new Set(["unreadable", "yaml-syntax", "not-a-mapping", "wrong-kind"]);
 
 function yamlFilesIn(graphDirectory: string, directory: string, problems: GraphProblem[]): string[] {
   if (!fs.existsSync(directory)) return [];
@@ -141,6 +167,10 @@ function parseYamlFile(graphDirectory: string, file: string, problems: GraphProb
   }
   if (!isMapping(data)) {
     problems.push({ severity: "error", code: "not-a-mapping", file: relativePath, line: 1, message: "must be a mapping at the top level (file:, skills:, items:…)" });
+    return undefined;
+  }
+  if (data.kind === "glossary") {
+    problems.push({ severity: "warning", code: "ignored-file", file: relativePath, line: 1, message: `is a glossary (kind: glossary) and is ignored here: the graph reads its glossary only from ${glossaryFile}` });
     return undefined;
   }
   return {
@@ -281,6 +311,7 @@ const skillFields = [
   "misconceptions",
   "requires",
   "relates_to",
+  "key_terms",
   "alignments",
   "provenance",
   "confidence",
@@ -333,6 +364,13 @@ function readSkill(fields: FieldReader, context: RecordContext, file: string): S
     }
   }
 
+  const keyTerms: string[] = [];
+  for (const term of fields.textList("key_terms", { hint: "glossary ids from graph/glossary/maths-terms.yaml: [TERM.ALG.QUADRATIC]" })) {
+    const trimmed = term.trim();
+    if (keyTerms.includes(trimmed)) fields.warning("duplicate-key-term", `key_terms lists ${trimmed} twice (it's kept once)`);
+    else if (trimmed) keyTerms.push(trimmed);
+  }
+
   const alignments: Alignment[] = [];
   for (const [index, entry] of fields.list("alignments").entries()) {
     const alignment = FieldReader.of(entry, context, `alignments[${index}]`, "alignment");
@@ -359,6 +397,7 @@ function readSkill(fields: FieldReader, context: RecordContext, file: string): S
     misconceptions,
     requires,
     relatesTo: fields.textList("relates_to"),
+    keyTerms,
     alignments,
     provenance: fields.choice("provenance", provenanceKinds, { fallback: "llm" }) ?? "llm",
     confidence: fields.number("confidence", { min: 0, max: 1 }) ?? 0.5,

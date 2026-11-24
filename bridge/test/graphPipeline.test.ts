@@ -75,13 +75,16 @@ describe("edges", () => {
   });
 });
 
-describe("route priors (plan §6.2)", () => {
-  test("gap 0.30, taught 0.75 (0.60 on catch-up), otherwise 0.50", () => {
+describe("route priors (plan §6.2; the learner model's rules, learner/priors.ts)", () => {
+  test("taught at core or extended 0.75 (0.60 on catch-up), else a destination core or extended 0.30, otherwise 0.50", () => {
     assert.equal(priorFor("none", "core", { track: "lateral" }), 0.3);
     assert.equal(priorFor("intro", "extended", { track: "lateral" }), 0.3);
     assert.equal(priorFor("core", "core", { track: "lateral" }), 0.75);
+    assert.equal(priorFor("extended", "none", { track: "lateral" }), 0.75);
     assert.equal(priorFor("core", "core", { track: "catch-up" }), 0.6);
-    assert.equal(priorFor("intro", "none", { track: "board-switch" }), 0.75);
+    // An intro isn't teaching to mastery: the origin's intro is not "taught", the destination's not a gap.
+    assert.equal(priorFor("intro", "none", { track: "board-switch" }), 0.5);
+    assert.equal(priorFor("intro", "intro", { track: "lateral" }), 0.5);
     assert.equal(priorFor("none", "intro", { track: "lateral" }), 0.5);
     assert.equal(priorFor("none", "none", { track: "lateral" }), 0.5);
   });
@@ -114,9 +117,10 @@ describe("class- and semester-bounded routes (FRAMEWORK@9, FRAMEWORK@6-8)", () =
     assert.deepEqual(priorsOf("lateral-bounded"), { "BASE.ALG": 0.75, "BASE.COUNT": 0.75, "BASE.QUAD": 0.5, "BASE.TRIG": 0.75, "TOP.CALC": 0.3, "TOP.LINALG": 0.3 });
     // Without bounds, class 10 counts as taught.
     assert.deepEqual(priorsOf("lateral-unbounded"), { "BASE.ALG": 0.75, "BASE.COUNT": 0.75, "BASE.QUAD": 0.75, "BASE.TRIG": 0.75, "TOP.CALC": 0.3, "TOP.LINALG": 0.3 });
-    // One framework on both sides, bounded apart.
-    assert.deepEqual(priorsOf("board-switch-bounded"), { "BASE.ALG": 0.3, "BASE.COUNT": 0.75, "BASE.QUAD": 0.3, "BASE.TRIG": 0.5 });
-    assert.deepEqual(priorsOf("catch-up-bounded"), { "BASE.ALG": 0.6, "BASE.COUNT": 0.5, "BASE.QUAD": 0.3, "BASE.TRIG": 0.5 });
+    // One framework on both sides, bounded apart. Classes 9–10 only introduce TRIG, so it's no goal, and
+    // no goal needs it: it's out of scope.
+    assert.deepEqual(priorsOf("board-switch-bounded"), { "BASE.ALG": 0.3, "BASE.COUNT": 0.75, "BASE.QUAD": 0.3 });
+    assert.deepEqual(priorsOf("catch-up-bounded"), { "BASE.ALG": 0.6, "BASE.COUNT": 0.5, "BASE.QUAD": 0.3 });
   });
 
   test("the compiled route keeps origin and destination as framework ids and adds the bounds and their units", () => {
@@ -229,11 +233,13 @@ describe("the valid fixture", () => {
     assert.deepEqual({ strength: factorEdge.strength, weight: factorEdge.weight, conf: factorEdge.conf, passes: factorEdge.passes }, { strength: "essential", weight: 0.7, conf: 0.9, passes: ["a", "b"] });
     assert.equal(content.edges.find((edge) => edge.skill === "CALC.DIFF.POWER-RULE")!.conf, 0.5);
     const priors = Object.fromEntries(content.routes[0].priors.map((prior) => [prior.skill, prior.prior]));
+    // The BE only introduces FACTOR, so it's no goal (and no goal needs it); the diploma only
+    // introduced STANDARD-FORM, so it isn't "taught": 0.50.
+    assert.deepEqual(content.routes[0].destinationSkills, ["ALG.QUAD.FORMULA", "CALC.DIFF.CHAIN-RULE", "CALC.DIFF.POWER-RULE"]);
     assert.deepEqual(priors, {
       "ALG.LIN.SOLVE": 0.75,
-      "ALG.QUAD.FACTOR": 0.5,
       "ALG.QUAD.FORMULA": 0.3,
-      "ALG.QUAD.STANDARD-FORM": 0.75,
+      "ALG.QUAD.STANDARD-FORM": 0.5,
       "CALC.DIFF.CHAIN-RULE": 0.3,
       "CALC.DIFF.POWER-RULE": 0.75,
     });
@@ -279,6 +285,79 @@ describe("the valid fixture", () => {
     assert.deepEqual(runGraphCheck(directory).staleBuildFiles, ["build/graph.json", "build/nodes.jsonl"]);
     const graph = JSON.parse(fs.readFileSync(path.join(directory, "build/graph.json"), "utf8"));
     assert.match(graph.contentHash, /^sha256:[0-9a-f]{64}$/);
+  });
+});
+
+describe("key terms (key_terms: glossary ids)", () => {
+  test("compile into graph.json and nodes.jsonl as keyTerms, in the author's order, [] when a skill names none", () => {
+    const result = runGraphCheck(fixture("valid"));
+    assert.equal(result.source.glossary?.readable, true);
+    assert.deepEqual(result.source.glossary?.termIds, ["TERM.ALG.COEFFICIENT", "TERM.ALG.QUADRATIC_EQUATION", "TERM.ALG.STANDARD_FORM", "TERM.ALG.QUADRATIC_FORMULA"]);
+    const skills = Object.fromEntries(result.compiled!.content.skills.map((skill) => [skill.id, skill.keyTerms]));
+    assert.deepEqual(skills["ALG.QUAD.FORMULA"], ["TERM.ALG.QUADRATIC_FORMULA", "TERM.ALG.COEFFICIENT", "TERM.ALG.QUADRATIC_EQUATION"]);
+    assert.deepEqual(skills["ALG.QUAD.STANDARD-FORM"], ["TERM.ALG.STANDARD_FORM"]);
+    assert.deepEqual(skills["ALG.QUAD.FACTOR"], []);
+    const graph = JSON.parse(result.compiled!.files["graph.json"]);
+    assert.ok(graph.skills.every((skill: { keyTerms?: unknown }) => Array.isArray(skill.keyTerms)), "every compiled skill has keyTerms");
+    const nodes = result.compiled!.files["nodes.jsonl"].trim().split("\n").map((line) => JSON.parse(line));
+    assert.deepEqual(nodes.find((node) => node.identifier === "ALG.QUAD.STANDARD-FORM").properties.keyTerms, ["TERM.ALG.STANDARD_FORM"]);
+    // graph/glossary is the languages team's file: only its ids are taken, never read as graph source.
+    assert.ok(result.problems.every((problem) => !problem.file.startsWith("glossary/")), "no problem comes from glossary/");
+    assert.ok(result.source.files.every((file) => !file.file.startsWith("glossary/")));
+  });
+
+  test("an unknown id is an error with a suggestion; a repeated one a warning, kept once", () => {
+    const directory = copyToTemporaryDirectory("valid");
+    const skillsFile = path.join(directory, "src/skills/algebra.yaml");
+    fs.writeFileSync(
+      skillsFile,
+      fs.readFileSync(skillsFile, "utf8").replace("key_terms: [TERM.ALG.STANDARD_FORM]", "key_terms: [TERM.ALG.STANDARD_FROM, TERM.ALG.COEFFICIENT, TERM.ALG.COEFFICIENT, TERM.NOPE.NOTHING_LIKE_IT]"),
+    );
+    const result = runGraphCheck(directory);
+    const messages = (code: string) => result.problems.filter((problem) => problem.code === code && problem.id === "ALG.QUAD.STANDARD-FORM").map((problem) => `${problem.severity}: ${problem.message}`);
+    assert.deepEqual(messages("dangling-reference"), [
+      "error: key_terms TERM.ALG.STANDARD_FROM isn't in glossary/maths-terms.yaml (did you mean TERM.ALG.STANDARD_FORM?)",
+      "error: key_terms TERM.NOPE.NOTHING_LIKE_IT isn't in glossary/maths-terms.yaml",
+    ]);
+    assert.deepEqual(messages("duplicate-key-term"), ["warning: key_terms lists TERM.ALG.COEFFICIENT twice (it's kept once)"]);
+    assert.equal(result.source.skills.find((skill) => skill.id === "ALG.QUAD.STANDARD-FORM")!.keyTerms.length, 3);
+    assert.equal(result.compiled, undefined, "an unknown key term stops the build");
+  });
+
+  test("key terms with no glossary, or one that can't be read, are errors; a glossary elsewhere is ignored", () => {
+    const withoutGlossary = copyToTemporaryDirectory("valid");
+    fs.rmSync(path.join(withoutGlossary, "glossary"), { recursive: true });
+    const missing = runGraphCheck(withoutGlossary).problems.filter((problem) => problem.code === "no-glossary");
+    assert.deepEqual(missing.map((problem) => problem.id).sort(), ["ALG.QUAD.FORMULA", "ALG.QUAD.STANDARD-FORM"]);
+    assert.match(missing[0].message, /no glossary\/maths-terms\.yaml/);
+
+    const broken = copyToTemporaryDirectory("valid");
+    fs.writeFileSync(path.join(broken, "glossary/maths-terms.yaml"), "kind: glossary\nterms: [unclosed\n");
+    const unreadable = runGraphCheck(broken).problems.filter((problem) => problem.code === "glossary-unreadable");
+    assert.equal(unreadable.length, 1);
+    assert.equal(unreadable[0].severity, "error");
+    assert.equal(unreadable[0].file, "glossary/maths-terms.yaml");
+    assert.match(unreadable[0].message, /2 skills name key terms/);
+
+    // No skill names a key term: a missing glossary is fine, an unreadable one only a warning.
+    const unused = copyToTemporaryDirectory("valid");
+    const skillsFile = path.join(unused, "src/skills/algebra.yaml");
+    fs.writeFileSync(skillsFile, fs.readFileSync(skillsFile, "utf8").replace(/\n {4}key_terms: \[[^\]]*\]/g, ""));
+    fs.writeFileSync(path.join(unused, "glossary/maths-terms.yaml"), "kind: glossary\nterms: [unclosed\n");
+    const quiet = runGraphCheck(unused);
+    assert.deepEqual(quiet.problems.filter((problem) => problem.code === "glossary-unreadable").map((problem) => problem.severity), ["warning"]);
+    assert.ok(quiet.compiled, "compiles");
+    assert.ok(quiet.compiled!.content.skills.every((skill) => skill.keyTerms?.length === 0));
+
+    // A kind: glossary file among the skills is skipped with a note, never read as skills.
+    const misplaced = copyToTemporaryDirectory("valid");
+    fs.copyFileSync(path.join(misplaced, "glossary/maths-terms.yaml"), path.join(misplaced, "src/skills/geometry.yaml"));
+    const skipped = runGraphCheck(misplaced);
+    assert.deepEqual(
+      skipped.problems.filter((problem) => problem.file === "src/skills/geometry.yaml").map((problem) => `${problem.code}: ${problem.message}`),
+      ["ignored-file: is a glossary (kind: glossary) and is ignored here: the graph reads its glossary only from glossary/maths-terms.yaml"],
+    );
+    assert.ok(skipped.compiled, "compiles");
   });
 });
 

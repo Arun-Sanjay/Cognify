@@ -33,6 +33,12 @@ export interface CompiledSkill {
   description?: string;
   gateway: boolean;
   tags: string[];
+  /**
+   * The skill's key terms: glossary ids (graph/glossary/maths-terms.yaml) in the author's order, for the
+   * tutor to gloss (plan rule 22). Always written, [] when the skill names none; optional in the type
+   * because builds made before key_terms existed lack it.
+   */
+  keyTerms?: string[];
   masteryCheck?: string;
   misconceptions: Array<{ id: string; text: string; remediation: string }>;
   alignments: Alignment[];
@@ -110,8 +116,16 @@ export interface CompiledRoute {
   /** The units ("<framework>/<unit id>") inside the origin scopes: the ones the priors count. Absent in older builds: every unit of the origin frameworks. */
   originUnits?: string[];
   destinationUnits?: string[];
+  /**
+   * The route's goals: the skills the destination covers at core or extended depth (an intro-only skill
+   * isn't a goal), sorted. The learner model's goalSkillIds (learner/graphAdapter.ts) are the same list.
+   */
   destinationSkills: string[];
-  /** One per skill in scope (the destination's skills and all their ancestors), sorted by skill. */
+  /**
+   * One per skill in scope (the goals and all their ancestors), sorted by skill: 0.75 (0.60 on catch-up)
+   * taught by the origin at core or extended depth, else 0.30 a goal the origin didn't teach, else 0.50.
+   * The learner model's priors (learner/priors.ts) for the same skills.
+   */
   priors: RoutePrior[];
 }
 
@@ -199,6 +213,7 @@ export function compileGraph(source: GraphSource, validation: ValidationResult, 
     description: skill.description,
     gateway: skill.gateway,
     tags: [...skill.tags].sort(),
+    keyTerms: [...skill.keyTerms],
     masteryCheck: skill.masteryCheck,
     misconceptions: [...skill.misconceptions].sort(byId).map(({ id, text, remediation }) => ({ id, text, remediation })),
     alignments: skill.alignments,

@@ -13,6 +13,10 @@
 //    Hindi, Hinglish        hi       hi-IN       Flash v2.5 (it speaks Hindi)
 //    Kannada, Kanglish      kn       kn-IN       eleven_v4_turbo over Text to Dialogue (Flash has no Kannada)
 //
+//  A tutor session keeps the language it started in until it ends (the
+//  bridge writes all its briefs in it), so in its chat the voice follows the
+//  session, not a later change in Settings (`forChat`).
+//
 //  Plain values, checked offline by tools/swift-checks/VoiceLanguageChoiceChecks.swift.
 //  Anything missing or unrecognised falls back to English, which is exactly
 //  the pipeline as it was before languages: a newer bridge can never leave
@@ -107,6 +111,64 @@ nonisolated struct VoiceLanguageChoice: Equatable, Sendable {
         } else {
             replyVoice = .multiContextFlash
         }
+    }
+
+    /// The choice for an explanation language by name (the wire values of
+    /// `ExplanationLanguage`: "english", "kannada", "kannada-english", "hindi",
+    /// "hindi-english"), mapped as the bridge's `speechChoiceFor` does with its
+    /// default options. Nil for a name this app doesn't know. For a language
+    /// the bridge hasn't sent a speech choice for: a tutor session's own.
+    init?(explanationLanguage: String, forcesTextToDialogueLanguageCode: Bool = VoiceLanguageChoice.textToDialogueForcesLanguageCode) {
+        let speechToTextLanguageCode: String
+        let textToSpeechTransport: String
+        let textToSpeechLanguageCode: String?
+        switch explanationLanguage {
+        case "english":
+            (speechToTextLanguageCode, textToSpeechTransport, textToSpeechLanguageCode) = ("en", "tts-multi-context", nil)
+        case "kannada":
+            (speechToTextLanguageCode, textToSpeechTransport, textToSpeechLanguageCode) = ("kn", "text-to-dialogue", "kn")
+        case "kannada-english":
+            // A mix leaves the voice's language unset (the model hears both in the text).
+            (speechToTextLanguageCode, textToSpeechTransport, textToSpeechLanguageCode) = ("kn", "text-to-dialogue", nil)
+        case "hindi":
+            (speechToTextLanguageCode, textToSpeechTransport, textToSpeechLanguageCode) = ("hi", "tts-multi-context", "hi")
+        case "hindi-english":
+            (speechToTextLanguageCode, textToSpeechTransport, textToSpeechLanguageCode) = ("hi", "tts-multi-context", nil)
+        default:
+            return nil
+        }
+        self.init(
+            speechToTextLanguageCode: speechToTextLanguageCode,
+            onDeviceLocale: nil,
+            textToSpeechTransport: textToSpeechTransport,
+            textToSpeechLanguageCode: textToSpeechLanguageCode,
+            forcesTextToDialogueLanguageCode: forcesTextToDialogueLanguageCode
+        )
+    }
+
+    /// The choice for the chat on screen. A tutor session keeps the language
+    /// it started in until it ends: the bridge fixes it when the session is
+    /// planned and writes every brief of it in that language
+    /// (tutorSessions.ts, `sessionLanguageProfile`), whatever Settings says
+    /// later. So while the chat holds a running session in another language
+    /// than the saved one, the voice and Scribe follow the session (a Kannada
+    /// session is never spoken by the Flash voice, which has no Kannada).
+    /// Every other chat, and a session in the saved language, follows the
+    /// saved choice, the bridge's own `speech`.
+    /// - Parameters:
+    ///   - runningTutorSessionLanguage: the running session's language in the
+    ///     chat on screen (`TutorStateView.language`), nil when there's none.
+    ///   - savedExplanationLanguage: Settings → Language (learner_get's profile), nil until known.
+    ///   - savedChoice: that language's choice from the bridge, nil until known.
+    static func forChat(
+        runningTutorSessionLanguage: String?,
+        savedExplanationLanguage: String?,
+        savedChoice: VoiceLanguageChoice?
+    ) -> VoiceLanguageChoice {
+        let sessionChoice = runningTutorSessionLanguage.flatMap { VoiceLanguageChoice(explanationLanguage: $0) }
+        guard let sessionChoice else { return savedChoice ?? .english }
+        if runningTutorSessionLanguage == savedExplanationLanguage { return savedChoice ?? sessionChoice }
+        return sessionChoice
     }
 
     private static func onDeviceSpeechLanguage(forTranscriptionLanguageCode languageCode: String) -> OnDeviceSpeechLanguage {

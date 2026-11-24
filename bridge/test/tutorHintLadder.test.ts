@@ -169,3 +169,19 @@ test("the ladder never changes the state it was given", () => {
   recordReportedHint(state, { at: time.at(40), level: 2 });
   assert.equal(JSON.stringify(state), before);
 });
+
+test("asking for an example is never gaming, however soon after a hint: the example is rule 11's own remedy", () => {
+  // The first real-Claude run: Hint, then Example a few seconds later, was answered with "give me just the sign first".
+  const afterHint = ask(ladder(), "hint", 100).state;
+  const example = ask(afterHint, "example", 104);
+  assert.deepEqual(example.decision, { kind: "worked-example", reason: "asked-for-example" });
+  assert.deepEqual(example.state.gamingSignals, []);
+  // "Just tell me" again and again still is gaming, and the ladder doesn't climb for it.
+  const once = ask(ladder(), "answer", 100).state;
+  const twice = ask(once, "answer", 160);
+  assert.equal(twice.decision.kind, "ask-for-attempt");
+  assert.equal(twice.decision.kind === "ask-for-attempt" && twice.decision.gamingSignal, "repeated-just-tell-me");
+  // Rapid hints too.
+  const rapid = ask(ask(ladder(), "hint", 100).state, "hint", 104);
+  assert.equal(rapid.decision.kind === "ask-for-attempt" && rapid.decision.gamingSignal, "rapid-hint-requests");
+});

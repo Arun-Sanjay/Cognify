@@ -603,7 +603,7 @@ struct LearnSessionSummaryContent: View {
                 CardTitleLine(title: "Mastered", isSample: isSample, systemImageName: "checkmark.seal")
                 HeroMetric(masteredNames.count, unit: masteredNames.count == 1 ? "skill" : "skills", valueColor: masteredNames.isEmpty ? Palette.primaryText : Palette.correct)
                 if masteredNames.isEmpty {
-                    Text("None this time. A skill counts as mastered after right answers on your own, over more than one session.")
+                    Text("None this time. A skill counts as mastered after several right answers on your own, on different problems.")
                         .font(CognifyDesign.Typography.body)
                         .foregroundStyle(Palette.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)

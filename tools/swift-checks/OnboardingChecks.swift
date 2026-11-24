@@ -9,6 +9,8 @@
 //    in a throwaway UserDefaults suite;
 //  - the permissions' words when some are missing;
 //  - what a microphone test recording says, and how each result reads;
+//  - the microphone test on the talk key (the coordinator's rehearsal):
+//    held, transcribed, heard, a tap, the coordinator's problem;
 //  - the talk-key practice's three moves from the voice's states and Esc;
 //  - the sample lesson's message and progress;
 //  - the placement offer.
@@ -45,6 +47,7 @@ struct OnboardingChecks {
         checkLaunchAndRecord(&recorder)
         checkPermissions(&recorder)
         checkMicrophone(&recorder)
+        checkTalkKeyMicrophoneTest(&recorder)
         checkTalkKeyPractice(&recorder)
         checkSampleLesson(&recorder)
         checkPlacementOffer(&recorder)
@@ -155,14 +158,64 @@ struct OnboardingChecks {
         recorder.check(OnboardingMicrophoneCheck.check(durationSeconds: 2, receivedBufferCount: 190, peakLevel: 0.3, microphoneName: name) == .soundCameThrough, "a real recording goes on to be transcribed")
 
         let heard = OnboardingMicrophoneTestPhase.heard("The quick brown fox.")
-        recorder.check(heard.showsMicrophoneWorks && heard.tone == .good && heard.detail?.contains("The quick brown fox.") == true, "heard words: works, in Mint, with the words")
+        recorder.check(heard.showsMicrophoneWorks && heard.tone == .good && heard.detail(holding: "fn")?.contains("The quick brown fox.") == true, "heard words: works, in Mint, with the words")
         let nothingHeard = OnboardingMicrophoneTestPhase.heard("")
         recorder.check(!nothingHeard.showsMicrophoneWorks && nothingHeard.tone == .warning, "sound but no words: a warning, not done")
         recorder.check(OnboardingMicrophoneTestPhase.soundWithoutWords.showsMicrophoneWorks, "no ElevenLabs key: the microphone still counts as working")
         let silent = OnboardingMicrophoneTestPhase.problem(.silent(microphoneName: name))
-        recorder.check(silent.tone == .problem && silent.detail?.contains(name) == true && silent.detail?.contains("Settings") == true, "silent: a problem naming the microphone and where to change it")
+        recorder.check(silent.tone == .problem && silent.detail(holding: "fn")?.contains(name) == true && silent.detail(holding: "fn")?.contains("Settings") == true, "silent: a problem naming the microphone and where to change it")
         recorder.check(OnboardingMicrophoneTestPhase.problem(.tooShort).tone == .warning, "a tap is only a warning")
-        recorder.check(OnboardingMicrophoneTestPhase.ready.detail == nil && OnboardingMicrophoneTestPhase.recording.tone == .neutral, "ready and recording say nothing extra")
+        recorder.check(OnboardingMicrophoneTestPhase.ready.detail(holding: "fn") == nil && OnboardingMicrophoneTestPhase.recording.tone == .neutral, "ready and recording say nothing extra")
+        recorder.check(OnboardingMicrophoneTestPhase.ready.title(holding: "fn") == "Hold fn and say a sentence", "ready names the talk key to hold")
+        recorder.check(OnboardingMicrophoneTestPhase.ready.title(holding: "the button") == "Hold the button and say a sentence", "the button's test names the button")
+        recorder.check(OnboardingMicrophoneTestPhase.problem(.tooShort).detail(holding: "Right Option")?.contains("Hold Right Option the whole time") == true, "a tap says to hold the chosen talk key")
+    }
+
+    /// The microphone step on the real talk key: the coordinator rehearses,
+    /// so a hold's words come back to the tour instead of Claude.
+    static func checkTalkKeyMicrophoneTest(_ recorder: inout OnboardingCheckRecorder) {
+        var test = OnboardingTalkKeyMicrophoneTest()
+        recorder.check(test.phase == .ready && !test.isUnderway, "the talk key's test starts ready")
+        recorder.check(!test.voiceActivityChanged(to: .listening) && test.phase == .recording, "holding the talk key records")
+        recorder.check(!test.voiceActivityChanged(to: .transcribing) && test.phase == .transcribing, "letting go works out the words")
+        // The coordinator goes back to idle, then hands over the words, in the same moment.
+        recorder.check(test.voiceActivityChanged(to: .idle), "back to idle with no words yet: wait a moment for them")
+        test.heard("  The quick brown fox.  ")
+        test.holdEndedWithoutWords()
+        recorder.check(test.phase == .heard("The quick brown fox.") && test.phase.showsMicrophoneWorks, "the words heard: the microphone works (the late tap check changes nothing)")
+
+        var nothingHeard = OnboardingTalkKeyMicrophoneTest()
+        _ = nothingHeard.voiceActivityChanged(to: .listening)
+        _ = nothingHeard.voiceActivityChanged(to: .transcribing)
+        _ = nothingHeard.voiceActivityChanged(to: .idle)
+        nothingHeard.heard("")
+        recorder.check(nothingHeard.phase == .heard("") && !nothingHeard.phase.showsMicrophoneWorks, "sound but no words: not done yet")
+
+        var tap = OnboardingTalkKeyMicrophoneTest()
+        _ = tap.voiceActivityChanged(to: .listening)
+        recorder.check(tap.voiceActivityChanged(to: .idle), "a hold dropped while listening asks for the outcome")
+        tap.holdEndedWithoutWords()
+        recorder.check(tap.phase == .problem(.tooShort), "no words and no problem: it was a tap")
+
+        var silent = OnboardingTalkKeyMicrophoneTest()
+        _ = silent.voiceActivityChanged(to: .listening)
+        _ = silent.voiceActivityChanged(to: .idle)
+        silent.problemReported("MacBook Pro Microphone is silent.")
+        silent.holdEndedWithoutWords()
+        recorder.check(silent.phase == .failed("MacBook Pro Microphone is silent.") && silent.phase.tone == .problem, "the coordinator's problem (silent, no key) is the result, not a tap")
+
+        var again = test
+        _ = again.voiceActivityChanged(to: .listening)
+        recorder.check(again.phase == .recording, "holding again after a result starts a new test")
+        recorder.check(!test.voiceActivityChanged(to: .idle), "idle after a result asks nothing")
+
+        var leaving = OnboardingTalkKeyMicrophoneTest()
+        _ = leaving.voiceActivityChanged(to: .listening)
+        leaving.cancel()
+        recorder.check(leaving.phase == .ready, "leaving the step mid-hold drops it")
+        var leavingAfterResult = test
+        leavingAfterResult.cancel()
+        recorder.check(leavingAfterResult.phase == test.phase, "leaving after a result keeps the result")
     }
 
     // MARK: Talk key

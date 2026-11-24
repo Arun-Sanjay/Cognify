@@ -17,7 +17,10 @@
 // - Gaming (rule 11): rapid hint requests with no attempt between them, or a
 //   repeated "just tell me", don't climb the ladder. The decision asks for any
 //   partial attempt and offers an example plus a near-identical problem, and
-//   the signal is kept for the session log.
+//   the signal is kept for the session log. Asking for an example is never
+//   gaming, however soon it comes: an example is rule 11's own remedy, so
+//   it's always given (the first real-Claude run had "Example" pressed right
+//   after a hint answered with "give me just the sign first").
 // - Mastery credit only from unaided work (rule 12): `aidBeforeNextAttempt`
 //   counts every kind of help (hints, the engine's feedback after a wrong
 //   answer, a shown example, the shown steps of a faded example), and the
@@ -212,7 +215,8 @@ export function decideHelpRequest(
   request: LadderRequest,
   parameters: HintLadderParameters = defaultHintLadderParameters,
 ): { state: HintLadderState; decision: HelpDecision } {
-  const gamingSignal = detectGaming(state, request, parameters);
+  // An example request is what rule 11 offers a gaming student: it's answered, never counted as gaming.
+  const gamingSignal = request.kind === "example" ? undefined : detectGaming(state, request, parameters);
   const withRequest: HintLadderState = {
     ...state,
     requests: [...state.requests, request],

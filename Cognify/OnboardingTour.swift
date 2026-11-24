@@ -7,19 +7,24 @@
 //
 //  - Permissions: CompanionCoordinator's request functions and its live
 //    flags (it polls every 1.5 s until all three are on).
-//  - Microphone: OnboardingMicrophoneTester, a recorder of its own, so the
-//    test never becomes a message to Claude. (The coordinator sends every
-//    talk-key hold to Claude; a rehearsal hook there would let this step
-//    use the talk key too: see the integration note at the end.)
+//  - Microphone: the real talk key, in the coordinator's voice rehearsal
+//    (`beginVoiceRehearsal` while the step is on screen): a hold is heard
+//    and transcribed as always, but the words come back to the tour, so
+//    the test never becomes a message to Claude. The hold-to-test button
+//    (OnboardingMicrophoneTester, a recorder of its own) is the fallback,
+//    for a talk key that can't work yet (no Accessibility, no ElevenLabs
+//    key) or an fn key that doesn't reach the Mac.
 //  - Talk key: the real pipeline. The coordinator's activity
 //    (listening → transcribing → thinking → speaking) and Esc presses made
 //    while the talk key is down (the window's key monitor) tick the
 //    practice's three moves. What's said goes to the tour's own chat.
 //  - Sample lesson: the bundled PDF opens in Preview (Claude can't see
-//    Cognify's own windows: screenshots leave them out), then a typed
-//    message in the tour's chat asks Cognify to point at the worked
-//    example's denominators and draw the fraction bars on a board. The
-//    pointer, the board and the saved reply say how far it got.
+//    Cognify's own windows: screenshots leave them out), then a message in
+//    the tour's chat, sent as if spoken (`sendMessage(_:inputMode: .voice)`)
+//    so the reply is spoken and its pointing and drawing land with the
+//    voice, asks Cognify to point at the worked example's denominators and
+//    draw the fraction bars on a board. The pointer, the board and the
+//    saved reply say how far it got.
 //  - Track: TrackSetupContent over the tour's window (OnboardingTrackSetupCover).
 //  - Placement: the test starts in the Cognify window, which the tour opens.
 //
@@ -51,6 +56,10 @@ final class OnboardingTour {
 
     private(set) var progress: OnboardingProgress
     let microphoneTester = OnboardingMicrophoneTester()
+    /// The microphone test on the talk key (the coordinator's rehearsal, while on the microphone step).
+    private(set) var talkKeyMicrophoneTest = OnboardingTalkKeyMicrophoneTest()
+    /// Which test the microphone step shows: the one used last.
+    private(set) var microphoneTestSource: OnboardingMicrophoneTestSource = .talkKey
     private(set) var talkKeyPractice = OnboardingTalkKeyPractice()
     private(set) var sampleLesson = OnboardingSampleLessonProgress()
     /// What Cognify wrote in the sample lesson, as it streams and once it's saved.
@@ -124,6 +133,15 @@ final class OnboardingTour {
                 self.sampleLesson.failed(errorMessage)
             }
             .store(in: &subscriptions)
+        companionCoordinator.$islandStatusFlash
+            .sink { [weak self] flash in
+                // A talk-key hold on the microphone step that went wrong (silent, no audio, no key, Scribe failed).
+                guard let self, self.progress.currentStep == .microphone, self.companionCoordinator.isVoiceRehearsalOn,
+                      case .problem(let problem) = flash else { return }
+                self.microphoneTestSource = .talkKey
+                self.talkKeyMicrophoneTest.problemReported(problem.detail)
+            }
+            .store(in: &subscriptions)
         companionCoordinator.canvasSession.$activeCanvas
             .sink { [weak self] activeCanvas in
                 guard let self, activeCanvas != nil, self.sampleLessonReplyHasStarted else { return }
@@ -133,9 +151,10 @@ final class OnboardingTour {
         stepDidAppear(progress.currentStep)
     }
 
-    /// The window closed: nothing keeps listening or recording.
+    /// The window closed: nothing keeps listening or recording, and the talk key talks to Claude again.
     func stop() {
         subscriptions = []
+        endTalkKeyRehearsal()
         microphoneTester.cancel()
         sampleLessonTask?.cancel()
         sampleLessonTask = nil
@@ -202,7 +221,10 @@ final class OnboardingTour {
     }
 
     private func stepDidChange(from leavingStep: OnboardingStep) {
-        if leavingStep == .microphone { microphoneTester.cancel() }
+        if leavingStep == .microphone {
+            microphoneTester.cancel()
+            endTalkKeyRehearsal()
+        }
         if leavingStep == .track { isTrackSetupShown = false }
         record.saveCurrentStep(progress.currentStep)
         stepDidAppear(progress.currentStep)
@@ -210,9 +232,14 @@ final class OnboardingTour {
 
     private func stepDidAppear(_ step: OnboardingStep) {
         switch step {
-        case .permissions, .microphone:
+        case .permissions:
             companionCoordinator.refreshPermissions()
             companionCoordinator.refreshMicrophones()
+        case .microphone:
+            companionCoordinator.refreshPermissions()
+            companionCoordinator.refreshMicrophones()
+            // Until the step is left, what the talk key hears is the test's, not a message.
+            companionCoordinator.beginVoiceRehearsal { [weak self] words in self?.talkKeyDidHear(words) }
         case .talkKey:
             companionCoordinator.refreshPermissions()
             companionCoordinator.refreshGlobeKeySystemAction()
@@ -237,7 +264,9 @@ final class OnboardingTour {
 
     // MARK: - Microphone
 
+    /// The hold-to-test button (the fallback for a talk key that can't be used).
     func startMicrophoneTest() {
+        microphoneTestSource = .button
         companionCoordinator.refreshMicrophones()
         microphoneTester.startRecording(
             from: companionCoordinator.resolvedMicrophone,
@@ -247,6 +276,23 @@ final class OnboardingTour {
 
     func stopMicrophoneTest() {
         microphoneTester.stopRecording()
+    }
+
+    /// The microphone step's result: the test used last.
+    var microphoneTestPhase: OnboardingMicrophoneTestPhase {
+        microphoneTestSource == .button ? microphoneTester.phase : talkKeyMicrophoneTest.phase
+    }
+
+    private func talkKeyDidHear(_ words: String) {
+        guard progress.currentStep == .microphone else { return }
+        microphoneTestSource = .talkKey
+        talkKeyMicrophoneTest.heard(words)
+    }
+
+    /// The talk key talks to Claude again; a test hold under way is dropped.
+    private func endTalkKeyRehearsal() {
+        companionCoordinator.endVoiceRehearsal()
+        talkKeyMicrophoneTest.cancel()
     }
 
     // MARK: - Talk key
@@ -268,6 +314,18 @@ final class OnboardingTour {
         let currentActivity = Self.voiceActivity(activityState)
         let previousActivity = lastVoiceActivity
         lastVoiceActivity = currentActivity
+        if progress.currentStep == .microphone, companionCoordinator.isVoiceRehearsalOn {
+            if currentActivity == .listening {
+                // The talk key is the test now: a button test running alongside stops.
+                microphoneTestSource = .talkKey
+                microphoneTester.cancel()
+            }
+            if talkKeyMicrophoneTest.voiceActivityChanged(to: currentActivity) {
+                // The words or the problem come just after the activity goes idle: wait for them, else it was a tap.
+                Task { [weak self] in self?.talkKeyMicrophoneTest.holdEndedWithoutWords() }
+            }
+            return
+        }
         guard progress.currentStep == .talkKey else { return }
         talkKeyPractice.voiceActivityChanged(from: previousActivity, to: currentActivity, at: Date())
         // The first message in a chat made by sending it: that chat is the tour's.
@@ -319,7 +377,8 @@ final class OnboardingTour {
             await self.prepareTourChat()
             guard !Task.isCancelled else { return }
             self.sampleLessonMessageIsSent = true
-            self.companionCoordinator.sendTypedMessage(OnboardingSampleLesson.message(canSeeScreen: canSeeScreen))
+            // As if spoken: the reply is spoken, and its pointing and drawing land with the voice.
+            self.companionCoordinator.sendMessage(OnboardingSampleLesson.message(canSeeScreen: canSeeScreen), inputMode: .voice)
             self.sampleLesson.messageSent()
         }
     }

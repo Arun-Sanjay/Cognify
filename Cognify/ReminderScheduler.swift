@@ -25,19 +25,6 @@ import Foundation
 import Observation
 import UserNotifications
 
-/// Whether macOS lets Cognify post notifications (read without asking).
-enum ReminderAuthorization: Equatable {
-    /// Not looked yet.
-    case notChecked
-    /// macOS hasn't asked the student yet.
-    case notAsked
-    case allowed
-    /// Turned off for Cognify in System Settings › Notifications.
-    case denied
-    /// Not an app bundle (snapshots, checks): notifications can't work here.
-    case unavailable
-}
-
 @MainActor
 @Observable
 final class ReminderScheduler {
@@ -98,18 +85,26 @@ final class ReminderScheduler {
         reschedule()
     }
 
-    /// Reads what macOS allows, without asking (Settings calls it when it shows).
+    /// Reads what macOS allows, without asking (Settings calls it when it
+    /// shows, and HabitsServices when Cognify becomes active). Notifications
+    /// just allowed in System Settings, with the reminder on: the week of
+    /// reminders is set now (turned on while they were off, nothing was).
     func refreshAuthorization() async {
         guard canUseNotifications else {
             authorization = .unavailable
             return
         }
         let settings = await UNUserNotificationCenter.current().notificationSettings()
+        let previousAuthorization = authorization
         authorization = switch settings.authorizationStatus {
         case .notDetermined: .notAsked
         case .authorized, .provisional, .ephemeral: .allowed
         case .denied: .denied
         @unknown default: .denied
+        }
+        if ReminderAuthorization.needsRemindersSetAgain(from: previousAuthorization, to: authorization, isEnabled: isEnabled) {
+            CognifyDebugLog.write("🔔 Notifications are allowed now: setting the week's reminders")
+            reschedule()
         }
     }
 

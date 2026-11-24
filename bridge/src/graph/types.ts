@@ -111,6 +111,12 @@ export interface Skill {
   misconceptions: Misconception[];
   /** Pass a's proposals, as written in the skill. */
   requires: EdgeProposal[];
+  /**
+   * Glossary ids (graph/glossary/maths-terms.yaml, "TERM.ALG.QUADRATIC") of the skill's key
+   * terms, in the author's order, each once: the words the tutor glosses in the student's
+   * language (plan rule 22). Empty when the skill names none.
+   */
+  keyTerms: string[];
   relatesTo: string[];
   alignments: Alignment[];
   provenance: Provenance;
@@ -234,9 +240,23 @@ export interface SourceFileSummary {
   units: number;
 }
 
+/** The glossary the skills' key_terms name (graph/glossary/maths-terms.yaml), as far as graph:check needs it. */
+export interface GraphGlossary {
+  /** Relative to the graph folder: "glossary/maths-terms.yaml". */
+  file: string;
+  /** False when the file is missing or couldn't be read as a glossary: then no key term can be checked. */
+  readable: boolean;
+  /** Every term id the file defines. */
+  termIds: string[];
+  /** Why it couldn't be read, when it couldn't. */
+  error?: string;
+}
+
 /** Everything read from a graph folder. */
 export interface GraphSource {
   graphDirectory: string;
+  /** The glossary beside src/ (glossary/maths-terms.yaml); absent when the folder has none. */
+  glossary?: GraphGlossary;
   frameworks: Framework[];
   strands: Strand[];
   clusters: Cluster[];

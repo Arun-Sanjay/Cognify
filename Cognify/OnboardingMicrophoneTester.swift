@@ -2,14 +2,15 @@
 //  OnboardingMicrophoneTester.swift
 //  Cognify
 //
-//  The welcome tour's microphone test: hold a button, say a sentence, see
-//  the level move and then the words that were heard. It records with its
-//  own PushToTalkAudioRecorder (the same input-only capture, rumble filter
-//  and meter as push-to-talk) and turns the recording into words with the
-//  same batch Scribe request the Accurate mode uses, so nothing goes to
-//  Claude and no chat changes. The talk key can't be used here yet: the
-//  coordinator sends every talk-key hold to Claude (see the integration
-//  note in OnboardingTour.swift).
+//  The welcome tour's fallback microphone test: hold a button, say a
+//  sentence, see the level move and then the words that were heard. The
+//  step's main test is the talk key itself (the coordinator's voice
+//  rehearsal, OnboardingTour.swift); this one is for when the talk key
+//  can't work yet (no Accessibility, no ElevenLabs key) or fn doesn't reach
+//  the Mac. It records with its own PushToTalkAudioRecorder (the same
+//  input-only capture, rumble filter and meter as push-to-talk) and turns
+//  the recording into words with the same batch Scribe request the
+//  Accurate mode uses, so nothing goes to Claude and no chat changes.
 //
 //  Threads: the recorder calls back on its processing queue; the audio is
 //  collected under a lock there, and the level hops to the main actor.

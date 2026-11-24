@@ -166,7 +166,9 @@ items:
     solution:
       - '$R_2 - 2R_1$: $-y = -1$, so $y = 1$. $R_3 - R_1 - R_2$ gives $0 = 0$: rank 2 with 3 unknowns, one free parameter.'
       - 'From $x + 2 + z = 3$: $x = 1 - z = 1 - t$.'
-    verify: {type: matrix, operation: solve, of: '\begin{pmatrix} 1 & 2 & 1 \\ 2 & 3 & 2 \\ 3 & 5 & 3 \end{pmatrix}', rhs: '\begin{pmatrix} 3 \\ 5 \\ 8 \end{pmatrix}'}
+    # The third equation is the sum of the first two, so the check keeps those two and adds the
+    # prompt's z = t: the general solution is then the one column that solves it for every t.
+    verify: {type: matrix, operation: solve, of: '\begin{pmatrix} 1 & 2 & 1 \\ 2 & 3 & 2 \\ 0 & 0 & 1 \end{pmatrix}', rhs: '\begin{pmatrix} 3 \\ 5 \\ t \end{pmatrix}'}
     misconceptions: [MIS.LA.SYS.CONSISTENCY.ZERO-ROW-NO-SOLUTION]
     provenance: llm
   - id: LA.SYS.CONSISTENCY.I5
@@ -224,7 +226,9 @@ items:
     solution:
       - '$|A| = 0$ (the third equation is the sum of the first two), so there is one free unknown.'
       - 'From $2x + y = 0$: $y = -2t$. From $x + y - z = 0$: $z = t - 2t = -t$.'
-    verify: {type: matrix, operation: solve, of: '\begin{pmatrix} 1 & 1 & -1 \\ 2 & 1 & 0 \\ 3 & 2 & -1 \end{pmatrix}', rhs: '\begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix}'}
+    # The third equation is the sum of the first two, so the check keeps those two and adds the
+    # prompt's x = t; x = y = z = 0 and a single particular solution then fail.
+    verify: {type: matrix, operation: solve, of: '\begin{pmatrix} 1 & 1 & -1 \\ 2 & 1 & 0 \\ 1 & 0 & 0 \end{pmatrix}', rhs: '\begin{pmatrix} 0 \\ 0 \\ t \end{pmatrix}'}
     misconceptions: [MIS.LA.SYS.HOMOGENEOUS.ONLY-TRIVIAL]
     provenance: llm
   - id: LA.SYS.HOMOGENEOUS.I3
@@ -249,7 +253,7 @@ items:
     skill: LA.SYS.HOMOGENEOUS
     kind: numeric
     difficulty: 1
-    prompt: 'Find $|A|$ for the system $x + 2y = 0$, $3x + 5y = 0$. Does it have any solution other than $x = y = 0$?'
+    prompt: 'Find the determinant $|A|$ of the coefficient matrix of the system $x + 2y = 0$, $3x + 5y = 0$. (Its value decides whether the system has a solution other than $x = y = 0$.)'
     answer: '-1'
     solution:
       - '$|A| = 1(5) - 2(3) = -1 \ne 0$.'
@@ -271,7 +275,9 @@ items:
       - 'A: $d + 500 = a + 200$; B: $a + 300 = b + 400$; C: $b + 200 = c + 300$; D: $c + 100 = d + 200$.'
       - 'So $a - d = 300$, $a - b = 100$, $b - c = 100$, $c - d = 100$; the four equations have rank 3.'
       - 'With $d = t$: $c = t + 100$, $b = t + 200$, $a = t + 300$.'
-    verify: {type: matrix, operation: solve, of: '\begin{pmatrix} 1 & 0 & 0 & -1 \\ 1 & -1 & 0 & 0 \\ 0 & 1 & -1 & 0 \\ 0 & 0 & 1 & -1 \end{pmatrix}', rhs: '\begin{pmatrix} 300 \\ 100 \\ 100 \\ 100 \end{pmatrix}'}
+    # D's equation c - d = 100 follows from the other three ((a - d) - (a - b) - (b - c) = 300 - 100 - 100),
+    # so the check keeps A, B and C and adds the prompt's d = t: one particular flow then fails.
+    verify: {type: matrix, operation: solve, of: '\begin{pmatrix} 1 & 0 & 0 & -1 \\ 1 & -1 & 0 & 0 \\ 0 & 1 & -1 & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix}', rhs: '\begin{pmatrix} 300 \\ 100 \\ 100 \\ t \end{pmatrix}'}
     misconceptions: [MIS.LA.SYS.NETWORK-FLOW.DIRECTION]
     provenance: llm
   - id: LA.SYS.NETWORK-FLOW.I2
@@ -576,7 +582,8 @@ items:
     solution:
       - 'Use $\lambda^3 - S_1\lambda^2 + S_2\lambda - |A|$ with $S_1 = 2 + 3 + 2 = 7$.'
       - 'Principal minors: $6$, $4$ and $6$, so $S_2 = 16$; and $|A| = 2(6) - 0 + 1(1) = 13$.'
-    verify: {type: matrix, operation: characteristic_polynomial, of: '\begin{pmatrix} 2 & 0 & 1 \\ 1 & 3 & 0 \\ 0 & 1 & 2 \end{pmatrix}'}
+    # |λI − A| itself: for a 3 × 3, |A − λI| is its negative, which the characteristic_polynomial check also accepts.
+    verify: {type: equivalent, expected: '\begin{vmatrix} \lambda - 2 & 0 & -1 \\ -1 & \lambda - 3 & 0 \\ 0 & -1 & \lambda - 2 \end{vmatrix}'}
     misconceptions: [MIS.LA.EIGEN.CHARACTERISTIC.MINORS]
     provenance: llm
   - id: LA.EIGEN.CHARACTERISTIC.I4
@@ -684,7 +691,8 @@ items:
     solution:
       - 'The eigenvalues add up to the trace, $0 + 2 + 2 = 4$.'
       - 'Third eigenvalue: $4 - (-1 + 2) = 3$.'
-    verify: {type: substitute, equation: '\begin{vmatrix} -\lambda & 0 & 2 \\ 1 & 2 - \lambda & -1 \\ 1 & -1 & 2 - \lambda \end{vmatrix} = 0', variables: [lambda]}
+    # The eigenvalue other than the two given: the given -1 and 2 are roots too, so they are excluded.
+    verify: {type: solutions, equation: '\begin{vmatrix} -\lambda & 0 & 2 \\ 1 & 2 - \lambda & -1 \\ 1 & -1 & 2 - \lambda \end{vmatrix} = 0', variable: lambda, expected_count: 1, domain: '\mathbb{R} \setminus \{-1, 2\}'}
     misconceptions: [MIS.LA.EIGEN.PROPERTIES.SUM-PRODUCT-SWAP]
     provenance: llm
   - id: LA.EIGEN.PROPERTIES.I3
@@ -711,7 +719,7 @@ items:
     choices:
       - {latex: '\lambda = -2, 10', correct: true}
       - {latex: '\lambda = -2, -5', misconception: MIS.LA.EIGEN.PROPERTIES.POWER-SCALE}
-      - {latex: '\lambda = 1, 22', misconception: MIS.LA.EIGEN.PROPERTIES.POWER-SCALE}
+      - {latex: '\lambda = -1, 17', misconception: MIS.LA.EIGEN.PROPERTIES.POWER-SCALE}
     solution:
       - 'Apply the same polynomial to each eigenvalue: $2^2 - 3(2) = -2$ and $5^2 - 3(5) = 10$.'
     verify:
@@ -796,11 +804,11 @@ items:
     skill: LA.ADVANCED.CAYLEY-HAMILTON
     kind: matrix
     difficulty: 3
-    prompt: 'For $A = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$, use the Cayley–Hamilton theorem to write $A^3 = pA + qI$, and hence find $A^3$.'
+    prompt: 'For $A = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$, use the Cayley–Hamilton theorem to find $A^3$ (by first writing it as $pA + qI$). Give $A^3$ as a matrix.'
     answer: '\begin{pmatrix} 13 & 14 \\ 14 & 13 \end{pmatrix}'
     solution:
       - '$\lambda^2 - 2\lambda - 3$, so $A^2 = 2A + 3I$.'
-      - '$A^3 = 2A^2 + 3A = 2(2A + 3I) + 3A = 7A + 6I$.'
+      - '$A^3 = 2A^2 + 3A = 2(2A + 3I) + 3A = 7A + 6I = \begin{pmatrix} 13 & 14 \\ 14 & 13 \end{pmatrix}$.'
     verify: {type: matrix, operation: power, of: '\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}', exponent: 3}
     misconceptions: [MIS.LA.ADVANCED.CAYLEY-HAMILTON.SCALAR-CONSTANT]
     provenance: llm
@@ -1003,14 +1011,15 @@ items:
     skill: LA.NUMERIC.POWER-METHOD
     kind: mcq
     difficulty: 2
-    prompt: 'The power method is applied to $A = \begin{pmatrix} 1 & 2 \\ 2 & -2 \end{pmatrix}$, and the scaled vectors flip sign at every step. To which value does the eigenvalue estimate converge?'
+    prompt: 'The power method is applied to $A = \begin{pmatrix} 1 & 2 \\ 2 & -2 \end{pmatrix}$, dividing each product by the size of its largest entry, and the scaled vectors flip sign at every step. Which eigenvalue of $A$ is the method finding?'
     choices:
       - {latex: '-3', correct: true}
       - {latex: '3', misconception: MIS.LA.NUMERIC.POWER-METHOD.SIGN-LOST}
       - {latex: '2', misconception: MIS.LA.NUMERIC.POWER-METHOD.SMALLEST-DIRECT}
     solution:
       - 'The eigenvalues are $2$ and $-3$; the dominant one, of largest size, is $-3$.'
-      - 'Factor out the largest entry with its sign, and the estimate settles at $-3$.'
+      - 'Dividing by the size alone, the factors settle at $3$, but $AX \approx -3X$, so each scaled vector is minus the one before: the flip shows the eigenvalue is $-3$.'
+      - 'Factoring out the largest entry with its sign gives $-3$ directly, and the vectors stop flipping.'
     verify:
       type: mcq
       check: {type: solutions, equation: '\begin{vmatrix} 1 - \lambda & 2 \\ 2 & -2 - \lambda \end{vmatrix} = 0', variable: lambda, expected_count: 1, domain: '(-\infty, -2.5)'}
@@ -1247,7 +1256,7 @@ items:
     skill: LA.SPACE.SUBSPACE
     kind: numeric
     difficulty: 2
-    prompt: '$S = \{(x, y) : xy \ge 0\}$ contains $u = (2, 1)$ and $v = (-1, -3)$. Compute the product of the two components of $u + v$, and so decide whether $S$ is closed under addition.'
+    prompt: '$S = \{(x, y) : xy \ge 0\}$ contains $u = (2, 1)$ and $v = (-1, -3)$. Compute the product of the two components of $u + v$. (Its sign decides whether $S$ is closed under addition.)'
     answer: '-2'
     solution:
       - '$u + v = (1, -2)$, and $1 \times (-2) = -2 < 0$.'
@@ -1302,7 +1311,7 @@ items:
     skill: LA.SPACE.SPAN
     kind: numeric
     difficulty: 2
-    prompt: 'Find the rank of the matrix whose columns are $(1, 2, 1)$, $(2, 1, 0)$ and $(3, 3, 1)$. Do the three vectors span $\mathbb{R}^3$?'
+    prompt: 'Find the rank of the matrix whose columns are $(1, 2, 1)$, $(2, 1, 0)$ and $(3, 3, 1)$. (The rank decides whether the three vectors span $\mathbb{R}^3$.)'
     answer: '2'
     solution:
       - 'The third vector is the sum of the first two, so the rank is 2.'
@@ -1333,14 +1342,16 @@ items:
     solution:
       - 'Equations: $c_1 + c_3 = 0$, $c_2 + c_3 = 0$, $c_1 + c_2 + 2c_3 = 0$.'
       - 'With $c_1 = t$: $c_3 = -t$, $c_2 = t$. Non-zero solutions exist, so the vectors are dependent.'
-    verify: {type: matrix, operation: solve, of: '\begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 2 \end{pmatrix}', rhs: '\begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix}'}
+    # The third equation is the sum of the first two, so the check keeps those two and adds the
+    # prompt's c₁ = t; (0, 0, 0), which would mean "independent", then fails.
+    verify: {type: matrix, operation: solve, of: '\begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 0 & 0 \end{pmatrix}', rhs: '\begin{pmatrix} 0 \\ 0 \\ t \end{pmatrix}'}
     misconceptions: [MIS.LA.SPACE.INDEPENDENCE.PAIRWISE]
     provenance: llm
   - id: LA.SPACE.INDEPENDENCE.I3
     skill: LA.SPACE.INDEPENDENCE
     kind: numeric
     difficulty: 2
-    prompt: 'Find the rank of the matrix with rows $(1, 2, -1, 0)$, $(2, 1, 1, 3)$ and $(4, 5, -1, 3)$. Are the three vectors independent?'
+    prompt: 'Find the rank of the matrix with rows $(1, 2, -1, 0)$, $(2, 1, 1, 3)$ and $(4, 5, -1, 3)$. (The rank decides whether the three vectors are independent.)'
     answer: '2'
     solution:
       - 'The third row is $2 \times$ the first plus the second, so the rank is 2.'
@@ -1355,8 +1366,8 @@ items:
     prompt: 'What is the largest number of linearly independent vectors among $(1, 2, 3)$, $(2, 3, 4)$, $(3, 4, 5)$ and $(1, 1, 1)$?'
     choices:
       - {latex: '2', correct: true}
-      - {latex: '4', misconception: MIS.LA.SPACE.INDEPENDENCE.PAIRWISE}
-      - {latex: '3', misconception: MIS.LA.SPACE.INDEPENDENCE.MORE-THAN-N}
+      - {latex: '4', misconception: MIS.LA.SPACE.INDEPENDENCE.MORE-THAN-N}
+      - {latex: '3', misconception: MIS.LA.SPACE.INDEPENDENCE.PAIRWISE}
     solution:
       - 'Successive differences are all $(1, 1, 1)$, so every vector is $(1, 2, 3) + k(1, 1, 1)$.'
       - 'The rank of the $4 \times 3$ matrix of these rows is 2.'
@@ -1370,7 +1381,7 @@ items:
     skill: LA.SPACE.INDEPENDENCE
     kind: numeric
     difficulty: 1
-    prompt: 'Find the rank of the matrix with rows $(2, 4)$ and $(3, 6)$. Are the two vectors linearly independent?'
+    prompt: 'Find the rank of the matrix with rows $(2, 4)$ and $(3, 6)$. (The rank decides whether the two vectors are linearly independent.)'
     answer: '1'
     solution:
       - '$(3, 6) = \frac{3}{2}(2, 4)$, so the second row reduces to zero: rank 1.'
@@ -1401,7 +1412,8 @@ items:
     solution:
       - '$x = y$, then $z = -2x$. With $x = 1$: $(1, 1, -2)$.'
       - 'Rank 2 with 3 unknowns gives dimension $3 - 2 = 1$.'
-    verify: {type: matrix, operation: solve, of: '\begin{pmatrix} 1 & 1 & 1 \\ 1 & -1 & 0 \\ 0 & 0 & 0 \end{pmatrix}', rhs: '\begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix}'}
+    # A basis vector of a one-dimensional solution space is any non-zero solution: a non-zero v with Av = 0v.
+    verify: {type: matrix, operation: eigenvector, of: '\begin{pmatrix} 1 & 1 & 1 \\ 1 & -1 & 0 \\ 0 & 0 & 0 \end{pmatrix}', eigenvalue: '0'}
     misconceptions: [MIS.LA.SPACE.BASIS.DIM-IS-AMBIENT]
     provenance: llm
   - id: LA.SPACE.BASIS.I3
@@ -1598,7 +1610,7 @@ items:
     skill: LA.MAP.LINEARITY
     kind: numeric
     difficulty: 2
-    prompt: '$T(x, y) = (x + y, \; xy)$. For $u = (1, 3)$, compute the second component of $T(2u) - 2T(u)$. Is $T$ linear?'
+    prompt: '$T(x, y) = (x + y, \; xy)$. For $u = (1, 3)$, compute the second component of $T(2u) - 2T(u)$. (For a linear $T$ it would be $0$.)'
     answer: '6'
     solution:
       - '$T(2, 6) = (8, 12)$ and $2T(1, 3) = 2(4, 3) = (8, 6)$.'
@@ -1734,7 +1746,9 @@ items:
     solution:
       - 'Two independent equations: $x_1 + 2x_2 + x_4 = 0$ and $x_2 + x_3 + x_4 = 0$.'
       - '$x_2 = -s - t$ and $x_1 = -2x_2 - x_4 = 2s + t$. Two parameters: nullity 2, and $2 + 2 = 4$.'
-    verify: {type: matrix, operation: solve, of: '\begin{pmatrix} 1 & 2 & 0 & 1 \\ 0 & 1 & 1 & 1 \\ 1 & 3 & 1 & 2 \\ 0 & 0 & 0 & 0 \end{pmatrix}', rhs: '\begin{pmatrix} 0 \\ 0 \\ 0 \\ 0 \end{pmatrix}'}
+    # Row 3 of T's matrix is row 1 + row 2, so the check keeps rows 1 and 2 and adds the prompt's
+    # x₃ = s and x₄ = t; an answer with a free variable missing (nullity 1) then fails.
+    verify: {type: matrix, operation: solve, of: '\begin{pmatrix} 1 & 2 & 0 & 1 \\ 0 & 1 & 1 & 1 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix}', rhs: '\begin{pmatrix} 0 \\ 0 \\ s \\ t \end{pmatrix}'}
     misconceptions: [MIS.LA.MAP.RANK-NULLITY.KERNEL-RANGE-SWAP]
     provenance: llm
   - id: LA.MAP.RANK-NULLITY.I3
@@ -1793,7 +1807,7 @@ items:
     skill: ODE.BASIC.ORDER-DEGREE
     kind: expression
     difficulty: 2
-    prompt: 'Find the general solution of $\frac{d^3y}{dx^3} = 6$. How many arbitrary constants must it have?'
+    prompt: 'Find the general solution of $\frac{d^3y}{dx^3} = 6$, with as many arbitrary constants as the order of the equation requires.'
     answer: 'y = x^3 + c_1x^2 + c_2x + c_3'
     solution:
       - 'Integrate three times: $y'''' = 6x + c$, $y'' = 3x^2 + cx + d$, $y = x^3 + c_1x^2 + c_2x + c_3$.'
@@ -1977,6 +1991,7 @@ items:
     solution:
       - '$y = vx$: $x\frac{dv}{dx} = \sqrt{1 + v^2}$, so $\int\frac{dv}{\sqrt{1 + v^2}} = \ln x + c$.'
       - '$\ln\left(v + \sqrt{1 + v^2}\right) = \ln x + c$, so $v + \sqrt{1 + v^2} = Cx$; with $v = \frac{y}{x}$, $\frac{y + \sqrt{x^2 + y^2}}{x} = Cx$.'
+      - 'Divide by $x$ for the form asked for: $\frac{y + \sqrt{x^2 + y^2}}{x^2} = C$.'
     verify: {type: ode, equation: 'y'' = \frac{y + \sqrt{x^2 + y^2}}{x}', constants: 1, domain: {x: '(0.5, 5)'}}
     misconceptions: [MIS.ODE.BASIC.HOMOGENEOUS.FORGET-BACK-SUB]
     provenance: llm
@@ -2228,7 +2243,8 @@ items:
     answer: '\frac{x^2 + y^2}{y} = C'
     solution:
       - 'The family satisfies $\frac{dy}{dx} = \frac{y^2 - x^2}{2xy}$, so the trajectories satisfy $\frac{dy}{dx} = \frac{2xy}{x^2 - y^2}$.'
-      - 'This is homogeneous; $y = vx$ leads to $x^2 + y^2 = 2Cy$: circles with centres on the $y$-axis.'
+      - 'This is homogeneous; $y = vx$ leads to $x^2 + y^2 = 2ky$: circles with centres on the $y$-axis.'
+      - 'In the form asked for: $\frac{x^2 + y^2}{y} = C$.'
     verify: {type: ode, equation: 'y'' = \frac{2xy}{x^2 - y^2}', constants: 1}
     misconceptions: [MIS.ODE.EXACT.ORTHOGONAL.RECIPROCAL-SLIP]
     provenance: llm
@@ -2333,7 +2349,8 @@ items:
     solution:
       - '$\frac{dy}{dx} = y$ gives $y = ce^{x}$; the other factor gives $y = \frac{x^2}{2} + c$.'
       - 'The general solution is $\left(y - \frac{x^2}{2} - c\right)(y - ce^{x}) = 0$, with one constant.'
-    verify: {type: ode, equation: '(y'')^2 - (x + y)y'' + xy = 0', constants: 1}
+    # Check the factor asked for: the other factor's y = x²/2 + c also satisfies the full equation in p.
+    verify: {type: ode, equation: 'y'' = y', constants: 1}
     misconceptions: [MIS.ODE.NONLINEAR.SOLVABLE-P.ONE-FACTOR]
     provenance: llm
   - id: ODE.NONLINEAR.SOLVABLE-P.I3
@@ -2345,7 +2362,8 @@ items:
     solution:
       - '$xp^2 + (y - x)p - y = (xp + y)(p - 1)$.'
       - '$x\frac{dy}{dx} + y = 0$ gives $\frac{d}{dx}(xy) = 0$, so $xy = c$; the other factor gives $y = x + c$.'
-    verify: {type: ode, equation: 'x(y'')^2 + (y - x)y'' - y = 0', constants: 1, domain: {x: '(0.5, 5)'}}
+    # Check the factor asked for, xp + y = 0: the other factor's y = x + c also satisfies the full equation in p.
+    verify: {type: ode, equation: 'xy'' + y = 0', constants: 1, domain: {x: '(0.5, 5)'}}
     misconceptions: [MIS.ODE.NONLINEAR.SOLVABLE-P.ONE-FACTOR]
     provenance: llm
   - id: ODE.NONLINEAR.SOLVABLE-P.I4
@@ -2403,7 +2421,9 @@ items:
     solution:
       - '$x - \frac{2}{p^2} = 0$, so $p = \sqrt{\frac{2}{x}}$.'
       - '$y = x\sqrt{\frac{2}{x}} + 2\sqrt{\frac{x}{2}} = \sqrt{2x} + \sqrt{2x} = 2\sqrt{2x}$, i.e. $y^2 = 8x$.'
-    verify: {type: ode, equation: 'y = xy'' + \frac{2}{y''}', constants: 0, domain: {x: '(0.5, 5)'}}
+    # Every line y = cx + 2/c and the branch y = -2√(2x) satisfy the ODE too. (2, 4) and (8, 8) lie on the
+    # envelope y² = 8x with y > 0, and no line of the family passes through both.
+    verify: {type: ode, equation: 'y = xy'' + \frac{2}{y''}', constants: 0, domain: {x: '(0.5, 5)'}, initial: [{at: '2', value: '4'}, {at: '8', value: '8'}]}
     misconceptions: [MIS.ODE.NONLINEAR.CLAIRAUT.SINGULAR-WITH-C]
     provenance: llm
   - id: ODE.NONLINEAR.CLAIRAUT.I4
@@ -2828,14 +2848,14 @@ items:
     choices:
       - {latex: 'y = xe^{x}\ln x', correct: true}
       - {latex: 'y = -xe^{x}\ln x', misconception: MIS.ODE.VARIABLE.PARAMETERS.WRONSKIAN-ORDER}
-      - {latex: 'y = e^{x}\ln x', misconception: MIS.ODE.VARIABLE.PARAMETERS.WRONSKIAN-ORDER}
+      - {latex: 'y = e^{x}\ln x', misconception: MIS.ODE.VARIABLE.PARAMETERS.SWAPPED-SOLUTIONS}
     solution:
       - '$y_1 = e^{x}$, $y_2 = xe^{x}$, $W = e^{2x}$. $A = -\int 1\,dx = -x$ and $B = \int\frac{dx}{x} = \ln x$.'
       - 'PI $= -xe^{x} + xe^{x}\ln x$; the term $-xe^{x}$ is part of the CF, so $xe^{x}\ln x$ is also a particular integral.'
     verify:
       type: mcq
       check: {type: ode, equation: 'y'''' - 2y'' + y = \frac{e^{x}}{x}', constants: 0, domain: {x: '(0.5, 5)'}}
-    misconceptions: [MIS.ODE.VARIABLE.PARAMETERS.WRONSKIAN-ORDER]
+    misconceptions: [MIS.ODE.VARIABLE.PARAMETERS.WRONSKIAN-ORDER, MIS.ODE.VARIABLE.PARAMETERS.SWAPPED-SOLUTIONS]
     provenance: llm
   - id: ODE.VARIABLE.PARAMETERS.I4
     skill: ODE.VARIABLE.PARAMETERS
@@ -2923,7 +2943,7 @@ items:
     kind: expression
     difficulty: 2
     prompt: 'Solve $(x + 1)^2y'''' + (x + 1)y'' - y = 0$ for $x > -1$.'
-    answer: 'y = c_1(x + 1) + \frac{c_2}{x + 1}'
+    answer: 'y = c_1 \cdot (x + 1) + \frac{c_2}{x + 1}'
     solution:
       - '$x + 1 = e^{z}$ (here $a = 1$): $\theta(\theta - 1) + \theta - 1 = \theta^2 - 1$.'
       - '$y = c_1e^{z} + c_2e^{-z}$ with $e^{z} = x + 1$.'
@@ -2936,8 +2956,8 @@ items:
     difficulty: 2
     prompt: 'What is the general solution of $(2x + 1)^2y'''' - 6(2x + 1)y'' + 12y = 0$ for $x > -\frac{1}{2}$?'
     choices:
-      - {latex: 'y = c_1(2x + 1) + c_2(2x + 1)^3', correct: true}
-      - {latex: 'y = c_1(2x + 1)^3 + c_2(2x + 1)^4', misconception: MIS.ODE.VARIABLE.LEGENDRE.FORGET-A}
+      - {latex: 'y = c_1 \cdot (2x + 1) + c_2 \cdot (2x + 1)^3', correct: true}
+      - {latex: 'y = c_1 \cdot (2x + 1)^3 + c_2 \cdot (2x + 1)^4', misconception: MIS.ODE.VARIABLE.LEGENDRE.FORGET-A}
       - {latex: 'y = c_1x + c_2x^3', misconception: MIS.ODE.VARIABLE.LEGENDRE.BACK-SUB}
     solution:
       - '$2x + 1 = e^{z}$: $(2x + 1)D = 2\theta$ and $(2x + 1)^2D^2 = 4\theta(\theta - 1)$.'
@@ -3866,13 +3886,13 @@ items:
     choices:
       - {latex: '5', correct: true}
       - {latex: '2', misconception: MIS.NM.ODE.TAYLOR.PARTIAL-Y}
-      - {latex: '-1', misconception: MIS.NM.ODE.TAYLOR.PARTIAL-Y}
+      - {latex: '-1', misconception: MIS.NM.ODE.TAYLOR.Y-FOR-DERIVATIVE}
     solution:
       - '$y'''' = 2 - y''$, and $y''(0) = 0 - 3 = -3$, so $y''''(0) = 2 + 3 = 5$.'
     verify:
       type: mcq
       check: {type: evaluate, expression: '5e^{-0}'}
-    misconceptions: [MIS.NM.ODE.TAYLOR.PARTIAL-Y]
+    misconceptions: [MIS.NM.ODE.TAYLOR.PARTIAL-Y, MIS.NM.ODE.TAYLOR.Y-FOR-DERIVATIVE]
     provenance: llm
   - id: NM.ODE.TAYLOR.I4
     skill: NM.ODE.TAYLOR

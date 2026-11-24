@@ -380,8 +380,30 @@ struct LearnerLanguageProfile: Codable, Equatable {
     var moveTowardEnglish: Bool
     /// ISO 8601; nil until the student changes anything.
     var changedAt: String?
+    /// ISO 8601: the last "Not now" to a stage a session offered (learner_set_language `declineStageSuggestion`);
+    /// the tutor counts its sessions from then before offering again. Nil when never declined, or from an older bridge.
+    var stageOfferDeclinedAt: String? = nil
 
     static let englishStages = 0...3
+}
+
+/// learner_set_language's fields for what the student changed: only what's given is sent, so "Not now"
+/// or the "Move toward English" switch leaves the language and its stage as they are
+/// (docs/learning-protocol.md, "The student").
+enum LearnerLanguageCommandFields {
+    static func fields(
+        explanationLanguage: ExplanationLanguage? = nil,
+        englishStage: Int? = nil,
+        moveTowardEnglish: Bool? = nil,
+        declinesStageSuggestion: Bool = false
+    ) -> [String: Any] {
+        var fields: [String: Any] = ["type": "learner_set_language"]
+        if let explanationLanguage { fields["explanationLanguage"] = explanationLanguage.rawValue }
+        if let englishStage { fields["englishStage"] = englishStage }
+        if let moveTowardEnglish { fields["moveTowardEnglish"] = moveTowardEnglish }
+        if declinesStageSuggestion { fields["declineStageSuggestion"] = true }
+        return fields
+    }
 }
 
 /// languages/speechLanguages.ts ScribeModel.
@@ -724,11 +746,37 @@ struct LearningAttempt: Codable, Equatable, Identifiable {
     var triesUsed: Int
     var maximumTries: Int
     var hintsGiven: [ItemHint]
+    /// The next hint's level; nil when none are left, or while the next one waits for a try (plan §5 rule 7:
+    /// before a graded try only the idea and the first step, never one that states the answer).
     var nextHintLevel: Int?
+    /// The ladder has more after a try ("more help after you try"); false from an older bridge.
+    var moreHintsAfterTry: Bool = false
+    /// Over: right, I don't know, the last try, or the worked solution taken as a hint (it ends the attempt).
     var finished: Bool
     var review: ReviewCardInfo?
     var startedAt: String
     var id: String { attemptId }
+}
+
+extension LearningAttempt {
+    // Written out (in an extension, so the memberwise init stays) only so a
+    // bridge built before `moreHintsAfterTry` still decodes: false.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        attemptId = try container.decode(String.self, forKey: .attemptId)
+        mode = try container.decode(LearningAttemptMode.self, forKey: .mode)
+        item = try container.decode(PresentedItem.self, forKey: .item)
+        skill = try container.decode(AttemptSkill.self, forKey: .skill)
+        detail = try container.decodeIfPresent(String.self, forKey: .detail)
+        triesUsed = try container.decode(Int.self, forKey: .triesUsed)
+        maximumTries = try container.decode(Int.self, forKey: .maximumTries)
+        hintsGiven = try container.decode([ItemHint].self, forKey: .hintsGiven)
+        nextHintLevel = try container.decodeIfPresent(Int.self, forKey: .nextHintLevel)
+        moreHintsAfterTry = try container.decodeIfPresent(Bool.self, forKey: .moreHintsAfterTry) ?? false
+        finished = try container.decode(Bool.self, forKey: .finished)
+        review = try container.decodeIfPresent(ReviewCardInfo.self, forKey: .review)
+        startedAt = try container.decode(String.self, forKey: .startedAt)
+    }
 }
 
 enum PracticeEmptyReason: String, LearningWireEnum {

@@ -37,7 +37,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { isFileNotFoundError, writeJsonFileAtomically } from "../chatStore.js";
 import { forbiddenAnswerForms } from "../languages/glossaryTerms.js";
-import type { EnglishStage, GlossaryTerm } from "../languages/languageTypes.js";
+import { isExplanationLanguage, type EnglishStage, type GlossaryTerm } from "../languages/languageTypes.js";
 import { creditStrongPrerequisites, rateReviewCard, reviewQueue } from "../reviews/reviewCards.js";
 import { reviewRatingFor } from "../reviews/reviewRating.js";
 import type { CompiledItem } from "../graph/compileGraph.js";
@@ -50,6 +50,7 @@ import {
   currentTutorTurn,
   restoreTutorSession,
   summariseTutorSession,
+  type LastExchange,
   type TutorEffect,
   type TutorEngineContext,
   type TutorEvent,
@@ -407,6 +408,7 @@ export class TutorSessions {
         throw new LearningCommandError("conflict", "This session has finished. Start a new one from Today.");
       }
       const runtime = this.options.runtime();
+      if (!wasFinished) this.followLanguageChosenInSettings(runtime, file);
       const graph = runtime.requireGraph({ ready: false });
       const model = runtime.requireModel({ ready: false });
       const student = runtime.localStudent();
@@ -440,9 +442,12 @@ export class TutorSessions {
             break;
           case "message": {
             const kind = classifyStudentMessage(action.text, turnBefore);
-            events.push({ type: kind, at });
+            events.push({ type: kind === "conversation" ? "conversation" : "continue", at });
             if (kind === "conversation" && isAnswerable(turnBefore)) {
               extraBriefLines.push("If their message answers the problem, don't say whether it's right: ask them to put it in the card, so it gets checked.");
+            }
+            if (kind === "answers-check-question") {
+              extraBriefLines.push("Their message answers the question you asked to check they followed: say in a sentence whether it's on track (put it right gently if not), then carry on.");
             }
             break;
           }
@@ -494,10 +499,14 @@ export class TutorSessions {
         effects.push(...advanced.effects);
       }
       // The session's time is up and a new part just began: go to the closing problem and recall instead (the engine's
-      // end-session), so a 10-minute session ends near 10 minutes. Mid-problem it waits for the next boundary.
+      // end-session, as a time-up, which isn't an early end), so a 10-minute session ends near 10 minutes. Mid-problem
+      // it waits for the next boundary. The answer that ended the part stays this turn's: its review rating, its
+      // diagnosis, the brief's "Their answer" line and a walkthrough all still need it.
       if (sessionTimeIsUp(state, segmentIndexBefore, Date.parse(at))) {
-        const advanced = advanceTutorSession(state, { type: "end-session", at }, context);
+        const exchangeOfThisTurn = state.lastExchange;
+        const advanced = advanceTutorSession(state, { type: "end-session", at, reason: "time-up" }, context);
         state = advanced.state;
+        state.lastExchange = withThisTurnKept(exchangeOfThisTurn, state.lastExchange);
         effects.push(...advanced.effects);
         extraBriefLines.push("Today's time is nearly up, so this is the last problem, then quick recall. Say so in a few words.");
         this.log(`[tutor] ${chatSessionId.slice(0, 8)}: the session's ${state.plan.sessionMinutes} minutes are up; on to the closing problem`);
@@ -667,7 +676,50 @@ export class TutorSessions {
     });
   }
 
+  /**
+   * start_tutor_session picked up today's session: it explains in the
+   * language the student starts it in now (`language`, the one on Learn),
+   * or else the one chosen in Settings since it began. Returns the view.
+   */
+  resumeInLanguage(chatSessionId: string, language: ExplanationLanguage | null): Promise<TutorStateView | null> {
+    return this.runInChat(chatSessionId, async () => {
+      const file = await this.readFile(chatSessionId);
+      if (!file) return null;
+      if (file.state.status !== "finished") {
+        const before = file.state.language;
+        if (language && isExplanationLanguage(language) && language !== before) {
+          file.state = { ...file.state, language };
+          this.log(`[tutor] ${chatSessionId.slice(0, 8)}: picked up in ${language} (it was in ${before})`);
+        } else {
+          this.followLanguageChosenInSettings(this.options.runtime(), file);
+        }
+        if (file.state.language !== before) {
+          await this.writeFile(file);
+          this.options.emitEvent({ type: "event", event: "tutor_state", sessionId: chatSessionId, tutor: tutorStateViewOf(file.state, viewContextOf(file)) });
+        }
+      }
+      return tutorStateViewOf(file.state, viewContextOf(file));
+    });
+  }
+
   // MARK: Language, reviews and the finished event
+
+  /**
+   * A language chosen in Settings (or on Learn) after the session began wins
+   * over the one it began in, from this turn on: the brief, the glosses and
+   * the app's voice (which follows the saved profile) then agree. A language
+   * given to start_tutor_session that differs from Settings holds until the
+   * student chooses again. Never fails a turn.
+   */
+  private followLanguageChosenInSettings(runtime: LearningRuntime, file: TutorSessionFile): void {
+    this.safely(() => {
+      const saved = readLanguageProfile(runtime, file.state.studentId);
+      if (!saved.changedAt || saved.explanationLanguage === file.state.language) return;
+      if (!(Date.parse(saved.changedAt) > Date.parse(file.createdAt))) return;
+      this.log(`[tutor] ${file.chatSessionId.slice(0, 8)}: the student chose ${saved.explanationLanguage} since the session began (it was in ${file.state.language}); explaining in ${saved.explanationLanguage} from now`);
+      file.state = { ...file.state, language: saved.explanationLanguage };
+    }, undefined);
+  }
 
   /**
    * This turn's language section (tutorLanguage.ts): the profile the session
@@ -999,23 +1051,92 @@ function isAnswerable(turn: TutorTurn): boolean {
   return itemRun !== null && itemRun.purpose !== "worked-example" && !itemRun.ladder.closed;
 }
 
-/** "okay", "yes, carry on", "got it" and friends, in English and the Kannada and Hindi a student would say. */
-const goAheadPattern =
-  /^(?:(?:ok(?:ay)?|k|yes|yeah|yep|yup|sure|alright|all right|right|ready|i'?m ready|go on|go ahead|carry on|continue|next|got it|i got it|makes sense|let'?s go|let'?s do it|let'?s start|start|cool|fine|nice|haan|haan ji|ha|sari|houdu|hoon|theek hai|thik hai|chalo|ಸರಿ|ಹೌದು|ಆಯ್ತು|हाँ|ठीक है|चलो)[\s,.!]*)+$/iu;
+/** "okay", "yes please", "understood", "got it" and friends, in English and the Kannada and Hindi (and their Latin spellings) a student would say. */
+const goAheadPhrases = [
+  // English
+  "ok", "okay", "okey", "k", "kk", "yes", "yeah", "yep", "yup", "ya", "yah", "sure", "sure thing", "alright", "all right", "right", "ready", "i'm ready", "im ready", "i am ready",
+  "go on", "go ahead", "carry on", "continue", "next", "next one", "got it", "i got it", "gotcha", "makes sense", "that makes sense", "it makes sense", "understood", "i understand",
+  "i understood", "understand", "i get it", "get it", "i see", "ah", "oh", "ohh", "aha", "cool", "fine", "nice", "great", "good", "perfect", "sounds good", "let's go", "lets go",
+  "let's do it", "lets do it", "let's start", "lets start", "let's try", "lets try", "let's see", "start", "please", "yes please", "ok please", "okay please", "done", "proceed",
+  "move on", "show me", "go", "i think so", "think so", "clear", "it's clear", "that's clear", "thanks", "thank you", "ty", "of course", "definitely", "absolutely",
+  // Hindi, Hinglish
+  "haan", "haan ji", "han", "ha", "haa", "ji", "ji haan", "theek hai", "thik hai", "theek", "thik", "chalo", "chalo theek hai", "samajh gaya", "samajh gayi", "samajh gaya hoon",
+  "samjha", "samjhi", "samajh aa gaya", "samajh aaya", "aage", "aage chalo", "aage badho", "badhiya", "accha", "acha", "achha", "bilkul",
+  "हाँ", "हां", "हाँ जी", "जी", "जी हाँ", "ठीक है", "ठीक", "चलो", "समझ गया", "समझ गई", "समझ गयी", "समझ आ गया", "समझ आया", "आगे", "आगे बढ़ो", "आगे चलो", "बढ़िया", "अच्छा", "बिल्कुल", "धन्यवाद",
+  // Kannada, Kanglish
+  "sari", "houdu", "hoon", "hu", "artha aaytu", "artha aitu", "artha aayitu", "gottaytu", "gottayitu", "aaytu", "aitu", "mundhe", "munde", "chennagide",
+  "ಸರಿ", "ಹೌದು", "ಆಯ್ತು", "ಆಯಿತು", "ಅರ್ಥ ಆಯ್ತು", "ಅರ್ಥ ಆಯಿತು", "ಅರ್ಥವಾಯಿತು", "ಅರ್ಥವಾಯ್ತು", "ಗೊತ್ತಾಯ್ತು", "ಗೊತ್ತಾಯಿತು", "ಓಕೆ", "ಮುಂದೆ", "ಮುಂದುವರಿಸಿ", "ಹಾಂ", "ಹೂಂ", "ಚೆನ್ನಾಗಿದೆ", "ಧನ್ಯವಾದ",
+].map((phrase) => phrase.normalize("NFC"));
+const goAheadPattern = new RegExp(
+  `^(?:(?:${[...goAheadPhrases].sort((first, second) => second.length - first.length).map((phrase) => phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]?").replace(/ /g, "\\s+")).join("|")})[\\s,.!।…\\p{Extended_Pictographic}]*)+$`,
+  "iu",
+);
+
+/**
+ * Doubt, a "no", or a request to hear it again: never a go-ahead, however
+ * short. Negations and "again" anywhere; a question word only at the start
+ * ("how does that work", but not "it tells you how many parts").
+ */
+const doubtPattern = new RegExp(
+  [
+    String.raw`\b(?:not|don'?t|dont|didn'?t|didnt|doesn'?t|isn'?t|can'?t|cannot|no|nope|nah|wait|confus\w*|lost|again|repeat|slower|stuck|unclear|unsure|nahi|nahin|nai|dobara|kyun|kaise|illa|gottilla|aagilla|matte|yaake)\b`,
+    String.raw`^\s*(?:why|how|what|which|who|when|where|can|could|would|should|is|are|do|does|did|will|explain|tell me|huh|hmm+|umm+|sorry|kya|enu|hege)\b`,
+    "नहीं|नही|मत|फिर से|दोबारा|क्यों|कैसे|मुश्किल|^\\s*क्या|ಇಲ್ಲ|ಗೊತ್ತಿಲ್ಲ|ಆಗಿಲ್ಲ|ಆಗಲಿಲ್ಲ|ಮತ್ತೆ|ಯಾಕೆ|ಹೇಗೆ|ಕಷ್ಟ|^\\s*ಏನು",
+  ].join("|").normalize("NFC"),
+  "iu",
+);
+
+/** How an ordinary message moves the lesson: on, not at all, or on after Claude answers it (it answered the teach step's check question). */
+export type StudentMessageKind = "continue" | "conversation" | "answers-check-question";
 
 /**
  * Sorting an ordinary message (plan §3 gives this to the on-device model
- * later): a short go-ahead while the step waits for one (a brief, a teach
- * unit, a worked example) moves the lesson on; anything else is
- * conversation, and the step stays where it is.
+ * later), while the step waits for a go-ahead (a brief, a teach unit, a
+ * worked example):
+ * - a question, a doubt or a "no" is conversation: the step stays, and the
+ *   brief has Claude answer it first;
+ * - a go-ahead ("okay", "yes please", "understood", "समझ गया", "ಅರ್ಥ ಆಯ್ತು")
+ *   moves the lesson on;
+ * - at a teach step, anything else answers the question Claude asked to
+ *   check they followed (the persona forbids "got it?", so it's about the
+ *   idea): the lesson moves on, and the brief has Claude say whether it's on
+ *   track first. Before this, answering that question kept the step at
+ *   teach, and Claude explained again every turn;
+ * - at a brief or a worked example, a second remark in a row moves on too,
+ *   rather than going round again.
+ * With no step waiting (a problem open), everything is conversation.
  */
-export function classifyStudentMessage(text: string, turn: TutorTurn): "continue" | "conversation" {
+export function classifyStudentMessage(text: string, turn: TutorTurn): StudentMessageKind {
   const step = turn.frame?.step;
   const waitsForGoAhead = step === "brief" || step === "teach" || (step === "worked-example" && !isAnswerable(turn));
   if (!waitsForGoAhead) return "conversation";
-  const trimmed = text.trim();
-  if (trimmed.length === 0 || trimmed.includes("?") || trimmed.split(/\s+/).length > 6) return "conversation";
-  return goAheadPattern.test(trimmed) ? "continue" : "conversation";
+  const trimmed = text.normalize("NFC").trim();
+  if (trimmed.length === 0 || /[?？]/.test(trimmed) || doubtPattern.test(trimmed)) return "conversation";
+  if (trimmed.split(/\s+/).length <= 8 && goAheadPattern.test(trimmed)) return "continue";
+  if (step === "teach") return "answers-check-question";
+  return turn.lastExchange?.event === "conversation" ? "continue" : "conversation";
+}
+
+/**
+ * The exchange after a time-up jump, with this turn's answer kept: the
+ * answer, its diagnosis and feedback, an example or walkthrough the answer
+ * brought, and the reports carried from the last reply. The jump's own
+ * transition stands, unless the answer finished the skill (mastered or
+ * checked), which the brief should still say.
+ */
+function withThisTurnKept(answered: LastExchange | null, afterJump: LastExchange | null): LastExchange | null {
+  if (!answered || !afterJump) return afterJump;
+  const kept: LastExchange = { ...afterJump };
+  if (answered.answer) kept.answer = answered.answer;
+  if (answered.diagnosis) kept.diagnosis = answered.diagnosis;
+  if (answered.feedbackLevel !== undefined) kept.feedbackLevel = answered.feedbackLevel;
+  if (answered.walkthroughItem) kept.walkthroughItem = answered.walkthroughItem;
+  if (answered.exampleItem) kept.exampleItem = answered.exampleItem;
+  if (answered.exampleSeenEarlier) kept.exampleSeenEarlier = answered.exampleSeenEarlier;
+  if (answered.hintOverAllowed) kept.hintOverAllowed = answered.hintOverAllowed;
+  if (answered.sentencesHeldLastReply) kept.sentencesHeldLastReply = answered.sentencesHeldLastReply;
+  if (answered.transition === "skill-mastered" || answered.transition === "skill-checked") kept.transition = answered.transition;
+  return kept;
 }
 
 /**

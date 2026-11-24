@@ -43,7 +43,8 @@ struct PracticeView: View {
     /// A window request's skill that came while an answer was on its way: practised once it's back.
     @State private var waitingRequestSkillID: String?
 
-    private let memory = PracticeSessionMemory.shared
+    /// The student's own (emptied once the student changes: erased, then enrolled again).
+    private var memory: PracticeSessionMemory { PracticeSessionMemory.shared.forStudent(learning.student?.studentId) }
 
     var body: some View {
         FullWindowScreenScroll {
@@ -93,10 +94,13 @@ struct PracticeView: View {
             startReviews: { learning.present(.reviewSession) },
             setUpRoute: { learning.present(.trackSetup) },
             chooseAnotherSkill: {
+                // A check or the next question on its way would put the question back when it lands.
+                guard pendingAction == nil else { return }
                 memory.chosenSkillID = nil
                 learning.endPractice()
             },
             getNewQuestion: {
+                guard pendingAction == nil else { return }
                 learning.dismissError()
                 learning.endPractice()
                 run(.next) { await learning.nextPractice(skillID: memory.chosenSkillID) }
@@ -263,6 +267,11 @@ struct PracticeScreenState {
 
     static let rowsBeforeShowAll = 8
 
+    /// The student can leave the question on screen ("Choose another skill",
+    /// "Get a new question") only while nothing is on its way: a check's
+    /// grade or the next question landing afterwards would bring it back.
+    var allowsLeavingTheQuestion: Bool { pendingAction == nil }
+
     var filteredSkills: [PracticeSkillSummary] { skills.filter(filter.includes) }
     var shownSkills: [PracticeSkillSummary] {
         showsAllSkills ? filteredSkills : Array(filteredSkills.prefix(Self.rowsBeforeShowAll))
@@ -396,8 +405,8 @@ struct PracticeScreenContent: View {
             if let errorMessage = state.errorMessage {
                 LearningErrorBanner(
                     message: state.attemptExpired ? "That question ended when Cognify's helper restarted." : errorMessage,
-                    actionTitle: state.attemptExpired ? "Get a new question" : nil,
-                    action: state.attemptExpired ? actions.getNewQuestion : nil,
+                    actionTitle: state.attemptExpired && state.allowsLeavingTheQuestion ? "Get a new question" : nil,
+                    action: state.attemptExpired && state.allowsLeavingTheQuestion ? actions.getNewQuestion : nil,
                     onDismiss: actions.dismissError
                 )
             }
@@ -446,6 +455,8 @@ struct PracticeScreenContent: View {
                 HStack(spacing: 10) {
                     Button("Choose another skill", action: actions.chooseAnotherSkill)
                         .buttonStyle(CognifySecondaryCapsuleButtonStyle(isSmall: true))
+                        .disabled(!state.allowsLeavingTheQuestion)
+                        .help(state.allowsLeavingTheQuestion ? "Back to the list of skills" : "Cognify is still answering. This works again in a moment.")
                     if state.dueReviewCount > 0, !state.reviewsNotBuilt {
                         Button(action: actions.startReviews) {
                             Label(state.dueReviewCount == 1 ? "1 review due" : "\(state.dueReviewCount) reviews due", systemImage: "arrow.triangle.2.circlepath")

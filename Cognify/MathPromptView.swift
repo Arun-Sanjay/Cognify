@@ -459,8 +459,17 @@ final class MathFormulaRenderPage: NSObject, WKNavigationDelegate {
     private var isTornDown = false
     private var reloadCount = 0
     private var requestCount = 0
-    private var current: (requestID: String, key: MathFormulaKey, zoom: Double, completion: (Outcome) -> Void)?
+    /// The formula being drawn. Every answer about one is matched by its
+    /// request ID, so a late photograph of a formula that timed out can't
+    /// finish the next formula with the wrong picture.
+    private var drawing = MathFormulaRequestSlot<DrawRequest>()
     private var timeout: Task<Void, Never>?
+
+    private struct DrawRequest {
+        let key: MathFormulaKey
+        let zoom: Double
+        let completion: (Outcome) -> Void
+    }
 
     init(distDirectoryURL: URL) {
         let configuration = WKWebViewConfiguration()
@@ -487,7 +496,7 @@ final class MathFormulaRenderPage: NSObject, WKNavigationDelegate {
         webView.stopLoading()
         onReady = nil
         onUnavailable = nil
-        current = nil
+        drawing = MathFormulaRequestSlot()
     }
 
     func draw(_ key: MathFormulaKey, completion: @escaping (Outcome) -> Void) {
@@ -495,11 +504,11 @@ final class MathFormulaRenderPage: NSObject, WKNavigationDelegate {
         // A 1x main screen photographs at 1x: draw twice as big and halve, so a Retina display still gets sharp maths.
         let zoom = (NSScreen.main?.backingScaleFactor ?? 2) < 2 ? 2.0 : 1.0
         let requestID = "formula-\(requestCount)"
-        current = (requestID, key, zoom, completion)
+        drawing.start(requestID, DrawRequest(key: key, zoom: zoom, completion: completion))
         var drawnKey = key
         drawnKey.fontSize = key.fontSize * zoom
-        send(.renderMath(MathFormulaRenderRequest(requestID: requestID, key: drawnKey)))
-        startTimeout(seconds: Self.secondsPerFormula) { [weak self] in self?.finishCurrent(.timedOut) }
+        send(.renderMath(MathFormulaRenderRequest(requestID: requestID, key: drawnKey)), forRequest: requestID)
+        startTimeout(seconds: Self.secondsPerFormula) { [weak self] in self?.finish(requestID, .timedOut) }
     }
 
     private func load() {
@@ -519,24 +528,25 @@ final class MathFormulaRenderPage: NSObject, WKNavigationDelegate {
         }
     }
 
-    private func finishCurrent(_ outcome: Outcome) {
-        guard let current else { return }
-        self.current = nil
+    /// Finishes `requestID` if it's still the formula being drawn; an answer
+    /// for an earlier one (it timed out, and the next is being drawn) does nothing.
+    private func finish(_ requestID: String, _ outcome: Outcome) {
+        guard let request = drawing.finish(requestID) else { return }
         timeout?.cancel()
-        current.completion(outcome)
+        request.completion(outcome)
     }
 
-    private func send(_ command: MathAnswerPageCommand) {
+    private func send(_ command: MathAnswerPageCommand, forRequest requestID: String) {
         guard let commandJSON = CanvasJSON.string(from: command.jsonObject) else { return }
         let script = "window.cognifyMathField ? window.cognifyMathField.receive(\(commandJSON)) : { ok: false, error: 'the page has no cognifyMathField' };"
         webView.evaluateJavaScript(script) { [weak self] result, error in
             guard let self else { return }
             if let error {
-                self.finishCurrent(.failed("the page didn't take it: \(error.localizedDescription)"))
+                self.finish(requestID, .failed("the page didn't take it: \(error.localizedDescription)"))
             } else if let reply = result as? [String: Any], (reply["ok"] as? Bool) == false {
                 // An older page (built before the prompt-only page) refuses renderMath: rebuilding is the fix.
                 let reason = reply["error"] as? String ?? "refused"
-                self.finishCurrent(.failed(reason))
+                self.finish(requestID, .failed(reason))
                 self.onUnavailable?("the maths page refused to draw (\(reason)); rebuild canvas-web (npm run build)")
             }
         }
@@ -555,28 +565,31 @@ final class MathFormulaRenderPage: NSObject, WKNavigationDelegate {
             isReady = true
             onReady?()
         case .mathRendered(let result):
-            guard let current, current.requestID == result.requestID else { return }
-            photograph(result, zoom: current.zoom)
+            guard let request = drawing.current, request.requestID == result.requestID else { return }
+            photograph(result, zoom: request.request.zoom)
         case .mathFailed(let requestID, let error):
-            guard current?.requestID == requestID else { return }
-            finishCurrent(.failed(error))
+            finish(requestID, .failed(error))
         case .valueChanged, .submit, .dontKnow, .heightChanged, .focusChanged:
             break
         }
     }
 
     private func photograph(_ result: MathFormulaRenderResult, zoom: Double) {
+        let requestID = result.requestID
         let configuration = WKSnapshotConfiguration()
         configuration.rect = CGRect(x: result.x, y: result.y, width: result.width, height: result.height)
         // Not after a screen update: a web view outside any window never gets one, and the page has already laid the formula out.
         configuration.afterScreenUpdates = false
         webView.takeSnapshot(with: configuration) { [weak self] image, error in
             guard let self else { return }
+            // A photograph slower than the formula's timeout: the next formula
+            // may be drawing by now, and this picture isn't of it.
+            guard self.drawing.isCurrent(requestID) else { return }
             guard let image, let picture = MathFormulaPictureMaker.picture(from: image, result: result, zoom: zoom) else {
-                self.finishCurrent(.failed(error.map { "no photograph: \($0.localizedDescription)" } ?? "no ink in the photograph"))
+                self.finish(requestID, .failed(error.map { "no photograph: \($0.localizedDescription)" } ?? "no ink in the photograph"))
                 return
             }
-            self.finishCurrent(.drawn(picture))
+            self.finish(requestID, .drawn(picture))
         }
     }
 
@@ -593,7 +606,10 @@ final class MathFormulaRenderPage: NSObject, WKNavigationDelegate {
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         // Not ready until it has loaded again: the formula that was being drawn is given up, the rest wait.
         isReady = false
-        finishCurrent(.failed("the page's process ended"))
+        if let request = drawing.finishWhateverIsCurrent() {
+            timeout?.cancel()
+            request.completion(.failed("the page's process ended"))
+        }
         reloadCount += 1
         guard reloadCount <= Self.maximumReloads else {
             onUnavailable?("the maths page kept crashing")

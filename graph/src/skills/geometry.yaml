@@ -22,6 +22,12 @@
 #               no prerequisites by design until the classes 5-8 catch-up layer, plan section 4.2 v1.2).
 # Skeleton 2026-11-13; filled in by the geometry author the same day (pass a of the edges).
 # Sources, page references and the goal-unit -> cluster table: graph/sources/*.md.
+# v1.1 (board switch), 2026-11-13: six skills added from graph/sources/board-switch/missing-skills.md,
+#   CG.PLANE.REFLECT (ICSE X, CBSE advanced IX), CG.PLANE.LOCUS and CG.LINE.FAMILIES (ISC XI straight
+#   lines; the suggested FAMILIES row bundled loci and shifting the origin, which became LOCUS),
+#   CG.CONIC.CIRCLE-POSITIONS (ISC XI circles), and the new cluster S3.PLANE (ISC XII; CBSE dropped
+#   planes in 2022). CG.PLANE.SECTION now names the centroid; VEC.ALGEBRA.DEFINE now says it covers
+#   reading a vector written in î, ĵ, k̂ form, which its mastery check has always used.
 #
 # Notation used in descriptions and items: spherical coordinates are (r, θ, φ) with θ measured from
 # the positive z-axis and φ round it from the x-axis (Grewal, as VTU uses); cylindrical are (ρ, φ, z).
@@ -44,6 +50,7 @@ clusters:
   - {id: CG.CONIC, name: Circles and conic sections, strand: CG}
   - {id: S3.SPACE, name: Points and surfaces in space, strand: S3}
   - {id: S3.LINE, name: Lines in space, strand: S3}
+  - {id: S3.PLANE, name: Planes in space, strand: S3}
   - {id: VEC.ALGEBRA, name: Vector algebra, strand: VEC}
   - {id: VEC.PRODUCT, name: Dot and cross products, strand: VEC}
   - {id: MI.ITERATED, name: Evaluating multiple integrals, strand: MI}
@@ -66,6 +73,7 @@ skills:
     # A hub: distances, slopes, conics and space coordinates all start from reading coordinates.
     gateway: true
     tags: []
+    key_terms: [TERM.COORD.COORDINATES, TERM.COORD.AXIS, TERM.COORD.ORIGIN, TERM.COORD.QUADRANT, TERM.COORD.ABSCISSA, TERM.COORD.ORDINATE]
     mastery_check: Plots and reads four points, one in each quadrant and one on an axis, and gives a point's distance from each axis.
     misconceptions:
       - id: MIS.CG.PLANE.PLOT.ORDER-SWAP
@@ -77,6 +85,9 @@ skills:
       - id: MIS.CG.PLANE.PLOT.DISTANCE-SIGN
         text: Gives a negative distance from an axis, such as −3 for the distance of (2, −3) from the x-axis.
         remediation: A distance is how far, never negative. The distance from the x-axis is |y| and from the y-axis |x|.
+      - id: MIS.CG.PLANE.PLOT.DIRECTION-SIGN
+        text: Gives a positive coordinate to a point to the left of the y-axis or below the x-axis, such as (3, 4) for "3 left and 4 down".
+        remediation: Left of the y-axis x is negative and below the x-axis y is negative. Say the direction with the number, "3 left" is x = −3.
     requires:
       - skill: NUM.REAL.RATIONAL
         strength: essential
@@ -96,6 +107,7 @@ skills:
     description: Find the length of a segment from its end points with d = √((x₂ − x₁)² + (y₂ − y₁)²), and use lengths to classify triangles and quadrilaterals or to find an unknown coordinate.
     gateway: true
     tags: []
+    key_terms: [TERM.COORD.DISTANCE_FORMULA, TERM.COORD.COORDINATES, TERM.GEO.PYTHAGORAS, TERM.NUM.SQUARE_ROOT, TERM.GEO.ISOSCELES, TERM.GEO.RIGHT_TRIANGLE]
     mastery_check: Finds a distance between points with negative coordinates, finds both values of an unknown coordinate from a given distance, and shows that three points form a right or isosceles triangle.
     misconceptions:
       - id: MIS.CG.PLANE.DISTANCE.SIGN-SQUARE
@@ -133,10 +145,11 @@ skills:
     cluster: CG.PLANE
     grade: 10
     kind: procedure
-    description: Find the midpoint of a segment and the point dividing it internally in a ratio m:n, and find the ratio in which a given point or an axis divides a segment.
+    description: Find the midpoint of a segment and the point dividing it internally in a ratio m:n, find the ratio in which a given point or an axis divides a segment, and use midpoints and the centroid of a triangle, ((x₁ + x₂ + x₃)/3, (y₁ + y₂ + y₃)/3), to find a missing vertex of a parallelogram or a triangle.
     gateway: false
     tags: []
-    mastery_check: Finds a midpoint, the point dividing a segment internally in 2:3, and the ratio in which the x-axis cuts a given segment.
+    key_terms: [TERM.COORD.SECTION_FORMULA, TERM.COORD.MIDPOINT, TERM.NUM.RATIO, TERM.GEO.LINE_SEGMENT, TERM.GEO.MEDIAN, TERM.GEO.PARALLELOGRAM]
+    mastery_check: Finds a midpoint, the point dividing a segment internally in 2:3, the ratio in which the x-axis cuts a given segment, and the centroid of a triangle from its vertices.
     misconceptions:
       - id: MIS.CG.PLANE.SECTION.SWAPPED-RATIO
         text: Pairs m with the first point, writing (mx₁ + nx₂)/(m + n), so the point lands nearer the wrong end.
@@ -144,6 +157,9 @@ skills:
       - id: MIS.CG.PLANE.SECTION.HALF-DIFFERENCE
         text: Takes the midpoint as half the difference of the coordinates instead of half their sum.
         remediation: The midpoint is the average of the two ends. Between 2 and 8 it is 5, not 3.
+      - id: MIS.CG.PLANE.SECTION.CENTROID-HALF
+        text: Finds the centroid by averaging only two of the vertices, or divides the sum of all three by 2.
+        remediation: The centroid is the average of all three vertices, so add the three x-coordinates and divide by 3. It lies two thirds of the way along each median from its vertex.
     requires:
       - skill: CG.PLANE.PLOT
         strength: essential
@@ -168,6 +184,7 @@ skills:
     description: Find the area of a triangle from its vertices with ½|x₁(y₂ − y₃) + x₂(y₃ − y₁) + x₃(y₁ − y₂)|, and use zero area to test whether three points are collinear or to find an unknown coordinate.
     gateway: false
     tags: []
+    key_terms: [TERM.MENS.AREA, TERM.GEO.TRIANGLE, TERM.GEO.VERTEX, TERM.COORD.COORDINATES, TERM.NUM.ABSOLUTE_VALUE]
     mastery_check: Finds the area of a triangle with a vertex in another quadrant, and finds the value of k that makes three given points collinear.
     misconceptions:
       - id: MIS.CG.PLANE.TRIANGLE-AREA.FORGETS-HALF
@@ -200,6 +217,91 @@ skills:
     confidence: 0.7
     reviewed_by: null
     version: 1
+  # Board switch v1.1: ICSE X §2(vii)(a) and CBSE advanced IX ch 4 teach reflections of points.
+  - id: CG.PLANE.REFLECT
+    name: Reflect a point in an axis, a line parallel to an axis or the origin
+    cluster: CG.PLANE
+    grade: 10
+    kind: procedure
+    description: Find the image of a point reflected in the x-axis, the y-axis, a line x = a or y = b, or the origin, from the fact that the mirror line is the perpendicular bisector of the segment joining a point to its image (for the origin, the origin is that segment's midpoint). Work back from an image to the point or the mirror line, combine two reflections, and find the invariant points, the points that are their own images.
+    gateway: false
+    tags: []
+    key_terms: [TERM.COORD.COORDINATES, TERM.COORD.AXIS, TERM.COORD.ORIGIN, TERM.GEO.PERPENDICULAR, TERM.COORD.MIDPOINT]
+    mastery_check: Reflects a point in a line x = a and in the origin, finds the mirror line that takes a given point to a given image, and names the invariant points of a reflection in a line.
+    misconceptions:
+      - id: MIS.CG.PLANE.REFLECT.WRONG-COORDINATE
+        text: Changes the sign of x when reflecting in the x-axis (or of y in the y-axis), so (3, 2) goes to (−3, 2) instead of (3, −2).
+        remediation: Reflecting in the x-axis flips the point up or down across that axis, so x stays and y changes sign. Sketch the point and its image before writing the answer.
+      - id: MIS.CG.PLANE.REFLECT.LINE-AS-AXIS
+        text: Reflects in a line x = a as if it were the y-axis, writing (−x, y), or writes (a − x, y).
+        remediation: The image is as far beyond the mirror as the point is in front of it, so x′ − a = a − x and x′ = 2a − x. Check that the midpoint of the point and its image lies on the mirror.
+      - id: MIS.CG.PLANE.REFLECT.INVARIANT-ORIGIN
+        text: Thinks only the origin is invariant under a reflection, or that no point is.
+        remediation: A point is invariant when its image is itself, which happens exactly for the points on the mirror line. A reflection in x = 3 leaves every point (3, y) where it is.
+    requires:
+      - skill: CG.PLANE.PLOT
+        strength: essential
+        weight: 0.8
+        rationale: An image is found and checked by plotting the point, the mirror line and the image, and reading their coordinates.
+        passes: [a]
+      - skill: NUM.INT.ABSOLUTE
+        strength: helpful
+        weight: 0.3
+        rationale: The image lies as far from the mirror line as the point does, a distance |x − a| on the other side.
+        passes: [a]
+      - skill: GEOM.SYM.LINE
+        strength: helpful
+        weight: 0.3
+        rationale: Reflecting in a line is the mirror-image idea behind line symmetry, met first with figures and folded paper.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  # Board switch v1.1: ISC XI straight lines (loci, shifting the origin). Split from the suggested
+  # CG.LINE.FAMILIES, which bundled four topics into one skill.
+  - id: CG.PLANE.LOCUS
+    name: Find the equation of a locus and shift the origin
+    cluster: CG.PLANE
+    grade: 11
+    kind: procedure
+    description: Find the equation of the path of a point P(x, y) that moves under a condition on distances, such as staying equally far from two points, keeping a fixed ratio of distances or a fixed sum of squared distances, by writing the condition with the distance formula and simplifying. Also rewrite a point or an equation when the origin is shifted to (h, k), with x = X + h and y = Y + k.
+    gateway: false
+    tags: []
+    key_terms: [TERM.COORD.LOCUS, TERM.COORD.DISTANCE_FORMULA, TERM.COORD.ORIGIN, TERM.ALG.EQUATION, TERM.NUM.RATIO]
+    mastery_check: Finds the locus of a point equidistant from two given points and of a point whose distances from two points are in the ratio 2:1, and rewrites an equation after the origin is shifted to a given point.
+    misconceptions:
+      - id: MIS.CG.PLANE.LOCUS.SPECIFIC-POINT
+        text: Finds one point that satisfies the condition and gives it as the locus, instead of an equation in x and y.
+        remediation: A locus is every point that satisfies the condition. Call the moving point (x, y), write the condition for it, and the simplified equation is the answer.
+      - id: MIS.CG.PLANE.LOCUS.RATIO-NOT-SQUARED
+        text: Squares the distances but not the ratio when clearing the roots, writing PA² = 2PB² for PA = 2PB.
+        remediation: Square both whole sides of PA = 2PB, so PA² = 4PB². The factor 2 is squared too.
+      - id: MIS.CG.PLANE.LOCUS.SHIFT-SIGN
+        text: Shifts the origin to (h, k) with X = x + h instead of X = x − h, so the point (h, k) does not become the new origin.
+        remediation: Test the rule on the point (h, k) itself. It must get the new coordinates (0, 0), which happens only with X = x − h, that is x = X + h.
+    requires:
+      - skill: CG.PLANE.DISTANCE
+        strength: essential
+        weight: 0.8
+        rationale: Every condition is written with the distance formula for the moving point.
+        passes: [a]
+      - skill: EALG.FACTOR.SQUARE-IDENTITIES
+        strength: essential
+        weight: 0.6
+        rationale: Simplifying the condition means expanding squares such as (x − 3)² and cancelling the x² and y² terms.
+        passes: [a]
+      - skill: CG.LINE.GENERAL-FORM
+        strength: helpful
+        weight: 0.3
+        rationale: When the squares cancel the locus is a line, which is recognised and written in general form.
+        passes: [a]
+    relates_to: [GEOM.CONSTRUCT.LOCI]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
 
   # CG.LINE: Straight lines
   - id: CG.LINE.SLOPE
@@ -210,6 +312,7 @@ skills:
     description: Find the slope of a line as m = tan θ from its angle of inclination, or as (y₂ − y₁)/(x₂ − x₁) from two of its points. Horizontal lines have slope 0, vertical lines have none, and equal slopes test collinearity.
     gateway: true
     tags: []
+    key_terms: [TERM.COORD.SLOPE, TERM.COORD.STRAIGHT_LINE, TERM.TRIG.TANGENT, TERM.GEO.ANGLE, TERM.COORD.AXIS]
     mastery_check: Finds a slope from two points with negative coordinates, the slope of a line inclined at 135°, and the inclination of a line from its slope.
     misconceptions:
       - id: MIS.CG.LINE.SLOPE.RUN-OVER-RISE
@@ -245,6 +348,7 @@ skills:
     description: Find where a line meets the x- and y-axes by setting the other variable to zero, and write and read the intercept form x/a + y/b = 1.
     gateway: false
     tags: []
+    key_terms: [TERM.COORD.INTERCEPT, TERM.COORD.AXIS, TERM.COORD.STRAIGHT_LINE, TERM.ALG.LINEAR_EQUATION]
     mastery_check: Finds both intercepts of a line given in general form, and writes the line with two given intercepts, one of them negative.
     misconceptions:
       - id: MIS.CG.LINE.INTERCEPTS.SWAP-AXES
@@ -277,6 +381,7 @@ skills:
     description: Write the equation of a line from a point and its slope, y − y₁ = m(x − x₁), from two points, or from its slope and y-intercept, y = mx + c, and tidy it into a required form.
     gateway: true
     tags: []
+    key_terms: [TERM.COORD.STRAIGHT_LINE, TERM.COORD.SLOPE, TERM.COORD.INTERCEPT, TERM.ALG.LINEAR_EQUATION]
     mastery_check: Writes the line through two given points in the form y = mx + c, and the line with a given slope through a point with negative coordinates.
     misconceptions:
       - id: MIS.CG.LINE.EQUATION.POINT-SIGN
@@ -309,6 +414,7 @@ skills:
     description: Rewrite a line as ax + by + c = 0, read its slope −a/b and intercepts −c/a and −c/b from it, and convert back to the slope–intercept and intercept forms.
     gateway: false
     tags: []
+    key_terms: [TERM.COORD.STRAIGHT_LINE, TERM.COORD.SLOPE, TERM.COORD.INTERCEPT, TERM.ALG.COEFFICIENT, TERM.ALG.CONSTANT]
     mastery_check: Reads the slope and both intercepts of a line such as 3x − 4y + 12 = 0, and rewrites a line with fractional coefficients in general form with integers.
     misconceptions:
       - id: MIS.CG.LINE.GENERAL-FORM.SLOPE-SIGN
@@ -344,6 +450,7 @@ skills:
     description: Decide whether two lines are parallel (m₁ = m₂) or perpendicular (m₁m₂ = −1), and write the line through a point parallel or perpendicular to a given line.
     gateway: false
     tags: []
+    key_terms: [TERM.GEO.PARALLEL, TERM.GEO.PERPENDICULAR, TERM.COORD.SLOPE, TERM.COORD.STRAIGHT_LINE]
     mastery_check: Classifies two lines given in general form, and writes the line through a given point perpendicular to a given line.
     misconceptions:
       - id: MIS.CG.LINE.PARALLEL-PERPENDICULAR.NEGATIVE-ONLY
@@ -374,6 +481,7 @@ skills:
     description: Find the acute angle between two lines from tan θ = |(m₁ − m₂)/(1 + m₁m₂)|, recognise the perpendicular case 1 + m₁m₂ = 0, and find the slope of a line making a given angle with another.
     gateway: false
     tags: []
+    key_terms: [TERM.GEO.ANGLE, TERM.COORD.SLOPE, TERM.TRIG.TANGENT, TERM.GEO.INTERSECTING, TERM.NUM.ABSOLUTE_VALUE]
     mastery_check: Finds the acute angle between two lines given in general form, and finds both slopes of the lines making 45° with a given line.
     misconceptions:
       - id: MIS.CG.LINE.ANGLE.NO-MODULUS
@@ -414,6 +522,7 @@ skills:
     description: Find the perpendicular distance of a point (x₀, y₀) from a line with |ax₀ + by₀ + c| / √(a² + b²), and the distance between two parallel lines.
     gateway: false
     tags: []
+    key_terms: [TERM.GEO.PERPENDICULAR, TERM.COORD.STRAIGHT_LINE, TERM.NUM.ABSOLUTE_VALUE, TERM.GEO.PARALLEL]
     mastery_check: Finds the distance of a point from a line given in slope–intercept form, and the distance between two parallel lines.
     misconceptions:
       - id: MIS.CG.LINE.POINT-DISTANCE.NOT-GENERAL-FORM
@@ -446,6 +555,48 @@ skills:
     confidence: 0.7
     reviewed_by: null
     version: 1
+  # Board switch v1.1: ISC XI straight lines (families of lines, angle bisectors).
+  - id: CG.LINE.FAMILIES
+    name: Use families of lines and the bisectors of the angles between two lines
+    cluster: CG.LINE
+    grade: 11
+    kind: procedure
+    description: Write every line through the intersection of L₁ = 0 and L₂ = 0 as L₁ + λL₂ = 0 and pick out the member through a given point or with a given slope without finding the intersection, and find the two bisectors of the angles between two lines from (a₁x + b₁y + c₁)/√(a₁² + b₁²) = ±(a₂x + b₂y + c₂)/√(a₂² + b₂²), saying which one bisects the angle that contains a given point.
+    gateway: false
+    tags: []
+    key_terms: [TERM.COORD.STRAIGHT_LINE, TERM.GEO.INTERSECTING, TERM.GEO.ANGLE, TERM.COORD.LOCUS, TERM.ALG.CONSTANT]
+    mastery_check: Finds the line through the intersection of two given lines and a third point without solving for the intersection, and finds both angle bisectors of two lines, naming the one that bisects the angle containing the origin.
+    misconceptions:
+      - id: MIS.CG.LINE.FAMILIES.INTERSECTION-POINT
+        text: Substitutes the intersection point of L₁ and L₂ into L₁ + λL₂ = 0 to find λ, which gives 0 = 0 for every λ.
+        remediation: Every member of the family already passes through the intersection. Substitute the other given point, the one that picks out the line you want.
+      - id: MIS.CG.LINE.FAMILIES.UNNORMALISED
+        text: Writes the bisectors as a₁x + b₁y + c₁ = ±(a₂x + b₂y + c₂), leaving out the divisions by √(a₁² + b₁²) and √(a₂² + b₂²).
+        remediation: A bisector is the set of points equally far from both lines, and each distance has its own denominator. Divide each line by its √(a² + b²) first.
+      - id: MIS.CG.LINE.FAMILIES.ONE-BISECTOR
+        text: Gives only the bisector with the + sign, or the wrong one of the two, although two lines make two pairs of angles.
+        remediation: Take both signs; the two bisectors are perpendicular. To pick one, substitute the given point into both line expressions and compare their signs.
+    requires:
+      - skill: CG.LINE.POINT-DISTANCE
+        strength: essential
+        weight: 0.7
+        rationale: A bisector is the set of points at equal distances from two lines, written with the point-to-line distance formula.
+        passes: [a]
+      - skill: ALG.LINSYS.SOLVE-PAIR
+        strength: helpful
+        weight: 0.3
+        rationale: The family's common point is the solution of the pair of equations, which is why every member passes through it.
+        passes: [a]
+      - skill: CG.PLANE.LOCUS
+        strength: helpful
+        weight: 0.4
+        rationale: The bisectors are found as a locus, by writing the condition for a moving point and simplifying.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
 
   # CG.CONIC: Circles and conic sections
   - id: CG.CONIC.CIRCLE
@@ -456,6 +607,7 @@ skills:
     description: Write the equation of a circle from its centre and radius, (x − h)² + (y − k)² = r², and find the centre and radius of x² + y² + 2gx + 2fy + c = 0 by completing the square.
     gateway: false
     tags: []
+    key_terms: [TERM.GEO.CIRCLE, TERM.GEO.CENTRE, TERM.GEO.RADIUS, TERM.ALG.COMPLETING_SQUARE, TERM.ALG.STANDARD_FORM]
     mastery_check: Writes the circle with a given centre through a given point, and finds the centre and radius of a circle given in general form.
     misconceptions:
       - id: MIS.CG.CONIC.CIRCLE.CENTRE-SIGN
@@ -483,6 +635,53 @@ skills:
     confidence: 0.7
     reviewed_by: null
     version: 1
+  # Board switch v1.1: ISC XI circles (tangency, touching and intersecting circles).
+  - id: CG.CONIC.CIRCLE-POSITIONS
+    name: Find tangents to a circle and the relative position of two circles
+    cluster: CG.CONIC
+    grade: 11
+    kind: procedure
+    description: Decide whether a line cuts, touches or misses a circle by comparing its distance from the centre with the radius; find the tangent at a point of a circle (perpendicular to the radius there), the tangents with a given slope and the length of the tangent from an outside point; and decide whether two circles are apart, touch outside, cut, touch inside or one lies inside the other, by comparing the distance between the centres with r₁ + r₂ and |r₁ − r₂|.
+    gateway: false
+    tags: []
+    key_terms: [TERM.GEO.TANGENT, TERM.GEO.POINT_OF_CONTACT, TERM.GEO.EXTERNAL_POINT, TERM.GEO.RADIUS, TERM.GEO.CENTRE, TERM.GEO.PERPENDICULAR]
+    mastery_check: Writes the tangent to a circle at a given point on it, finds both values of c for which y = mx + c touches a given circle, and decides how two circles given in general form lie relative to each other.
+    misconceptions:
+      - id: MIS.CG.CONIC.CIRCLE-POSITIONS.RADIUS-SLOPE
+        text: Gives the line through the point of contact with the radius's slope, which is the normal, not the tangent.
+        remediation: The tangent is perpendicular to the radius at the point of contact, so its slope is −1 divided by the radius's slope.
+      - id: MIS.CG.CONIC.CIRCLE-POSITIONS.ONE-TANGENT
+        text: Gives one value of c for a tangent of given slope, though there are two parallel tangents, one on each side of the centre.
+        remediation: The tangency condition fixes |c|, so take both signs, and picture the two parallel lines touching opposite sides of the circle.
+      - id: MIS.CG.CONIC.CIRCLE-POSITIONS.SUM-ONLY
+        text: Compares the distance between the centres only with r₁ + r₂, so misses circles that touch inside or lie one inside the other.
+        remediation: Check both numbers. Touching inside needs d = |r₁ − r₂|, and d < |r₁ − r₂| puts one circle inside the other.
+    requires:
+      - skill: CG.CONIC.CIRCLE
+        strength: essential
+        weight: 0.8
+        rationale: Every test starts from each circle's centre and radius.
+        passes: [a]
+      - skill: CG.LINE.POINT-DISTANCE
+        strength: essential
+        weight: 0.7
+        rationale: A line touches a circle when its distance from the centre equals the radius.
+        passes: [a]
+      - skill: GEOM.SHAPE.CIRCLE-PARTS
+        strength: helpful
+        weight: 0.4
+        rationale: The tangent at a point is perpendicular to the radius there, the school fact the tangent's equation is built on.
+        passes: [a]
+      - skill: ALG.QUAD.DISCRIMINANT
+        strength: helpful
+        weight: 0.3
+        rationale: Substituting a line into a circle gives a quadratic, which has a repeated root exactly when the line is a tangent.
+        passes: [a]
+    relates_to: [GEOM.CIRCLE.TANGENT-SECANT]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
   - id: CG.CONIC.SECTIONS
     name: Recognise the conic sections
     cluster: CG.CONIC
@@ -491,6 +690,7 @@ skills:
     description: See circles, ellipses, parabolas and hyperbolas as plane sections of a double cone and as the curves whose distance from a focus is e times the distance from a directrix, and tell which conic an equation with no xy term describes from its squared terms.
     gateway: false
     tags: []
+    key_terms: [TERM.COORD.CONIC_SECTION, TERM.COORD.PARABOLA, TERM.COORD.ELLIPSE, TERM.COORD.HYPERBOLA, TERM.MENS.CONE, TERM.GEO.CIRCLE]
     mastery_check: Names the conic for four equations, one of them needing rearranging, and finds the eccentricity of a conic from its focus, directrix and a point on it.
     misconceptions:
       - id: MIS.CG.CONIC.SECTIONS.ANY-SQUARES-CIRCLE
@@ -526,6 +726,7 @@ skills:
     description: For y² = ±4ax and x² = ±4ay find a, the focus, the directrix, the axis and the length of the latus rectum, write the parabola from its focus and directrix, and sketch it.
     gateway: false
     tags: [sketch]
+    key_terms: [TERM.COORD.PARABOLA, TERM.COORD.CONIC_SECTION, TERM.COORD.AXIS, TERM.GEO.VERTEX]
     mastery_check: Finds the focus, directrix and latus rectum of a parabola such as x² = −12y, and writes the standard parabola with a given focus.
     misconceptions:
       - id: MIS.CG.CONIC.PARABOLA.A-IS-COEFFICIENT
@@ -556,6 +757,7 @@ skills:
     description: For x²/a² + y²/b² = 1 with its major axis along either axis, find the vertices, the foci (c² = a² − b²), the lengths of the axes, the eccentricity e = c/a and the latus rectum 2b²/a, write the ellipse from such data, and sketch it.
     gateway: false
     tags: [sketch]
+    key_terms: [TERM.COORD.ELLIPSE, TERM.COORD.CONIC_SECTION, TERM.COORD.AXIS, TERM.GEO.VERTEX]
     mastery_check: Finds the foci and eccentricity of an ellipse whose major axis is on the y-axis, and writes the ellipse with given vertices and foci.
     misconceptions:
       - id: MIS.CG.CONIC.ELLIPSE.FOCI-PLUS
@@ -586,6 +788,7 @@ skills:
     description: For x²/a² − y²/b² = 1 and y²/a² − x²/b² = 1, find the vertices, the foci (c² = a² + b²), the eccentricity e = c/a, the latus rectum 2b²/a and the asymptotes, and sketch it.
     gateway: false
     tags: [sketch]
+    key_terms: [TERM.COORD.HYPERBOLA, TERM.COORD.CONIC_SECTION, TERM.COORD.AXIS, TERM.GEO.VERTEX]
     mastery_check: Finds the foci, eccentricity and asymptotes of two hyperbolas, one with its transverse axis on the y-axis.
     misconceptions:
       - id: MIS.CG.CONIC.HYPERBOLA.FOCI-MINUS
@@ -621,6 +824,7 @@ skills:
     description: Sketch a plane region bounded by lines, circles, parabolas and ellipses, find where its boundary curves meet, and say which curve is above (or to the right) on each part, ready to set up an area or a double integral.
     gateway: true
     tags: [sketch]
+    key_terms: [TERM.GEN.SHADED_REGION, TERM.COORD.PARABOLA, TERM.COORD.STRAIGHT_LINE, TERM.CALC.CURVE, TERM.GEO.INTERSECTING]
     mastery_check: Sketches the region between a parabola and a line, finds both intersection points, and states the x-interval and which curve is on top.
     misconceptions:
       - id: MIS.CG.CONIC.REGIONS.LOST-ROOT
@@ -673,6 +877,7 @@ skills:
     description: Use three perpendicular axes, the three coordinate planes and the eight octants to plot and read points (x, y, z), and find the foot of the perpendicular from a point to an axis or a coordinate plane.
     gateway: false
     tags: []
+    key_terms: [TERM.COORD.THREE_D, TERM.COORD.COORDINATES, TERM.COORD.AXIS, TERM.COORD.PLANE, TERM.COORD.ORIGIN]
     mastery_check: Names the octant of points with mixed signs, and gives the feet of the perpendiculars from a point to the xy-plane and to the z-axis.
     misconceptions:
       - id: MIS.S3.SPACE.COORDINATES.PLANE-AXIS-MIXUP
@@ -703,6 +908,7 @@ skills:
     description: Find the distance between two points in space with √(Δx² + Δy² + Δz²), and use it to find an unknown coordinate, test collinearity or classify a triangle.
     gateway: false
     tags: []
+    key_terms: [TERM.COORD.THREE_D, TERM.COORD.DISTANCE_FORMULA, TERM.COORD.COORDINATES]
     mastery_check: Finds a distance in space between points with negative coordinates, and finds the point on an axis equidistant from two given points.
     misconceptions:
       - id: MIS.S3.SPACE.DISTANCE.DROPS-Z
@@ -735,6 +941,7 @@ skills:
     description: Find the midpoint of a segment in space, the point dividing it internally in m:n, the centroid of a triangle, and the ratio in which a coordinate plane divides a segment.
     gateway: false
     tags: []
+    key_terms: [TERM.COORD.SECTION_FORMULA, TERM.COORD.MIDPOINT, TERM.COORD.THREE_D, TERM.NUM.RATIO, TERM.COORD.PLANE]
     mastery_check: Finds the point dividing a segment in space in 1:2, and the ratio in which the yz-plane divides a given segment.
     misconceptions:
       - id: MIS.S3.SPACE.SECTION.SWAPPED-RATIO
@@ -767,6 +974,7 @@ skills:
     description: Recognise planes, spheres, circular cylinders, cones and paraboloids from their equations, find a sphere's centre and radius, and describe the curve where a surface meets a plane, as needed to set limits and normals in multiple and surface integrals.
     gateway: false
     tags: [sketch]
+    key_terms: [TERM.MENS.SPHERE, TERM.MENS.CYLINDER, TERM.MENS.CONE, TERM.COORD.PLANE, TERM.COORD.PARABOLA, TERM.COORD.THREE_D]
     mastery_check: Names five surfaces from their equations, finds the centre and radius of a sphere in general form, and finds the radius of the circle in which a paraboloid meets a horizontal plane.
     misconceptions:
       - id: MIS.S3.SPACE.SURFACES.CYLINDER-AS-CIRCLE
@@ -809,6 +1017,7 @@ skills:
     description: Find the direction cosines l, m, n of a vector or line from the angles it makes with the axes or from its direction ratios, find the direction ratios of the line through two points, and use l² + m² + n² = 1.
     gateway: false
     tags: []
+    key_terms: [TERM.COORD.DIRECTION_COSINES, TERM.VEC.UNIT_VECTOR, TERM.TRIG.COSINE, TERM.GEO.ANGLE, TERM.COORD.AXIS]
     mastery_check: Finds the direction cosines of the line through two points, and finds the angle a line makes with the third axis from the other two.
     misconceptions:
       - id: MIS.S3.LINE.DIRECTION.RATIOS-AS-COSINES
@@ -844,6 +1053,7 @@ skills:
     description: Write the line through a point with a given direction, or through two points, as r = a + λb and as (x − x₁)/a = (y − y₁)/b = (z − z₁)/c, convert between the forms, and find points on the line.
     gateway: false
     tags: []
+    key_terms: [TERM.VEC.VECTOR_EQUATION_OF_LINE, TERM.VEC.POSITION_VECTOR, TERM.COORD.DIRECTION_COSINES, TERM.COORD.THREE_D]
     mastery_check: Writes the line through two points in both forms, and finds where it meets a coordinate plane.
     misconceptions:
       - id: MIS.S3.LINE.EQUATION.POINT-DIRECTION-SWAP
@@ -874,6 +1084,7 @@ skills:
     description: Find the angle between two lines in space from the dot product of their direction vectors, and use it to test whether lines are perpendicular or parallel.
     gateway: false
     tags: []
+    key_terms: [TERM.GEO.ANGLE, TERM.VEC.DOT_PRODUCT, TERM.GEO.PERPENDICULAR, TERM.GEO.PARALLEL, TERM.COORD.DIRECTION_COSINES]
     mastery_check: Finds the angle between two lines given in Cartesian form, and the value of k that makes two lines perpendicular.
     misconceptions:
       - id: MIS.S3.LINE.ANGLE.USES-POINTS
@@ -906,6 +1117,7 @@ skills:
     description: Decide whether two lines in space intersect, are parallel or are skew, and find the shortest distance between them, |(a₂ − a₁) · (b₁ × b₂)| / |b₁ × b₂| for skew lines and |b × (a₂ − a₁)| / |b| for parallel ones.
     gateway: false
     tags: []
+    key_terms: [TERM.VEC.CROSS_PRODUCT, TERM.VEC.PROJECTION, TERM.GEO.PERPENDICULAR, TERM.GEO.PARALLEL, TERM.VEC.VECTOR_EQUATION_OF_LINE]
     mastery_check: Finds the shortest distance between two skew lines given in vector form and between two parallel lines, and recognises intersecting lines by a zero distance.
     misconceptions:
       - id: MIS.S3.LINE.SHORTEST-DISTANCE.WRONG-DIVISOR
@@ -939,15 +1151,104 @@ skills:
     reviewed_by: null
     version: 1
 
+  # S3.PLANE: Planes in space (board switch v1.1: ISC XII unit V; CBSE dropped planes in 2022,
+  # and neither the diploma nor the BE goal courses teach them, so no lateral route reaches these.)
+  - id: S3.PLANE.EQUATION
+    name: Write the equation of a plane
+    cluster: S3.PLANE
+    grade: 12
+    kind: procedure
+    description: Write the plane through a point A with normal n as (r − a) · n = 0 and as ax + by + cz = d, where (a, b, c) is the normal; find the plane through three points that are not on one line, with normal AB × AC; put a plane in normal form lx + my + nz = p, with a unit normal and p its distance from the origin; and use the intercept form x/a + y/b + z/c = 1.
+    gateway: false
+    tags: []
+    key_terms: [TERM.COORD.PLANE, TERM.VEC.DOT_PRODUCT, TERM.VEC.CROSS_PRODUCT, TERM.VEC.UNIT_VECTOR, TERM.COORD.INTERCEPT, TERM.COORD.DIRECTION_COSINES]
+    mastery_check: Writes the plane through three given points in Cartesian form, puts a plane in normal form and gives its distance from the origin, and reads a normal vector from ax + by + cz = d.
+    misconceptions:
+      - id: MIS.S3.PLANE.EQUATION.COEFFICIENTS-AS-POINT
+        text: Reads (a, b, c) in ax + by + cz = d as a point on the plane instead of a direction perpendicular to it.
+        remediation: The coefficients come from n in r · n = d, so they give the normal direction. To find a point, choose two coordinates and solve for the third.
+      - id: MIS.S3.PLANE.EQUATION.NOT-UNIT-NORMAL
+        text: Takes d in ax + by + cz = d as the plane's distance from the origin without dividing by √(a² + b² + c²).
+        remediation: The normal form needs a unit normal. Divide the whole equation by |n| first; then the constant is the distance.
+      - id: MIS.S3.PLANE.EQUATION.POSITION-VECTORS-CROSSED
+        text: Takes the cross product of two position vectors, OA × OB, as the normal of the plane through A, B and C.
+        remediation: The normal must be perpendicular to vectors that lie in the plane, AB and AC, so use AB × AC, then check the plane against all three points.
+    requires:
+      - skill: VEC.PRODUCT.DOT
+        strength: essential
+        weight: 0.7
+        rationale: A point lies on the plane when its displacement from a known point has zero dot product with the normal.
+        passes: [a]
+      - skill: VEC.PRODUCT.CROSS
+        strength: essential
+        weight: 0.6
+        rationale: The normal of the plane through three points is the cross product of two edge vectors.
+        passes: [a]
+      - skill: S3.LINE.DIRECTION
+        strength: helpful
+        weight: 0.4
+        rationale: The normal form uses the direction cosines of the normal.
+        passes: [a]
+    relates_to: [VCAL.GRAD.NORMAL]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: S3.PLANE.ANGLE-DISTANCE
+    name: Find angles and distances involving planes
+    cluster: S3.PLANE
+    grade: 12
+    kind: procedure
+    description: Find the angle between two planes as the acute angle between their normals, the angle between a line and a plane from sin φ = |b · n| / (|b||n|), and the distance of a point from a plane, |ax₀ + by₀ + cz₀ − d| / √(a² + b² + c²), including the distance between two parallel planes; and use these to test whether two planes are parallel or perpendicular.
+    gateway: false
+    tags: []
+    key_terms: [TERM.COORD.PLANE, TERM.GEO.ANGLE, TERM.GEO.PERPENDICULAR, TERM.GEO.PARALLEL, TERM.VEC.DOT_PRODUCT]
+    mastery_check: Finds the angle between two planes, the angle between a line and a plane, and the distance of a point from a plane, and finds the value of k that makes two planes perpendicular.
+    misconceptions:
+      - id: MIS.S3.PLANE.ANGLE-DISTANCE.LINE-PLANE-COS
+        text: Uses cos φ = |b · n| / (|b||n|) for the angle between a line and a plane, which gives the angle between the line and the normal.
+        remediation: The normal is at 90° to the plane, so the line's angle with the plane is 90° minus its angle with the normal, and sin φ takes the place of cos.
+      - id: MIS.S3.PLANE.ANGLE-DISTANCE.CONSTANT-SIDE
+        text: Uses |ax₀ + by₀ + cz₀ + d| for the plane ax + by + cz = d, putting the constant in with the wrong sign.
+        remediation: First move every term to one side, ax + by + cz − d = 0, then substitute the point into that left side.
+      - id: MIS.S3.PLANE.ANGLE-DISTANCE.OBTUSE-ANGLE
+        text: Reports an obtuse angle between two planes, or between a line and a plane, because a dot product came out negative.
+        remediation: These angles are taken as acute, so use |n₁ · n₂| (or |b · n|) in the formula.
+    requires:
+      - skill: S3.PLANE.EQUATION
+        strength: essential
+        weight: 0.8
+        rationale: Every formula reads the normal and the constant from the plane's equation.
+        passes: [a]
+      - skill: S3.LINE.ANGLE
+        strength: essential
+        weight: 0.6
+        rationale: The angles are found from the dot product of direction and normal vectors, as for two lines.
+        passes: [a]
+      - skill: CG.LINE.POINT-DISTANCE
+        strength: helpful
+        weight: 0.5
+        rationale: The distance of a point from a plane extends the distance of a point from a line by one coordinate.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
   # VEC.ALGEBRA: Vector algebra
   - id: VEC.ALGEBRA.DEFINE
     name: Tell vectors from scalars and name the types of vectors
     cluster: VEC.ALGEBRA
     grade: 12
     kind: concept
-    description: Tell vector quantities, which have a magnitude and a direction, from scalars, and recognise zero, unit, equal, negative, collinear and coplanar vectors and the position vector of a point.
+    # The mastery check compares vectors written as xî + yĵ + zk̂, so reading that notation is part of
+    # this skill (a pass-b reviewer saw the check reach into COMPONENTS). COMPONENTS is where the
+    # components are worked out from points, and the magnitude.
+    description: Tell vector quantities, which have a magnitude and a direction, from scalars; recognise zero, unit, equal, negative, collinear and coplanar vectors and the position vector of a point; and read a vector written as xî + yĵ + zk̂, with î, ĵ and k̂ the unit vectors along the axes, well enough to say when two vectors are equal (the same coefficients), collinear (proportional coefficients, b = λa for some λ ≠ 0) or zero (every coefficient 0).
     gateway: false
     tags: []
+    key_terms: [TERM.VEC.VECTOR, TERM.VEC.SCALAR, TERM.VEC.MAGNITUDE, TERM.VEC.UNIT_VECTOR, TERM.VEC.POSITION_VECTOR, TERM.VEC.COMPONENTS]
     mastery_check: Classifies quantities as scalars or vectors, and finds the unknowns that make two given vectors equal or collinear.
     misconceptions:
       - id: MIS.VEC.ALGEBRA.DEFINE.SPEED-IS-VECTOR
@@ -970,6 +1271,11 @@ skills:
         weight: 0.4
         rationale: Collinear vectors have proportional components.
         passes: [a]
+      - skill: S3.SPACE.COORDINATES
+        strength: helpful
+        weight: 0.4
+        rationale: î, ĵ and k̂ point along the three axes in space, so the coefficients of a vector are read against those axes.
+        passes: [a]
     relates_to: []
     provenance: llm
     confidence: 0.7
@@ -980,9 +1286,10 @@ skills:
     cluster: VEC.ALGEBRA
     grade: 12
     kind: procedure
-    description: Write position vectors and the displacement AB = OB − OA in the form xî + yĵ + zk̂ or as a column, and find a vector's magnitude √(x² + y² + z²).
+    description: From the coordinates of points, write position vectors and the displacement AB = OB − OA in the form xî + yĵ + zk̂ or as a column, and find a vector's magnitude √(x² + y² + z²).
     gateway: true
     tags: []
+    key_terms: [TERM.VEC.COMPONENTS, TERM.VEC.MAGNITUDE, TERM.VEC.POSITION_VECTOR, TERM.COORD.THREE_D]
     mastery_check: Writes AB for two points with negative coordinates and finds |AB|, and uses the side lengths to decide whether three points form a right triangle.
     misconceptions:
       - id: MIS.VEC.ALGEBRA.COMPONENTS.REVERSED-AB
@@ -1018,6 +1325,7 @@ skills:
     description: Add and subtract vectors by components and by the triangle and parallelogram laws, multiply a vector by a scalar, and use these to find resultants and diagonals.
     gateway: false
     tags: []
+    key_terms: [TERM.VEC.VECTOR, TERM.VEC.SCALAR, TERM.VEC.COMPONENTS, TERM.GEO.PARALLELOGRAM, TERM.GEO.TRIANGLE]
     mastery_check: Computes 2a − 3b and |a + b| for given vectors, and finds the scalars that make a combination equal to a given vector.
     misconceptions:
       - id: MIS.VEC.ALGEBRA.ADD-SCALE.SCALE-ONE-COMPONENT
@@ -1048,6 +1356,7 @@ skills:
     description: Find the unit vector â = a/|a| in the direction of a vector, and the vector of a given magnitude in a given direction.
     gateway: false
     tags: []
+    key_terms: [TERM.VEC.UNIT_VECTOR, TERM.VEC.MAGNITUDE, TERM.VEC.VECTOR]
     mastery_check: Finds the unit vector along a + b, and the vector of magnitude 7 in the direction of a given vector.
     misconceptions:
       - id: MIS.VEC.ALGEBRA.UNIT-VECTOR.DIVIDE-BY-SUM
@@ -1075,6 +1384,7 @@ skills:
     description: Find the position vector (mb + na)/(m + n) of the point dividing AB internally in m:n, the midpoint (a + b)/2 and the centroid (a + b + c)/3 of a triangle.
     gateway: false
     tags: []
+    key_terms: [TERM.VEC.POSITION_VECTOR, TERM.COORD.SECTION_FORMULA, TERM.COORD.MIDPOINT, TERM.NUM.RATIO, TERM.GEO.MEDIAN]
     mastery_check: Finds the point dividing a segment in 3:1 from position vectors, and the centroid of a triangle.
     misconceptions:
       - id: MIS.VEC.ALGEBRA.SECTION.SWAPPED-RATIO
@@ -1109,6 +1419,7 @@ skills:
     description: Compute a · b = a₁b₁ + a₂b₂ + a₃b₃ = |a||b| cos θ, and find the angle between two vectors.
     gateway: true
     tags: []
+    key_terms: [TERM.VEC.DOT_PRODUCT, TERM.VEC.SCALAR, TERM.VEC.MAGNITUDE, TERM.TRIG.COSINE, TERM.GEO.ANGLE]
     mastery_check: Finds the angle between two vectors given in components, one pair at an obtuse angle, and finds a · b from the magnitudes and the angle.
     misconceptions:
       - id: MIS.VEC.PRODUCT.DOT.DOT-IS-VECTOR
@@ -1144,6 +1455,7 @@ skills:
     description: Test perpendicularity with a · b = 0, find the scalar projection a · b̂ and the vector projection (a · b̂)b̂ of a on b, and find the unknown that makes two vectors perpendicular.
     gateway: false
     tags: []
+    key_terms: [TERM.VEC.PROJECTION, TERM.VEC.DOT_PRODUCT, TERM.GEO.PERPENDICULAR, TERM.VEC.UNIT_VECTOR]
     mastery_check: Finds the value of λ that makes two vectors perpendicular, and the scalar and vector projections of one vector on another.
     misconceptions:
       - id: MIS.VEC.PRODUCT.PROJECTION.WRONG-DIVISOR
@@ -1176,6 +1488,7 @@ skills:
     description: Find the work done W = F · d by one or more constant forces moving a particle from one point to another, with the displacement d = OB − OA.
     gateway: false
     tags: [diploma-only, applied]
+    key_terms: [TERM.VEC.DOT_PRODUCT, TERM.VEC.VECTOR, TERM.VEC.MAGNITUDE]
     mastery_check: Finds the work done by two constant forces moving a particle between two given points.
     misconceptions:
       - id: MIS.VEC.PRODUCT.WORK.POSITION-AS-DISPLACEMENT
@@ -1208,6 +1521,7 @@ skills:
     description: Compute a × b from the determinant with rows î ĵ k̂, a₁ a₂ a₃ and b₁ b₂ b₃, use |a × b| = |a||b| sin θ for the area of a parallelogram or triangle, and find a unit vector perpendicular to two vectors.
     gateway: true
     tags: []
+    key_terms: [TERM.VEC.CROSS_PRODUCT, TERM.MAT.DETERMINANT, TERM.MENS.AREA, TERM.GEO.PARALLELOGRAM, TERM.GEO.PERPENDICULAR, TERM.VEC.UNIT_VECTOR]
     mastery_check: Finds a × b for two vectors, the area of the triangle with three given vertices, and a unit vector perpendicular to two given vectors.
     misconceptions:
       - id: MIS.VEC.PRODUCT.CROSS.MIDDLE-SIGN
@@ -1250,6 +1564,7 @@ skills:
     description: Evaluate an iterated double integral by integrating the inner integral in its own variable with the other held constant, substituting its limits (numbers or functions of the outer variable), then integrating the outer one.
     gateway: true
     tags: []
+    key_terms: [TERM.CALC.DEFINITE_INTEGRAL, TERM.CALC.INTEGRATION, TERM.ALG.CONSTANT, TERM.ALG.VARIABLE]
     mastery_check: Evaluates three iterated integrals, two of them with variable inner limits, and gets a number from each.
     misconceptions:
       - id: MIS.MI.ITERATED.DOUBLE.LIMITS-TO-WRONG-VARIABLE
@@ -1280,6 +1595,7 @@ skills:
     description: Turn a region given in words or by its boundary curves into the limits of an iterated integral. Sketch it, choose the order, take the inner limits from the lower and upper curves as functions of the outer variable, and the outer limits as numbers.
     gateway: false
     tags: [sketch]
+    key_terms: [TERM.CALC.DEFINITE_INTEGRAL, TERM.GEN.SHADED_REGION, TERM.CALC.CURVE, TERM.GEO.INTERSECTING]
     mastery_check: Writes the limits in both orders for a region between a parabola and a line, and evaluates an integral over a triangle given only by its vertices.
     misconceptions:
       - id: MIS.MI.ITERATED.LIMITS.BOUNDING-BOX
@@ -1315,6 +1631,7 @@ skills:
     description: Change the order of integration by sketching the region from the given limits and describing it the other way round, splitting it when one description needs two pieces, and use this to evaluate integrals that cannot be done in the given order.
     gateway: false
     tags: [sketch]
+    key_terms: [TERM.CALC.DEFINITE_INTEGRAL, TERM.GEN.SHADED_REGION, TERM.FUNC.INVERSE, TERM.CALC.CURVE]
     mastery_check: Changes the order of two integrals, one of which needs the region split in two, and evaluates one that cannot be done in its original order.
     misconceptions:
       - id: MIS.MI.ITERATED.CHANGE-ORDER.SWAP-LIMITS-ONLY
@@ -1350,6 +1667,7 @@ skills:
     description: Change a double integral over a disc, annulus, sector or circle-bounded region to polar coordinates with x = r cos θ, y = r sin θ and dx dy = r dr dθ, and evaluate it.
     gateway: false
     tags: []
+    key_terms: [TERM.COORD.POLAR, TERM.CALC.DEFINITE_INTEGRAL, TERM.GEO.CIRCLE, TERM.GEO.SECTOR, TERM.GEO.RADIUS]
     mastery_check: Converts and evaluates an integral over a quarter disc and one over a full disc, giving the polar limits for each.
     misconceptions:
       - id: MIS.MI.ITERATED.POLAR.MISSING-R
@@ -1390,6 +1708,7 @@ skills:
     description: Evaluate a triple integral in three stages, innermost first, with constant limits or with limits that depend on the outer variables.
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.DEFINITE_INTEGRAL, TERM.CALC.INTEGRATION, TERM.ALG.VARIABLE]
     mastery_check: Evaluates a triple integral over a box and one over a tetrahedron with variable limits.
     misconceptions:
       - id: MIS.MI.ITERATED.TRIPLE.ORDER-OF-STAGES
@@ -1419,6 +1738,7 @@ skills:
     description: Find the area of a plane region as ∬ dx dy, or ∬ r dr dθ in polar form, choosing the order and the limits from a sketch.
     gateway: false
     tags: [applied]
+    key_terms: [TERM.MENS.AREA, TERM.CALC.DEFINITE_INTEGRAL, TERM.GEN.SHADED_REGION, TERM.COORD.POLAR]
     mastery_check: Finds the area between two parabolas by double integration, and the area inside a cardioid in polar form.
     misconceptions:
       - id: MIS.MI.APPLY.AREA.INTEGRATES-BOUNDARY
@@ -1451,6 +1771,7 @@ skills:
     description: Find the volume under a surface z = f(x, y) and above a plane region R as ∬_R f(x, y) dA, in Cartesian or polar form.
     gateway: false
     tags: [applied]
+    key_terms: [TERM.MENS.VOLUME, TERM.CALC.DEFINITE_INTEGRAL, TERM.MENS.HEIGHT, TERM.COORD.PLANE]
     mastery_check: Finds the volume under a plane over a triangular region, and the volume under a paraboloid over a disc.
     misconceptions:
       - id: MIS.MI.APPLY.VOLUME.INTEGRATES-ONE
@@ -1483,6 +1804,7 @@ skills:
     description: Find the volume of a solid bounded by planes, cylinders, spheres or paraboloids as ∭ dV, with the z-limits from the lower and upper surfaces and the other limits from the solid's shadow on the xy-plane.
     gateway: false
     tags: [applied]
+    key_terms: [TERM.MENS.VOLUME, TERM.CALC.DEFINITE_INTEGRAL, TERM.MENS.CYLINDER, TERM.MENS.SPHERE, TERM.COORD.PLANE]
     mastery_check: Finds the volume of the tetrahedron cut from the first octant by a plane, and of the solid inside a cylinder between two planes.
     misconceptions:
       - id: MIS.MI.APPLY.SOLID-VOLUME.INTEGRAND-IS-SURFACE
@@ -1515,6 +1837,7 @@ skills:
     description: Find the centre of gravity of a plane lamina, x̄ = ∬ x dA / ∬ dA and ȳ = ∬ y dA / ∬ dA (with a density if one is given), and of a solid with triple integrals, using symmetry where it applies.
     gateway: false
     tags: [applied]
+    key_terms: [TERM.CALC.DEFINITE_INTEGRAL, TERM.MENS.AREA, TERM.MENS.VOLUME, TERM.COORD.COORDINATES]
     mastery_check: Finds the centroid of the region between a curve and the x-axis, and of a quarter disc using symmetry for one coordinate.
     misconceptions:
       - id: MIS.MI.APPLY.CENTROID.FORGETS-DIVIDE
@@ -1549,6 +1872,7 @@ skills:
     description: Differentiate a vector function r(t) = x(t)î + y(t)ĵ + z(t)k̂ component by component, use the rules for sums, scalar multiples and dot and cross products, and find the tangent vector to a space curve at a point.
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.DERIVATIVE, TERM.VEC.COMPONENTS, TERM.CALC.TANGENT, TERM.VEC.UNIT_VECTOR, TERM.CALC.CHAIN_RULE]
     mastery_check: Finds r′(t) for a helix and the unit tangent at a given t, and d/dt(r · s) by the product rule.
     misconceptions:
       - id: MIS.VCAL.CURVE.DERIVATIVE.DIFFERENTIATES-MAGNITUDE
@@ -1586,6 +1910,7 @@ skills:
     description: For a particle at r(t), find the velocity v = dr/dt and the acceleration a = d²r/dt², their magnitudes at a given time, and their components along a given direction.
     gateway: false
     tags: [applied]
+    key_terms: [TERM.CALC.DERIVATIVE, TERM.CALC.SECOND_DERIVATIVE, TERM.VEC.MAGNITUDE, TERM.VEC.PROJECTION, TERM.CALC.RATE_OF_CHANGE]
     mastery_check: Finds the speed and the acceleration of a particle at a given time, and the component of its velocity along a given vector.
     misconceptions:
       - id: MIS.VCAL.CURVE.MOTION.SPEED-AS-VECTOR
@@ -1628,6 +1953,7 @@ skills:
     description: Recognise scalar point functions (temperature, potential) and vector point functions (velocity, force) of (x, y, z), evaluate them at a point, and describe the level surfaces φ = c of a scalar field.
     gateway: false
     tags: []
+    key_terms: [TERM.VEC.SCALAR, TERM.VEC.VECTOR, TERM.FUNC.FUNCTION, TERM.VEC.COMPONENTS]
     mastery_check: Evaluates a scalar and a vector field at given points, and writes the level surface of a scalar field through a given point.
     misconceptions:
       - id: MIS.VCAL.GRAD.FIELDS.SCALAR-VECTOR-MIXUP
@@ -1660,6 +1986,7 @@ skills:
     description: Compute grad φ = ∇φ = (∂φ/∂x)î + (∂φ/∂y)ĵ + (∂φ/∂z)k̂ for a scalar field, evaluate it at a point, and read it as the direction in which φ increases fastest, with |∇φ| as that fastest rate.
     gateway: true
     tags: []
+    key_terms: [TERM.CALC.PARTIAL_DERIVATIVE, TERM.VEC.VECTOR, TERM.CALC.RATE_OF_CHANGE, TERM.VEC.MAGNITUDE]
     mastery_check: Finds ∇φ for a product of powers and for a function of r = √(x² + y² + z²), in general and at a point.
     misconceptions:
       - id: MIS.VCAL.GRAD.GRADIENT.GRADIENT-AS-SUM
@@ -1695,6 +2022,7 @@ skills:
     description: Find the unit normal n̂ = ∇φ/|∇φ| to a surface φ(x, y, z) = c at a point, and the angle between two surfaces where they meet.
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.NORMAL, TERM.VEC.UNIT_VECTOR, TERM.CALC.PARTIAL_DERIVATIVE, TERM.GEO.ANGLE, TERM.VEC.DOT_PRODUCT]
     mastery_check: Finds the unit normal to a surface z = f(x, y) at a point, and the angle between two surfaces at a common point.
     misconceptions:
       - id: MIS.VCAL.GRAD.NORMAL.NOT-LEVEL-FORM
@@ -1740,6 +2068,7 @@ skills:
     description: Find the directional derivative ∇φ · â of a scalar field at a point in the direction of a vector a or towards another point, and the maximum rate of change |∇φ| and its direction.
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.RATE_OF_CHANGE, TERM.VEC.UNIT_VECTOR, TERM.VEC.PROJECTION, TERM.CALC.PARTIAL_DERIVATIVE, TERM.CALC.MAXIMUM]
     mastery_check: Finds the directional derivative at a point towards another point, and the maximum directional derivative there.
     misconceptions:
       - id: MIS.VCAL.GRAD.DIRECTIONAL.DIRECTION-NOT-UNIT
@@ -1777,6 +2106,7 @@ skills:
     description: Compute div F = ∇ · F = ∂F₁/∂x + ∂F₂/∂y + ∂F₃/∂z, evaluate it at a point, and find constants that make a field solenoidal (∇ · F = 0).
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.PARTIAL_DERIVATIVE, TERM.VEC.SCALAR, TERM.VEC.COMPONENTS, TERM.VEC.DOT_PRODUCT]
     mastery_check: Finds the divergence of a field in general and at a point, and the constant that makes a given field solenoidal.
     misconceptions:
       - id: MIS.VCAL.DIVCURL.DIVERGENCE.DIVERGENCE-AS-VECTOR
@@ -1809,6 +2139,7 @@ skills:
     description: Compute curl F = ∇ × F from the determinant with rows î ĵ k̂, ∂/∂x ∂/∂y ∂/∂z and F₁ F₂ F₃, evaluate it at a point, and find constants that make a field irrotational (∇ × F = 0).
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.PARTIAL_DERIVATIVE, TERM.VEC.CROSS_PRODUCT, TERM.MAT.DETERMINANT, TERM.VEC.COMPONENTS]
     mastery_check: Finds the curl of a field in general and at a point, and the constants that make a given field irrotational.
     misconceptions:
       - id: MIS.VCAL.DIVCURL.CURL.MIDDLE-SIGN
@@ -1844,6 +2175,7 @@ skills:
     description: For an irrotational field F, find a scalar potential φ with ∇φ = F by integrating each component partially and combining the terms without repeating any, and use φ for the work done between two points.
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.PARTIAL_DERIVATIVE, TERM.CALC.INTEGRATION, TERM.CALC.CONSTANT_OF_INTEGRATION, TERM.VEC.SCALAR]
     mastery_check: Shows a field is irrotational, finds its scalar potential, and uses it for the work done between two points.
     misconceptions:
       - id: MIS.VCAL.DIVCURL.POTENTIAL.REPEATS-TERMS
@@ -1879,6 +2211,7 @@ skills:
     description: Compute ∇²φ = ∂²φ/∂x² + ∂²φ/∂y² + ∂²φ/∂z² as the divergence of the gradient, and decide whether a field is harmonic (∇²φ = 0).
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.PARTIAL_DERIVATIVE, TERM.CALC.SECOND_DERIVATIVE, TERM.VEC.SCALAR]
     mastery_check: Finds the Laplacian of a polynomial field and of a function of r, and the constant that makes a field harmonic.
     misconceptions:
       - id: MIS.VCAL.DIVCURL.LAPLACIAN.MIXED-PARTIALS
@@ -1911,6 +2244,7 @@ skills:
     description: Explain the gradient as the direction and rate of fastest increase, the divergence as the net outflow per unit volume (sources, sinks, incompressible flow), and the curl as the local rotation of a flow, twice the angular velocity in a rigid rotation.
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.RATE_OF_CHANGE, TERM.VEC.VECTOR, TERM.VEC.SCALAR, TERM.CALC.PARTIAL_DERIVATIVE]
     mastery_check: Decides from div and curl whether a flow is incompressible and whether it is irrotational, and finds the angular velocity of a rigid rotation from its curl.
     misconceptions:
       - id: MIS.VCAL.DIVCURL.MEANING.DIVERGENCE-AS-SPEED
@@ -1953,6 +2287,7 @@ skills:
     description: Evaluate ∫_C F · dr along a curve by parametrising it (straight segments, parabolas, circles, space curves), including the work done by a variable force, and recognise that the integral depends only on the end points when F is conservative.
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.INTEGRAL, TERM.CALC.DEFINITE_INTEGRAL, TERM.VEC.DOT_PRODUCT, TERM.CALC.CURVE]
     mastery_check: Finds the work done by a force along two different paths between the same points, and round a closed curve.
     misconceptions:
       - id: MIS.VCAL.INT.LINE.FORGETS-DR
@@ -1993,6 +2328,7 @@ skills:
     description: Evaluate a surface integral ∬_S F · n̂ dS, the flux of F through S, by projecting S onto a coordinate plane with dS = dx dy / |n̂ · k̂|, and integrate scalar fields over surfaces the same way.
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.INTEGRAL, TERM.CALC.NORMAL, TERM.VEC.UNIT_VECTOR, TERM.MENS.SURFACE_AREA, TERM.VEC.DOT_PRODUCT]
     mastery_check: Finds the flux of a field through a plane triangle in the first octant and through part of a curved surface.
     misconceptions:
       - id: MIS.VCAL.INT.SURFACE.FORGETS-DS-FACTOR
@@ -2028,6 +2364,7 @@ skills:
     description: Evaluate ∭_V φ dV for a scalar field and ∭_V F dV for a vector field, component by component, over boxes and other solids.
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.INTEGRAL, TERM.MENS.VOLUME, TERM.VEC.SCALAR, TERM.VEC.VECTOR]
     mastery_check: Evaluates the volume integral of a scalar field over a box and of a vector field over a unit cube.
     misconceptions:
       - id: MIS.VCAL.INT.VOLUME.VECTOR-AS-SCALAR
@@ -2060,6 +2397,7 @@ skills:
     description: Use Green's theorem, ∮_C (M dx + N dy) = ∬_R (∂N/∂x − ∂M/∂y) dx dy for a simple closed curve traversed anticlockwise, to turn a closed line integral into a double integral, or back, and evaluate it.
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.INTEGRAL, TERM.CALC.PARTIAL_DERIVATIVE, TERM.CALC.CURVE, TERM.MENS.AREA]
     mastery_check: Evaluates closed line integrals round a rectangle and round a circle with Green's theorem.
     misconceptions:
       - id: MIS.VCAL.INT.GREEN.ORDER-REVERSED
@@ -2100,6 +2438,7 @@ skills:
     description: Use Stokes' theorem, ∮_C F · dr = ∬_S (∇ × F) · n̂ dS, to find the circulation round a closed curve from the flux of the curl through any surface it bounds, with the orientation fixed by the right-hand rule.
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.INTEGRAL, TERM.CALC.NORMAL, TERM.VEC.CROSS_PRODUCT, TERM.CALC.CURVE]
     mastery_check: Evaluates a circulation by Stokes' theorem over a flat surface, choosing the normal by the right-hand rule.
     misconceptions:
       - id: MIS.VCAL.INT.STOKES.FLUX-OF-F
@@ -2140,6 +2479,7 @@ skills:
     description: Use the Gauss divergence theorem, ∯_S F · n̂ dS = ∭_V ∇ · F dV, to turn the outward flux through a closed surface into a volume integral of the divergence, and evaluate it.
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.INTEGRAL, TERM.MENS.VOLUME, TERM.CALC.NORMAL, TERM.MENS.SURFACE_AREA]
     mastery_check: Finds the outward flux through the surface of a cube and of a sphere by the divergence theorem.
     misconceptions:
       - id: MIS.VCAL.INT.GAUSS.OPEN-SURFACE
@@ -2182,6 +2522,7 @@ skills:
     description: Convert points and simple equations between Cartesian (x, y, z), cylindrical (ρ, φ, z) and spherical (r, θ, φ) coordinates, with θ measured from the positive z-axis and φ round it from the x-axis.
     gateway: false
     tags: []
+    key_terms: [TERM.COORD.POLAR, TERM.COORD.THREE_D, TERM.COORD.COORDINATES, TERM.MENS.CYLINDER, TERM.MENS.SPHERE, TERM.GEO.ANGLE]
     mastery_check: Converts a point from Cartesian to spherical coordinates and back, and rewrites a sphere and a cylinder in the other systems.
     misconceptions:
       - id: MIS.VCAL.CURVILINEAR.TRANSFORM.THETA-PHI-SWAP
@@ -2217,6 +2558,7 @@ skills:
     description: For orthogonal curvilinear coordinates (u₁, u₂, u₃), find the scale factors hᵢ = |∂r/∂uᵢ|, the unit base vectors (1/hᵢ) ∂r/∂uᵢ and the volume element, and check orthogonality; in particular (1, ρ, 1) for cylindrical and (1, r, r sin θ) for spherical coordinates.
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.PARTIAL_DERIVATIVE, TERM.VEC.UNIT_VECTOR, TERM.VEC.MAGNITUDE, TERM.GEO.PERPENDICULAR, TERM.MENS.VOLUME]
     mastery_check: Derives the scale factors of spherical coordinates from the transformation, shows that two base vectors are orthogonal, and writes the volume element.
     misconceptions:
       - id: MIS.VCAL.CURVILINEAR.SCALE-FACTORS.SQUARED-SCALE
@@ -2262,6 +2604,7 @@ skills:
     description: Apply the gradient, divergence, curl and Laplacian in cylindrical and spherical coordinates from their orthogonal-coordinate forms with scale factors, such as ∇ · F = (1/(h₁h₂h₃)) Σ ∂(F₁h₂h₃)/∂u₁.
     gateway: false
     tags: []
+    key_terms: [TERM.CALC.PARTIAL_DERIVATIVE, TERM.COORD.POLAR, TERM.MENS.SPHERE, TERM.MENS.CYLINDER, TERM.VEC.UNIT_VECTOR]
     mastery_check: Finds the divergence of a radial field and the Laplacian of a function of r in spherical coordinates, and the gradient of a function in cylindrical coordinates.
     misconceptions:
       - id: MIS.VCAL.CURVILINEAR.OPERATORS.CARTESIAN-FORM

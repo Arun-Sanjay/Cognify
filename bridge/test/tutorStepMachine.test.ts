@@ -17,6 +17,8 @@ import {
   type TutorEvent,
   type TutorSessionState,
 } from "../src/tutor/stepMachine.js";
+import { choosePracticeItem } from "../src/tutor/practiceItemChoice.js";
+import { composeTurnBrief } from "../src/tutor/turnBrief.js";
 import { clock, fakeContext, itemBank, planWith, practiceItem, type FakeContext } from "./tutorTestFixtures.js";
 
 const right: GradedAnswer = { outcome: "correct", gradedBy: "cas" };
@@ -528,4 +530,84 @@ test("fading shows all steps, then all but the last, then about half, then none"
   assert.deepEqual(["full-example", "last-step-blank", "more-blanks", "solve-yourself"].map((stage) => shownStepsFor(stage as never, 3)), [3, 2, 1, 0]);
   assert.deepEqual(["full-example", "last-step-blank", "more-blanks", "solve-yourself"].map((stage) => shownStepsFor(stage as never, 4)), [4, 3, 2, 0]);
   assert.deepEqual(["last-step-blank", "more-blanks"].map((stage) => shownStepsFor(stage as never, 1)), [0, 0]);
+});
+
+// MARK: Review round two (2026-11-13)
+
+test("time running out goes to the closing problem as a normal end: not marked as ended early, and the skill is picked up next time", () => {
+  const session = new Session([
+    { kind: "quick-win", skillId: "NUM.FRAC", estimatedMinutes: 2, reason: "verified-skill" },
+    newSkill("ALG.QUAD", true),
+    newSkill("TRIG.IDENT", true),
+    { kind: "no-help-check", skillId: "ALG.LIN", estimatedMinutes: 3 },
+    { kind: "retrieval", skillIds: ["NUM.FRAC"], estimatedMinutes: 1.5 },
+  ]);
+  session.start();
+  session.answer(right);
+  session.send({ type: "end-session", reason: "time-up" });
+  assert.equal(session.state.lastExchange?.transition, "time-up");
+  assert.equal(session.state.endedEarly, false);
+  assert.equal(session.frame!.item!.purpose, "no-help-check");
+  assert.deepEqual(
+    session.state.outcomes.map((outcome) => `${outcome.skillId}:${outcome.result}`),
+    ["NUM.FRAC:correct", "ALG.QUAD:stopped", "TRIG.IDENT:skipped"],
+  );
+  assert.ok(session.state.log.some((entry) => entry.kind === "segment-skipped" && entry.reason === "the session's time was up"));
+  session.answer(right);
+  const effects = session.answer(right);
+  const finished = effects.find((effect) => effect.kind === "session-finished");
+  assert.equal(finished?.kind === "session-finished" && finished.summary.endedEarly, false, "the summary says done, not ended early");
+  assert.equal(finished?.kind === "session-finished" && finished.summary.resumeSkillId, "ALG.QUAD");
+  assert.equal(session.state.lastExchange?.transition, "session-finished");
+  assert.match(composeTurnBrief(session.turn) ?? "", /^Now: The session is done\./m);
+});
+
+test("a skill out of fresh items brings back the one not yet solved, least recently shown, never the one just solved, and the brief says it's a repeat", () => {
+  // Three items: the worked example takes the easy one, faded practice the other two; "solve it yourself" has to reuse one.
+  const items = new Map([["ALG.LIN", [practiceItem("ALG.LIN", 1, { difficulty: 1 }), practiceItem("ALG.LIN", 2), practiceItem("ALG.LIN", 3)]]]);
+  const context = fakeContext({ items });
+  context.answeredCorrectlyBefore = (itemId) => context.recorded.some((attempt) => attempt.itemId === itemId && attempt.outcome === "correct");
+  const session = new Session([newSkill("ALG.LIN", true)], context);
+  session.start();
+  session.continue();
+  session.continue();
+  assert.equal(session.openItemId, "ALG.LIN.i1", "the worked example");
+  session.continue();
+  assert.equal(session.openItemId, "ALG.LIN.i2");
+  assert.equal(session.frame!.item!.seenEarlierThisSession, undefined, "a fresh item isn't marked");
+  session.answer(right);
+  assert.equal(session.openItemId, "ALG.LIN.i3");
+  session.answer(right);
+  // Before: the same difficulty won, so i2 (just solved two turns ago) came back word for word. Now the example they only watched.
+  assert.equal(session.openItemId, "ALG.LIN.i1");
+  assert.equal(session.frame!.item!.seenEarlierThisSession, true);
+  assert.match(composeTurnBrief(session.turn) ?? "", /They've seen this problem earlier today \(there's no new one\): say so/);
+});
+
+test("reusing items: least recently shown first, solved ones last, and never the one just solved", () => {
+  const items = [1, 2, 3, 4].map((number) => practiceItem("ALG.LIN", number));
+  const choose = (input: Partial<Parameters<typeof choosePracticeItem>[0]>) =>
+    choosePracticeItem({ items, purpose: "guided", usedThisSession: new Set(items.map((item) => item.itemId)), ...input })?.itemId;
+  assert.equal(choose({ usedInOrder: ["ALG.LIN.i1", "ALG.LIN.i2", "ALG.LIN.i3", "ALG.LIN.i4", "ALG.LIN.i1"] }), "ALG.LIN.i2", "the least recently shown");
+  assert.equal(choose({ usedInOrder: ["ALG.LIN.i1", "ALG.LIN.i2", "ALG.LIN.i3", "ALG.LIN.i4"], answeredCorrectly: (itemId) => itemId !== "ALG.LIN.i3" }), "ALG.LIN.i3", "one not yet solved first");
+  assert.equal(choose({ usedInOrder: ["ALG.LIN.i1", "ALG.LIN.i2", "ALG.LIN.i3", "ALG.LIN.i4"], justSolvedItemId: "ALG.LIN.i1" }), "ALG.LIN.i2", "never the one just solved");
+  assert.equal(
+    choosePracticeItem({ items: [items[0]], purpose: "guided", usedThisSession: new Set([items[0].itemId]), justSolvedItemId: items[0].itemId }),
+    undefined,
+    "not even when it's the only one left: the step ends instead",
+  );
+  // Fresh items still come first, as before.
+  assert.equal(choosePracticeItem({ items, purpose: "guided", usedThisSession: new Set(["ALG.LIN.i1", "ALG.LIN.i2"]), usedInOrder: ["ALG.LIN.i1", "ALG.LIN.i2"] })?.itemId, "ALG.LIN.i3");
+});
+
+test("an example asked for right after a hint is shown, not refused as gaming (rule 11)", () => {
+  const session = new Session([newSkill("ALG.LIN", false)]);
+  session.start();
+  session.continue();
+  session.ask("hint", session.time.at(100));
+  session.ask("example", session.time.at(104));
+  assert.deepEqual(session.state.lastExchange?.helpDecision, { kind: "worked-example", reason: "asked-for-example" });
+  assert.ok(session.state.lastExchange?.exampleItem, "an example to show");
+  assert.equal(session.state.log.filter((entry) => entry.kind === "gaming").length, 0);
+  assert.match(composeTurnBrief(session.turn) ?? "", /^Worked example to show in full: /m);
 });

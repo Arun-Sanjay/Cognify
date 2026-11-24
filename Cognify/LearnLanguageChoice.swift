@@ -98,7 +98,8 @@ extension LearningController {
         if accepts {
             Task { await acceptEnglishStageSuggestion() }
         } else {
-            dismissEnglishStageSuggestion()
+            // Not now is saved by the bridge, so the next session doesn't offer it again straight away.
+            Task { await dismissEnglishStageSuggestion() }
         }
     }
 }

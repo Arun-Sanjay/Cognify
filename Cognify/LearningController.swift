@@ -16,7 +16,12 @@
 //  the same voice, canvas and interruption handling as a typed message.
 //
 //  States a screen can rely on:
-//  - nothing loaded yet: `graphStatus == nil` (the bridge isn't ready);
+//  - nothing loaded yet: `graphStatus == nil` (the bridge isn't ready, or
+//    hasn't answered yet);
+//  - the learning data won't open (learner.sqlite): `learningDataProblem`,
+//    the bridge's words, while every learning command fails; the controller
+//    tries again every minute (the bridge's own retry interval), and
+//    `retryAfterLearningDataProblem()` tries at once;
 //  - no graph or a skeleton: `graphStatus?.status` is .missing / .building,
 //    with `graphStatus?.message` to show;
 //  - no student: `learner?.student == nil` (show track setup);
@@ -25,9 +30,17 @@
 //  - `loading` holds what is in flight; `lastError` the last failure to show.
 //
 //  The explanation language (`languageProfile`, `speechChoice`) comes with
-//  learner_get and changes with `setExplanationLanguage`. An English stage a
+//  learner_get and changes with `setExplanationLanguage` (and the "Move
+//  toward English" switch with `setMoveTowardEnglish`). An English stage a
 //  finished tutor session suggests waits in `pendingEnglishStageSuggestion`
-//  until the student accepts or dismisses it: it is never applied silently.
+//  until the student accepts or dismisses it: it is never applied silently,
+//  and a dismissal is saved by the bridge so the next session doesn't offer
+//  it straight away.
+//
+//  The tutor session shown is always the active chat's: a reply, a state or
+//  a card for another chat never replaces it (the student may have switched
+//  while it was on its way), and erasing the student or enrolling a new one
+//  forgets it.
 //  `preferredSessionMinutes` (Learn's length chips) is saved here, so Today
 //  plans the session at the length Learn starts.
 //
@@ -99,6 +112,7 @@ protocol LearningBridgeCommanding: AnyObject {
     func enrolLearner(track: LearningTrack, routeID: String, answers: [String: String]) async throws -> LearnerEnrolReply
     func changeLearnerRoute(track: LearningTrack, routeID: String, answers: [String: String]) async throws -> LearnerEnrolReply
     func setLearnerLanguage(_ explanationLanguage: ExplanationLanguage, englishStage: Int?) async throws -> LearnerSetLanguageReply
+    func updateLearnerLanguagePreferences(moveTowardEnglish: Bool?, declinesStageSuggestion: Bool) async throws -> LearnerSetLanguageReply
     func startPlacement(abandoningCurrent: Bool) async throws -> PlacementState
     func resumePlacement() async throws -> PlacementState
     func answerPlacement(placementID: String, itemID: String, answer: LearnerAnswer, timeTakenMilliseconds: Int?) async throws -> PlacementAnswerReply
@@ -181,8 +195,14 @@ final class LearningController {
     private(set) var tutorFeedback: AnswerFeedback?
     private(set) var tutorSummary: TutorSessionSummaryView?
     private(set) var isStartingTutorSession = false
-    /// A tutor turn the coordinator is sending (its reply hasn't come back).
-    private(set) var isTutorTurnInFlight = false
+    /// A tutor turn the coordinator is sending for the active chat (its reply hasn't come back).
+    /// Another chat's turn on its way doesn't count: switching chats never leaves this chat's card waiting.
+    var isTutorTurnInFlight: Bool {
+        guard let tutorTurnInFlightChatSessionID else { return false }
+        return tutorTurnInFlightChatSessionID == activeChatSessionID
+    }
+    /// The chat whose tutor turn is on its way.
+    private(set) var tutorTurnInFlightChatSessionID: String?
 
     /// The full-window flow on screen (LearningFlowHost), or nil.
     var presentedFlow: LearningFlow?
@@ -191,6 +211,11 @@ final class LearningController {
 
     private(set) var loading: Set<LearningActivity> = []
     private(set) var lastError: LearningErrorNotice?
+    /// The bridge couldn't open the learning data (learner.sqlite: errorCode learner-data-unavailable), in its
+    /// words. Set by any command that fails that way, background refreshes too (they show no `lastError`),
+    /// and cleared when a command gets through. Screens show it instead of "loading" with Try Again
+    /// (`retryAfterLearningDataProblem()`); the controller also tries again every minute meanwhile.
+    private(set) var learningDataProblem: LearningErrorNotice?
     /// Commands the bridge says aren't built yet: their screens keep the honest placeholder.
     private(set) var unbuiltActivities: Set<LearningActivity> = []
     /// Set only by `LearningController.sample(…)`: every screen shows its Sample badge.
@@ -206,6 +231,12 @@ final class LearningController {
     @ObservationIgnored private var activeChatSessionID: String?
     /// Where `preferredSessionMinutes` is kept; nil for sample controllers, which save nothing.
     @ObservationIgnored private let preferences: UserDefaults?
+    /// The next try at the learning data while it won't open, or the graph hasn't answered (`scheduleLearningDataRetry`).
+    @ObservationIgnored private var learningDataRetryTask: Task<Void, Never>?
+
+    /// How long to wait before trying the learning data again: the bridge opens learner.sqlite again at most
+    /// once a minute (main.ts learningRuntime()), so sooner would only get the same failure.
+    static let learningDataRetrySeconds: Double = 61
 
     /// The bridge's default session length (tutorSessions.ts defaultTutorSessionMinutes).
     static let defaultSessionMinutes = 30
@@ -248,7 +279,9 @@ final class LearningController {
     /// The bridge stopped (it restarts itself): attempts and the placement sitting are gone with it.
     func bridgeDidStop() {
         isBridgeReady = false
-        isTutorTurnInFlight = false
+        tutorTurnInFlightChatSessionID = nil
+        learningDataRetryTask?.cancel()
+        learningDataRetryTask = nil
     }
 
     func refreshAll() async {
@@ -256,6 +289,28 @@ final class LearningController {
         await refreshLearner()
         await refreshRoutes()
         await refreshToday()
+        // Nothing answered (learner.sqlite won't open, say): no screen asks again by itself, so the controller does.
+        if isBridgeReady, graphStatus == nil { scheduleLearningDataRetry() }
+    }
+
+    /// Try Again on a screen showing `learningDataProblem`: everything at once (the bridge may still say no
+    /// within its minute).
+    func retryAfterLearningDataProblem() async {
+        learningDataRetryTask?.cancel()
+        learningDataRetryTask = nil
+        await refreshAll()
+    }
+
+    /// One retry of everything after `learningDataRetrySeconds`, while the data won't open or the graph is unknown.
+    private func scheduleLearningDataRetry() {
+        guard learningDataRetryTask == nil, bridge != nil, !isShowingSampleData else { return }
+        learningDataRetryTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.learningDataRetrySeconds))
+            guard let self, !Task.isCancelled else { return }
+            self.learningDataRetryTask = nil
+            guard self.isBridgeReady, self.learningDataProblem != nil || self.graphStatus == nil else { return }
+            await self.refreshAll()
+        }
     }
 
     func refreshGraph() async {
@@ -300,9 +355,13 @@ final class LearningController {
             }
         case .graphUpdated(let status):
             graphStatus = status
+            // The bridge sends learner_updated with it only when someone is enrolled; Today and the
+            // learner state follow the graph either way ("map being built" → pick your route).
             Task {
                 await refreshGraph()
+                await refreshLearner()
                 await refreshRoutes()
+                await refreshToday()
             }
         case .practiceItem(let sessionID, _, let card):
             guard sessionID == activeChatSessionID else { return }
@@ -341,8 +400,30 @@ final class LearningController {
     private func refreshTutorState(forChat sessionID: String) async {
         guard let reply = await perform(.tutor, reportsErrors: false, { try await $0.getTutorState(sessionID: sessionID) }) else { return }
         guard sessionID == activeChatSessionID else { return }
-        tutor = reply
-        tutorCard = reply?.card
+        // A session from before this student existed belongs to an erased one: the chat stays, the session doesn't.
+        let session = reply.flatMap { isFromBeforeTheStudent($0) ? nil : $0 }
+        tutor = session
+        tutorCard = session?.card
+    }
+
+    /// Whether a tutor session started before the current student enrolled (so it was an erased student's:
+    /// tutor_get answers a chat's session whoever it belonged to).
+    private func isFromBeforeTheStudent(_ session: TutorStateView) -> Bool {
+        guard let createdAt = student?.createdAt,
+              let studentCreated = ChatTimestampFormatter.date(fromISO8601: createdAt),
+              let sessionStarted = ChatTimestampFormatter.date(fromISO8601: session.startedAt) else { return false }
+        return sessionStarted < studentCreated
+    }
+
+    /// Forgets the tutor session on screen and the one remembered for "Carry on" (after erasure, or when a new
+    /// student enrols: either way it was someone else's).
+    private func forgetTutorSession() {
+        tutor = nil
+        tutorCard = nil
+        tutorFeedback = nil
+        tutorSummary = nil
+        tutorTurnInFlightChatSessionID = nil
+        preferences?.removeObject(forKey: LearnUnfinishedSession.defaultsKey)
     }
 
     // MARK: - Enrolment
@@ -359,6 +440,8 @@ final class LearningController {
                 : try await bridge.enrolLearner(track: track, routeID: routeID, answers: answers)
         }
         guard let reply else { return false }
+        // A new student has no tutor session yet: one still on screen was an erased student's.
+        if reply.created { forgetTutorSession() }
         applyLearnerState(reply.learner)
         if reply.abandonedPlacementId != nil { placement = nil }
         await refreshRoutes()
@@ -448,6 +531,9 @@ final class LearningController {
         guard let attemptID = practiceAttempt?.attemptId else { return }
         guard let reply = await perform(.practice, { try await $0.practiceHint(attemptID: attemptID) }) else { return }
         practiceAttempt = reply.attempt
+        // The worked solution ends the attempt (no try is left to copy it into): the last try's
+        // "Not quite. Have another look." no longer applies, and the hint itself shows how it goes.
+        if reply.attempt.finished, reply.hint.isFullSolution { practiceFeedback = nil }
     }
 
     func endPractice() {
@@ -485,6 +571,7 @@ final class LearningController {
         guard let attemptID = reviewAttempt?.attemptId else { return }
         guard let reply = await perform(.review, { try await $0.reviewHint(attemptID: attemptID) }) else { return }
         reviewAttempt = reply.attempt
+        // (A review never gets the worked solution before its one try: plan §5 rule 7.)
     }
 
     func endReviews() {
@@ -519,9 +606,14 @@ final class LearningController {
         guard let reply = await perform(.dataErasure, { try await $0.eraseLearnerData() }) else { return false }
         pendingEnglishStageSuggestion = nil
         placement = nil
+        placementAcknowledgement = nil
         placementResult = nil
         endPractice()
         reviewAttempt = nil
+        reviewFeedback = nil
+        reviewRating = nil
+        // The tutor session was the erased student's: its chat stays, the session goes (and "Carry on" with it).
+        forgetTutorSession()
         presentedFlow = nil
         await refreshAll()
         return reply.erased
@@ -534,14 +626,15 @@ final class LearningController {
     /// (the bridge keeps it for the student who enrols next).
     func setExplanationLanguage(_ language: ExplanationLanguage, englishStage: Int? = nil) async {
         guard let reply = await perform(.language, { try await $0.setLearnerLanguage(language, englishStage: englishStage) }) else { return }
-        languageProfile = reply.languageProfile
-        speechChoice = reply.speech
-        if var state = learner {
-            state.languageProfile = reply.languageProfile
-            state.speech = reply.speech
-            learner = state
-        }
-        dropEnglishStageSuggestionIfSettled()
+        applyLanguageReply(reply)
+    }
+
+    /// "Move toward English" (Settings): on, the tutor may suggest the next English stage after sessions; off, it
+    /// doesn't (and an offer on screen goes). The language and stage stay as they are.
+    func setMoveTowardEnglish(_ on: Bool) async {
+        guard let reply = await perform(.language, { try await $0.updateLearnerLanguagePreferences(moveTowardEnglish: on, declinesStageSuggestion: false) }) else { return }
+        if !on { pendingEnglishStageSuggestion = nil }
+        applyLanguageReply(reply)
     }
 
     /// Moves to the English stage the last session suggested.
@@ -550,9 +643,28 @@ final class LearningController {
         await setExplanationLanguage(language, englishStage: suggestion)
     }
 
-    /// Not now: the stage stays as it is.
-    func dismissEnglishStageSuggestion() {
+    /// Not now: the stage stays as it is. The offer goes at once, and the bridge remembers the answer
+    /// (learner_set_language `declineStageSuggestion`), so the tutor counts its sessions from now before
+    /// offering again instead of offering it after the very next one.
+    func dismissEnglishStageSuggestion() async {
+        guard pendingEnglishStageSuggestion != nil else { return }
         pendingEnglishStageSuggestion = nil
+        // Only a student's sessions make offers; with nobody enrolled there's nothing to remember.
+        guard hasStudent else { return }
+        guard let reply = await perform(.language, { try await $0.updateLearnerLanguagePreferences(moveTowardEnglish: nil, declinesStageSuggestion: true) }) else { return }
+        applyLanguageReply(reply)
+    }
+
+    /// learner_set_language's reply: the profile and its speech settings, on their own and in the learner state.
+    private func applyLanguageReply(_ reply: LearnerSetLanguageReply) {
+        languageProfile = reply.languageProfile
+        speechChoice = reply.speech
+        if var state = learner {
+            state.languageProfile = reply.languageProfile
+            state.speech = reply.speech
+            learner = state
+        }
+        dropEnglishStageSuggestionIfSettled()
     }
 
     private func offerEnglishStage(_ stage: Int) {
@@ -611,28 +723,36 @@ final class LearningController {
     func endTutorSession() async {
         guard let sessionID = tutor?.chatSessionId else { return }
         guard let reply = await perform(.tutor, { try await $0.endTutorSession(sessionID: sessionID) }) else { return }
-        tutor = reply.tutor
-        tutorSummary = reply.summary
-        tutorCard = nil
+        // The student may have switched chats meanwhile: the summary is that chat's, shown when they go back.
+        if sessionID == activeChatSessionID {
+            tutor = reply.tutor
+            tutorSummary = reply.summary
+            tutorCard = nil
+        }
         await refreshToday()
     }
 
     private func runTutorTurn(_ action: TutorTurnAction) {
-        guard tutor != nil, let tutorTurnRunner else { return }
-        isTutorTurnInFlight = true
+        guard let tutor, let tutorTurnRunner else { return }
+        tutorTurnInFlightChatSessionID = tutor.chatSessionId
         tutorTurnRunner(action)
     }
 
-    /// The coordinator's tutor turn came back.
+    /// The coordinator's tutor turn came back. A reply for a chat that isn't the active one any more (the
+    /// student switched while it was on its way) only ends that turn: its session comes back with tutor_get
+    /// when they return, and it never lands over the chat on screen.
     func handleTutorActionReply(_ reply: TutorActionReply) {
-        isTutorTurnInFlight = false
+        if tutorTurnInFlightChatSessionID == reply.tutor.chatSessionId { tutorTurnInFlightChatSessionID = nil }
+        guard reply.tutor.chatSessionId == activeChatSessionID else { return }
         tutor = reply.tutor
         if let feedback = reply.feedback { tutorFeedback = feedback }
         if reply.tutor.card == nil { tutorCard = nil }
     }
 
+    /// The coordinator's tutor turn failed, or never went (it must call this on every way out, so the card
+    /// doesn't wait for a reply that isn't coming).
     func handleTutorActionFailure(_ error: Error) {
-        isTutorTurnInFlight = false
+        tutorTurnInFlightChatSessionID = nil
         record(error, during: .tutor, reportsErrors: true)
     }
 
@@ -669,6 +789,8 @@ final class LearningController {
         do {
             let value = try await work(bridge)
             unbuiltActivities.remove(activity)
+            // A command got through, so the learning data opened.
+            if learningDataProblem != nil { learningDataProblem = nil }
             return value
         } catch {
             record(error, during: activity, reportsErrors: reportsErrors)
@@ -682,6 +804,10 @@ final class LearningController {
         case .notBuiltYet:
             unbuiltActivities.insert(activity)
             return
+        case .learnerDataUnavailable:
+            // Every learning command fails until learner.sqlite opens: say so on the screens, and try again.
+            learningDataProblem = LearningErrorNotice(activity: activity, code: code, message: error.localizedDescription)
+            scheduleLearningDataRetry()
         case .noStudent:
             // Not a failure: nobody has enrolled yet, so the screens show track setup.
             if activity == .learner, var state = learner {

@@ -37,6 +37,7 @@ import {
   substitute,
   symbolNameOf,
   symbolicDerivative,
+  withIsolatedScope,
   type ComplexValue,
   type Expression,
   type MathJsonExpression,
@@ -105,8 +106,16 @@ export interface CheckContext {
   seed: string;
 }
 
-/** Runs `verify` (any type but mcq and manual; pde included) on one answer. Never throws. */
+/**
+ * Runs `verify` (any type but mcq and manual; pde included) on one answer. Never throws. Runs in a
+ * Compute Engine scope of its own (mathEngine.ts withIsolatedScope), so what one check declares,
+ * such as f as a PDE's arbitrary function, can't change how the next reads f.
+ */
 export function checkAnswer(answerLatex: string, verify: AnyAnswerCheckVerify, context: CheckContext): CheckResult {
+  return withIsolatedScope(() => checkAnswerInScope(answerLatex, verify, context));
+}
+
+function checkAnswerInScope(answerLatex: string, verify: AnyAnswerCheckVerify, context: CheckContext): CheckResult {
   try {
     switch (verify.type) {
       case "evaluate":

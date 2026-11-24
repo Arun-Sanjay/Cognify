@@ -18,6 +18,12 @@
 // - A busy timeout, for the moment a checkpoint and a read meet.
 // - synchronous = FULL: evidence is the source of truth, and a commit is a
 //   few rows a minute, so durability costs nothing noticeable.
+//
+// Erasure really erases (a student withdrawing from the pilot; Settings →
+// Erase): secure_delete is on, so a deleted row's bytes are overwritten
+// rather than left in the page, and eraseStudent then rewrites the file
+// (VACUUM) and empties the WAL (checkpoint TRUNCATE), so no copy of
+// learner.sqlite or its -wal file still holds the erased student.
 
 import { randomBytes, randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
@@ -118,6 +124,8 @@ export class LearnerStore {
     try {
       this.database.exec("PRAGMA journal_mode = WAL");
       this.database.exec("PRAGMA synchronous = FULL");
+      // Deleted rows are overwritten with zeros, not left in free space (see the header).
+      this.database.exec("PRAGMA secure_delete = ON");
       this.migrationReport = migrateLearnerDatabase(this.database, options.migrations, this.now);
     } catch (error) {
       this.database.close();
@@ -131,6 +139,11 @@ export class LearnerStore {
 
   get journalMode(): string {
     return String((this.database.prepare("PRAGMA journal_mode").get() as DatabaseRow).journal_mode);
+  }
+
+  /** Whether deleted rows are overwritten (on from the constructor). */
+  get secureDelete(): boolean {
+    return Number((this.database.prepare("PRAGMA secure_delete").get() as DatabaseRow).secure_delete) === 1;
   }
 
   /** Folds the WAL back into the main file (so a copy of just learner.sqlite is complete) and closes. */
@@ -529,10 +542,17 @@ export class LearnerStore {
 
   /**
    * Removes everything about one student, evidence included: the only way
-   * evidence ever leaves (a student withdrawing from the pilot).
+   * evidence ever leaves (a student withdrawing from the pilot). Then the
+   * file is rewritten without the freed pages and the WAL emptied
+   * (`scrubFreedSpace`), so the student's rows can't be read back from
+   * learner.sqlite's bytes. `lastErasureScrubbed` says whether that ran: not
+   * inside an outer transaction (the caller scrubs after it), nor when
+   * SQLite refused (the rows are gone either way, secure_delete zeroed them
+   * in their pages, and close() checkpoints the WAL again).
    */
   eraseStudent(studentId: string): { evidenceRowsRemoved: number } {
-    return this.transaction(() => {
+    const insideOuterTransaction = this.database.isTransaction;
+    const { evidenceRowsRemoved } = this.transaction(() => {
       this.requireStudent(studentId);
       this.database.prepare("INSERT INTO evidence_erasures (student_id) VALUES (?)").run(studentId);
       const evidenceRowsRemoved = Number(this.database.prepare("DELETE FROM evidence WHERE student_id = ?").run(studentId).changes);
@@ -542,6 +562,33 @@ export class LearnerStore {
       }
       return { evidenceRowsRemoved };
     });
+    this.lastErasureWasScrubbed = !insideOuterTransaction && this.scrubFreedSpace();
+    return { evidenceRowsRemoved };
+  }
+
+  private lastErasureWasScrubbed = false;
+
+  /** Whether the last eraseStudent also rewrote the file and emptied the WAL (`scrubFreedSpace`). */
+  get lastErasureScrubbed(): boolean {
+    return this.lastErasureWasScrubbed;
+  }
+
+  /**
+   * Rewrites the database without its free pages (VACUUM) and folds the WAL
+   * back in, truncating it (the old page images, the erased rows among them,
+   * were there). Outside any transaction only. False when SQLite refused,
+   * for instance while another connection is reading.
+   */
+  scrubFreedSpace(): boolean {
+    if (this.database.isTransaction) return false;
+    try {
+      this.database.exec("VACUUM");
+      const checkpoint = this.database.prepare("PRAGMA wal_checkpoint(TRUNCATE)").get() as DatabaseRow | undefined;
+      // busy = 1: a reader kept part of the WAL; the next checkpoint (close) tries again.
+      return Number(checkpoint?.busy ?? 0) === 0;
+    } catch {
+      return false;
+    }
   }
 }
 

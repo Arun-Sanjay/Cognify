@@ -162,7 +162,9 @@ enum LearningNextStepWords {
 /// The last tutor session that hadn't finished, remembered on this Mac
 /// (UserDefaults `learnUnfinishedTutorSession`), so Today and Learn can say
 /// "carry on" instead of "start". Starting a session resumes it: the bridge
-/// picks up an unfinished session from the same day (`resumed`).
+/// picks up an unfinished session that started the same day (`resumed`;
+/// tutorSessions.ts findResumableSession reads the session's start, not its
+/// last change, so a session begun before midnight is not carried on after).
 struct LearnUnfinishedSession: Codable, Equatable {
     static let defaultsKey = "learnUnfinishedTutorSession"
 
@@ -173,14 +175,19 @@ struct LearnUnfinishedSession: Codable, Equatable {
     var segmentCount: Int
     /// ISO 8601, the session's last change.
     var updatedAt: String
+    /// ISO 8601, when the session started: what the bridge's same-day rule
+    /// reads. nil in what an older build remembered: then it isn't offered
+    /// as "carry on" (whether the bridge would resume it can't be told).
+    var startedAt: String?
 
-    init(chatSessionID: String, tutorSessionID: String, skillName: String?, segmentNumber: Int, segmentCount: Int, updatedAt: String) {
+    init(chatSessionID: String, tutorSessionID: String, skillName: String?, segmentNumber: Int, segmentCount: Int, updatedAt: String, startedAt: String?) {
         self.chatSessionID = chatSessionID
         self.tutorSessionID = tutorSessionID
         self.skillName = skillName
         self.segmentNumber = segmentNumber
         self.segmentCount = segmentCount
         self.updatedAt = updatedAt
+        self.startedAt = startedAt
     }
 
     init(_ tutor: TutorStateView) {
@@ -190,14 +197,17 @@ struct LearnUnfinishedSession: Codable, Equatable {
             skillName: tutor.skillName,
             segmentNumber: tutor.segmentNumber,
             segmentCount: tutor.segmentCount,
-            updatedAt: tutor.updatedAt
+            updatedAt: tutor.updatedAt,
+            startedAt: tutor.startedAt
         )
     }
 
-    /// The bridge only resumes a session from the same day.
+    /// The bridge only resumes a session that started on the same day
+    /// (its start, whenever it last changed), so the app promises "it picks
+    /// up from there" by the same rule.
     func isFrom(sameDayAs now: Date, calendar: Calendar = .current) -> Bool {
-        guard let updatedDate = ChatTimestampFormatter.date(fromISO8601: updatedAt) else { return false }
-        return calendar.isDate(updatedDate, inSameDayAs: now)
+        guard let startedAt, let startedDate = ChatTimestampFormatter.date(fromISO8601: startedAt) else { return false }
+        return calendar.isDate(startedDate, inSameDayAs: now)
     }
 
     /// "Simplify surds, part 3 of 5".

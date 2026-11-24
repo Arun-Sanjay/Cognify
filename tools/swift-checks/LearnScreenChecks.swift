@@ -14,7 +14,15 @@
 //    a worked example's card with nothing to answer;
 //  - Learn's explanation languages and the offer of more English;
 //  - which tutor session Learn shows (none after erasure), and the window
-//    following each learning request once.
+//    following each learning request once;
+//  - what practice and placement keep while off screen, emptied for a new
+//    student (an erased student's typed placement answer never comes back);
+//  - a review session whose first fetch failed (not "nothing to review");
+//  - Practice's "Choose another skill" waiting while an answer is on its way;
+//  - the placement result's words: no route named, and "no breaks" only
+//    when nothing is missing;
+//  - "It picks up from there" by the bridge's own same-day rule (the
+//    session's start).
 //
 //  These live in app files that import SwiftUI, so the program is built
 //  from every app source by run-learn-screen-checks.sh (like the UI
@@ -36,6 +44,11 @@ struct LearnScreenChecks {
         checkEnglishStageSuggestion(&recorder)
         checkSessionShownOnLearn(&recorder)
         checkWindowRequests(&recorder)
+        checkPracticeSessionMemory(&recorder)
+        checkReviewSessionPhase(&recorder)
+        checkLeavingAQuestion(&recorder)
+        checkPlacementResultWords(&recorder)
+        checkUnfinishedSessionDay(&recorder)
         print("")
         print("\(recorder.passedCount) passed, \(recorder.failedCount) failed")
         exit(recorder.failedCount == 0 ? 0 : 1)
@@ -249,6 +262,129 @@ struct LearnScreenChecks {
         let second = LearningWindowRequest(screen: .learn)
         expect(navigation.takeLearningRequest(second.id), true, "the next request is", &failures)
         recorder.record("The window follows each learning request once", failures: failures)
+    }
+
+    // MARK: Practice, placement and review
+
+    static func checkPracticeSessionMemory(_ recorder: inout LearnScreenCheckRecorder) {
+        var failures: [String] = []
+        let memory = PracticeSessionMemory()
+        let placementQuestion = "placement/item-fractions-1"
+        memory.forStudent("student-erased").keepDraftLatex("\\frac{3}{4}", forQuestion: placementQuestion)
+        memory.forStudent("student-erased").keepSelectedChoice("choice-b", forQuestion: "placement/item-choice")
+        memory.forStudent("student-erased").noteCheckSent(forQuestion: "attempt-1")
+        memory.forStudent("student-erased").chosenSkillID = "ALG.NUM.SURDS"
+        memory.forStudent("student-erased").reviewSessionResults = [ReviewSessionResult(attemptID: "attempt-r1", skillName: "Surds", gradeLabel: "Class 9", verdict: .correct, rating: .good, usedHints: false)]
+        let requestID = UUID()
+        _ = memory.forStudent("student-erased").takeWindowRequest(requestID)
+        // The same student again (a bridge restart keeps them): everything is kept.
+        expect(memory.forStudent("student-erased").draftLatex(forQuestion: placementQuestion), "\\frac{3}{4}", "the same student's paused answer", &failures)
+        // Erased: the learner comes back with no student.
+        let afterErasure = memory.forStudent(nil)
+        expect(afterErasure.draftLatex(forQuestion: placementQuestion), "", "after erasure, the typed placement answer", &failures)
+        expect(afterErasure.selectedChoice(forQuestion: "placement/item-choice") == nil, true, "after erasure, the picked choice is gone", &failures)
+        expect(afterErasure.checksSent(forQuestion: "attempt-1"), 0, "after erasure, the check counts", &failures)
+        expect(afterErasure.chosenSkillID == nil, true, "after erasure, the chosen skill is gone", &failures)
+        expect(afterErasure.reviewSessionResults.isEmpty, true, "after erasure, the review results are gone", &failures)
+        expect(afterErasure.takeWindowRequest(requestID), false, "a window request already acted on stays acted on", &failures)
+        // A new student enrols (a new ID) and starts the same placement: an empty field.
+        memory.forStudent("student-new").keepDraftLatex("2", forQuestion: "placement/item-other")
+        expect(memory.forStudent("student-new").draftLatex(forQuestion: placementQuestion), "", "the new student's first question", &failures)
+        // Erasure whose refresh failed (the old student still showing), then a new enrolment: emptied too.
+        memory.forStudent("student-new").keepDraftLatex("x+1", forQuestion: placementQuestion)
+        expect(memory.forStudent("student-newer").draftLatex(forQuestion: placementQuestion), "", "straight from one student to another", &failures)
+        recorder.record("What practice and placement keep belongs to one student: a new or erased one starts empty", failures: failures)
+    }
+
+    static func checkReviewSessionPhase(_ recorder: inout LearnScreenCheckRecorder) {
+        var failures: [String] = []
+        let failedFirstFetch = ReviewSessionState(dueCount: 3, nextDueAt: "2026-11-13T08:00:00.000Z", firstReviewFailed: true, errorMessage: "Cognify's helper is restarting.")
+        expect(failedFirstFetch.phase, .couldNotLoad, "the first review_next failed", &failures)
+        expect(ReviewSessionState(dueCount: 3, firstReviewFailed: true, errorMessage: nil).phase, .couldNotLoad, "the banner dismissed: still didn't load", &failures)
+        expect(ReviewSessionState(dueCount: 0, nextDueAt: "2026-11-15T08:00:00.000Z").phase, .nothingDue, "a fetch that worked, with nothing due", &failures)
+        var retrying = failedFirstFetch
+        retrying.pendingAction = .next
+        expect(retrying.phase, .loading, "Try again: finding the reviews", &failures)
+        var withResults = failedFirstFetch
+        withResults.results = [ReviewSessionResult(attemptID: "attempt-r1", skillName: "Surds", gradeLabel: "Class 9", verdict: .correct, rating: .good, usedHints: false)]
+        expect(withResults.phase, .summary, "reviews done before a later failure: the summary", &failures)
+        var withQuestion = failedFirstFetch
+        withQuestion.attempt = LearningSampleData.reviewAttempt
+        expect(withQuestion.phase, .question, "a question on screen wins", &failures)
+        recorder.record("A review session whose first fetch failed says the reviews didn't load, not \"nothing to review\"", failures: failures)
+    }
+
+    static func checkLeavingAQuestion(_ recorder: inout LearnScreenCheckRecorder) {
+        var failures: [String] = []
+        var state = PracticeScreenState.sample
+        state.pendingAction = nil
+        expect(state.allowsLeavingTheQuestion, true, "nothing on its way: Choose another skill works", &failures)
+        for pendingAction in [PracticePendingAction.submit, .next, .hint] {
+            state.pendingAction = pendingAction
+            expect(state.allowsLeavingTheQuestion, false, "\(pendingAction) on its way: Choose another skill waits", &failures)
+        }
+        recorder.record("Practice can't leave a question while its check or the next question is on its way", failures: failures)
+    }
+
+    static func checkPlacementResultWords(_ recorder: inout LearnScreenCheckRecorder) {
+        var failures: [String] = []
+        let sample = LearningSampleData.placementResult
+        let opening = PlacementResultContent.openingSentence(sample)
+        if !opening.contains("\(sample.scopeSize) skills this test covered") { failures.append("the opening line: \(opening)") }
+        if opening.contains("route") { failures.append("the opening line names a route (after a route change it would be the wrong one): \(opening)") }
+
+        // A real run on the lateral route: 30 answers, nothing known, roots uncertain, so no break.
+        var gapsWithoutBreaks = sample
+        gapsWithoutBreaks.knownCount = 0
+        gapsWithoutBreaks.unknownCount = 168
+        gapsWithoutBreaks.uncertainCount = 142
+        gapsWithoutBreaks.foundationBreaks = []
+        let gapsWords = PlacementResultContent.noBreaksWords(gapsWithoutBreaks)
+        let gapsText = gapsWords.title + " " + (gapsWords.detail ?? "")
+        if gapsText.contains("No breaks found") || gapsText.contains("foundations you already have") {
+            failures.append("168 gaps, nothing known, yet: \(gapsText)")
+        }
+        if let firstNext = sample.nextSkills.first, !gapsText.contains("Start with \(firstNext.name)") {
+            failures.append("it doesn't point at the first skill to learn: \(gapsText)")
+        }
+        if let lowest = sample.gapsByGrade.filter({ $0.unknown > 0 }).min(by: { $0.grade < $1.grade }), !gapsText.contains(lowest.gradeLabel) {
+            failures.append("it doesn't say where the gaps show from (\(lowest.gradeLabel)): \(gapsText)")
+        }
+
+        var nothingMissing = sample
+        nothingMissing.unknownCount = 0
+        nothingMissing.uncertainCount = 0
+        nothingMissing.foundationBreaks = []
+        if !PlacementResultContent.noBreaksWords(nothingMissing).title.contains("No breaks found") { failures.append("nothing missing should say no breaks were found") }
+        var nothingMissingSomeUnplaced = nothingMissing
+        nothingMissingSomeUnplaced.uncertainCount = 12
+        let unplacedWords = PlacementResultContent.noBreaksWords(nothingMissingSomeUnplaced)
+        if unplacedWords.title.contains("everything") || unplacedWords.detail == nil { failures.append("skills not placed yet can't be called foundations they have: \(unplacedWords)") }
+        recorder.record("The placement result names no route and says \"no breaks\" only when nothing is missing", failures: failures)
+    }
+
+    static func checkUnfinishedSessionDay(_ recorder: inout LearnScreenCheckRecorder) {
+        var failures: [String] = []
+        // In India (the checks' calendar): started 23:50 on the 12th, last changed 00:10 on the 13th.
+        let acrossMidnight = LearnUnfinishedSession(
+            chatSessionID: "chat-1", tutorSessionID: "tutor-1", skillName: "Simplify surds", segmentNumber: 2, segmentCount: 4,
+            updatedAt: "2026-11-12T18:40:00.000Z", startedAt: "2026-11-12T18:20:00.000Z"
+        )
+        let halfPastMidnight = Date(timeIntervalSince1970: 1_794_510_000) // 2026-11-12T19:00:00Z, 00:30 on the 13th in India
+        expect(acrossMidnight.isFrom(sameDayAs: halfPastMidnight, calendar: calendar), false, "started yesterday, changed today: the bridge starts a new one", &failures)
+        var startedToday = acrossMidnight
+        startedToday.startedAt = "2026-11-12T18:35:00.000Z" // 00:05 on the 13th
+        expect(startedToday.isFrom(sameDayAs: halfPastMidnight, calendar: calendar), true, "started today: carried on", &failures)
+        // What an older build remembered (no start): not promised.
+        let olderJSON = #"{"chatSessionID":"chat-1","tutorSessionID":"tutor-1","skillName":"Simplify surds","segmentNumber":2,"segmentCount":4,"updatedAt":"2026-11-12T18:40:00.000Z"}"#
+        if let older = LearnUnfinishedSession.decoded(from: olderJSON) {
+            expect(older.isFrom(sameDayAs: halfPastMidnight, calendar: calendar), false, "an older build's memory without the start", &failures)
+        } else {
+            failures.append("an older build's memory no longer decodes")
+        }
+        let remembered = LearnUnfinishedSession(LearningSampleData.tutorState)
+        expect(remembered.startedAt, LearningSampleData.tutorState.startedAt, "the tutor state's start is remembered", &failures)
+        recorder.record("\"It picks up from there\" follows the bridge's rule: the session started today", failures: failures)
     }
 
     // MARK: Helpers

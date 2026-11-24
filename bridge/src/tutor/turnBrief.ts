@@ -52,12 +52,22 @@ export function composeTurnBrief(turn: TutorTurn, options: TurnBriefOptions = {}
   const exchange = turn.lastExchange;
 
   if (exchange?.walkthroughItem) lines.push(`Go through first (they've had their go): ${describeItemWithSolution(exchange.walkthroughItem)}`);
-  if (exchange?.exampleItem) lines.push(`Worked example to show in full: ${describeItemWithSolution(exchange.exampleItem)}`);
+  if (exchange?.exampleItem) {
+    lines.push(`Worked example to show in full: ${describeItemWithSolution(exchange.exampleItem)}`);
+    if (exchange.exampleSeenEarlier) lines.push("They saw this example earlier today (there's no new one): say it's the one from before, and go through it more briskly.");
+  }
   if (item) {
     if (turn.cardToShowItemId === item.item.itemId) {
       lines.push(`Show the problem: write [[practice:${item.item.itemId}]] where you set it. The card shows it, so don't read it all out.`);
     }
     lines.push(`Problem: ${oneLine(item.item.prompt)}`);
+    if (item.seenEarlierThisSession && turn.cardToShowItemId === item.item.itemId) {
+      lines.push(
+        item.purpose === "worked-example"
+          ? "They saw this example earlier today (there's no new one): say it's the one from before, and go through it more briskly."
+          : "They've seen this problem earlier today (there's no new one): say so (“let's look at this one again”), then let them do it again.",
+      );
+    }
     const fade = describeFade(item);
     if (fade) lines.push(fade);
     lines.push(`Verified solution (follow it; never work it out yourself): ${describeSolution(item.item)}`);

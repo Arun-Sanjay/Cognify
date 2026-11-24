@@ -59,6 +59,10 @@ export type OpenAttempt = {
   hintsAllowed: boolean;
   /** A try was wrong: the next is aided (the feedback is help) and follows instruction. */
   hadWrongTry: boolean;
+  /** The worked solution was given as a hint: the attempt is over (no try left to copy it into). */
+  solutionShown: boolean;
+  /** A question like one whose solution was just shown (plan §5 rule 10); one of these never brings another. */
+  isYourTurn: boolean;
   finished: boolean;
   review: ReviewCardInfo | null;
   startedAt: string;
@@ -103,6 +107,14 @@ export type PracticeMemory = {
   probedSkillIds: Set<string>;
   /** Items shown in this session (answered or not), so a skipped one isn't shown straight back. */
   shownItemIds: Set<string>;
+  /**
+   * A question like the one just finished without a right answer (its
+   * solution was shown: I don't know, the last try wrong, or the worked
+   * solution as a hint): plan §5 rule 10, "a 'your turn' problem always
+   * follows". Served the next time the set's skill itself comes up, before
+   * the set moves on; dropped when practice moves to another skill.
+   */
+  yourTurn: { skillId: string; afterItemId: string; difficulty: number } | null;
 };
 
 export type ReviewMemory = {
@@ -132,7 +144,7 @@ const statesByRuntime = new WeakMap<LearningRuntime, LearningCommandState>();
 const settingsByRuntime = new WeakMap<LearningRuntime, Partial<LearningCommandSettings>>();
 
 function emptyPractice(): PracticeMemory {
-  return { session: null, focus: null, probe: null, detour: null, probedSkillIds: new Set(), shownItemIds: new Set() };
+  return { session: null, focus: null, probe: null, detour: null, probedSkillIds: new Set(), shownItemIds: new Set(), yourTurn: null };
 }
 
 function emptyReview(): ReviewMemory {

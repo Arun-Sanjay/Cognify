@@ -107,3 +107,65 @@ nonisolated enum ReminderPlan {
         }
     }
 }
+
+// MARK: - "Review Due Cards"
+
+/// What the "Review Due Cards" action (Shortcuts, Siri, the widget's
+/// cognify://reviews) does and says, worked out like the reminder: from the
+/// snapshot of Today, carried forward to the moment it's asked. Cognify runs
+/// all day in the menu bar and Today is only fetched again when something
+/// changes, so a review that has come due since counts (as it does in the
+/// widget and the reminder), and the next review is named only while it's
+/// still ahead (never "comes 4 hours ago").
+nonisolated enum ReviewsShortcutAnswer: Equatable, Sendable {
+    /// Reviews are due: the review session opens.
+    case showReviews(dueCount: Int)
+    /// Nothing's due: Today opens; `nextReviewAt` is the next one still ahead, if any.
+    case nothingDue(nextReviewAt: Date?)
+
+    init(snapshot: WidgetSnapshot, at date: Date) {
+        let dueCount = snapshot.dueReviewCount(at: date)
+        self = dueCount > 0 ? .showReviews(dueCount: dueCount) : .nothingDue(nextReviewAt: snapshot.nextReviewDue(after: date))
+    }
+
+    /// What Siri or Shortcuts says.
+    func words(at date: Date, locale: Locale = .current) -> String {
+        switch self {
+        case .showReviews(let dueCount):
+            return dueCount == 1 ? "1 review is due. Here it is." : "\(dueCount) reviews are due. Here's the first."
+        case .nothingDue(let nextReviewAt?) where nextReviewAt > date:
+            let formatter = RelativeDateTimeFormatter()
+            formatter.dateTimeStyle = .named
+            formatter.locale = locale
+            return "Nothing's due right now. Your next review comes \(formatter.localizedString(for: nextReviewAt, relativeTo: date))."
+        case .nothingDue:
+            return "Nothing's due right now."
+        }
+    }
+}
+
+// MARK: - Notifications allowed
+
+/// Whether macOS lets Cognify post notifications (read without asking).
+nonisolated enum ReminderAuthorization: Equatable, Sendable {
+    /// Not looked yet.
+    case notChecked
+    /// macOS hasn't asked the student yet.
+    case notAsked
+    case allowed
+    /// Turned off for Cognify in System Settings › Notifications.
+    case denied
+    /// Not an app bundle (snapshots, checks): notifications can't work here.
+    case unavailable
+
+    /// Reminders can actually be set (Settings shows the next one only then).
+    var letsRemindersBeSet: Bool { self == .allowed }
+
+    /// Turning the reminder on while notifications were off sets nothing:
+    /// there's nothing to set until macOS allows them. When the student then
+    /// allows them in System Settings, the week of reminders has to be set
+    /// there and then (nothing else would until Today changes).
+    static func needsRemindersSetAgain(from previous: ReminderAuthorization, to current: ReminderAuthorization, isEnabled: Bool) -> Bool {
+        isEnabled && current == .allowed && previous != .allowed
+    }
+}

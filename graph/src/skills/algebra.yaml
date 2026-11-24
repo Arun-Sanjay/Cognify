@@ -1,10 +1,12 @@
 # graph/src/skills/algebra.yaml: algebra skills for knowledge graph v1 (lateral-entry route, plan section 4.2).
 #
-# Scope: Class 9-12 algebra the route needs: polynomials, linear and quadratic equations, inequalities,
+# Scope: Class 9-12 algebra the routes need: polynomials, linear and quadratic equations, inequalities,
 #   partial fractions, sequences and series, sets, relations and functions, exponentials and
 #   logarithms, counting and the binomial theorem, and school/diploma matrices and determinants
 #   (CBSE class 12 'Algebra'; DTE C-20/C-25 unit 1). Also BE number theory (RVCE MA221TC unit I),
 #   which builds on the same divisibility ideas. BE linear algebra (rank onwards) is in engineering.yaml.
+#   From v1.1 also the school-board extras (linear programming, relations, common logarithms, circular
+#   permutations, means) and the class 5 pattern skill the catch-up route starts from.
 #
 # Conventions (shared by all six skill files):
 #   grade:      5-12 = school class; 13 = BE semester 1; 14 = BE semester 2. VTU's Additional
@@ -35,6 +37,27 @@
 #     FUN.EXPLOG.DEFINITION, which comes later in the graph.
 #   - Misconceptions are written for how class 9-12 students in Karnataka and CBSE schools, and diploma
 #     students meeting the class 11-12 material for the first time, actually go wrong.
+#
+# v1.1 (board switch) and v1.2 (catch-up) changes, 2026-11-13 (graph/sources/board-switch/missing-skills.md):
+#   - 15 skills added: ALG.LINSYS.LINEAR-MODEL and CROSS-MULTIPLY; ALG.QUAD.REDUCIBLE, COMMON-ROOTS and
+#     FUNCTION; ALG.INEQ.TWO-VARIABLE; SEQ.PATTERN.EXTEND (class 5, catch-up) and DIFFERENCES; SEQ.PROG.MEANS;
+#     FUN.REL.TYPES; FUN.EXPLOG.COMMON; CMB.COUNT.CIRCULAR; MAT.INV.CRAMER-3; and a new strand LP with
+#     LP.GRAPH.FEASIBLE-REGION and OPTIMISE. ALG.PROOF.INDUCTION was not added: no framework we map examines it
+#     (CBSE XI lists it as formative only, and it isn't among the ISC XI topics in sources/board-switch/CISCE-2026-27.md).
+#   - MAT.INV.CRAMER is now two unknowns only (all that C-25 and the 2024 C-20 revision teach); three unknowns
+#     are the new MAT.INV.CRAMER-3, which needs MAT.DET.ORDER-3. Its 3 x 3 item moved there as CRAMER-3.I1, and
+#     CRAMER.I4 is now a 2 x 2 system that must be rearranged first.
+#   - ALG.QUAD.DISCRIMINANT (class 10) keeps parameter conditions that are linear in the parameter
+#     (16 - 4k > 0), as CBSE and KSEAB class 10 papers set them; conditions that are quadratic inequalities
+#     (k^2 - 16 < 0) belong to ALG.QUAD.FUNCTION (class 11), which requires ALG.INEQ.SIGN-CHART.
+#   - ALG.LINSYS.GRAPH no longer relates_to CG.LINE.SLOPE: passes b and c both order them
+#     (CG.LINE.SLOPE requires ALG.LINSYS.GRAPH).
+#   - FUN.EXPLOG.DEFINITION's sketch of log_a x is by swapping coordinates (its mirror image in y = x), which
+#     needs no inverse-function theory (FUN.OPS.INVERSE is class 12).
+#   - FUN.EXPLOG.COMMON is class 9 (ICSE IX, CBSE Advanced IX) although FUN.EXPLOG.LAWS carries the PUC/CBSE
+#     grade 11: ICSE teaches the definition, the laws and common logarithms all in class 9, so its
+#     later-grade-prerequisite warning is expected.
+#   - Every skill has key_terms (glossary ids, most important first).
 
 file: algebra
 
@@ -45,6 +68,7 @@ strands:
   - {id: CMB, name: Counting and the binomial theorem}
   - {id: MAT, name: Matrices and determinants}
   - {id: NT, name: Number theory}
+  - {id: LP, name: Linear programming}
 
 clusters:
   - {id: ALG.POLY, name: Polynomials, strand: ALG}
@@ -65,6 +89,7 @@ clusters:
   - {id: MAT.INV, name: Inverses and linear systems, strand: MAT}
   - {id: NT.DIV, name: Divisibility and greatest common divisors, strand: NT}
   - {id: NT.CONG, name: Congruences and RSA, strand: NT}
+  - {id: LP.GRAPH, name: Graphical linear programming, strand: LP}
 
 skills:
 
@@ -100,6 +125,7 @@ skills:
         rationale: "Whether a power is a whole number decides what is a polynomial (x⁻¹ and x^½ are not)."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.POLYNOMIAL, TERM.ALG.DEGREE, TERM.ALG.COEFFICIENT, TERM.ALG.TERM, TERM.ALG.CONSTANT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -135,6 +161,7 @@ skills:
         rationale: "Each step multiplies the divisor by one quotient term, and the check expands divisor × quotient."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.POLYNOMIAL_DIVISION, TERM.ALG.POLYNOMIAL, TERM.NUM.QUOTIENT, TERM.NUM.REMAINDER, TERM.ALG.DEGREE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -167,6 +194,7 @@ skills:
         rationale: "The value to substitute comes from solving divisor = 0, such as 2x + 1 = 0."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.REMAINDER, TERM.NUM.FACTOR, TERM.ALG.ZERO, TERM.ALG.POLYNOMIAL]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -202,6 +230,7 @@ skills:
         rationale: "Dividing out the first factor leaves a quadratic that must be factorised."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.FACTORISATION, TERM.ALG.ZERO, TERM.NUM.FACTOR, TERM.ALG.POLYNOMIAL]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -237,6 +266,7 @@ skills:
         rationale: "Students meet the relations by factorising a quadratic and comparing its zeros with its coefficients."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.ZERO, TERM.ALG.QUADRATIC_POLYNOMIAL, TERM.ALG.COEFFICIENT, TERM.NUM.SUM, TERM.NUM.PRODUCT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -273,7 +303,8 @@ skills:
         weight: 0.6
         rationale: "Finding y for a chosen x, and writing y = mx + c, both make y the subject."
         passes: [a]
-    relates_to: [CG.LINE.SLOPE]
+    relates_to: []
+    key_terms: [TERM.ALG.LINEAR_EQUATION, TERM.COORD.INTERCEPT, TERM.COORD.SLOPE, TERM.COORD.COORDINATES, TERM.ALG.GRAPHICAL_METHOD]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -309,6 +340,7 @@ skills:
         rationale: "Word problems for pairs are set up the same way as one-variable word problems, with two unknowns."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.PAIR_OF_LINEAR_EQUATIONS, TERM.ALG.SUBSTITUTION_METHOD, TERM.ALG.ELIMINATION_METHOD, TERM.ALG.SOLUTION]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -349,6 +381,7 @@ skills:
         rationale: "The test compares the ratios of matching coefficients."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.CONSISTENT, TERM.ALG.INCONSISTENT, TERM.ALG.PAIR_OF_LINEAR_EQUATIONS, TERM.GEO.PARALLEL, TERM.NUM.RATIO]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -375,9 +408,74 @@ skills:
         weight: 0.9
         rationale: "Each step is two-equation elimination, and the reduced system is a pair."
         passes: [a]
-    relates_to: [MAT.INV.SOLVE, MAT.INV.CRAMER]
+    relates_to: [MAT.INV.SOLVE, MAT.INV.CRAMER-3]
+    key_terms: [TERM.ALG.SYSTEM_OF_EQUATIONS, TERM.ALG.ELIMINATION_METHOD, TERM.ALG.VARIABLE, TERM.ALG.SOLUTION]
     provenance: llm
     confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: ALG.LINSYS.LINEAR-MODEL
+    name: Model steady change with a linear rule
+    cluster: ALG.LINSYS
+    grade: 9
+    kind: procedure
+    description: "Model a quantity that changes by the same amount at every step (each week, each kilometre, each item) with y = ax + b: read b as the starting value and a as the change per step, its sign telling growth from decay, build the rule from a description or a table, and use it to predict a value or to find when a target is reached."
+    gateway: false
+    tags: [applied]
+    mastery_check: "Writes the rule for one growing and one decaying quantity, one of them given as a table that doesn't start at x = 0, says what a and b mean with their units, and finds when the quantity reaches a stated value."
+    misconceptions:
+      - id: MIS.ALG.LINSYS.LINEAR-MODEL.START-AS-RATE
+        text: "Swaps the roles of the numbers: multiplies x by the starting value and adds the change per step (₹500 to start and ₹20 a week written y = 500x + 20)."
+        remediation: "Ask what y is when x = 0: that is the constant b. The amount added at every step is what multiplies x."
+      - id: MIS.ALG.LINSYS.LINEAR-MODEL.FIRST-ROW-START
+        text: "Takes the first row of a table as the value at x = 0 when the table starts at x = 1 or later, so b is off by one or more steps."
+        remediation: "Check which x the first row belongs to, then step back to x = 0 by taking off the change per step that many times."
+      - id: MIS.ALG.LINSYS.LINEAR-MODEL.DECAY-SIGN
+        text: "Gives a falling quantity a positive rate (a tank that loses 2.5 litres a minute written y = 40 + 2.5x)."
+        remediation: "Decide first whether y goes up or down as x grows; a quantity that falls has a negative a, and the check y(1) < y(0) catches the slip."
+    requires:
+      - skill: ALG.LINSYS.GRAPH
+        strength: essential
+        weight: 0.7
+        rationale: "Reading a as the slope and b as the y-intercept of y = ax + b is the graph skill put to work in a context."
+        passes: [a]
+      - skill: EALG.LINEQ.WORD
+        strength: essential
+        weight: 0.6
+        rationale: "Writing the rule from a description and solving for when a target is reached is forming and solving a linear equation."
+        passes: [a]
+    relates_to: [SEQ.PROG.AP-TERM]
+    key_terms: [TERM.ALG.LINEAR_EQUATION, TERM.CALC.RATE_OF_CHANGE, TERM.COORD.SLOPE, TERM.COORD.INTERCEPT, TERM.ALG.VARIABLE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.LINSYS.CROSS-MULTIPLY
+    name: Solve a pair of linear equations by cross-multiplication
+    cluster: ALG.LINSYS
+    grade: 9
+    kind: procedure
+    description: "Write both equations as a₁x + b₁y + c₁ = 0 and a₂x + b₂y + c₂ = 0 and read x and y from x/(b₁c₂ − b₂c₁) = y/(c₁a₂ − c₂a₁) = 1/(a₁b₂ − a₂b₁), using the arrow diagram to form the cross products, when a₁b₂ − a₂b₁ ≠ 0."
+    gateway: false
+    tags: []
+    mastery_check: "Solves two pairs by cross-multiplication, one that must first be brought to the form ax + by + c = 0, and checks each answer in both equations."
+    misconceptions:
+      - id: MIS.ALG.LINSYS.CROSS-MULTIPLY.CONSTANT-SIDE
+        text: "Reads c from the form ax + by = c and puts it into the rule meant for ax + by + c = 0, so every constant has the wrong sign."
+        remediation: "Move every term to the left first (2x + 3y = 7 becomes 2x + 3y − 7 = 0, so c = −7), then read a, b and c with their signs."
+      - id: MIS.ALG.LINSYS.CROSS-MULTIPLY.PRODUCT-ORDER
+        text: "Subtracts a pair of cross products the wrong way round (b₂c₁ − b₁c₂ for the x-denominator), so x or y comes out with the wrong sign."
+        remediation: "Follow the arrows in order: b₁c₂ − b₂c₁, then c₁a₂ − c₂a₁, then a₁b₂ − a₂b₁, and check the answer in both equations."
+    requires:
+      - skill: ALG.LINSYS.SOLVE-PAIR
+        strength: essential
+        weight: 0.6
+        rationale: "It solves the same pair by a formula, and the habit of checking the answer in both equations comes from solving pairs."
+        passes: [a]
+    relates_to: [MAT.INV.CRAMER]
+    key_terms: [TERM.ALG.PAIR_OF_LINEAR_EQUATIONS, TERM.ALG.COEFFICIENT, TERM.ALG.CONSTANT, TERM.ALG.SOLUTION]
+    provenance: llm
+    confidence: 0.7
     reviewed_by: null
     version: 1
 
@@ -413,6 +511,7 @@ skills:
         rationale: "Collecting an equation into standard form uses the balancing moves of linear equations, expanding brackets included."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.QUADRATIC_EQUATION, TERM.ALG.STANDARD_FORM, TERM.ALG.COEFFICIENT, TERM.ALG.CONSTANT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -448,6 +547,7 @@ skills:
         rationale: "The method is factorising the quadratic trinomial."
         passes: [a]
     relates_to: [ALG.QUAD.FORMULA, ALG.QUAD.COMPLETE-SQUARE]
+    key_terms: [TERM.ALG.QUADRATIC_EQUATION, TERM.ALG.FACTORISATION, TERM.ALG.ROOT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -488,6 +588,7 @@ skills:
         rationale: "Roots in applied problems are asked for to a number of decimal places."
         passes: [a]
     relates_to: [ALG.QUAD.FACTOR, ALG.QUAD.COMPLETE-SQUARE]
+    key_terms: [TERM.ALG.QUADRATIC_FORMULA, TERM.ALG.ROOT, TERM.ALG.COEFFICIENT, TERM.NUM.SURD]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -497,10 +598,10 @@ skills:
     cluster: ALG.QUAD
     grade: 10
     kind: concept
-    description: "Compute D = b² − 4ac and use its sign to say whether a quadratic has two distinct real roots, two equal real roots or no real roots, and find the values of a parameter that give equal or distinct roots."
+    description: "Compute D = b² − 4ac and use its sign to say whether a quadratic has two distinct real roots, two equal real roots or no real roots, and find the values of a parameter that give equal roots, or real or distinct roots when the condition on the parameter is linear (16 − 4k > 0). Conditions that are themselves quadratic inequalities are ALG.QUAD.FUNCTION."
     gateway: false
     tags: []
-    mastery_check: "Classifies the roots of three quadratics by the discriminant without solving them, finds both values of k that give equal roots, and finds the range of k for two distinct real roots."
+    mastery_check: "Classifies the roots of three quadratics by the discriminant without solving them, finds both values of k that give equal roots, and finds the values of k for which a quadratic with k in one coefficient has two distinct real roots, where D > 0 is linear in k."
     misconceptions:
       - id: MIS.ALG.QUAD.DISCRIMINANT.EQUAL-MEANS-NONE
         text: "Reads D = 0 as 'no roots', or as a single root that is 0."
@@ -518,6 +619,7 @@ skills:
         rationale: "b² − 4ac is the part of the formula under the square root, and its sign decides what the ± gives."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.DISCRIMINANT, TERM.ALG.ROOT, TERM.ALG.QUADRATIC_EQUATION, TERM.NUM.REAL]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -553,6 +655,122 @@ skills:
         rationale: "The quadratic is first written as ax² + bx + c so a and b can be read."
         passes: [a]
     relates_to: [ALG.QUAD.FORMULA]
+    key_terms: [TERM.ALG.COMPLETING_SQUARE, TERM.ALG.QUADRATIC_EQUATION, TERM.CALC.MINIMUM, TERM.CALC.MAXIMUM]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: ALG.QUAD.REDUCIBLE
+    name: Solve equations that reduce to quadratics
+    cluster: ALG.QUAD
+    grade: 11
+    kind: procedure
+    description: "Spot an equation that is a quadratic in some expression u (x², √x, x + 1/x, or a bracket that repeats, such as x² + x), substitute u, solve the quadratic in u, then solve back for x, rejecting values u can't take (x² = −4, √x = −3) and checking every root in the original equation."
+    gateway: false
+    tags: []
+    mastery_check: "Solves a biquadratic in x², an equation in a repeated bracket, and one in √x, rejecting the impossible values of u and checking each root in the original equation."
+    misconceptions:
+      - id: MIS.ALG.QUAD.REDUCIBLE.STOP-AT-U
+        text: "Gives the values of u as the answer and never solves back for x."
+        remediation: "Write u = … beside each value and solve that equation for x; the question asks for x."
+      - id: MIS.ALG.QUAD.REDUCIBLE.IMPOSSIBLE-U
+        text: "Keeps a value that u can't take, so x² = −4 gives x = ±2, or √x = −3 gives x = 9."
+        remediation: "Before solving back, ask which values u can take: x² and √x are never negative. Substituting x = 9 back shows √9 = 3, not −3."
+      - id: MIS.ALG.QUAD.REDUCIBLE.HALF-ROOTS
+        text: "From x² = 9 keeps only x = 3, so a biquadratic loses half its roots."
+        remediation: "x² = 9 has two solutions, x = ±3; a biquadratic can have up to four real roots."
+    requires:
+      - skill: ALG.QUAD.FACTOR
+        strength: essential
+        weight: 0.8
+        rationale: "The quadratic in u is usually solved by factorising, and the roots are then undone one by one."
+        passes: [a]
+      - skill: ALG.QUAD.FORMULA
+        strength: helpful
+        weight: 0.4
+        rationale: "When the quadratic in u doesn't factorise, its roots come from the formula."
+        passes: [a]
+    relates_to: [FUN.EXPLOG.EQUATIONS]
+    key_terms: [TERM.ALG.QUADRATIC_EQUATION, TERM.ALG.ROOT, TERM.ALG.VARIABLE, TERM.NUM.SQUARE_ROOT]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: ALG.QUAD.COMMON-ROOTS
+    name: Find when two quadratic equations share a root
+    cluster: ALG.QUAD
+    grade: 11
+    kind: procedure
+    description: "Find the value of a parameter for which two quadratic equations have a common root α, either by solving the equation without the parameter and substituting each of its roots into the other, or by writing both equations in α and eliminating α² to get α; find the shared root itself, and know that both roots are shared exactly when the coefficients are proportional."
+    gateway: false
+    tags: []
+    mastery_check: "Finds every value of the parameter and the common root for two pairs of quadratics, one where the parameter appears in both equations, and checks each common root in both."
+    misconceptions:
+      - id: MIS.ALG.QUAD.COMMON-ROOTS.EQUATE-COEFFICIENTS
+        text: "Equates the coefficients of the two equations term by term, as if sharing one root meant being the same equation."
+        remediation: "Sharing one root is weaker than sharing both: put x = α in both equations and solve them together for α and the parameter."
+      - id: MIS.ALG.QUAD.COMMON-ROOTS.ONE-CANDIDATE
+        text: "Tries only one root of the fixed equation, so misses the other value of the parameter."
+        remediation: "Each root of the equation without the parameter could be the shared one: substitute every root in turn, and keep each value of the parameter that works."
+    requires:
+      - skill: ALG.QUAD.FACTOR
+        strength: essential
+        weight: 0.6
+        rationale: "The roots of the equation without the parameter are found by factorising, and each is tried in the other."
+        passes: [a]
+      - skill: ALG.LINSYS.SOLVE-PAIR
+        strength: helpful
+        weight: 0.4
+        rationale: "When the parameter is in both equations, α and the parameter come from solving the two equations together, eliminating α² like an unknown."
+        passes: [a]
+    relates_to: []
+    key_terms: [TERM.ALG.ROOT, TERM.ALG.QUADRATIC_EQUATION, TERM.ALG.COEFFICIENT]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: ALG.QUAD.FUNCTION
+    name: Sketch a quadratic function and decide its sign
+    cluster: ALG.QUAD
+    grade: 11
+    kind: representation
+    description: "Sketch y = ax² + bx + c from the sign of a, the vertex (−b/2a, −D/4a) and axis x = −b/2a, the y-intercept and the real roots; read off its greatest or least value; decide its sign for every x from a and D (always positive exactly when a > 0 and D < 0); and find the values of a parameter that keep a quadratic of one sign, or give it real roots, when that condition is itself a quadratic inequality."
+    gateway: false
+    tags: [sketch]
+    mastery_check: "Finds the vertex, axis and greatest or least value of two quadratics (one with a < 0), says for which x one of them is negative, and finds the values of k for which a quadratic in x is positive for every x."
+    misconceptions:
+      - id: MIS.ALG.QUAD.FUNCTION.VERTEX-SIGN
+        text: "Puts the vertex at x = b/(2a), dropping the minus sign, or gives the constant term c as the least value."
+        remediation: "The axis is x = −b/(2a); substitute it back (or complete the square) to get the extreme value, which is c only when b = 0."
+      - id: MIS.ALG.QUAD.FUNCTION.OPENS-WRONG-WAY
+        text: "Reads the shape from b or c instead of a, so a parabola with a < 0 is drawn opening upwards and its greatest value is called a least value."
+        remediation: "Only the sign of a decides the shape: a > 0 opens upwards (a least value), a < 0 downwards (a greatest value)."
+      - id: MIS.ALG.QUAD.FUNCTION.D-ONLY
+        text: "Decides that a quadratic is positive for every x from D < 0 alone, forgetting that a must be positive too (so −x² + x − 1 is called always positive)."
+        remediation: "D < 0 says the graph misses the x-axis; a then says which side it is on. Test x = 0 as a check."
+    requires:
+      - skill: ALG.QUAD.COMPLETE-SQUARE
+        strength: essential
+        weight: 0.8
+        rationale: "The vertex and the greatest or least value are read from the completed-square form."
+        passes: [a]
+      - skill: ALG.QUAD.DISCRIMINANT
+        strength: essential
+        weight: 0.7
+        rationale: "The sign of D says whether the graph cuts, touches or misses the x-axis, which with a decides the sign of the quadratic."
+        passes: [a]
+      - skill: FUN.GRAPH.STANDARD
+        strength: helpful
+        weight: 0.4
+        rationale: "The parabola is one of the standard graphs; this skill reads its features off the formula."
+        passes: [a]
+      - skill: ALG.INEQ.SIGN-CHART
+        strength: essential
+        weight: 0.5
+        rationale: "Where the quadratic is negative, and conditions on a parameter such as k² − 16 < 0, are quadratic inequalities solved with a sign chart."
+        passes: [a]
+    relates_to: []
+    key_terms: [TERM.ALG.QUADRATIC_POLYNOMIAL, TERM.COORD.PARABOLA, TERM.ALG.DISCRIMINANT, TERM.CALC.MAXIMUM, TERM.CALC.MINIMUM]
     provenance: llm
     confidence: 0.6
     reviewed_by: null
@@ -590,6 +808,7 @@ skills:
         rationale: "Answers are written as intervals."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.INEQUALITY, TERM.SET.INTERVAL, TERM.ALG.SOLUTION]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -630,8 +849,45 @@ skills:
         rationale: "Rational inequalities are first combined into a single fraction."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.INEQUALITY, TERM.SET.INTERVAL, TERM.ALG.FACTORISATION, TERM.NUM.DENOMINATOR]
     provenance: llm
     confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: ALG.INEQ.TWO-VARIABLE
+    name: Graph linear inequalities in two variables
+    cluster: ALG.INEQ
+    grade: 11
+    kind: representation
+    description: "Draw the boundary line of an inequality such as ax + by ≤ c (dashed for a strict inequality, solid otherwise), shade the half-plane that a test point such as (0, 0) shows to satisfy it, and find the region a system of such inequalities defines, with its corner points."
+    gateway: false
+    tags: [sketch]
+    mastery_check: "Shades the half-planes of one strict and one non-strict inequality, decides which of several points lie in the region of a system of three inequalities, and finds the corner points of that region."
+    misconceptions:
+      - id: MIS.ALG.INEQ.TWO-VARIABLE.SHADE-BY-SIGN
+        text: "Shades above the line for > and below it for < without testing a point, which goes wrong whenever the y-coefficient is negative (as in 2x − y > 4)."
+        remediation: "Test a point that isn't on the line, such as (0, 0), in the original inequality: shade its side if it is true, the other side if it is false."
+      - id: MIS.ALG.INEQ.TWO-VARIABLE.BOUNDARY-STYLE
+        text: "Draws the boundary of a strict inequality as a solid line (or of ≤ as a dashed one), so points on the line are wrongly included or left out."
+        remediation: "< and > leave the line out (dashed); ≤ and ≥ include it (solid). Check one point on the line in the inequality."
+      - id: MIS.ALG.INEQ.TWO-VARIABLE.ANY-NOT-ALL
+        text: "For a system, takes every point that satisfies at least one inequality instead of the points that satisfy all of them."
+        remediation: "A point is in the region of a system only if it passes every inequality: shade each half-plane, and keep only where all the shadings overlap."
+    requires:
+      - skill: ALG.LINSYS.GRAPH
+        strength: essential
+        weight: 0.8
+        rationale: "The boundary is the line ax + by = c, drawn from its intercepts."
+        passes: [a]
+      - skill: ALG.INEQ.LINEAR
+        strength: essential
+        weight: 0.6
+        rationale: "Testing a point and the strict and non-strict cases carry over from inequalities in one variable."
+        passes: [a]
+    relates_to: []
+    key_terms: [TERM.ALG.INEQUALITY, TERM.GEN.SHADED_REGION, TERM.COORD.STRAIGHT_LINE, TERM.LP.CORNER_POINT]
+    provenance: llm
+    confidence: 0.7
     reviewed_by: null
     version: 1
 
@@ -662,6 +918,7 @@ skills:
         rationale: "Comparing coefficients gives a pair of linear equations in A and B; the algebraic fractions that the check recombines come with this skill's own prerequisites."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.PARTIAL_FRACTIONS, TERM.NUM.DENOMINATOR, TERM.NUM.FACTOR, TERM.NUM.NUMERATOR]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -689,6 +946,7 @@ skills:
         rationale: "The method is the distinct-factor method with extra terms for the powers."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.PARTIAL_FRACTIONS, TERM.NUM.FACTOR, TERM.NUM.DENOMINATOR]
     provenance: llm
     confidence: 0.6
     reviewed_by: null
@@ -726,6 +984,7 @@ skills:
         rationale: "Comparing coefficients for A, B and C gives three linear equations in three unknowns."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.PARTIAL_FRACTIONS, TERM.ALG.QUADRATIC_POLYNOMIAL, TERM.ALG.DISCRIMINANT, TERM.NUM.NUMERATOR]
     provenance: llm
     confidence: 0.6
     reviewed_by: null
@@ -758,12 +1017,44 @@ skills:
         rationale: "The first step is polynomial division."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.PARTIAL_FRACTIONS, TERM.ALG.POLYNOMIAL_DIVISION, TERM.ALG.DEGREE, TERM.NUM.QUOTIENT]
     provenance: llm
     confidence: 0.6
     reviewed_by: null
     version: 1
 
   # SEQ.PATTERN: Sequences and sigma notation
+  - id: SEQ.PATTERN.EXTEND
+    name: Extend a number or shape pattern and describe its rule
+    cluster: SEQ.PATTERN
+    grade: 5
+    kind: concept
+    description: "Continue a pattern of numbers or shapes that adds, subtracts or multiplies by a fixed amount, or whose step grows by a fixed amount, describe the rule in words, fill in a missing term in the middle, and predict a later term by continuing the rule."
+    gateway: false
+    tags: []
+    mastery_check: "Continues three patterns (one adding, one multiplying, one whose step grows by 1 each time), fills in a missing middle term, and says each rule in words."
+    misconceptions:
+      - id: MIS.SEQ.PATTERN.EXTEND.FIRST-STEP-ONLY
+        text: "Uses only the step between the first two terms, so a pattern whose step changes (1, 2, 4, 7, 11, …) is continued as if it added the same amount each time."
+        remediation: "Write the step between every pair of neighbours before continuing, and check the rule against all the terms you were given."
+      - id: MIS.SEQ.PATTERN.EXTEND.ADD-FOR-MULTIPLY
+        text: "Treats a doubling pattern (3, 6, 12, …) as adding 3 each time, because the first step happens to be +3."
+        remediation: "Test the rule on the second step too: 6 + 3 = 9, not 12, so it isn't adding 3; 6 × 2 = 12 is."
+      - id: MIS.SEQ.PATTERN.EXTEND.POSITION-COUNT
+        text: "Miscounts the steps to a later term, taking the 10th term as the first term plus 10 steps instead of 9."
+        remediation: "From the 1st term to the 10th there are 9 steps; count them on a short case (from the 1st to the 3rd is 2 steps)."
+    requires:
+      - skill: NUM.WHOLE.ADD-SUBTRACT
+        strength: essential
+        weight: 0.6
+        rationale: "Continuing a pattern means adding or subtracting its step again and again, and finding the step means subtracting neighbours."
+        passes: [a]
+    relates_to: []
+    key_terms: [TERM.ALG.SEQUENCE, TERM.ALG.TERM, TERM.NUM.DIFFERENCE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
   - id: SEQ.PATTERN.RULES
     name: Describe a sequence by an explicit or recursive rule
     cluster: SEQ.PATTERN
@@ -784,12 +1075,18 @@ skills:
         text: "Gives the common difference as the rule (aₙ = 4n for 3, 7, 11, …) without adjusting for the first term."
         remediation: "A rule must reproduce every term: test n = 1, 2, 3; with constant difference d it is dn + (a₁ − d)."
     requires:
+      - skill: SEQ.PATTERN.EXTEND
+        strength: helpful
+        weight: 0.4
+        rationale: "An explicit or recursive rule writes down in symbols the step a pattern repeats, which students first describe in words."
+        passes: [a]
       - skill: EALG.EXPR.SUBSTITUTE
         strength: essential
         weight: 0.7
         rationale: "Terms come from substituting n (or the previous term) into a rule."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.SEQUENCE, TERM.ALG.NTH_TERM, TERM.ALG.TERM]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -820,8 +1117,45 @@ skills:
         rationale: "Σk is the sum of the AP 1, 2, …, n, and reading Σ needs the idea of a sequence's general term."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.SERIES, TERM.NUM.SUM, TERM.ALG.TERM]
     provenance: llm
     confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: SEQ.PATTERN.DIFFERENCES
+    name: Sum a series by the method of differences
+    cluster: SEQ.PATTERN
+    grade: 11
+    kind: procedure
+    description: "For a series whose successive differences form an AP or a GP, find the nth term as the first term plus the sum of the first n − 1 differences, then the sum of n terms with the formulas for Σk, Σk² and Σk³ (or the GP sum); and sum a telescoping series whose terms can be written as f(k) − f(k + 1)."
+    gateway: false
+    tags: []
+    mastery_check: "Finds the nth term and the sum of n terms of two series, one whose differences form an AP and one whose differences form a GP, and sums one telescoping series such as Σ 1/(k(k + 1))."
+    misconceptions:
+      - id: MIS.SEQ.PATTERN.DIFFERENCES.COUNT-DIFFERENCES
+        text: "Adds n differences to the first term to get the nth term, instead of n − 1."
+        remediation: "From T₁ to Tₙ there are n − 1 steps; check the formula against T₂ or T₃ from the series."
+      - id: MIS.SEQ.PATTERN.DIFFERENCES.TERM-AS-SUM
+        text: "Gives the nth term when the sum of n terms is asked, or sums the differences and calls that Sₙ."
+        remediation: "The differences build Tₙ; Sₙ is a second step, adding T₁ to Tₙ with the Σ formulas. Check S₂ = T₁ + T₂."
+      - id: MIS.SEQ.PATTERN.DIFFERENCES.TELESCOPE-ENDS
+        text: "Cancels a telescoping sum but keeps the wrong end terms, writing 1 − 1/n instead of 1 − 1/(n + 1) for Σ 1/(k(k + 1))."
+        remediation: "Write out the first two and last two terms; what survives is the first part of the first term and the second part of the last."
+    requires:
+      - skill: SEQ.PATTERN.SIGMA
+        strength: essential
+        weight: 0.8
+        rationale: "Both the nth term and the sum are found with the formulas for Σk, Σk² and Σk³."
+        passes: [a]
+      - skill: SEQ.PROG.GP-SUM
+        strength: helpful
+        weight: 0.4
+        rationale: "When the differences form a GP, the nth term needs the sum of a GP."
+        passes: [a]
+    relates_to: []
+    key_terms: [TERM.ALG.SERIES, TERM.ALG.NTH_TERM, TERM.ALG.SUM_OF_N_TERMS, TERM.NUM.DIFFERENCE]
+    provenance: llm
+    confidence: 0.6
     reviewed_by: null
     version: 1
 
@@ -857,6 +1191,7 @@ skills:
         rationale: "Finding n, a or d means solving a linear equation."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.AP, TERM.ALG.COMMON_DIFFERENCE, TERM.ALG.NTH_TERM, TERM.ALG.FIRST_TERM]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -892,6 +1227,7 @@ skills:
         rationale: "Finding n from a given sum gives a quadratic in n."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.SUM_OF_N_TERMS, TERM.ALG.AP, TERM.ALG.COMMON_DIFFERENCE, TERM.ALG.FIRST_TERM]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -927,6 +1263,7 @@ skills:
         rationale: "Every GP calculation is a power calculation, including negative bases."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.GP, TERM.ALG.COMMON_RATIO, TERM.ALG.NTH_TERM, TERM.ALG.FIRST_TERM]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -957,6 +1294,7 @@ skills:
         rationale: "The sum formula uses a and r, and is derived from the terms arᵏ."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.SUM_OF_N_TERMS, TERM.ALG.GP, TERM.ALG.COMMON_RATIO]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -989,6 +1327,48 @@ skills:
         rationale: "The convergence condition is |r| < 1."
         passes: [a]
     relates_to: [NUM.REAL.DECIMAL-EXPANSION]
+    key_terms: [TERM.ALG.GP, TERM.ALG.SERIES, TERM.ALG.COMMON_RATIO, TERM.NUM.INFINITY, TERM.NUM.RECURRING_DECIMAL]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: SEQ.PROG.MEANS
+    name: Insert arithmetic and geometric means and use AM ≥ GM
+    cluster: SEQ.PROG
+    grade: 11
+    kind: procedure
+    description: "Insert n arithmetic means between a and b with d = (b − a)/(n + 1), and n geometric means with r = (b/a)^(1/(n + 1)); use the single means A = (a + b)/2 and G = √(ab); and use A ≥ G for positive numbers, with equality only when they are equal, to find two numbers from their means or a least value such as that of x + 9/x for x > 0."
+    gateway: false
+    tags: []
+    mastery_check: "Inserts arithmetic means and geometric means between two given numbers, finds two numbers from their AM and GM, and uses AM ≥ GM to find a least value and where it occurs."
+    misconceptions:
+      - id: MIS.SEQ.PROG.MEANS.N-NOT-N-PLUS-1
+        text: "Divides the gap by n (or takes the nth root of b/a) when inserting n means, forgetting that n means make n + 1 steps from a to b."
+        remediation: "Inserting n numbers between a and b gives n + 2 terms and n + 1 steps: b = a + (n + 1)d, or b = arⁿ⁺¹."
+      - id: MIS.SEQ.PROG.MEANS.GM-HALF-PRODUCT
+        text: "Takes the geometric mean of a and b as ab/2, or as the arithmetic mean."
+        remediation: "a, G, b is a GP, so G/a = b/G and G² = ab: G = √(ab). The GM of 4 and 9 is 6."
+      - id: MIS.SEQ.PROG.MEANS.AMGM-ANY-SIGN
+        text: "Uses AM ≥ GM where a number can be negative, or quotes a least value without checking that equality can actually happen."
+        remediation: "AM ≥ GM is for positive numbers; the least value is reached only when the two numbers are equal, so find that x and check it is allowed."
+    requires:
+      - skill: SEQ.PROG.AP-TERM
+        strength: essential
+        weight: 0.7
+        rationale: "Arithmetic means are the middle terms of an AP from a to b, found with aₙ = a + (n − 1)d."
+        passes: [a]
+      - skill: SEQ.PROG.GP-TERM
+        strength: essential
+        weight: 0.7
+        rationale: "Geometric means are the middle terms of a GP from a to b, found with aₙ = arⁿ⁻¹."
+        passes: [a]
+      - skill: NUM.POW.RATIONAL
+        strength: helpful
+        weight: 0.4
+        rationale: "The common ratio is an (n + 1)th root, a fractional power."
+        passes: [a]
+    relates_to: []
+    key_terms: [TERM.STAT.MEAN, TERM.ALG.AP, TERM.ALG.GP, TERM.ALG.COMMON_DIFFERENCE, TERM.ALG.COMMON_RATIO]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1021,6 +1401,7 @@ skills:
         rationale: "Interval notation names runs of the number line, so numbers must already be ordered and placed on it."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.SET.SET, TERM.SET.ELEMENT, TERM.SET.SUBSET, TERM.SET.INTERVAL]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1051,6 +1432,7 @@ skills:
         rationale: "The operations act on sets written in roster, set-builder or interval form."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.SET.UNION, TERM.SET.INTERSECTION, TERM.SET.COMPLEMENT, TERM.SET.SET]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1088,6 +1470,7 @@ skills:
         rationale: "Ordered pairs are familiar as coordinates, which is why order matters."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.FUNC.RELATION, TERM.SET.SET, TERM.SET.ELEMENT, TERM.FUNC.DOMAIN, TERM.FUNC.RANGE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1123,6 +1506,7 @@ skills:
         rationale: "f(a) and f(x + 1) are substitution."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.FUNC.FUNCTION, TERM.FUNC.DOMAIN, TERM.FUNC.RANGE, TERM.FUNC.RELATION]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1158,6 +1542,7 @@ skills:
         rationale: "Domains of square roots of quadratics and rational expressions are found by solving inequalities."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.FUNC.DOMAIN, TERM.FUNC.RANGE, TERM.FUNC.FUNCTION, TERM.SET.INTERVAL]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1188,6 +1573,38 @@ skills:
         rationale: "Onto compares the range with the codomain, and one-one depends on the domain."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.FUNC.FUNCTION, TERM.FUNC.DOMAIN, TERM.FUNC.RANGE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: FUN.REL.TYPES
+    name: Classify relations as reflexive, symmetric, transitive or equivalence
+    cluster: FUN.REL
+    grade: 12
+    kind: concept
+    description: "Decide whether a relation on a set, given as pairs or by a rule, is reflexive (every a R a), symmetric (a R b gives b R a) and transitive (a R b and b R c give a R c), give a counterexample for each property that fails, recognise an equivalence relation and list its equivalence classes, and count the pairs a relation needs to become reflexive, symmetric or an equivalence relation."
+    gateway: false
+    tags: [proof]
+    mastery_check: "Tests a relation given as pairs and one given by a rule on ℤ for all three properties, with a counterexample for each that fails, and lists the equivalence classes of a relation such as 'a − b is divisible by 3'."
+    misconceptions:
+      - id: MIS.FUN.REL.TYPES.REFLEXIVE-SOME
+        text: "Calls a relation reflexive because some elements are related to themselves, without checking every element of the set."
+        remediation: "List every element a of the set and look for (a, a) in R; one missing pair is enough to break reflexivity."
+      - id: MIS.FUN.REL.TYPES.TRANSITIVE-BACK-PAIR
+        text: "Checks transitivity only for chains through three different elements, so misses that (1, 2) and (2, 1) together force (1, 1)."
+        remediation: "Take every pair (a, b) and every pair (b, c) that starts where it ends, including c = a: (1, 2) then (2, 1) needs (1, 1)."
+      - id: MIS.FUN.REL.TYPES.CLASS-INCOMPLETE
+        text: "Lists an equivalence class that leaves out the element itself or a member far from it, such as {5, 8} for the class of 2 under 'a − b divisible by 3' on {1, …, 10}."
+        remediation: "The class of a holds every element related to a, a itself included: for 'divisible by 3' it is a, a ± 3, a ± 6, … within the set."
+    requires:
+      - skill: FUN.REL.CARTESIAN
+        strength: essential
+        weight: 0.8
+        rationale: "A relation on A is a set of ordered pairs from A × A, and each property is a statement about which pairs it holds."
+        passes: [a]
+    relates_to: []
+    key_terms: [TERM.FUNC.RELATION, TERM.SET.SET, TERM.SET.ELEMENT, TERM.GEN.PROVE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1230,6 +1647,7 @@ skills:
         rationale: "The modulus function is absolute value as distance from 0."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.FUNC.GRAPH, TERM.FUNC.FUNCTION, TERM.NUM.ABSOLUTE_VALUE, TERM.FUNC.DOMAIN, TERM.FUNC.RANGE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1265,6 +1683,7 @@ skills:
         rationale: "Choosing a piece means testing an inequality condition."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.FUNC.FUNCTION, TERM.FUNC.GRAPH, TERM.SET.INTERVAL, TERM.FUNC.DOMAIN]
     provenance: llm
     confidence: 0.6
     reviewed_by: null
@@ -1300,6 +1719,7 @@ skills:
         rationale: "sin(−x) = −sin x and cos(−x) = cos x are the trigonometric cases."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.FUNC.FUNCTION, TERM.FUNC.GRAPH, TERM.COORD.ORIGIN, TERM.COORD.AXIS]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1329,6 +1749,7 @@ skills:
         rationale: "Every answer comes with a domain built from the domains of f and g."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.FUNC.FUNCTION, TERM.FUNC.DOMAIN, TERM.NUM.SUM, TERM.NUM.PRODUCT, TERM.NUM.QUOTIENT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1364,6 +1785,7 @@ skills:
         rationale: "f(g(x)) is usually expanded and simplified."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.FUNC.COMPOSITE, TERM.FUNC.FUNCTION, TERM.FUNC.DOMAIN]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1404,6 +1826,7 @@ skills:
         rationale: "Finding f⁻¹ is making x the subject of y = f(x)."
         passes: [a]
     relates_to: [FUN.EXPLOG.DEFINITION]
+    key_terms: [TERM.FUNC.INVERSE, TERM.FUNC.FUNCTION, TERM.FUNC.GRAPH, TERM.FUNC.DOMAIN]
     provenance: llm
     confidence: 0.6
     reviewed_by: null
@@ -1441,6 +1864,7 @@ skills:
         rationale: "Sketching by plotting points, and reading domain and range from a graph, are practised on the standard graphs first."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.FUNC.EXPONENTIAL, TERM.NUM.EXPONENT, TERM.NUM.BASE, TERM.FUNC.INCREASING, TERM.FUNC.DECREASING]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1450,7 +1874,7 @@ skills:
     cluster: FUN.EXPLOG
     grade: 11
     kind: concept
-    description: "Define log_a y as the power to which a must be raised to give y, convert between aˣ = y and log_a y = x, evaluate simple logarithms (including negative and fractional values) without a calculator, state that log_a x needs x > 0, and sketch y = log_a x as the reflection of aˣ in y = x."
+    description: "Define log_a y as the power to which a must be raised to give y, convert between aˣ = y and log_a y = x, evaluate simple logarithms (including negative and fractional values) without a calculator, state that log_a x needs x > 0, and sketch y = log_a x by swapping the coordinates of points on y = aˣ (its mirror image in the line y = x)."
     gateway: true
     tags: []
     mastery_check: "Evaluates three logarithms without a calculator (one negative, one fractional), finds an unknown base, and finds the domain of a logarithmic function."
@@ -1471,6 +1895,7 @@ skills:
         rationale: "A logarithm is defined as an exponent, the inverse of aˣ."
         passes: [a]
     relates_to: [FUN.OPS.INVERSE]
+    key_terms: [TERM.NUM.LOGARITHM, TERM.FUNC.LOGARITHMIC, TERM.NUM.BASE, TERM.NUM.EXPONENT, TERM.FUNC.INVERSE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1501,6 +1926,7 @@ skills:
         rationale: "Each law is an index law read through the definition of a logarithm."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.LOGARITHM, TERM.NUM.BASE, TERM.NUM.PRODUCT, TERM.NUM.QUOTIENT]
     provenance: llm
     confidence: 0.6
     reviewed_by: null
@@ -1531,6 +1957,7 @@ skills:
         rationale: "Simplifying e and ln together uses the laws, and change of base is derived from them."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.LOGARITHM, TERM.FUNC.EXPONENTIAL, TERM.NUM.BASE]
     provenance: llm
     confidence: 0.6
     reviewed_by: null
@@ -1566,6 +1993,43 @@ skills:
         rationale: "Equations like 4ˣ − 6·2ˣ + 8 = 0 become quadratics in 2ˣ."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.FUNC.EXPONENTIAL, TERM.NUM.LOGARITHM, TERM.ALG.EQUATION, TERM.ALG.ROOT]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: FUN.EXPLOG.COMMON
+    name: Compute with common logarithms
+    cluster: FUN.EXPLOG
+    grade: 9
+    kind: procedure
+    description: "Work with base-10 logarithms: split log₁₀ x into its characteristic (the whole-number part, read from the position of the decimal point and negative for numbers below 1, written with a bar as in 3̄.6532) and its mantissa (the decimal part, from tables or a calculator), find a number from its logarithm (the antilogarithm), use logarithms to work out products, quotients, powers and roots, and count the digits of a large power."
+    gateway: false
+    tags: []
+    mastery_check: "Gives the characteristics of the logarithms of a large number and of a small decimal, finds a number from its logarithm, works out a product-and-quotient with logarithms, and finds how many digits a large power has."
+    misconceptions:
+      - id: MIS.FUN.EXPLOG.COMMON.ZEROS-COUNT
+        text: "Takes the characteristic of log 0.0045 as −2, the number of zeros after the point, instead of −3."
+        remediation: "Write the number in standard form first: 0.0045 = 4.5 × 10⁻³, so the characteristic is −3."
+      - id: MIS.FUN.EXPLOG.COMMON.BAR-NOTATION
+        text: "Reads 3̄.6532 as −3.6532 instead of −3 + 0.6532 = −2.3468."
+        remediation: "The bar is on the characteristic only; the mantissa stays positive, so 3̄.6532 = −3 + 0.6532."
+      - id: MIS.FUN.EXPLOG.COMMON.DIGITS-CHARACTERISTIC
+        text: "Gives the number of digits of N as the characteristic of log N, forgetting to add 1."
+        remediation: "A number from 10 to 99 has characteristic 1 and 2 digits: the digit count is the characteristic plus 1."
+    requires:
+      - skill: FUN.EXPLOG.LAWS
+        strength: essential
+        weight: 0.8
+        rationale: "Products, quotients and powers become sums, differences and multiples of logarithms by the laws."
+        passes: [a]
+      - skill: NUM.POW.SCIENTIFIC
+        strength: essential
+        weight: 0.6
+        rationale: "The characteristic is the power of 10 in scientific notation, so a number below 1 has a negative one."
+        passes: [a]
+    relates_to: []
+    key_terms: [TERM.NUM.LOGARITHM, TERM.NUM.BASE, TERM.NUM.DECIMAL, TERM.NUM.DIGIT]
     provenance: llm
     confidence: 0.6
     reviewed_by: null
@@ -1598,6 +2062,7 @@ skills:
         rationale: "Listing outcomes systematically and drawing tree diagrams are where multiplying choices comes from."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.PROB.OUTCOME, TERM.NUM.PRODUCT, TERM.NUM.SUM, TERM.NUM.DIGIT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1628,6 +2093,7 @@ skills:
         rationale: "Simplifying (n + 1)!/(n − 1)! is cancelling common factors in an algebraic fraction."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.FACTORIAL, TERM.NUM.PRODUCT, TERM.NUM.NATURAL]
     provenance: llm
     confidence: 0.6
     reviewed_by: null
@@ -1663,8 +2129,37 @@ skills:
         rationale: "Arrangements are written and simplified with factorials."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.PERMUTATION, TERM.ALG.FACTORIAL]
     provenance: llm
     confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: CMB.COUNT.CIRCULAR
+    name: Count circular arrangements
+    cluster: CMB.COUNT
+    grade: 11
+    kind: procedure
+    description: "Count arrangements of n different objects round a circle as (n − 1)!, by fixing one object and arranging the rest, halve that for garlands and necklaces that can be turned over, and handle simple conditions such as two people sitting together or apart."
+    gateway: false
+    tags: []
+    mastery_check: "Counts seatings of n people at a round table, garlands of n different flowers, and two round-table seatings with a condition (two people together, two people apart)."
+    misconceptions:
+      - id: MIS.CMB.COUNT.CIRCULAR.LINEAR-COUNT
+        text: "Counts n! for a round table, treating the rotations of one seating as different seatings."
+        remediation: "Turning everyone one seat round gives the same seating; fix one person's chair and arrange the other n − 1: (n − 1)!."
+      - id: MIS.CMB.COUNT.CIRCULAR.HALVE-ALWAYS
+        text: "Divides by 2 for every circular arrangement, including people at a table, where clockwise and anticlockwise orders differ (or forgets to halve for a garland)."
+        remediation: "Halve only when the circle can be turned over, as a garland or necklace can; a seating seen from above can't be flipped."
+    requires:
+      - skill: CMB.COUNT.PERMUTATIONS
+        strength: essential
+        weight: 0.8
+        rationale: "Fixing one object turns a circular arrangement into a row arrangement of the others."
+        passes: [a]
+    relates_to: []
+    key_terms: [TERM.ALG.PERMUTATION, TERM.ALG.FACTORIAL, TERM.GEO.CIRCLE]
+    provenance: llm
+    confidence: 0.6
     reviewed_by: null
     version: 1
   - id: CMB.COUNT.COMBINATIONS
@@ -1693,6 +2188,7 @@ skills:
         rationale: "nCr is nPr with the r! orderings of each selection divided out."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.COMBINATION, TERM.ALG.PERMUTATION, TERM.ALG.FACTORIAL]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1723,6 +2219,7 @@ skills:
         rationale: "The coefficients are nCr."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.BINOMIAL_THEOREM, TERM.ALG.COMBINATION, TERM.ALG.COEFFICIENT, TERM.ALG.TERM]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1752,6 +2249,7 @@ skills:
         rationale: "Equality of matrices sets matching entries equal, giving equations to solve."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.MAT.MATRIX, TERM.MAT.ORDER, TERM.MAT.ROW, TERM.MAT.COLUMN, TERM.MAT.ENTRY]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1782,6 +2280,7 @@ skills:
         rationale: "Entry-by-entry operations need the order and the positions of entries."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.MAT.MATRIX, TERM.MAT.ORDER, TERM.MAT.ENTRY, TERM.VEC.SCALAR]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1812,6 +2311,7 @@ skills:
         rationale: "Products are taught after sums and scalar multiples, and expressions like A² − 5A + 7I combine all three."
         passes: [a]
     relates_to: [VEC.PRODUCT.DOT]
+    key_terms: [TERM.MAT.MATRIX, TERM.MAT.ROW, TERM.MAT.COLUMN, TERM.MAT.ORDER, TERM.MAT.IDENTITY]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1842,6 +2342,7 @@ skills:
         rationale: "(AB)ᵀ = BᵀAᵀ multiplies matrices, and the symmetric split uses sums and scalar halves, which come with MULTIPLY's own prerequisite."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.MAT.TRANSPOSE, TERM.MAT.SYMMETRIC, TERM.MAT.SKEW_SYMMETRIC, TERM.MAT.MATRIX]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1871,6 +2372,7 @@ skills:
         rationale: "A determinant belongs to a square matrix, read by position."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.MAT.DETERMINANT, TERM.MAT.SINGULAR, TERM.MAT.SQUARE_MATRIX]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1898,6 +2400,7 @@ skills:
         rationale: "Each minor of a 3 × 3 matrix is a 2 × 2 determinant."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.MAT.MINOR, TERM.MAT.COFACTOR, TERM.MAT.DETERMINANT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1928,6 +2431,7 @@ skills:
         rationale: "The expansion is entries times their cofactors."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.MAT.DETERMINANT, TERM.MAT.COFACTOR, TERM.MAT.MINOR]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1963,6 +2467,7 @@ skills:
         rationale: "|AB| = |A||B| is about the determinant of a product."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.MAT.DETERMINANT, TERM.MAT.TRANSPOSE, TERM.MAT.ROW, TERM.VEC.SCALAR]
     provenance: llm
     confidence: 0.5
     reviewed_by: null
@@ -1997,6 +2502,7 @@ skills:
         rationale: "The cofactor matrix is transposed."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.MAT.ADJOINT, TERM.MAT.COFACTOR, TERM.MAT.TRANSPOSE, TERM.MAT.DETERMINANT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2032,6 +2538,7 @@ skills:
         rationale: "3 × 3 inverses need the 3 × 3 determinant; 2 × 2 inverses (all that C-25 and the revised C-20 teach) need only ad − bc."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.MAT.INVERSE, TERM.MAT.ADJOINT, TERM.MAT.DETERMINANT, TERM.MAT.SINGULAR, TERM.MAT.IDENTITY]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2067,19 +2574,20 @@ skills:
         rationale: "The cases |A| ≠ 0 and |A| = 0 match one solution against none or infinitely many."
         passes: [a]
     relates_to: [MAT.INV.CRAMER, ALG.LINSYS.THREE-VARIABLES]
+    key_terms: [TERM.MAT.INVERSE, TERM.ALG.SYSTEM_OF_EQUATIONS, TERM.MAT.MATRIX, TERM.MAT.SINGULAR]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
     version: 1
   - id: MAT.INV.CRAMER
-    name: Solve a linear system with Cramer's rule
+    name: Solve two linear equations with Cramer's rule
     cluster: MAT.INV
     grade: 12
     kind: procedure
-    description: "Solve two (or three) linear equations as x = Δx/Δ, y = Δy/Δ (and z = Δz/Δ), forming each numerator by replacing that unknown's column of coefficients with the constants, when Δ ≠ 0."
+    description: "Solve two linear equations in two unknowns as x = Δx/Δ and y = Δy/Δ, forming each numerator by replacing that unknown's column of coefficients with the constants, when Δ ≠ 0. Three equations in three unknowns are MAT.INV.CRAMER-3."
     gateway: false
     tags: [diploma-only]
-    mastery_check: "Solves two 2 × 2 systems by Cramer's rule, one that must first be rearranged into ax + by = c, finds a stated Δx, and solves one 3 × 3 system."
+    mastery_check: "Solves three 2 × 2 systems by Cramer's rule, one that must first be rearranged into ax + by = c, and finds a stated Δx or Δy."
     misconceptions:
       - id: MIS.MAT.INV.CRAMER.WRONG-COLUMN
         text: "Replaces a row, or the wrong column, with the constants when forming Δx."
@@ -2094,14 +2602,48 @@ skills:
       - skill: MAT.DET.ORDER-2
         strength: essential
         weight: 0.8
-        rationale: "Two-unknown Cramer's rule is three 2 × 2 determinants; the three-unknown case also uses 3 × 3 ones."
+        rationale: "Two-unknown Cramer's rule is three 2 × 2 determinants."
         passes: [a]
       - skill: ALG.LINSYS.SOLVE-PAIR
         strength: helpful
         weight: 0.4
         rationale: "Knowing what solving a pair means, and checking the answer in both equations."
         passes: [a]
-    relates_to: [MAT.INV.SOLVE]
+    relates_to: [MAT.INV.SOLVE, ALG.LINSYS.CROSS-MULTIPLY]
+    key_terms: [TERM.MAT.CRAMER, TERM.MAT.DETERMINANT, TERM.ALG.PAIR_OF_LINEAR_EQUATIONS, TERM.MAT.COLUMN]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MAT.INV.CRAMER-3
+    name: Solve three linear equations with Cramer's rule
+    cluster: MAT.INV
+    grade: 12
+    kind: procedure
+    description: "Solve three linear equations in three unknowns as x = Δx/Δ, y = Δy/Δ and z = Δz/Δ, forming each 3 × 3 numerator by replacing that unknown's column of coefficients with the constants (with 0 for an unknown missing from an equation), when Δ ≠ 0; Δ = 0 means there is no unique solution."
+    gateway: false
+    tags: [diploma-only]
+    mastery_check: "Solves two 3 × 3 systems by Cramer's rule, one with an unknown missing from an equation, finds a stated Δz, and checks each solution in all three equations."
+    misconceptions:
+      - id: MIS.MAT.INV.CRAMER-3.MISSING-ZERO
+        text: "Leaves no 0 for an unknown that is missing from an equation, so the entries of that row slide into the wrong columns."
+        remediation: "Write every equation with all three unknowns in the same order, putting 0 where one is missing (x + 2z = 5 is x + 0y + 2z = 5), before forming Δ."
+      - id: MIS.MAT.INV.CRAMER-3.DELTA-ZERO-NONE
+        text: "Concludes from Δ = 0 that the system has no solution at all."
+        remediation: "Δ = 0 only says the solution is not unique: there may be none or infinitely many, and Cramer's rule can't tell which."
+    requires:
+      - skill: MAT.INV.CRAMER
+        strength: essential
+        weight: 0.8
+        rationale: "It is the same rule with the same column replacement, one size up."
+        passes: [a]
+      - skill: MAT.DET.ORDER-3
+        strength: essential
+        weight: 0.9
+        rationale: "Δ, Δx, Δy and Δz are all 3 × 3 determinants."
+        passes: [a]
+    relates_to: [MAT.INV.SOLVE, ALG.LINSYS.THREE-VARIABLES]
+    key_terms: [TERM.MAT.CRAMER, TERM.MAT.DETERMINANT, TERM.ALG.SYSTEM_OF_EQUATIONS, TERM.MAT.COLUMN]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2139,6 +2681,7 @@ skills:
         rationale: "Factors, multiples and divisibility tests are the vocabulary of the topic."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.EUCLID_DIVISION, TERM.NUM.QUOTIENT, TERM.NUM.REMAINDER, TERM.NUM.INTEGER, TERM.GEN.PROVE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2171,6 +2714,7 @@ skills:
         rationale: "The gcd is the HCF met in school; the prime-factor method is a check on small numbers."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.HCF, TERM.NUM.EUCLID_DIVISION, TERM.NUM.LCM, TERM.NUM.REMAINDER]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2206,6 +2750,7 @@ skills:
         rationale: "Euclid's lemma is proved with Bézout's identity, and gcd(p, a) = 1 for a prime p not dividing a."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.PRIME, TERM.NUM.COMPOSITE, TERM.NUM.FACTOR, TERM.NUM.SQUARE_ROOT, TERM.GEN.PROVE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2238,6 +2783,7 @@ skills:
         rationale: "Residues are remainders of the division algorithm."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.REMAINDER, TERM.NUM.INTEGER, TERM.NUM.EXPONENT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2273,6 +2819,7 @@ skills:
         rationale: "The extended Euclidean algorithm produces the inverse as a Bézout coefficient."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.REMAINDER, TERM.NUM.HCF, TERM.NUM.EUCLID_DIVISION]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2300,6 +2847,7 @@ skills:
         rationale: "The solution is b times an inverse of a (after dividing by the gcd)."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.HCF, TERM.NUM.REMAINDER, TERM.ALG.SOLUTION]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2330,6 +2878,7 @@ skills:
         rationale: "Each step solves a linear congruence, or uses the inverse of Mᵢ modulo mᵢ."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.REMAINDER, TERM.NUM.HCF, TERM.ALG.SOLUTION]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2362,6 +2911,7 @@ skills:
         rationale: "φ(n) counts the k with gcd(k, n) = 1."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.PRIME, TERM.NUM.PRIME_FACTORISATION, TERM.NUM.HCF]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2399,6 +2949,7 @@ skills:
         rationale: "Fermat's theorem needs a prime modulus not dividing a."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.PRIME, TERM.NUM.EXPONENT, TERM.NUM.REMAINDER, TERM.NUM.HCF]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2434,6 +2985,76 @@ skills:
         rationale: "The private key d is the inverse of e modulo φ(n)."
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.PRIME, TERM.NUM.EXPONENT, TERM.NUM.REMAINDER, TERM.NUM.HCF]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # LP.GRAPH: Graphical linear programming
+  - id: LP.GRAPH.FEASIBLE-REGION
+    name: Set up a linear programming problem and draw its feasible region
+    cluster: LP.GRAPH
+    grade: 12
+    kind: procedure
+    description: "Turn a two-variable optimisation problem into decision variables, a linear objective function and linear constraints, including x ≥ 0 and y ≥ 0; draw the feasible region as the overlap of the half-planes; say whether it is bounded; and find its corner points by solving pairs of boundary equations and keeping only the points that satisfy every constraint."
+    gateway: false
+    tags: [applied, sketch]
+    mastery_check: "Formulates two word problems, one maximising a profit and one minimising a cost, with every constraint, draws one feasible region, and lists its corner points."
+    misconceptions:
+      - id: MIS.LP.GRAPH.FEASIBLE-REGION.NON-NEGATIVITY
+        text: "Leaves out x ≥ 0 and y ≥ 0, so the region spills into quadrants where the quantities would be negative."
+        remediation: "Numbers of items, hours or kilograms can't be negative: write x ≥ 0 and y ≥ 0 first, every time."
+      - id: MIS.LP.GRAPH.FEASIBLE-REGION.CONSTRAINT-DIRECTION
+        text: "Writes a 'not more than' limit as ≥ (or an 'at least' requirement as ≤), or puts a constraint's coefficients on the wrong variables."
+        remediation: "Say each constraint in words first ('the machine hours used are at most 40'), then write the left side as the amount used and compare it with the limit."
+      - id: MIS.LP.GRAPH.FEASIBLE-REGION.WRONG-CORNER
+        text: "Takes a point where two boundary lines cross as a corner point even though it breaks another constraint."
+        remediation: "After solving two boundary equations, test the point in every constraint; only points that pass all of them are corners of the region."
+    requires:
+      - skill: ALG.INEQ.TWO-VARIABLE
+        strength: essential
+        weight: 0.9
+        rationale: "The feasible region is the region of a system of linear inequalities in two variables."
+        passes: [a]
+      - skill: ALG.LINSYS.SOLVE-PAIR
+        strength: essential
+        weight: 0.6
+        rationale: "Each corner point is found by solving the pair of boundary equations that meet there."
+        passes: [a]
+    relates_to: []
+    key_terms: [TERM.LP.LINEAR_PROGRAMMING, TERM.LP.CONSTRAINT, TERM.LP.FEASIBLE_REGION, TERM.LP.CORNER_POINT, TERM.LP.OBJECTIVE_FUNCTION]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: LP.GRAPH.OPTIMISE
+    name: Optimise a linear objective by the corner-point method
+    cluster: LP.GRAPH
+    grade: 12
+    kind: procedure
+    description: "Evaluate the objective function Z = ax + by at every corner point of the feasible region and pick the largest or smallest value; on an unbounded region, decide whether that value really is the optimum by checking whether the half-plane ax + by > M (or < m) meets the region; and recognise a tie, when every point of an edge is optimal."
+    gateway: false
+    tags: [applied]
+    mastery_check: "Finds the maximum of one objective and the minimum of another over the same bounded region, decides whether a maximum exists on an unbounded region, and says what the optimal point means in the problem."
+    misconceptions:
+      - id: MIS.LP.GRAPH.OPTIMISE.MISSING-CORNER
+        text: "Evaluates Z at only some of the corners, often skipping those on the axes or the point where two constraint lines cross."
+        remediation: "Walk round the boundary of the region and list every corner, the ones on the axes and the crossing points alike, before evaluating Z."
+      - id: MIS.LP.GRAPH.OPTIMISE.UNBOUNDED-ASSUMED
+        text: "On an unbounded region, reports the largest corner value as the maximum without checking whether Z can grow without limit."
+        remediation: "If the region runs off to infinity, test whether ax + by > M has points in the region; if it does, there is no maximum."
+      - id: MIS.LP.GRAPH.OPTIMISE.MAX-FOR-MIN
+        text: "Picks the largest corner value when the problem asks to minimise (or the smallest when it asks to maximise), often because the corner with the biggest coordinates feels best."
+        remediation: "Read the objective's word first, maximise or minimise, and circle the matching value in the table of corner values."
+    requires:
+      - skill: LP.GRAPH.FEASIBLE-REGION
+        strength: essential
+        weight: 0.9
+        rationale: "The corner-point method needs the feasible region and its complete list of corners."
+        passes: [a]
+    relates_to: []
+    key_terms: [TERM.LP.OBJECTIVE_FUNCTION, TERM.LP.CORNER_POINT, TERM.LP.FEASIBLE_REGION, TERM.CALC.MAXIMUM, TERM.CALC.MINIMUM]
     provenance: llm
     confidence: 0.7
     reviewed_by: null

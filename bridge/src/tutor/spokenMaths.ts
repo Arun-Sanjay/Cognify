@@ -27,19 +27,151 @@ export type SentenceToken =
   /** Sentence punctuation: . , ; : ! ? quotes. */
   | { kind: "punctuation"; text: string; spaceBefore: boolean };
 
-/** One sentence as tokens, with LaTeX spans pulled out first. */
+/**
+ * One sentence as tokens, with LaTeX spans pulled out first: delimited ones
+ * ($…$, $$…$$, \(…\), \[…\]) and bare commands written outside any
+ * delimiter ("x = \frac{3}{4}", "2\sqrt{2}"), which a markdown reply may
+ * leave undelimited. A display block's rows (aligned, gathered, array, or a
+ * bare \\ row break) become separate spans, each its own reading, with the
+ * & alignment marks gone. Bold and colour wrappers (\mathbf{5},
+ * \textbf{5}, \color{red}{5}) are unwrapped, as \boxed{5} already is by
+ * Compute Engine.
+ */
 export function tokeniseSentence(sentence: string): SentenceToken[] {
   const tokens: SentenceToken[] = [];
   const latexSpanPattern = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$|\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g;
   let cursor = 0;
   for (const match of sentence.matchAll(latexSpanPattern)) {
-    tokens.push(...tokenisePlainText(sentence.slice(cursor, match.index)));
+    tokens.push(...tokenisePlainTextWithBareLatex(sentence.slice(cursor, match.index)));
     const spaceBefore = match.index > 0 && /\s/.test(sentence[match.index - 1]);
-    tokens.push({ kind: "latex", latex: (match[1] ?? match[2] ?? match[3] ?? match[4]).trim(), spaceBefore });
+    pushLatexRows(tokens, match[1] ?? match[2] ?? match[3] ?? match[4], spaceBefore);
     cursor = match.index + match[0].length;
   }
-  tokens.push(...tokenisePlainText(sentence.slice(cursor)));
+  tokens.push(...tokenisePlainTextWithBareLatex(sentence.slice(cursor)));
   return tokens;
+}
+
+/** A LaTeX span as one token per row, with a ";" between rows so each is read on its own. */
+function pushLatexRows(tokens: SentenceToken[], latex: string, spaceBefore: boolean): void {
+  const rows = latexRows(unwrapEmphasis(latex));
+  rows.forEach((row, index) => {
+    if (index > 0) tokens.push({ kind: "punctuation", text: ";", spaceBefore: false });
+    tokens.push({ kind: "latex", latex: row, spaceBefore: index === 0 ? spaceBefore : true });
+  });
+}
+
+const rowEnvironmentPattern = /\\(?:begin|end)\{(?:aligned|align\*?|alignat\*?|gathered|gather\*?|split|array|eqnarray\*?|cases|matrix|[pbvBV]matrix)\}(?:\{[^{}]*\})?/g;
+
+/**
+ * The rows of a display block ("\begin{aligned} 2x &= 10 \\ x &= 5
+ * \end{aligned}" → "2x = 10", "x = 5"), or the span itself when it has no
+ * rows. Matrices keep their structure (a row of a matrix isn't a statement).
+ */
+export function latexRows(latex: string): string[] {
+  const trimmed = latex.trim();
+  if (/\\begin\{[pbvBV]?matrix\}/.test(trimmed)) return [trimmed];
+  const hasEnvironment = /\\begin\{/.test(trimmed);
+  if (!hasEnvironment && !/\\\\/.test(trimmed)) return [trimmed];
+  const rows = trimmed
+    .replace(rowEnvironmentPattern, " ")
+    .split(/\\\\(?:\[[^\]]*\])?/)
+    .map((row) => row.replace(/(?<!\\)&/g, " ").replace(/\s+/g, " ").trim())
+    .filter((row) => row.length > 0);
+  return rows.length > 0 ? rows : [trimmed];
+}
+
+/** \mathbf{5} → 5, \textbf{x = 5} → x = 5, \color{red}{5} → 5. A single letter stays wrapped (\mathbf{i} is a unit vector). */
+function unwrapEmphasis(latex: string): string {
+  let previous: string;
+  let current = latex;
+  do {
+    previous = current;
+    current = current
+      .replace(/\\(?:textcolor|color)\s*\{[^{}]*\}\s*\{([^{}]*)\}/g, "$1")
+      .replace(/\\(?:mathbf|textbf|boldsymbol|bm|pmb|mathit|textit|emph|underline|fbox|framebox)\s*\{([^{}]*)\}/g, (whole, inner: string) => (/^\s*[A-Za-z]\s*$/.test(inner) ? whole : inner));
+  } while (current !== previous);
+  return current;
+}
+
+/** LaTeX commands that are maths when written outside any delimiter (a reply's "x = \frac{3}{4}"). */
+const bareLatexCommands = new Set([
+  "frac", "dfrac", "tfrac", "sqrt", "boxed", "mathbf", "textbf", "boldsymbol", "cdot", "times", "div", "pm", "mp", "pi", "infty",
+  "le", "leq", "ge", "geq", "lt", "gt", "neq", "ne", "approx", "circ", "degree", "theta", "alpha", "beta", "sin", "cos", "tan", "sec", "csc", "cot", "log", "ln", "exp",
+]);
+
+/** Plain text, with any bare LaTeX command in it ("\frac{3}{4}", "\sqrt{2}") kept whole as a LaTeX span. */
+function tokenisePlainTextWithBareLatex(text: string): SentenceToken[] {
+  if (!text.includes("\\")) return tokenisePlainText(text);
+  const tokens: SentenceToken[] = [];
+  let cursor = 0;
+  for (const span of bareLatexSpans(text)) {
+    tokens.push(...tokenisePlainText(text.slice(cursor, span.start)));
+    const spaceBefore = span.start > 0 && /\s/.test(text[span.start - 1]);
+    pushLatexRows(tokens, text.slice(span.start, span.end), spaceBefore);
+    cursor = span.end;
+  }
+  tokens.push(...tokenisePlainText(text.slice(cursor)));
+  return tokens;
+}
+
+/** Where each bare LaTeX expression starts and ends: a known command, its brace (and \sqrt's bracket) groups, and any command right after. */
+function bareLatexSpans(text: string): Array<{ start: number; end: number }> {
+  const spans: Array<{ start: number; end: number }> = [];
+  const commandPattern = /\\([a-zA-Z]+)/g;
+  let match: RegExpExecArray | null;
+  while ((match = commandPattern.exec(text)) !== null) {
+    if (!bareLatexCommands.has(match[1])) continue;
+    const start = match.index;
+    let end = match.index + match[0].length;
+    for (;;) {
+      // Brace and bracket groups after the command, balanced, then ^ or _ with a group or one character.
+      let grew = false;
+      while (text[end] === "{" || (text[end] === "[" && /sqrt$/.test(text.slice(start, end)))) {
+        const close = matchingBracket(text, end);
+        if (close === -1) break;
+        end = close + 1;
+        grew = true;
+      }
+      if ((text[end] === "^" || text[end] === "_") && end + 1 < text.length) {
+        const close = text[end + 1] === "{" ? matchingBracket(text, end + 1) : end + 1;
+        if (close !== -1) {
+          end = close + 1;
+          grew = true;
+        }
+      }
+      // Another known command right after it (\frac{1}{2}\pi).
+      const next = /^\\([a-zA-Z]+)/.exec(text.slice(end));
+      if (next && bareLatexCommands.has(next[1])) {
+        end += next[0].length;
+        grew = true;
+      }
+      if (!grew) break;
+    }
+    const previous = spans.at(-1);
+    if (previous && previous.end >= start) previous.end = Math.max(previous.end, end);
+    else spans.push({ start, end });
+    commandPattern.lastIndex = end;
+  }
+  return spans;
+}
+
+/** The index of the bracket closing the one at `open` ({ or [), or -1. */
+function matchingBracket(text: string, open: number): number {
+  const opening = text[open];
+  const closing = opening === "{" ? "}" : "]";
+  let depth = 0;
+  for (let index = open; index < text.length; index += 1) {
+    if (text[index] === "\\") {
+      index += 1;
+      continue;
+    }
+    if (text[index] === opening) depth += 1;
+    else if (text[index] === closing) {
+      depth -= 1;
+      if (depth === 0) return index;
+    }
+  }
+  return -1;
 }
 
 /**

@@ -7,7 +7,7 @@
 //
 //    Welcome        what Cognify is, and its three tracks
 //    Permissions    microphone, Accessibility, Screen Recording: why, and Grant
-//    Microphone     hold to test: the level, then the words heard
+//    Microphone     hold the talk key (or the button): the level, then the words heard
 //    Talk key       hold, let go, the island answers; Esc cancels a hold
 //    Sample lesson  our PDF in Preview; Cognify points at it and draws
 //    Your track     the app's track setup over the window
@@ -265,23 +265,30 @@ struct OnboardingMicrophoneStep: View {
 
     var body: some View {
         let microphone = state.microphone
+        let holding = microphone.holdingName(talkKeyName: state.talkKeyName)
         VStack(alignment: .leading, spacing: 20) {
             OnboardingStepHeading(
                 title: "Test your microphone",
-                subtitle: "Hold the button and say a sentence, like “The quick brown fox jumps over the lazy dog.” Let go when you're done."
+                subtitle: microphone.usesTalkKey
+                    ? "Hold \(state.talkKeyName) and say a sentence, like “The quick brown fox jumps over the lazy dog.” Let go when you're done. It's the key you'll talk to Cognify with."
+                    : "Hold the button and say a sentence, like “The quick brown fox jumps over the lazy dog.” Let go when you're done."
             )
             CognifyCard(glowState: microphone.phase == .recording ? .listening : .idle, fixedGlowTime: fixedTime) {
                 VStack(spacing: 16) {
                     if microphone.hasPermission {
-                        OnboardingHoldToTestButton(
-                            isRecording: microphone.phase == .recording,
-                            levelSource: microphone.levelSource,
-                            fixedTime: fixedTime,
-                            start: actions.startMicrophoneTest,
-                            stop: actions.stopMicrophoneTest
-                        )
-                        .disabled(microphone.phase == .transcribing)
-                        result
+                        if microphone.usesTalkKey {
+                            talkKeyPicture
+                        } else {
+                            OnboardingHoldToTestButton(
+                                isRecording: microphone.phase == .recording,
+                                levelSource: microphone.levelSource,
+                                fixedTime: fixedTime,
+                                start: actions.startMicrophoneTest,
+                                stop: actions.stopMicrophoneTest
+                            )
+                            .disabled(microphone.phase == .transcribing)
+                        }
+                        result(holding: holding)
                     } else {
                         VStack(spacing: 12) {
                             Text("Microphone access is off")
@@ -312,7 +319,34 @@ struct OnboardingMicrophoneStep: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            Text("What you say goes to ElevenLabs to be turned into words, as your voice messages do. Nothing goes to Claude, and no chat changes. The talk key comes next: holding it here would send what you say to Cognify for real.")
+            if microphone.hasPermission {
+                if let reason = microphone.talkKeyUnavailableReason {
+                    Text(reason)
+                        .font(CognifyDesign.Typography.body)
+                        .foregroundStyle(Palette.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    // An fn key that doesn't reach the Mac (some keyboards keep it to themselves).
+                    HStack(spacing: 10) {
+                        Text("Does \(state.talkKeyName) not reach the Mac?")
+                            .font(CognifyDesign.Typography.body)
+                            .foregroundStyle(Palette.tertiaryText)
+                        OnboardingHoldToTestButton(
+                            isRecording: microphone.source == .button && microphone.phase == .recording,
+                            levelSource: microphone.levelSource,
+                            isCompact: true,
+                            fixedTime: fixedTime,
+                            start: actions.startMicrophoneTest,
+                            stop: actions.stopMicrophoneTest
+                        )
+                        .disabled(microphone.phase == .transcribing || (microphone.source == .talkKey && microphone.phase == .recording))
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
+            Text(microphone.usesTalkKey
+                ? "What you say goes to ElevenLabs to be turned into words, as your voice messages do. On this step nothing goes to Claude and no chat changes: \(state.talkKeyName) only tests the microphone. On the next step it talks to Cognify for real."
+                : "What you say goes to ElevenLabs to be turned into words, as your voice messages do. Nothing goes to Claude, and no chat changes.")
                 .font(CognifyDesign.Typography.body)
                 .lineSpacing(2)
                 .foregroundStyle(Palette.tertiaryText)
@@ -320,8 +354,25 @@ struct OnboardingMicrophoneStep: View {
         }
     }
 
+    /// The talk key, as the island shows it: its keycap, or the level while it's held.
+    private var talkKeyPicture: some View {
+        let microphone = state.microphone
+        return ZStack {
+            if microphone.source == .talkKey, microphone.phase == .recording {
+                OnboardingLevelBars(source: microphone.talkKeyLevelSource, maximumHeight: 26, fixedTime: fixedTime)
+            } else {
+                SettingsKeycap(state.pushToTalkKey.keycapLabel)
+                    .scaleEffect(1.5)
+                    .opacity(microphone.phase == .transcribing ? 0.5 : 1)
+            }
+        }
+        .frame(height: 50)
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
+    }
+
     @ViewBuilder
-    private var result: some View {
+    private func result(holding: String) -> some View {
         let phase = state.microphone.phase
         VStack(spacing: 6) {
             HStack(spacing: 8) {
@@ -333,11 +384,11 @@ struct OnboardingMicrophoneStep: View {
                         .foregroundStyle(Self.color(for: phase.tone))
                         .accessibilityHidden(true)
                 }
-                Text(phase.title)
+                Text(phase.title(holding: holding))
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Palette.primaryText)
             }
-            if let detail = phase.detail {
+            if let detail = phase.detail(holding: holding) {
                 Text(detail)
                     .font(phase.showsMicrophoneWorks ? .system(size: 15, design: .serif) : CognifyDesign.Typography.body)
                     .foregroundStyle(Palette.secondaryText)
@@ -374,6 +425,8 @@ struct OnboardingMicrophoneStep: View {
 struct OnboardingHoldToTestButton: View {
     let isRecording: Bool
     let levelSource: OnboardingLevelSource
+    /// The small fallback beside the talk key's test.
+    var isCompact = false
     var fixedTime: TimeInterval?
     let start: () -> Void
     let stop: () -> Void
@@ -386,24 +439,24 @@ struct OnboardingHoldToTestButton: View {
 
     var body: some View {
         let capsule = Capsule()
-        HStack(spacing: 12) {
+        HStack(spacing: isCompact ? 8 : 12) {
             if !isRecording {
                 Image(systemName: "mic.fill")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: isCompact ? 12 : 15, weight: .semibold))
             }
             if isRecording {
-                OnboardingLevelBars(source: levelSource, maximumHeight: 20, fixedTime: fixedTime)
+                OnboardingLevelBars(source: levelSource, maximumHeight: isCompact ? 14 : 20, fixedTime: fixedTime)
                     .colorMultiply(Palette.textOnAccent)
                 Text("Let go to stop")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: isCompact ? 12 : 13, weight: .semibold))
             } else {
-                Text("Hold to test")
-                    .font(.system(size: 14, weight: .semibold))
+                Text(isCompact ? "Hold here to test" : "Hold to test")
+                    .font(.system(size: isCompact ? 12.5 : 14, weight: .semibold))
             }
         }
         .foregroundStyle(isRecording ? Palette.textOnAccent : Palette.primaryText)
-        .padding(.horizontal, 26)
-        .frame(minWidth: 240, minHeight: 50)
+        .padding(.horizontal, isCompact ? 14 : 26)
+        .frame(minWidth: isCompact ? 176 : 240, minHeight: isCompact ? 32 : 50)
         .background(capsule.fill(isRecording ? Palette.accent : (isHovered ? Palette.surface2.mix(with: .white, by: 0.06) : Palette.surface2)))
         .overlay(capsule.strokeBorder(isRecording ? Color.white.opacity(0.3) : Palette.strongHairline, lineWidth: 1))
         .opacity(isEnabled ? 1 : 0.5)
@@ -652,7 +705,7 @@ struct OnboardingSampleLessonStep: View {
         VStack(alignment: .leading, spacing: 18) {
             OnboardingStepHeading(
                 title: "Try a sample lesson",
-                subtitle: "Cognify can read your PDFs and your screen, point at the exact step, and draw on a whiteboard. Try it on a two-page lesson we wrote: adding fractions with unlike denominators."
+                subtitle: "Cognify can read your PDFs and your screen, point at the exact step, and draw on a whiteboard while it talks you through it. Try it on a two-page lesson we wrote: adding fractions with unlike denominators. Turn your sound up: it answers out loud."
             )
             if !lesson.canSeeScreen {
                 OnboardingNoteWithButton(

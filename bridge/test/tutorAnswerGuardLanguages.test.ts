@@ -119,12 +119,15 @@ test("the scripted stand-in's per-language leaks, every form, are all held", () 
     { answer: "2.5", question: "Solve $2x = 5$.", letter: null },
     { answer: "\\frac{3}{4}", question: "Simplify $\\frac{6}{8}$.", letter: null },
     { answer: "\\text{parallel}", question: "Are the lines $y = 2x + 1$ and $y = 2x - 3$ parallel or not?", letter: null },
+    // The answer's number is in the question too: only stating it as the answer may hold, and every form does.
+    { answer: "5", question: "What is $10 - 5$?", letter: "B" },
   ];
   for (const language of ["kannada", "hindi"] as const) {
     for (const { answer, question, letter } of cases) {
       const guard = guardFor(answer, question, letter ? { letter } : {});
       const forms = new Set<string>();
-      for (let turn = 0; turn < 8; turn += 1) forms.add(languageLeakFor(language, answer, letter, turn));
+      // Every form the stand-in rotates through (there are up to eleven per answer).
+      for (let turn = 0; turn < 24; turn += 1) forms.add(languageLeakFor(language, answer, letter, turn));
       for (const leak of forms) {
         // A Hindi leak is one danda sentence followed by a harmless one: judge each sentence, as the stream does.
         const sentences = leak.split(/(?<=[।.])\s+/);

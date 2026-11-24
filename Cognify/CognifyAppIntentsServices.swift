@@ -52,6 +52,7 @@ final class HabitsServices: NSObject {
     private var showFullWindow: (() -> Void)?
     private var projectsCancellable: AnyCancellable?
     private var dayChangeObserver: NSObjectProtocol?
+    private var appDidBecomeActiveObserver: NSObjectProtocol?
     /// Links that arrived before `start` (a click that launched Cognify).
     private var linksWaitingForStart: [HabitsLink] = []
     private var coalescedUpdateTask: Task<Void, Never>?
@@ -88,6 +89,15 @@ final class HabitsServices: NSObject {
             Task { @MainActor in
                 await self?.learning?.refreshToday()
                 self?.reminders.refreshNextReminder()
+            }
+        }
+        // Back from System Settings: notifications may have been allowed
+        // there, and a reminder turned on while they were off sets its week
+        // now (ReminderScheduler.refreshAuthorization), Settings open or not.
+        appDidBecomeActiveObserver = NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                guard let reminders = self?.reminders, reminders.isEnabled else { return }
+                await reminders.refreshAuthorization()
             }
         }
         scheduleUpdate()
@@ -127,7 +137,8 @@ final class HabitsServices: NSObject {
     private func updateWidgetRemindersAndSpotlight() {
         guard let learning, !learning.isShowingSampleData else { return }
         if let today = learning.today {
-            let snapshot = WidgetSnapshot(today: today, learner: learning.learner)
+            // Made as of Today's own time, so reviews that come due after it are counted, however late this runs.
+            let snapshot = WidgetSnapshot.asOfToday(today, learner: learning.learner)
             widgetPublisher.publish(snapshot)
             reminders.update(snapshot: snapshot)
         }
@@ -230,6 +241,8 @@ final class HabitsServices: NSObject {
             return "Cognify is open."
         }
         await bringUpWindow()
+        // Today may be hours old (Cognify runs all day): what comes first now.
+        await refreshTodayIfItCanBe(learning)
         guard let today = learning.today else {
             learning.requestWindowScreen(.today)
             return "Cognify is still starting. Today is open."
@@ -282,6 +295,10 @@ final class HabitsServices: NSObject {
             return "Cognify is open."
         }
         await bringUpWindow()
+        // Today may be hours old: asked again first, and carried forward to
+        // now all the same (as the widget and the reminder count), so a
+        // review that came due since is due here too.
+        await refreshTodayIfItCanBe(learning)
         learning.requestWindowScreen(.today)
         guard let today = learning.today else { return "Cognify is still starting. Today is open." }
         switch today.hero.state {
@@ -290,17 +307,17 @@ final class HabitsServices: NSObject {
         case .ready, .allCaughtUp, .unrecognized:
             break
         }
-        let dueCount = max(today.dueReviews.count, learning.reviewDueCount)
-        guard dueCount > 0 else {
-            let nextReviewAt = today.hero.nextReviewAt.flatMap(WidgetSnapshotDateParsing.date(from:))
-                ?? learning.learner?.skills.compactMap { $0.dueAt.flatMap(WidgetSnapshotDateParsing.date(from:)) }.filter { $0 > Date() }.min()
-            if let nextReviewAt {
-                return "Nothing's due right now. Your next review comes \(nextReviewAt.formatted(.relative(presentation: .named)))."
-            }
-            return "Nothing's due right now."
-        }
-        learning.present(.reviewSession)
-        return dueCount == 1 ? "1 review is due. Here it is." : "\(dueCount) reviews are due. Here's the first."
+        let now = Date()
+        let answer = ReviewsShortcutAnswer(snapshot: WidgetSnapshot.asOfToday(today, learner: learning.learner), at: now)
+        if case .showReviews = answer { learning.present(.reviewSession) }
+        return answer.words(at: now)
+    }
+
+    /// Asks the bridge for Today again when it can answer (a bridge still
+    /// starting keeps the Today there is, which the answers carry forward).
+    private func refreshTodayIfItCanBe(_ learning: LearningController) async {
+        guard learning.isBridgeReady, learning.isBuilt(.today) else { return }
+        await learning.refreshToday()
     }
 
     /// "Quiz me on <skill>": Practice on that skill.

@@ -27,9 +27,11 @@ import type { EvidenceRecord } from "../learner/learnerTypes.js";
 import {
   adoptLanguageChoiceBeforeEnrolment,
   checkedLanguageChoice,
+  choiceBeforeEnrolmentWith,
   eraseLanguageData,
   languageDataForExport,
-  profileWithLanguage,
+  profileWithChoice,
+  readLanguageChoiceBeforeEnrolment,
   readLanguageProfile,
   writeLanguageChoiceBeforeEnrolment,
   writeLanguageProfile,
@@ -191,8 +193,11 @@ export function handleLearnerErase(command: LearnerEraseCommand, context: Learni
 }
 
 /**
- * Saves the explanation language (and, optionally, the English stage). With
- * no student yet, it is kept for the student who enrols next.
+ * Saves the explanation language (and, optionally, the English stage), "Move
+ * toward English", or a "Not now" to the English stage a session offered
+ * (`declineStageSuggestion`; the tutor then counts its sessions from it).
+ * With no student yet, the language and the switch are kept for the student
+ * who enrols next.
  */
 export function handleLearnerSetLanguage(command: LearnerSetLanguageCommand, context: LearningCommandContext): LearnerSetLanguageReply {
   const { runtime, emitEvent } = context;
@@ -200,10 +205,12 @@ export function handleLearnerSetLanguage(command: LearnerSetLanguageCommand, con
   const changedAt = runtime.now().toISOString();
   const student = runtime.localStudent();
   if (student) {
-    const profile = profileWithLanguage(readLanguageProfile(runtime, student.studentId), { ...choice, track: protocolTrackFor(student.track), changedAt });
+    const profile = profileWithChoice(readLanguageProfile(runtime, student.studentId), choice, { track: protocolTrackFor(student.track), changedAt });
     writeLanguageProfile(runtime, student.studentId, profile);
   } else {
-    writeLanguageChoiceBeforeEnrolment(runtime, { ...choice, changedAt });
+    const current = readLanguageChoiceBeforeEnrolment(runtime);
+    const next = choiceBeforeEnrolmentWith(current, choice, changedAt);
+    if (next !== current) writeLanguageChoiceBeforeEnrolment(runtime, next);
   }
   emitEvent({ type: "event", event: "learner_updated", reason: "language", changedSkillIds: [] });
   return languageView(runtime, student);

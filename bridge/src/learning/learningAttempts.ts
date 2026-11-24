@@ -16,6 +16,16 @@
 //   after a miss teaches the skill, so the student's next attempt at it
 //   "follows instruction" and the learner model applies its learning step
 //   (learnerTypes.ts `afterInstruction`).
+// - The hint ladder follows plan §5 rule 7 ("the final answer never comes
+//   before an attempt plus levels 1–2"), as the tutor's hintLadder.ts
+//   mayRevealAnswer does: before a graded try, only the idea and the first
+//   step, and neither when it states the answer (`hintLevelAllowed`); after
+//   one, the rest, in order. A review has one try, so it never shows the
+//   worked solution before its answer.
+// - The worked solution ends the attempt (rule 10: showing the answer never
+//   ends the loop): no graded try is left to copy it into, so a copied
+//   answer can't count toward mastery, and free practice puts a question
+//   like it up next (practiceCommands.ts, "your turn").
 
 import { randomUUID } from "node:crypto";
 import type { CompiledItem } from "../graph/compileGraph.js";
@@ -23,7 +33,7 @@ import { compareStrings } from "../learner/graphView.js";
 import type { RecordAttemptResult } from "../learner/learnerModel.js";
 import type { SkillMasterySnapshot } from "../learner/learnerTypes.js";
 import { answerFeedbackFrom, gradeAnswer, type GradedAnswer } from "./gradeAnswer.js";
-import { practiceHint, presentItem } from "./itemPresentation.js";
+import { hintGivesAnswerAway, practiceHint, practiceHintLevels, presentItem } from "./itemPresentation.js";
 import {
   activitySessionFor,
   learningCommandState,
@@ -53,6 +63,7 @@ export const attemptWords = {
   finished: "That question is already done.",
   noMoreHints: "There are no more hints for this one.",
   hintsOff: "This one is a quick check on your own, so hints are off.",
+  tryFirst: "Have a go first: more help comes after a try.",
 } as const;
 
 // MARK: Choosing an item
@@ -97,11 +108,36 @@ export function practiceDifficultyFor(probability: number | undefined): number {
 
 // MARK: Attempts
 
+/**
+ * Whether the hint at `level` may be given now (plan §5 rule 7, the tutor's
+ * `mayRevealAnswer`): after a graded try, any rung (the ladder climbs one
+ * rung at a time, so 1 and 2 come before the worked solution); before one,
+ * only the idea and the first step, and not even those when they state the
+ * answer. "I don't know" ends the attempt, and an unreadable answer isn't a
+ * try, so neither opens the ladder.
+ */
+export function hintLevelAllowed(graph: LearningGraph, attempt: OpenAttempt, level: number): boolean {
+  if (attempt.triesUsed >= 1) return true;
+  if (level > 2) return false;
+  const hint = practiceHint(attempt.item, graph.skill(attempt.skillId), level);
+  return hint !== null && !hintGivesAnswerAway(attempt.item, hint);
+}
+
+/** The next rung of the ladder, and whether it may be given yet. */
+function nextHintRung(graph: LearningGraph, attempt: OpenAttempt): { level: number; allowed: boolean } | null {
+  if (attempt.finished || !attempt.hintsAllowed) return null;
+  const highestGiven = Math.max(0, ...attempt.hintsGiven.map((hint) => hint.level));
+  const level = practiceHintLevels(attempt.item).find((candidate) => candidate > highestGiven);
+  return level === undefined ? null : { level, allowed: hintLevelAllowed(graph, attempt, level) };
+}
+
 export function attemptView(graph: LearningGraph, attempt: OpenAttempt): LearningAttempt {
   const presented = presentItem(attempt.item);
   const skill = graph.skill(attempt.skillId);
-  const highestGiven = Math.max(0, ...attempt.hintsGiven.map((hint) => hint.level));
-  const nextHintLevel = attempt.finished || !attempt.hintsAllowed ? null : (presented.hintLevels.find((level) => level > highestGiven) ?? null);
+  const rung = nextHintRung(graph, attempt);
+  const nextHintLevel = rung?.allowed ? rung.level : null;
+  // A rung held back until a try only comes if a wrong try would leave the attempt open.
+  const moreHintsAfterTry = rung !== null && !rung.allowed && attempt.maximumTries - attempt.triesUsed >= 2;
   return {
     attemptId: attempt.attemptId,
     mode: attempt.mode,
@@ -117,6 +153,7 @@ export function attemptView(graph: LearningGraph, attempt: OpenAttempt): Learnin
     maximumTries: attempt.maximumTries,
     hintsGiven: attempt.hintsGiven.map((hint) => ({ ...hint })),
     nextHintLevel,
+    moreHintsAfterTry,
     finished: attempt.finished,
     review: attempt.review,
     startedAt: attempt.startedAt,
@@ -136,6 +173,8 @@ export function openAttempt(
     hintsAllowed: boolean;
     review: ReviewCardInfo | null;
     memory: PracticeMemory | ReviewMemory;
+    /** A question like one whose solution was just shown (rule 10). */
+    isYourTurn?: boolean;
   },
 ): OpenAttempt {
   const state = learningCommandState(context.runtime);
@@ -152,6 +191,8 @@ export function openAttempt(
     hintsGiven: [],
     hintsAllowed: input.hintsAllowed,
     hadWrongTry: false,
+    solutionShown: false,
+    isYourTurn: input.isYourTurn ?? false,
     finished: false,
     review: input.review,
     startedAt: context.runtime.now().toISOString(),
@@ -169,16 +210,25 @@ export function attemptFor(context: LearningCommandContext, attemptId: string, m
   return attempt;
 }
 
-/** The next rung of the item's hint ladder (decision 6: from its own solution, never Claude). */
+/**
+ * The next rung of the item's hint ladder (decision 6: from its own
+ * solution, never Claude), if rule 7 allows it now (`hintLevelAllowed`). The
+ * worked solution ends the attempt: it is the answer, so no try is left.
+ */
 export function giveHint(context: LearningCommandContext, attempt: OpenAttempt): ItemHint {
   if (attempt.finished) throw new LearningCommandError("conflict", attemptWords.finished);
   if (!attempt.hintsAllowed) throw new LearningCommandError("conflict", attemptWords.hintsOff);
   const graph = context.runtime.requireGraph({ ready: false });
-  const level = attemptView(graph, attempt).nextHintLevel;
-  const hint = level === null ? null : practiceHint(attempt.item, graph.skill(attempt.skillId), level);
+  const rung = nextHintRung(graph, attempt);
+  if (rung && !rung.allowed) throw new LearningCommandError("conflict", attemptWords.tryFirst);
+  const hint = rung === null ? null : practiceHint(attempt.item, graph.skill(attempt.skillId), rung.level);
   if (!hint) throw new LearningCommandError("conflict", attemptWords.noMoreHints);
   attempt.hintsGiven.push(hint);
   learningCommandState(context.runtime).instructedSkillIds.add(attempt.skillId);
+  if (hint.isFullSolution) {
+    attempt.solutionShown = true;
+    attempt.finished = true;
+  }
   return hint;
 }
 

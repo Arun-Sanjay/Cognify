@@ -22,10 +22,17 @@
 //  For Kannada and Hindi, how much English the tutor uses (the English stage,
 //  explanation-pipeline.md §5) is shown in plain words and can be changed;
 //  a stage the tutor suggests after a session waits here (and on Learn) for
-//  a yes or a not now, never applied silently. The voice follows the choice
-//  (CompanionCoordinator, "The student's language"). The words are Learn's
+//  a yes or a not now (the bridge keeps a not now), never applied silently;
+//  "Move toward English" turns those suggestions on or off. The voice follows
+//  the choice (CompanionCoordinator, "The student's language"), except in a
+//  tutor session already under way in another language: it keeps its own
+//  until it ends, and a line under the list says so. The words are Learn's
 //  (`LearnLanguageWords`, `LearnEnglishStageSuggestion`), so both screens
 //  say the same.
+//
+//  Reminders: the next reminder is shown only once macOS allows
+//  notifications (a reminder that can't be set is never promised); turned
+//  on while they're off, it's set the moment they're allowed.
 //
 //  Look ("ink and living light", Cognify Phase 1): still the system's
 //  grouped form (its controls are the Mac's own), on the window's ink, with
@@ -127,7 +134,18 @@ struct SettingsView: View {
                         buttonAction: { reminders.openNotificationSettings() }
                     )
                     .padding(.vertical, 2)
-                } else {
+                } else if reminders.authorization == .notAsked {
+                    // On, but macOS was never asked (the prompt didn't show): nothing can be set yet.
+                    SettingsNoticeBanner(
+                        meaning: .almost,
+                        title: "Cognify can't post notifications yet",
+                        detail: "macOS asks once whether Cognify may. Say yes, and the reminder starts.",
+                        buttonTitle: "Allow Notifications…",
+                        buttonAction: { Task { await reminders.setEnabled(true) } }
+                    )
+                    .padding(.vertical, 2)
+                } else if reminders.authorization.letsRemindersBeSet {
+                    // Only a reminder that's really set is promised.
                     SettingsReminderPreview(nextReminder: reminders.nextReminder, hasPlan: reminders.hasSnapshot, now: Date())
                 }
             }
@@ -246,9 +264,21 @@ struct SettingsView: View {
                 .disabled(!canChooseLanguage)
                 SettingsEnglishStageSummary(
                     stage: SettingsLanguageWords.shownStage(of: profile),
-                    language: profile.explanationLanguage,
-                    movesTowardEnglish: profile.moveTowardEnglish
+                    language: profile.explanationLanguage
                 )
+                Toggle(isOn: Binding(
+                    get: { profile.moveTowardEnglish },
+                    set: { isOn in setMoveTowardEnglish(isOn) }
+                )) {
+                    Text(SettingsLanguageWords.moveTowardEnglishTitle)
+                    Text(SettingsLanguageWords.moveTowardEnglishDetail(isOn: profile.moveTowardEnglish))
+                }
+                .disabled(!canChooseLanguage)
+            }
+            if let profile,
+               let sessionLanguage = companionCoordinator.runningTutorSessionLanguageInActiveChat,
+               let runningSessionNote = SettingsLanguageWords.runningSessionNote(sessionLanguage: sessionLanguage, chosenLanguage: profile.explanationLanguage) {
+                SettingsRunningSessionLanguageNote(text: runningSessionNote)
             }
             if let languageStatusText {
                 Text(languageStatusText)
@@ -285,13 +315,21 @@ struct SettingsView: View {
 
     private func answerEnglishStageSuggestion(accepts: Bool) {
         guard accepts else {
-            learning.dismissEnglishStageSuggestion()
+            // Not now is kept by the bridge, so the next session doesn't offer it straight away again.
+            saveLanguage(saysSaved: false) { await learning.dismissEnglishStageSuggestion() }
             return
         }
         saveLanguage { await learning.acceptEnglishStageSuggestion() }
     }
 
-    private func saveLanguage(_ save: @escaping () async -> Void) {
+    /// "Move toward English": whether the tutor may suggest a little more English after a session.
+    private func setMoveTowardEnglish(_ isOn: Bool) {
+        guard canChooseLanguage, learning.languageProfile?.moveTowardEnglish != isOn else { return }
+        saveLanguage { await learning.setMoveTowardEnglish(isOn) }
+    }
+
+    /// - Parameter saysSaved: "Saved." when it worked (not for a not now: nothing changed that the student sees).
+    private func saveLanguage(saysSaved: Bool = true, _ save: @escaping () async -> Void) {
         let errorBefore = learning.lastError?.id
         languageResultMessage = nil
         Task {
@@ -301,7 +339,7 @@ struct SettingsView: View {
             } else if let error = learning.lastError, error.id != errorBefore, error.activity == .language {
                 languageResultMessage = error.message
             } else {
-                languageResultMessage = SettingsLanguageWords.savedText
+                languageResultMessage = saysSaved ? SettingsLanguageWords.savedText : nil
             }
         }
     }
@@ -967,7 +1005,22 @@ enum SettingsLanguageWords {
         }
     }
 
-    static let movesTowardEnglishNote = "When you're ready, the tutor suggests a little more English. Nothing changes until you say yes."
+    static let moveTowardEnglishTitle = "Move toward English"
+
+    /// Under the switch: what it does, on and off.
+    static func moveTowardEnglishDetail(isOn: Bool) -> String {
+        isOn
+            ? "When you're ready, the tutor suggests a little more English. Nothing changes until you say yes."
+            : "The tutor won't suggest more English. You can still change how much English above."
+    }
+
+    /// While the chat on screen holds a tutor session in another language
+    /// than the one chosen here: that session carries on in its own (the
+    /// tutor plans a whole session in one language). Nil when they're the same.
+    static func runningSessionNote(sessionLanguage: ExplanationLanguage, chosenLanguage: ExplanationLanguage) -> String? {
+        guard sessionLanguage != chosenLanguage, sessionLanguage != .unrecognized, chosenLanguage != .unrecognized else { return nil }
+        return "The session you're in carries on in \(LearnLanguageWords.title(sessionLanguage)), voice included, until it ends. Sessions after it are in \(LearnLanguageWords.title(chosenLanguage))."
+    }
 }
 
 /// The five explanation languages as a list of choices, one selected
@@ -1109,11 +1162,11 @@ struct SettingsLanguagePreviewNote: View {
     }
 }
 
-/// How much English the tutor uses now, in plain words, under the stage menu.
+/// How much English the tutor uses now, in plain words, under the stage
+/// menu. (Whether it moves toward English is the switch below it.)
 struct SettingsEnglishStageSummary: View {
     let stage: Int
     let language: ExplanationLanguage
-    let movesTowardEnglish: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -1122,12 +1175,25 @@ struct SettingsEnglishStageSummary: View {
                 .font(.callout)
                 .foregroundStyle(CognifyDesign.Palette.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
-            if movesTowardEnglish {
-                Text(SettingsLanguageWords.movesTowardEnglishNote)
-                    .font(.caption)
-                    .foregroundStyle(CognifyDesign.Palette.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A tutor session under way in the chat on screen keeps its language, voice
+/// included, until it ends: said under the list while it differs from the choice.
+struct SettingsRunningSessionLanguageNote: View {
+    let text: String
+
+    var body: some View {
+        Label {
+            Text(text)
+                .font(.callout)
+                .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "info.circle")
+                .foregroundStyle(CognifyMeaning.info.color)
         }
         .accessibilityElement(children: .combine)
     }

@@ -22,6 +22,9 @@
 //  - `OnboardingPermission`: why each permission is needed and what doesn't
 //    work without it.
 //  - `OnboardingMicrophoneCheck`: what a test recording says about the mic.
+//  - `OnboardingTalkKeyMicrophoneTest`: the microphone test on the real talk
+//    key (the coordinator's voice rehearsal: the words come back to the
+//    tour, never to Claude); the hold-to-test button is its fallback.
 //  - `OnboardingTalkKeyPractice`: which of the talk key's moves the student
 //    has done, from the voice's states (`OnboardingVoiceActivity`, the
 //    coordinator's activity mapped in OnboardingTour.swift) and Esc presses.
@@ -311,9 +314,11 @@ nonisolated enum OnboardingMicrophoneTestPhase: Equatable {
     case problem(OnboardingMicrophoneCheck)
     case failed(String)
 
-    var title: String {
+    /// - Parameter holding: what the student holds to test: the talk key's
+    ///   name ("fn", "Right Option") or "the button" (the fallback).
+    func title(holding: String) -> String {
         switch self {
-        case .ready: "Hold the button and say a sentence"
+        case .ready: "Hold \(holding) and say a sentence"
         case .recording: "Listening…"
         case .transcribing: "Working out what you said…"
         case .heard(let words): words.isEmpty ? "Didn't catch any words" : "Your microphone works"
@@ -329,7 +334,7 @@ nonisolated enum OnboardingMicrophoneTestPhase: Equatable {
         }
     }
 
-    var detail: String? {
+    func detail(holding: String) -> String? {
         switch self {
         case .ready, .recording, .transcribing: nil
         case .heard(let words):
@@ -339,7 +344,7 @@ nonisolated enum OnboardingMicrophoneTestPhase: Equatable {
         case .soundWithoutWords: "Sound came through. Cognify turns speech into words with ElevenLabs, so add your ElevenLabs key in Settings to hear what it heard."
         case .problem(let check):
             switch check {
-            case .tooShort: "Hold the button the whole time you speak, then let go."
+            case .tooShort: "Hold \(holding) the whole time you speak, then let go."
             case .noAudio(let microphoneName): "Nothing came from \(microphoneName). Pick another microphone in Settings → Microphone."
             case .silent(let microphoneName): "\(microphoneName) sent only silence. Check it isn't muted, or pick another in Settings → Microphone."
             case .soundCameThrough: nil
@@ -365,6 +370,66 @@ nonisolated enum OnboardingMicrophoneTestPhase: Equatable {
         case .soundWithoutWords: true
         default: false
         }
+    }
+}
+
+/// Which of the two microphone tests the step shows: the talk key (the
+/// coordinator's rehearsal) or the hold-to-test button (its own recorder).
+nonisolated enum OnboardingMicrophoneTestSource: Equatable {
+    case talkKey
+    case button
+}
+
+/// The microphone test on the real talk key. While the tour is on the
+/// microphone step, the coordinator rehearses (`beginVoiceRehearsal`): a
+/// hold is recorded and transcribed as always, with the island's listening
+/// and transcribing, but the words come back here, empty when nothing was
+/// heard, and nothing goes to Claude. A hold can also end without words: a
+/// press too short to hold a word ends quietly, and a silent or missing
+/// microphone, a missing key or a failed transcription is the coordinator's
+/// usual problem (its island flash).
+nonisolated struct OnboardingTalkKeyMicrophoneTest: Equatable {
+    private(set) var phase: OnboardingMicrophoneTestPhase = .ready
+
+    /// A hold is being recorded, or its words worked out.
+    var isUnderway: Bool { phase == .recording || phase == .transcribing }
+
+    /// The voice's activity changed. Returns true when a hold just ended
+    /// with no words yet: the caller asks `holdEndedWithoutWords` a moment
+    /// later, once the coordinator has handed over the words or said what
+    /// went wrong (both land just after the activity goes back to idle).
+    mutating func voiceActivityChanged(to activity: OnboardingVoiceActivity) -> Bool {
+        switch activity {
+        case .listening:
+            phase = .recording
+            return false
+        case .transcribing:
+            phase = .transcribing
+            return false
+        case .idle, .thinking, .speaking:
+            return isUnderway
+        }
+    }
+
+    /// The words the talk key heard (empty: sound, but nothing understood).
+    mutating func heard(_ words: String) {
+        phase = .heard(words.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    /// The coordinator's problem with a hold (its island flash's sentence).
+    mutating func problemReported(_ detail: String) {
+        phase = .failed(detail)
+    }
+
+    /// The hold ended with neither words nor a problem: let go too soon to hold a word.
+    mutating func holdEndedWithoutWords() {
+        guard isUnderway else { return }
+        phase = .problem(.tooShort)
+    }
+
+    /// Left the step: a hold under way is dropped (its words won't come).
+    mutating func cancel() {
+        if isUnderway { phase = .ready }
     }
 }
 

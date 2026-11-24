@@ -81,7 +81,9 @@ function requireServices(context: TutorCommandContext): TutorServices {
  * tutor_continue for the first turn. `focusSkillId` (the Map's "Learn
  * this") starts the session on that skill; today's unfinished session is
  * picked up only if it teaches that skill. `language` left out: the
- * student's saved profile.
+ * student's saved profile. A session picked up carries on in `language`
+ * when one is given (the one on Learn now), else in the language chosen in
+ * Settings since it began.
  */
 export async function handleStartTutorSession(command: StartTutorSessionCommand, context: TutorCommandContext): Promise<StartTutorSessionReply> {
   const { sessions, host } = requireServices(context);
@@ -89,7 +91,7 @@ export async function handleStartTutorSession(command: StartTutorSessionCommand,
   const resumable = await sessions.findResumableSession({ focusSkillId });
   if (resumable) {
     const chat = await host.chatSummary(resumable.chatSessionId).catch(() => null);
-    const tutor = chat ? await sessions.get(chat.sessionId) : null;
+    const tutor = chat ? await sessions.resumeInLanguage(chat.sessionId, command.language ?? null) : null;
     if (chat && tutor) {
       await host.openTutorChat(chat.sessionId);
       return { chat, tutor, resumed: true };

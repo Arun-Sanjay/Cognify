@@ -71,6 +71,8 @@ const attempt: LearningAttempt = {
   maximumTries: 1,
   hintsGiven: [{ level: 1, title: "The idea", markdown: "This uses **Solve a linear equation**.", isFullSolution: false }],
   nextHintLevel: 2,
+  // A review has one try, so nothing waits for a second one.
+  moreHintsAfterTry: false,
   finished: false,
   review: { dueAt: "2026-11-12T08:00:00.000Z", lastReviewedAt: "2026-11-05T08:00:00.000Z" },
   startedAt: "2026-11-13T09:00:00.000Z",
@@ -170,6 +172,7 @@ const languageProfile: LanguageProfile = {
   englishStage: 2,
   moveTowardEnglish: true,
   changedAt: "2026-11-12T18:00:00.000Z",
+  stageOfferDeclinedAt: "2026-11-13T08:30:00.000Z",
 };
 
 // The real choice for Kannada, which sets every field (a mix or English leaves textToSpeech.languageCode null).

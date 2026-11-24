@@ -6,7 +6,11 @@
 //   seen this session (a review "always uses a fresh item", §6.2), and one
 //   never seen at all is better;
 // - teaching items (worked examples, guided practice, your-turn problems)
-//   prefer fresh ones but may reuse when a skill has run out;
+//   prefer fresh ones but may reuse when a skill has run out: then the one
+//   not yet solved, and the least recently used, never the one just solved
+//   right (a skill that ran out used to bring back the same example and the
+//   problem just done, word for word: the real-Claude smoke test, turns
+//   15–16); the step machine marks a reused item and the brief says so;
 // - a your-turn problem is near-identical to the one just shown: the same
 //   skill and difficulty, a different item (rule 10);
 // - an example shown while another item is open must not share its answer,
@@ -52,8 +56,14 @@ export type PracticeItemChoiceInput = {
   purpose: ItemPurpose;
   /** Items already on screen this session. */
   usedThisSession: ReadonlySet<string>;
+  /** The same, in the order they were shown (repeats included): a reused item is the least recently shown. */
+  usedInOrder?: readonly string[];
   /** Items seen in earlier sessions. */
   seenBefore?: ReadonlySet<string>;
+  /** Whether the student has answered the item right before (this session or earlier): reuse prefers those they haven't. */
+  answeredCorrectly?: (itemId: string) => boolean;
+  /** The item the student just answered right: never chosen again straight away. */
+  justSolvedItemId?: string;
   /** The item a your-turn problem or an example should resemble (same difficulty, never the same item). */
   like?: TutorPracticeItem;
   /** Items to avoid entirely (the one open on screen, the one just walked through). */
@@ -70,15 +80,23 @@ export function choosePracticeItem(input: PracticeItemChoiceInput): TutorPractic
   const candidates = input.items.filter(
     (item) =>
       item.itemId !== input.like?.itemId &&
+      item.itemId !== input.justSolvedItemId &&
       !input.excludedItemIds?.has(item.itemId) &&
       (forbiddenAnswer === undefined || normalisedAnswer(item.answerLatex) !== forbiddenAnswer) &&
       (!purposesNeedingUnusedItem.has(input.purpose) || !input.usedThisSession.has(item.itemId)),
   );
-  // Freshness first (never seen, then not seen today, then anything), then closeness in difficulty, then ID.
+  // Freshness first (never seen, then not seen today, then anything). Among items seen before: ones they haven't
+  // solved, then (today's) the least recently shown. Then closeness in difficulty, then ID.
   const freshness = (item: TutorPracticeItem) => (input.usedThisSession.has(item.itemId) ? 2 : seenBefore.has(item.itemId) ? 1 : 0);
+  const solved = (item: TutorPracticeItem) => (freshness(item) > 0 && input.answeredCorrectly?.(item.itemId) ? 1 : 0);
+  const lastShownAt = new Map<string, number>();
+  (input.usedInOrder ?? []).forEach((itemId, index) => lastShownAt.set(itemId, index));
+  const recency = (item: TutorPracticeItem) => (freshness(item) === 2 ? (lastShownAt.get(item.itemId) ?? -1) : -1);
   return [...candidates].sort(
     (first, second) =>
       freshness(first) - freshness(second) ||
+      solved(first) - solved(second) ||
+      recency(first) - recency(second) ||
       Math.abs(first.difficulty - targetDifficulty) - Math.abs(second.difficulty - targetDifficulty) ||
       first.difficulty - second.difficulty ||
       compareStrings(first.itemId, second.itemId),

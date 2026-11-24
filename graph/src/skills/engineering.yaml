@@ -547,6 +547,9 @@ skills:
       - id: MIS.LA.ADVANCED.CAYLEY-HAMILTON.INVERSE-DIVIDE
         text: 'To find A⁻¹, multiplies the identity by A instead of A⁻¹, or forgets to divide by the constant term.'
         remediation: 'Multiply A² − 5A + 5I = O by A⁻¹ to get A − 5I + 5A⁻¹ = O, then A⁻¹ = (5I − A)/5.'
+      - id: MIS.LA.ADVANCED.CAYLEY-HAMILTON.SIGN-REARRANGE
+        text: 'Isolates A⁻¹ without changing the signs of the terms moved across, so A − 7I + 10A⁻¹ = O becomes A⁻¹ = (A − 7I)/10.'
+        remediation: 'Move each term as in ordinary algebra: 10A⁻¹ = −(A − 7I) = 7I − A, then check that A times the answer is I.'
     requires:
       - skill: LA.EIGEN.CHARACTERISTIC
         strength: essential
@@ -677,7 +680,7 @@ skills:
     misconceptions:
       - id: MIS.LA.NUMERIC.JACOBI.ANGLE-FORMULA
         text: 'Uses tan θ instead of tan 2θ, or forgets the factor ½, or uses π/4 when the diagonal entries differ.'
-        remediation: 'θ = ½ tan⁻¹(2aᵢⱼ/(aᵢᵢ − aⱼⱼ)), with |θ| ≤ π/4; θ = π/4 is only for aᵢᵢ = aⱼⱼ.'
+        remediation: 'θ = ½ tan⁻¹(2aᵢⱼ/(aᵢᵢ − aⱼⱼ)), with |θ| ≤ π/4; θ = ±π/4 only when aᵢᵢ = aⱼⱼ, and the usual choice then takes the sign of aᵢⱼ.'
       - id: MIS.LA.NUMERIC.JACOBI.NON-SYMMETRIC
         text: 'Applies Jacobi''s method to a matrix that is not symmetric.'
         remediation: 'The method needs A = Aᵀ; rotations SᵀAS keep a symmetric matrix symmetric, which is why one pair can be cleared at a time.'
@@ -1205,7 +1208,7 @@ skills:
         weight: 0.6
         rationale: 'The family is differentiated with y as a function of x, often implicitly (circles, curves through the origin), and then the constant is eliminated.'
         passes: [a]
-    relates_to: [PDE.FORM.CONSTANTS]
+    relates_to: []
     provenance: llm
     confidence: 0.6
     reviewed_by: null
@@ -1811,6 +1814,9 @@ skills:
       - id: MIS.ODE.VARIABLE.PARAMETERS.NOT-STANDARD-FORM
         text: 'Uses the right-hand side before dividing by the coefficient of y″.'
         remediation: 'Write the equation as y″ + Py′ + Qy = X first; X is the right-hand side after that division.'
+      - id: MIS.ODE.VARIABLE.PARAMETERS.SWAPPED-SOLUTIONS
+        text: 'Multiplies an integral by the wrong solution, writing y₁∫(y₁X/W)dx where y₂∫(y₁X/W)dx belongs, so y″ − 2y′ + y = eˣ/x gives eˣ ln x.'
+        remediation: 'In y_p = −y₁∫(y₂X/W)dx + y₂∫(y₁X/W)dx each solution multiplies the integral that holds the other one; then check y_p in the equation.'
     requires:
       - skill: ODE.CONST.CF-COMPLEX
         strength: essential
@@ -1946,10 +1952,10 @@ skills:
     cluster: NM.ROOT
     grade: 14
     kind: procedure
-    description: 'Find the absolute error |true − approximate|, the relative error (divided by the true value) and the percentage error, and tell a round-off error (from keeping fewer digits) from a truncation error (from cutting a series or process short).'
+    description: 'Find the absolute error |true − approximate|, the relative error (divided by the true value) and the percentage error, and tell a round-off error (from keeping fewer digits) from a truncation error (from stopping a formula or process early, such as using only the first few terms of a sum that the question gives).'
     gateway: false
     tags: []
-    mastery_check: 'Computes all three errors for a rounded constant and a measurement, and the truncation error of a short series.'
+    mastery_check: 'Computes all three errors for a rounded constant and for a measurement, and the truncation error when a stated finite formula (for example 1 + x + x²/2 used for eˣ) stands in for a value the calculator gives, naming each error as round-off or truncation.'
     misconceptions:
       - id: MIS.NM.ROOT.ERRORS.RELATIVE-DIVISOR
         text: 'Divides by the approximate value instead of the true value for the relative error.'
@@ -1959,7 +1965,7 @@ skills:
         remediation: 'The absolute error is |true − approximate|, which is never negative.'
       - id: MIS.NM.ROOT.ERRORS.ROUND-VS-TRUNCATE
         text: 'Calls the error of using 1 + x + x²/2 for eˣ a round-off error.'
-        remediation: 'Rounding 2/3 to 0.667 is round-off; leaving out the later terms of a series or the later steps of a process is truncation.'
+        remediation: 'Rounding 2/3 to 0.667 is round-off; leaving out the later terms of a sum or the later steps of a process is truncation, however many digits are kept.'
     requires:
       - skill: NUM.DEC.ROUND
         strength: essential
@@ -2046,7 +2052,7 @@ skills:
         weight: 0.6
         rationale: 'The new estimate is the x-intercept of the line through two points.'
         passes: [a]
-    relates_to: [NM.ROOT.SECANT]
+    relates_to: []
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2081,7 +2087,7 @@ skills:
         weight: 0.3
         rationale: 'Iteration stops when successive estimates agree to the stated accuracy.'
         passes: [a]
-    relates_to: [NM.ROOT.REGULA-FALSI]
+    relates_to: []
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2188,7 +2194,7 @@ skills:
         weight: 0.3
         rationale: 'The coefficients have the shape of binomial coefficients.'
         passes: [a]
-    relates_to: [NM.DIFF.NEWTON-BACKWARD]
+    relates_to: []
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2220,7 +2226,7 @@ skills:
         weight: 0.6
         rationale: 'p is computed and substituted into products like p(p + 1)(p + 2)/3!.'
         passes: [a]
-    relates_to: [NM.DIFF.NEWTON-FORWARD]
+    relates_to: []
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -2521,6 +2527,9 @@ skills:
       - id: MIS.NM.ODE.TAYLOR.PARTIAL-Y
         text: 'Differentiates y′ = f(x, y) treating y as a constant, so y″ = 2 for y′ = 2x − y.'
         remediation: 'y is a function of x, so d/dx(−y) = −y′ and d/dx(y²) = 2yy′.'
+      - id: MIS.NM.ODE.TAYLOR.Y-FOR-DERIVATIVE
+        text: 'Puts y where y′ belongs: differentiates 2x − y to 2 − y, or substitutes y(0) for y′(0), so y″(0) = 2 − 3 = −1 for y′ = 2x − y, y(0) = 3.'
+        remediation: 'Every y differentiates to y′, so here y″ = 2 − y′. Then work up in order: y₀ from the condition, y₀′ from the equation, y₀″ from y₀′.'
     requires:
       - skill: SER.EXPAND.TAYLOR
         strength: essential

@@ -115,6 +115,12 @@ func placementSnapshotCases() -> [UISnapshotCase] {
         UISnapshotCase("placement-result-smallest-window-tall", size: CGSize(width: 760, height: 1620)) {
             PlacementResultContent(state: PlacementSnapshotSamples.resultState, scrolls: false)
         },
+        UISnapshotCase("placement-result-gaps-without-breaks-tall", size: CGSize(width: 1040, height: 1560)) {
+            PlacementResultContent(state: PlacementSnapshotSamples.resultWithGapsButNoBreaksState, scrolls: false)
+        },
+        UISnapshotCase("placement-result-no-gaps-tall", size: CGSize(width: 1040, height: 1560)) {
+            PlacementResultContent(state: PlacementSnapshotSamples.resultWithNoGapsState, scrolls: false)
+        },
         UISnapshotCase("placement-result-loading", size: smallestWindow) {
             PlacementResultContent(state: PlacementResultState(isLoading: true, isSampleData: true), scrolls: false, fixedTime: 0.4)
         },
@@ -331,8 +337,69 @@ private enum PlacementSnapshotSamples {
             result: LearningSampleData.placementResult,
             graph: LearningSampleData.graph,
             learner: LearningSampleData.learner,
-            routeName: "C-20 to RVCE",
             isSampleData: true
         )
+    }
+
+    /// The test placed nothing as known and its root skills stayed
+    /// uncertain, so it found gaps but no break (a real run: 30 questions,
+    /// guesses and "I don't know").
+    static var resultWithGapsButNoBreaksState: PlacementResultState {
+        var result = LearningSampleData.placementResult
+        result.knownCount = 0
+        result.unknownCount = 168
+        result.uncertainCount = 142
+        result.classifiedShare = 168.0 / 310.0
+        result.scopeSize = 310
+        result.foundationBreaks = []
+        // Nothing known anywhere: what was known in the sample is a gap here.
+        result.gapsByGrade = result.gapsByGrade.map { grade in
+            var grade = grade
+            grade.unknown += grade.known
+            grade.known = 0
+            return grade
+        }
+        result.clusters = result.clusters.map { cluster in
+            var cluster = cluster
+            cluster.unknownCount += cluster.knownCount
+            cluster.knownCount = 0
+            cluster.verdict = cluster.unknownCount > 0 ? .gap : .uncertain
+            return cluster
+        }
+        var state = resultState
+        state.result = result
+        return state
+    }
+
+    /// Nothing missing: the test placed every skill as known.
+    static var resultWithNoGapsState: PlacementResultState {
+        var result = LearningSampleData.placementResult
+        result.knownCount = result.scopeSize
+        result.unknownCount = 0
+        result.uncertainCount = 0
+        result.classifiedShare = 1
+        result.foundationBreaks = []
+        result.nextSkills = []
+        result.gapsByGrade = result.gapsByGrade.map { grade in
+            var grade = grade
+            grade.known += grade.unknown + grade.uncertain
+            grade.unknown = 0
+            grade.uncertain = 0
+            return grade
+        }
+        result.clusters = result.clusters.map { cluster in
+            var cluster = cluster
+            cluster.knownCount = cluster.skillCount
+            cluster.unknownCount = 0
+            cluster.uncertainCount = 0
+            cluster.verdict = .solid
+            cluster.gapsFromGradeLabel = nil
+            cluster.routeGapCount = 0
+            cluster.gapSkillIds = []
+            return cluster
+        }
+        var state = resultState
+        state.result = result
+        return state
     }
 }

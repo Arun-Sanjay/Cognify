@@ -5,6 +5,13 @@
 // Why one shared engine: creating one costs ~40 ms, and the variable declarations below
 // change how LaTeX is read, so every caller must see the same ones.
 //
+// What one reading declares must not change the next. Compute Engine declares every unknown
+// name it meets, with the type of its first use, in the current scope: after f(x² − y²) (a PDE
+// family's arbitrary function) f is a function for good, and 6 + 11 + f + 9 + 7 = 50 (a class
+// frequency f) no longer reads; after 6 + f, f(x + 1) reads as f × (x + 1). So readLatex and
+// every check (verifyChecks.ts checkAnswer) run in a scope of their own that is thrown away
+// afterwards (withIsolatedScope); the declarations below live in the global scope, seen by all.
+//
 // @cortex-js/compute-engine is pinned to 0.173.0: it's the last release that runs on
 // Node 24 (0.174 and later declare Node ≥ 26.13). Check `npm view @cortex-js/compute-engine
 // engines` before upgrading, and rerun the CAS tests (bridge/test/cas.test.ts).
@@ -42,6 +49,43 @@ export function computeEngine(): InstanceType<typeof ComputeEngine> {
   return engine;
 }
 
+/**
+ * Runs `work` in a fresh child scope of the shared engine, and discards the scope and whatever
+ * names Compute Engine declared in it, even when `work` throws. Expressions made inside stay
+ * usable afterwards. Scopes nest, so a check may read LaTeX inside its own scope.
+ */
+export function withIsolatedScope<T>(work: () => T): T {
+  const engine = computeEngine();
+  engine.pushScope();
+  try {
+    return work();
+  } finally {
+    engine.popScope();
+  }
+}
+
+// c_1, C_2, a_{10}, x_1, \theta_1: a letter with a number for subscript is a constant or a
+// variable, never a function, so c_1(x + 1) is c₁ times (x + 1), as in every textbook. They're
+// declared real in the reading's own scope (Compute Engine would otherwise read c_1(x + 1) as a
+// function c_1 applied to x + 1). f and g keep their subscripted forms as functions (f_1(x)).
+const subscriptedConstantPattern = /(?<![\\a-zA-Z])(\\?)([a-zA-Z]+)_(?:\{\s*(\d+)\s*\}|(\d))/g;
+const greekVariableNames = new Set(declaredVariableNames.filter((name) => name.length > 1));
+
+function declareSubscriptedConstants(latex: string): void {
+  const engine = computeEngine();
+  for (const match of latex.matchAll(subscriptedConstantPattern)) {
+    const [, backslash, letters, braced, single] = match;
+    const isLetter = backslash === "" && letters.length === 1 && letters !== "f" && letters !== "g";
+    const isGreek = backslash === "\\" && greekVariableNames.has(letters);
+    if (!isLetter && !isGreek) continue;
+    try {
+      engine.declare(`${letters}_${braced ?? single}`, "real");
+    } catch {
+      // Already declared in this scope (it appears twice): nothing to do.
+    }
+  }
+}
+
 export type MathReading =
   | { ok: true; latex: string; expression: Expression }
   | { ok: false; latex: string; error: string };
@@ -58,8 +102,13 @@ export interface ReadLatexOptions {
  * implicit argument ends where it conventionally does (bracketImplicitArguments).
  */
 export function readLatex(latex: string, options: ReadLatexOptions = {}): MathReading {
+  return withIsolatedScope(() => readLatexInScope(latex, options));
+}
+
+function readLatexInScope(latex: string, options: ReadLatexOptions): MathReading {
   const cleaned = bracketImplicitArguments(cleanLatex(latex).replace(/\\(?:operatorname|mathrm)\{\s*cosech\s*\}|\\cosech(?![a-zA-Z])/g, "\\operatorname{csch}"));
   if (cleaned.length === 0) return { ok: false, latex, error: "is empty" };
+  declareSubscriptedConstants(cleaned);
   let expression: Expression;
   try {
     expression = computeEngine().parse(cleaned);

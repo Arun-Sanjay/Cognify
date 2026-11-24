@@ -464,6 +464,8 @@ export class LearningRuntime {
     const student = this.localStudent();
     if (!student) return { erased: false, evidenceRowsRemoved: 0 };
     const { evidenceRowsRemoved } = this.store.eraseStudent(student.studentId);
+    // The rows are gone; this only says whether their old bytes were also scrubbed from the file (learnerStore.ts).
+    if (!this.store.lastErasureScrubbed) this.log("[learning] erased the student, but couldn't compact learner.sqlite yet; closing it will try again");
     this.updateProfile((profile) => {
       const { [student.studentId]: _erasedExam, ...examsByStudentId } = profile.examsByStudentId;
       const { [student.studentId]: _erasedAnswers, ...answersByStudentId } = profile.answersByStudentId;

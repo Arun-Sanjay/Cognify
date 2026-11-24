@@ -1,8 +1,10 @@
 // bridge-learning's free practice: practice_next (the bridge's pick, a named
-// skill, fresh items, the prerequisite probe and the detour to a gap),
-// practice_submit (two tries, the worked solution only at the end, evidence
-// with hintsUsed and instruction, the mastery rule and its review card) and
-// practice_hint (the item's own ladder), with the errors.
+// skill, fresh items, the prerequisite probe and the detour to a gap, the
+// "your turn" question after a shown solution), practice_submit (two tries,
+// the worked solution only at the end, evidence with hintsUsed and
+// instruction, the last try's words, the mastery rule and its review card)
+// and practice_hint (the item's own ladder, nothing that states the answer
+// before a try, the worked solution ending the attempt), with the errors.
 
 process.env.TZ = "Asia/Kolkata";
 
@@ -124,26 +126,121 @@ test("an answer code can't read records nothing and leaves the try; a stale atte
   });
 });
 
-test("practice_hint climbs the item's own ladder to the worked solution, and any hint makes the answer aided", async () => {
+test("practice_hint: the idea and the first step before a try, the rest after one, and the worked solution ends the attempt (plan §5 rules 7, 10)", async () => {
   await withStudent(async (harness, studentId) => {
     const next = await harness.run({ type: "practice_next", skillId: "ALG.LIN.SOLVE" });
+    const attemptId = next.attempt!.attemptId;
+    const item = itemOf(harness, next);
     const levels = next.attempt!.item.hintLevels;
     assert.equal(levels[0], 1);
     assert.equal(levels.at(-1), 4);
-    const given: number[] = [];
-    for (const expected of levels) {
-      const reply = await harness.run({ type: "practice_hint", attemptId: next.attempt!.attemptId });
-      assert.equal(reply.hint.level, expected);
-      given.push(reply.hint.level);
-      assert.equal(reply.attempt.hintsGiven.length, given.length);
-      assert.equal(reply.hint.isFullSolution, expected === 4);
+    let attempt = next.attempt!;
+    const beforeTry = levels.filter((level) => level <= 2);
+    for (const expected of beforeTry) {
+      const reply = await harness.run({ type: "practice_hint", attemptId });
+      assert.deepEqual([reply.hint.level, reply.hint.isFullSolution], [expected, false]);
+      assert.equal(reply.attempt.hintsGiven.length, beforeTry.indexOf(expected) + 1);
+      attempt = reply.attempt;
     }
-    await rejectsWith(harness.run({ type: "practice_hint", attemptId: next.attempt!.attemptId }), "conflict", /no more hints/);
-    const reply = await harness.run({ type: "practice_submit", attemptId: next.attempt!.attemptId, answer: answerFor(itemOf(harness, next), "right"), timeTakenMs: 5000 });
-    assert.equal(reply.feedback.verdict, "correct");
-    const row = harness.runtime.store.listEvidence(studentId)[0];
-    assert.deepEqual([row.hintsUsed, row.afterInstruction], [4, true]);
-    assert.equal(reply.skillChange!.statusAfter, "learning");
+    // Tapping alone never reaches the answer: no next level now, and the card may say more comes after a try.
+    assert.deepEqual([attempt.nextHintLevel, attempt.moreHintsAfterTry, attempt.finished], [null, true, false]);
+    await rejectsWith(harness.run({ type: "practice_hint", attemptId }), "conflict", /Have a go first/);
+
+    // A wrong try opens the rest of the ladder, one rung at a time.
+    const wrong = await harness.run({ type: "practice_submit", attemptId, answer: answerFor(item, "wrong"), timeTakenMs: 20_000 });
+    assert.deepEqual([wrong.attempt.finished, wrong.attempt.moreHintsAfterTry, wrong.attempt.nextHintLevel], [false, false, levels.find((level) => level > 2)]);
+    const afterTry = levels.filter((level) => level > 2);
+    let last = await harness.run({ type: "practice_hint", attemptId });
+    assert.equal(last.hint.level, afterTry[0]);
+    for (const expected of afterTry.slice(1)) {
+      last = await harness.run({ type: "practice_hint", attemptId });
+      assert.equal(last.hint.level, expected);
+    }
+    // The worked solution is the answer: it ends the attempt, with no try left to copy it into.
+    assert.deepEqual([last.hint.isFullSolution, last.attempt.finished, last.attempt.nextHintLevel, last.attempt.moreHintsAfterTry], [true, true, null, false]);
+    await rejectsWith(harness.run({ type: "practice_submit", attemptId, answer: answerFor(item, "right"), timeTakenMs: 5000 }), "conflict", /already done/);
+    await rejectsWith(harness.run({ type: "practice_hint", attemptId }), "conflict", /already done/);
+    const rows = harness.runtime.store.listEvidence(studentId);
+    assert.equal(rows.length, 1, "only the wrong try is evidence");
+    assert.deepEqual([rows[0].outcome, rows[0].hintsUsed], ["incorrect", Math.max(...beforeTry)]);
+
+    // Rule 10: a question like it comes next, from the same skill, never the same item.
+    const yourTurn = await harness.run({ type: "practice_next", skillId: "ALG.LIN.SOLVE" });
+    assert.equal(yourTurn.attempt!.skill.skillId, "ALG.LIN.SOLVE");
+    assert.notEqual(yourTurn.attempt!.item.itemId, item.id);
+    assert.equal(yourTurn.attempt!.detail, "Class 8 · Your turn");
+    // Help on it follows the same rule, and a right answer there is the student's own (unaided).
+    const right = await harness.run({ type: "practice_submit", attemptId: yourTurn.attempt!.attemptId, answer: answerFor(itemOf(harness, yourTurn), "right"), timeTakenMs: 9000 });
+    assert.equal(right.feedback.verdict, "correct");
+    assert.deepEqual([harness.runtime.store.listEvidence(studentId).at(-1)!.hintsUsed, harness.runtime.store.listEvidence(studentId).at(-1)!.afterInstruction], [0, true]);
+    // Then the set carries on where it was.
+    assert.match((await harness.run({ type: "practice_next", skillId: "ALG.LIN.SOLVE" })).attempt!.detail!, /^Class 8 · 2 of 5$/);
+  });
+});
+
+test("a copied answer can't complete mastery: no try follows the worked solution (plan §5 rule 12)", async () => {
+  await withStudent(async (harness, studentId) => {
+    const skillId = "CALC.DIFF.POWER-RULE";
+    // Two right answers on two items: learning, with two unaided attempts.
+    for (let index = 0; index < 2; index += 1) await practiseOnce(harness, skillId, "right");
+    const next = await harness.run({ type: "practice_next", skillId });
+    const item = itemOf(harness, next);
+    const attemptId = next.attempt!.attemptId;
+    await harness.run({ type: "practice_submit", attemptId, answer: answerFor(item, "wrong"), timeTakenMs: 20_000 });
+    let reply = await harness.run({ type: "practice_hint", attemptId });
+    while (!reply.hint.isFullSolution) reply = await harness.run({ type: "practice_hint", attemptId });
+    assert.equal(reply.attempt.finished, true);
+    // Before the fix, typing the shown answer here mastered the skill (p 0.9999, "latest attempt correct").
+    await rejectsWith(harness.run({ type: "practice_submit", attemptId, answer: answerFor(item, "right"), timeTakenMs: 5000 }), "conflict");
+    const state = (await harness.run({ type: "learner_get" })).skills.find((skill) => skill.skillId === skillId)!;
+    assert.equal(state.status, "learning");
+    assert.equal(harness.runtime.store.listEvidence(studentId).at(-1)!.outcome, "incorrect");
+    // The question like it comes next even when the bridge picks.
+    const yourTurn = await harness.run({ type: "practice_next" });
+    assert.equal(yourTurn.attempt!.skill.skillId, skillId);
+    assert.ok(yourTurn.attempt!.detail!.endsWith("· Your turn"), yourTurn.attempt!.detail!);
+    assert.notEqual(yourTurn.attempt!.item.itemId, item.id);
+  });
+});
+
+test("after I don't know a question like it comes next, even when the set has ended; it never brings another", async () => {
+  const harness = openCommandHarness({ settings: { practiceSetSize: 2 } });
+  try {
+    await enrolFixtureStudent(harness);
+    const first = await practiseOnce(harness, null, "right");
+    const skillId = first.next.attempt!.skill.skillId;
+    const second = await practiseOnce(harness, null, "dont-know");
+    assert.deepEqual([second.next.attempt!.skill.skillId, second.next.attempt!.detail!.endsWith("2 of 2")], [skillId, true]);
+    // The set of two has ended, but the shown solution is followed up first.
+    const yourTurn = await harness.run({ type: "practice_next" });
+    assert.equal(yourTurn.attempt!.skill.skillId, skillId);
+    assert.ok(yourTurn.attempt!.detail!.endsWith("· Your turn"), yourTurn.attempt!.detail!);
+    assert.notEqual(yourTurn.attempt!.item.itemId, second.next.attempt!.item.itemId);
+    await harness.run({ type: "practice_submit", attemptId: yourTurn.attempt!.attemptId, answer: { kind: "dont-know" }, timeTakenMs: 1000 });
+    const after = await harness.run({ type: "practice_next" });
+    assert.ok(!after.attempt!.detail!.endsWith("Your turn"), after.attempt!.detail!);
+  } finally {
+    harness.close();
+  }
+});
+
+test("the last wrong try says the answer and points at the worked solution, never \"have another look\"", async () => {
+  await withStudent(async (harness) => {
+    const next = await harness.run({ type: "practice_next", skillId: "ALG.LIN.SOLVE" });
+    const item = itemOf(harness, next);
+    const first = await harness.run({ type: "practice_submit", attemptId: next.attempt!.attemptId, answer: answerFor(item, "wrong"), timeTakenMs: 20_000 });
+    assert.match(first.feedback.feedbackMarkdown, /^Not quite\. (Have another look|Check your method on this one)\.$/);
+    const second = await harness.run({ type: "practice_submit", attemptId: next.attempt!.attemptId, answer: answerFor(item, "wrong"), timeTakenMs: 20_000 });
+    assert.equal(second.attempt.finished, true);
+    assert.ok(second.feedback.solution);
+    assert.doesNotMatch(second.feedback.feedbackMarkdown, /another look|Check your method/);
+    const answerLatex = second.feedback.solution!.answerLatex!;
+    assert.ok(
+      [`Not quite. The answer is $${answerLatex}$. Here's how it goes.`, `Not quite: that's a common mix-up. The answer is $${answerLatex}$. Here's how it goes.`].includes(
+        second.feedback.feedbackMarkdown,
+      ),
+      second.feedback.feedbackMarkdown,
+    );
   });
 });
 
@@ -192,12 +289,16 @@ test("two misses bring one quick check on the weakest prerequisite; passing it g
 
     const back = await harness.run({ type: "practice_next", skillId: "ALG.QUAD.STANDARD-FORM" });
     assert.equal(back.attempt!.skill.skillId, "ALG.QUAD.STANDARD-FORM");
-    assert.match(back.attempt!.detail!, /^Class 10 · \d of 5$/);
+    // Back at the skill, the missed item's solution is followed by one like it (rule 10).
+    assert.equal(back.attempt!.detail, "Class 10 · Your turn");
     // More misses in the same session don't probe again.
     const backItem = itemOf(harness, back);
     await harness.run({ type: "practice_submit", attemptId: back.attempt!.attemptId, answer: answerFor(backItem, "wrong"), timeTakenMs: 20_000 });
     await harness.run({ type: "practice_submit", attemptId: back.attempt!.attemptId, answer: answerFor(backItem, "wrong"), timeTakenMs: 20_000 });
-    assert.equal((await harness.run({ type: "practice_next", skillId: "ALG.QUAD.STANDARD-FORM" })).attempt!.skill.skillId, "ALG.QUAD.STANDARD-FORM");
+    const afterMisses = (await harness.run({ type: "practice_next", skillId: "ALG.QUAD.STANDARD-FORM" })).attempt!;
+    assert.equal(afterMisses.skill.skillId, "ALG.QUAD.STANDARD-FORM");
+    // A your-turn question that's missed doesn't bring another: the set carries on.
+    assert.match(afterMisses.detail!, /^Class 10 · \d of 5$/);
   });
 });
 

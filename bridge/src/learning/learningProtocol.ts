@@ -395,12 +395,25 @@ export type LearnerEnrolReply = {
  * stage, a new language starts at its default stage for the student's track
  * and the same language keeps its stage. Works before enrolment too: the
  * choice is kept for the student who enrols next.
+ *
+ * Also the two other things the student decides about their language, each
+ * on its own or with a language: "Move toward English" (`moveTowardEnglish`,
+ * the Settings switch; it changes `changedAt`), and "Not now" to the English
+ * stage a finished session offered (`declineStageSuggestion: true`, which sets
+ * `languageProfile.stageOfferDeclinedAt` and changes nothing else, so the
+ * tutor counts its sessions from then before offering again). At least one
+ * field must be given.
  */
 export type LearnerSetLanguageCommand = {
   type: "learner_set_language";
   requestId: string;
-  explanationLanguage: ExplanationLanguage;
+  /** Left out (or null): the language and its stage stay as they are. */
+  explanationLanguage?: ExplanationLanguage | null;
+  /** Left out with no language either: the stage stays. With a stage but no language, the current language at that stage. */
   englishStage?: EnglishStage | null;
+  moveTowardEnglish?: boolean | null;
+  /** true: "Not now" to the stage the last session suggested (before enrolment there is none, and it's ignored). */
+  declineStageSuggestion?: boolean | null;
 };
 export type LearnerSetLanguageReply = {
   languageProfile: LanguageProfile;
@@ -661,8 +674,16 @@ export type LearningAttempt = {
   triesUsed: number;
   maximumTries: number;
   hintsGiven: ItemHint[];
-  /** The level the next hint would be; null when none are left. */
+  /**
+   * The level the next hint would be; null when none are left, or when the
+   * next one waits for a try (plan §5 rule 7: before a graded try only the
+   * idea and the first step, never a hint that states the answer; so a
+   * review, with one try, never shows the worked solution before its answer).
+   */
   nextHintLevel: number | null;
+  /** The ladder has more, after a try: "more help after you try" (false once no wrong try would leave the attempt open). */
+  moreHintsAfterTry: boolean;
+  /** Over: right, I don't know, the last try, or the worked solution given as a hint (it ends the attempt). */
   finished: boolean;
   /** Reviews only. */
   review: ReviewCardInfo | null;

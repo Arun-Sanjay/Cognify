@@ -6,9 +6,11 @@
 //  (Cognify/MathPromptMarkup.swift): a question's Markdown split into
 //  paragraphs, display formulas and inline formulas by the page's rules
 //  (canvas-web/src/mathfield/promptMarkup.ts); a paragraph's Markdown styling
-//  kept across its formulas; and a formula's photograph turned into a mask
-//  trimmed to its ink, with its baseline kept. Compiled together with the two
-//  files it needs into a small program:
+//  kept across its formulas; a formula's photograph turned into a mask
+//  trimmed to its ink, with its baseline kept; and the hidden page's answers
+//  matched to the formula they're for, so a late photograph of one formula
+//  never finishes the next. Compiled together with the two files it needs
+//  into a small program:
 //
 //      compile_and_run MathPromptChecks \
 //        tools/swift-checks/MathPromptChecks.swift Cognify/MathPromptMarkup.swift Cognify/MathAnswerFieldProtocol.swift
@@ -26,6 +28,7 @@ struct MathPromptChecks {
         checkBlocks(&recorder)
         checkPieces(&recorder)
         checkMask(&recorder)
+        checkRequestSlot(&recorder)
         print("")
         print("\(recorder.passedCount) passed, \(recorder.failedCount) failed")
         exit(recorder.failedCount == 0 ? 0 : 1)
@@ -179,6 +182,32 @@ struct MathPromptChecks {
             failures.append("too few pixels for the size made a picture")
         }
         recorder.record("a formula's photograph becomes a mask trimmed to its ink, its baseline kept", failures: failures)
+    }
+
+    // MARK: The formula being drawn
+
+    /// Formula A times out while its photograph is still being taken; the
+    /// renderer moves on to B; then A's photograph comes back. It must not
+    /// finish B (B would be kept with A's picture for the whole run).
+    static func checkRequestSlot(_ recorder: inout MathPromptCheckRecorder) {
+        var failures: [String] = []
+        var slot = MathFormulaRequestSlot<String>()
+        slot.start("formula-1", "A")
+        if !slot.isCurrent("formula-1") { failures.append("formula-1 isn't current after it started") }
+        // A's timeout.
+        if slot.finish("formula-1") != "A" { failures.append("A's timeout didn't finish A") }
+        slot.start("formula-2", "B")
+        // A's late photograph, then a late reply to A's command.
+        if slot.isCurrent("formula-1") { failures.append("a late photograph of formula-1 counts as current while formula-2 is drawn") }
+        if let finished = slot.finish("formula-1") { failures.append("a late answer for formula-1 finished \(finished)") }
+        if !slot.isCurrent("formula-2") { failures.append("formula-2 stopped being current after a late answer for formula-1") }
+        if slot.finish("formula-2") != "B" { failures.append("B's own photograph didn't finish B") }
+        if slot.finish("formula-2") != nil { failures.append("formula-2 finished twice") }
+        // The page's process ended mid-formula: whatever is being drawn ends.
+        slot.start("formula-3", "C")
+        if slot.finishWhateverIsCurrent() != "C" || slot.current != nil { failures.append("a crash didn't end the formula being drawn") }
+        if slot.finishWhateverIsCurrent() != nil { failures.append("a crash with nothing drawn finished something") }
+        recorder.record("the hidden page's answers finish only the formula they're for (a late photograph is dropped)", failures: failures)
     }
 }
 

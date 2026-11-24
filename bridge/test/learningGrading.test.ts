@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { CompiledItem } from "../src/graph/compileGraph.js";
 import { answerFeedbackFrom, feedbackLines, gradeAnswer } from "../src/learning/gradeAnswer.js";
-import { answerFormatFor, keyedChoices, practiceHint, practiceHintLevels, presentItem, solutionStepMarkdown } from "../src/learning/itemPresentation.js";
+import { answerFormatFor, hintGivesAnswerAway, keyedChoices, practiceHint, practiceHintLevels, presentItem, solutionStepMarkdown } from "../src/learning/itemPresentation.js";
 import { LearningCommandError } from "../src/learning/learningProtocol.js";
 import { LearningGraph } from "../src/learning/learningRuntime.js";
 import { fixtureGraphContent } from "./learningTestFixtures.js";
@@ -154,11 +154,47 @@ test("the answer is said only when the attempt is over", () => {
   const solutions = item("ALG.LIN.SOLVE.I1");
   const revealed = gradeAnswer(solutions, { kind: "latex", latex: "x = 4" }, { revealAnswer: true });
   assert.match(revealed.feedbackMarkdown, /The answer is \$x = 5\$\./);
+  // Over: no "have another look" (nothing is left to look at again), the answer, then the worked solution.
+  assert.equal(revealed.feedbackMarkdown, "Not quite. The answer is $x = 5$. Here's how it goes.");
+  assert.equal(gradeAnswer(solutions, { kind: "latex", latex: "x = 4" }).feedbackMarkdown, feedbackLines.incorrect);
+  const mcq = item("ALG.LIN.SOLVE.I3");
+  const distractor = keyedChoices(mcq).find((choice) => !choice.correct && choice.misconceptionId)!;
+  assert.equal(
+    gradeAnswer(mcq, { kind: "choice", choiceId: distractor.choiceId }, { revealAnswer: true, misconception }).feedbackMarkdown,
+    "Not quite: that's a common mix-up. The answer is $4$. Here's how it goes.",
+  );
   const hidden = answerFeedbackFrom(solutions.id, gradeAnswer(solutions, { kind: "latex", latex: "x = 4" }), { includeSolution: false, recorded: true });
   assert.equal(hidden.solution, null);
   assert.equal(hidden.recorded, true);
   const shown = answerFeedbackFrom(solutions.id, revealed, { includeSolution: true, recorded: true });
   assert.deepEqual(shown.solution, { answerLatex: "x = 5", correctChoiceId: null, stepsMarkdown: ["$3x = 15$", "$x = 5$"] });
+});
+
+test("a hint that writes the answer out gives it away, even below the worked solution (from the real graph's items)", () => {
+  const withAnswer = (answer: string) => ({ id: "X.I1", answer, choices: undefined });
+  const lower = (markdown: string) => ({ markdown, isFullSolution: false });
+  const cases: [string, string, boolean][] = [
+    ["k = 2", "Start like this: No solution needs $\\frac{k}{6} = \\frac{3}{9}$, that is $9k - 18 = 0$, so $k = 2$.", true],
+    ["49", "Start like this: $D = b^2 - 4ac = (-3)^2 - 4(2)(-5) = 9 + 40 = 49$", true],
+    ["x = 6, y = 3", "Start like this: Add the equations: $2x = 12$, so $x = 6$.", true],
+    ["y = 2x - 6", "Start like this: $y - 0 = 2(x - 3)$, so $y = 2x - 6$.", true],
+    ["(5, 2)", "Start like this: $P = \\left(\\frac{2 \\cdot 7 + 1}{3}, \\frac{8 - 2}{3}\\right) = (5, 2)$", true],
+    ["9\\pi", "Start like this: $V = \\pi\\displaystyle\\int_0^3 x^2\\,dx = 9\\pi$.", true],
+    ["5", "3. $k = 5$", true],
+    ["x = 5", "$x = \\frac{15}{3} = 5$", true],
+    // The arithmetic is still the student's, and a step on the way isn't the answer.
+    ["1", "Start like this: Substitute in brackets: $p(-2) = 2(-2)^3 - 5(-2) + 7$.", false],
+    ["x = 5", "Start like this: $3x = 15$", false],
+    ["x = 5", "Start like this: $x = 50 - 45k$", false],
+    ["5", "Start like this: $15k = 75$", false],
+    ["x = 1, y = -2, z = 3", "Start like this: Eliminate $z$: (1) + (3) gives $2x + 3y = -4$.", false],
+  ];
+  for (const [answer, markdown, expected] of cases) assert.equal(hintGivesAnswerAway(withAnswer(answer), lower(markdown)), expected, `${answer} in ${markdown}`);
+  assert.equal(hintGivesAnswerAway(withAnswer("5"), { markdown: "1. $3x = 15$", isFullSolution: true }), true, "the worked solution always does");
+  // An mcq's answer is its correct choice.
+  const mcq = item("ALG.LIN.SOLVE.I3");
+  assert.equal(hintGivesAnswerAway(mcq, lower("Start like this: $5x = 20$, so $x = 4$")), true);
+  assert.equal(hintGivesAnswerAway(mcq, lower("Start like this: $5x = 20$")), false);
 });
 
 test("the practice hint ladder climbs from the idea to the worked solution, from the item's own steps", () => {
@@ -176,6 +212,13 @@ test("the practice hint ladder climbs from the idea to the worked solution, from
   assert.deepEqual(practiceHintLevels(threeSteps), [1, 2, 3, 4]);
   assert.equal(practiceHint(threeSteps, graph.skill(threeSteps.skill), 3)?.markdown, "1. $30 + 15k = 105$\n2. $15k = 75$");
   assert.equal(solutionStepMarkdown("The sign chart is $+$"), "The sign chart is $+$");
+  // The fixture's lower rungs never state their answers; the worked solution always does.
+  for (const fixtureItem of content.items) {
+    for (const level of practiceHintLevels(fixtureItem)) {
+      const hint = practiceHint(fixtureItem, graph.skill(fixtureItem.skill), level)!;
+      assert.equal(hintGivesAnswerAway(fixtureItem, hint), level === 4, `${fixtureItem.id} level ${level}`);
+    }
+  }
   assert.equal(solutionStepMarkdown("x = 2 or x = 3"), "$x = 2 or x = 3$");
   assert.equal(solutionStepMarkdown("Subtract three from both sides"), "Subtract three from both sides");
 });

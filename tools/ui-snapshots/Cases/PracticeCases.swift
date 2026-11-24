@@ -625,6 +625,10 @@ private func practiceScreenSnapshotCases() -> [UISnapshotCase] {
         UISnapshotCase("practice-screen-finished", size: CGSize(width: detailWidth, height: 1500)) {
             PracticeScreenPage(state: PracticeScreenSamples.finishedChoice)
         },
+        // A check on its way: "Choose another skill" waits (the grade would put the question back).
+        UISnapshotCase("practice-screen-checking", size: CGSize(width: detailWidth, height: 1500)) {
+            PracticeScreenPage(state: PracticeScreenSamples.checking)
+        },
         UISnapshotCase("practice-screen-wide", size: CGSize(width: 1100, height: 1100)) {
             PracticeScreenPage(state: PracticeScreenSamples.choosing)
         },
@@ -693,6 +697,13 @@ private enum PracticeScreenSamples {
         return state
     }
 
+    static var checking: PracticeScreenState {
+        var state = typedWithHintAndWrong
+        state.feedback = nil
+        state.pendingAction = .submit
+        return state
+    }
+
     static var empty: PracticeScreenState {
         var state = choosing
         state.emptyReply = PracticeNextReply(attempt: nil, emptyReason: .noItems, message: nil)
@@ -733,6 +744,16 @@ private func practiceReviewSnapshotCases() -> [UISnapshotCase] {
         },
         UISnapshotCase("practice-review-not-built", size: CGSize(width: 760, height: 520)) {
             reviewSession(ReviewSessionState(isNotBuilt: true, isSampleData: true))
+        },
+        // The first review_next failed (the helper was restarting): not "nothing to review".
+        UISnapshotCase("practice-review-could-not-load", size: CGSize(width: 760, height: 520)) {
+            reviewSession(ReviewSessionState(
+                dueCount: 3,
+                nextDueAt: "2026-11-13T08:00:00.000Z",
+                firstReviewFailed: true,
+                errorMessage: "Cognify's helper is restarting. Try again in a moment.",
+                isSampleData: true
+            ))
         },
     ]
 }

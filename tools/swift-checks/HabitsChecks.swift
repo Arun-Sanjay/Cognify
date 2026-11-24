@@ -9,7 +9,10 @@
 //  - its file: written only when something changed, read back the same,
 //    a newer or broken file ignored (in a throwaway folder);
 //  - the cognify:// links, both ways;
-//  - the daily reminder's words in each state, and the week it schedules.
+//  - the daily reminder's words in each state, and the week it schedules;
+//  - what "Review Due Cards" does and says from a Today hours old (review
+//    finding voice-3), and setting the week's reminders once notifications are
+//    allowed after the reminder was turned on (voice-4).
 //  Compiled together with the two files it checks:
 //
 //      compile_and_run HabitsChecks \
@@ -29,6 +32,8 @@ struct HabitsChecks {
         checkLinks(&recorder)
         checkDigests(&recorder)
         checkPlan(&recorder)
+        checkReviewsShortcut(&recorder)
+        checkNotificationsAllowedLater(&recorder)
         print("")
         print("\(recorder.passedCount) passed, \(recorder.failedCount) failed")
         exit(recorder.failedCount == 0 ? 0 : 1)
@@ -245,6 +250,53 @@ struct HabitsChecks {
         let caughtUpPlan = ReminderPlan.reminders(from: caughtUp, after: time(13, 9), minutesAfterMidnight: 7 * 60 + 30, calendar: calendar)
         expect(caughtUpPlan.map(\.fireDate), [time(17, 7, 30), time(18, 7, 30), time(19, 7, 30)], "quiet until a review is due at the reminder's time", &failures)
         recorder.record("the week of reminders starts at the next time and skips quiet days", failures: failures)
+    }
+
+    // MARK: "Review Due Cards" and notifications allowed later
+
+    static func checkReviewsShortcut(_ recorder: inout HabitsCheckRecorder) {
+        var failures: [String] = []
+        let english = Locale(identifier: "en_US")
+        // The finding: Today fetched at 9:00 with nothing due, the next review at 14:00, asked at 18:00.
+        var caughtUpAtNine = snapshot(state: .allCaughtUp, dueCount: 0)
+        caughtUpAtNine.reviews.dueDates = [time(13, 14), time(14, 10)]
+        caughtUpAtNine.session.nextReviewAt = time(13, 14)
+        let askedAtSix = ReviewsShortcutAnswer(snapshot: caughtUpAtNine, at: time(13, 18))
+        expect(askedAtSix, .showReviews(dueCount: 1), "the review due since 14:00 opens the reviews", &failures)
+        expect(askedAtSix.words(at: time(13, 18), locale: english), "1 review is due. Here it is.", "and says so", &failures)
+        // Asked before it's due: named as still ahead.
+        let askedAtTen = ReviewsShortcutAnswer(snapshot: caughtUpAtNine, at: time(13, 10))
+        expect(askedAtTen, .nothingDue(nextReviewAt: time(13, 14)), "at 10:00 nothing's due yet", &failures)
+        expect(askedAtTen.words(at: time(13, 10), locale: english), "Nothing's due right now. Your next review comes in 4 hours.", "the next review ahead", &failures)
+        // A stale "next review" that has passed with nothing due is never said as past.
+        var nothingLeft = snapshot(state: .allCaughtUp, dueCount: 0)
+        nothingLeft.reviews.dueDates = []
+        nothingLeft.session.nextReviewAt = time(13, 14)
+        let pastNext = ReviewsShortcutAnswer(snapshot: nothingLeft, at: time(13, 18))
+        expect(pastNext, .nothingDue(nextReviewAt: nil), "a next review that has passed isn't named", &failures)
+        expect(pastNext.words(at: time(13, 18), locale: english).contains("ago"), false, "never \"comes … ago\"", &failures)
+        // The ready state (Today names no next review): the one due since still counts.
+        var readyAtNine = snapshot(state: .ready, dueCount: 0)
+        readyAtNine.reviews.dueDates = [time(13, 14), time(13, 20)]
+        expect(ReviewsShortcutAnswer(snapshot: readyAtNine, at: time(13, 18)), .showReviews(dueCount: 1), "ready: the review due at 14:00 isn't skipped", &failures)
+        expect(ReviewsShortcutAnswer(snapshot: snapshot(), at: time(13, 9)).words(at: time(13, 9), locale: english), "2 reviews are due. Here's the first.", "two due at the snapshot", &failures)
+        recorder.record("\"Review Due Cards\" counts reviews due since Today was fetched and names only a next review ahead", failures: failures)
+    }
+
+    static func checkNotificationsAllowedLater(_ recorder: inout HabitsCheckRecorder) {
+        var failures: [String] = []
+        // The finding: turned on while notifications were off (nothing was set), then allowed in System Settings.
+        expect(ReminderAuthorization.needsRemindersSetAgain(from: .denied, to: .allowed, isEnabled: true), true, "denied, then allowed", &failures)
+        expect(ReminderAuthorization.needsRemindersSetAgain(from: .notAsked, to: .allowed, isEnabled: true), true, "the prompt answered yes", &failures)
+        expect(ReminderAuthorization.needsRemindersSetAgain(from: .notChecked, to: .allowed, isEnabled: true), true, "first look this launch", &failures)
+        expect(ReminderAuthorization.needsRemindersSetAgain(from: .allowed, to: .allowed, isEnabled: true), false, "already allowed: nothing new", &failures)
+        expect(ReminderAuthorization.needsRemindersSetAgain(from: .denied, to: .allowed, isEnabled: false), false, "the reminder is off", &failures)
+        expect(ReminderAuthorization.needsRemindersSetAgain(from: .allowed, to: .denied, isEnabled: true), false, "turned off: nothing to set", &failures)
+        expect(ReminderAuthorization.allowed.letsRemindersBeSet, true, "allowed: Settings shows the next reminder", &failures)
+        for stillOff in [ReminderAuthorization.notChecked, .notAsked, .denied, .unavailable] {
+            expect(stillOff.letsRemindersBeSet, false, "\(stillOff): no \"Next: …\" for a reminder that can't be set", &failures)
+        }
+        recorder.record("notifications allowed after the reminder was turned on set the week then", failures: failures)
     }
 
     // MARK: Helpers

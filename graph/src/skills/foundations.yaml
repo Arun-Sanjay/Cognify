@@ -39,6 +39,7 @@ strands:
   - {id: PROB, name: Probability}
 
 clusters:
+  - {id: NUM.WHOLE, name: Whole numbers and place value, strand: NUM}
   - {id: NUM.INT, name: Integers and the number line, strand: NUM}
   - {id: NUM.FRAC, name: Fractions, strand: NUM}
   - {id: NUM.DEC, name: Decimals and rounding, strand: NUM}
@@ -50,7 +51,14 @@ clusters:
   - {id: EALG.FACTOR, name: Identities and factorisation, strand: EALG}
   - {id: EALG.LINEQ, name: Linear equations in one variable, strand: EALG}
   - {id: GEOM.ANGLE, name: Angles and parallel lines, strand: GEOM}
+  - {id: GEOM.SYM, name: Symmetry, strand: GEOM}
+  - {id: GEOM.TRI, name: Congruence and properties of triangles, strand: GEOM}
+  - {id: GEOM.PROOF, name: Statements and proof, strand: GEOM}
+  - {id: GEOM.QUAD, name: Quadrilaterals and polygons, strand: GEOM}
   - {id: GEOM.SHAPE, name: Triangles and circles, strand: GEOM}
+  - {id: GEOM.CIRCLE, name: Circle theorems, strand: GEOM}
+  - {id: GEOM.CONSTRUCT, name: Constructions and loci, strand: GEOM}
+  - {id: MENS.UNITS, name: Measures and units, strand: MENS}
   - {id: MENS.AREA, name: Perimeter and area, strand: MENS}
   - {id: MENS.SOLID, name: Surface area and volume, strand: MENS}
   - {id: DATA.REP, name: Organising and displaying data, strand: DATA}
@@ -61,8 +69,211 @@ clusters:
   - {id: DATA.CORR, name: Correlation and regression, strand: DATA}
   - {id: PROB.BASIC, name: Probability of events, strand: PROB}
   - {id: PROB.COND, name: Conditional probability and Bayes' theorem, strand: PROB}
+  - {id: PROB.RV, name: Random variables, strand: PROB}
 
 skills:
+
+
+  # NUM.WHOLE: Whole numbers and place value (v1.2 catch-up, classes 5-8)
+  - id: NUM.WHOLE.PLACE-VALUE
+    name: Read, write and compare whole numbers by place value
+    cluster: NUM.WHOLE
+    grade: 5
+    kind: representation
+    description: Say what each digit of a whole number is worth from its place (ones, tens, hundreds, thousands, ten thousands, lakhs), write a number from its name and in expanded form, keep the zeros that hold empty places, and compare or order numbers place by place from the left.
+    gateway: true
+    tags: [foundation-root]
+    mastery_check: Writes a six-digit number with an inner zero from its number name and in expanded form, gives the place value of a chosen digit, and picks the greatest of four numbers that share their leading digit.
+    misconceptions:
+      - id: MIS.NUM.WHOLE.PLACE-VALUE.FACE-VALUE
+        text: Gives a digit's face value instead of its place value, so the 6 in 3,46,205 is said to be worth 6.
+        remediation: Read the place under the digit aloud ("6 thousands") and write it as 6 × 1000 before giving its value.
+      - id: MIS.NUM.WHOLE.PLACE-VALUE.ZERO-PLACEHOLDER
+        text: Leaves out a zero that holds an empty place, so "forty thousand and seventy-three" is written 4073.
+        remediation: Draw the place-value chart first, fill every place the name mentions, and put 0 in each place it skips.
+      - id: MIS.NUM.WHOLE.PLACE-VALUE.CONCATENATE
+        text: Writes each part of the number name as its own number side by side, so "forty thousand and seventy-three" becomes 4000073.
+        remediation: Treat the name as a sum, 40 000 + 73, and line the parts up in the place-value chart instead of writing them one after the other.
+    requires: []
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NUM.WHOLE.LARGE
+    name: Read and compare large numbers in the Indian and international systems
+    cluster: NUM.WHOLE
+    grade: 6
+    kind: representation
+    description: Read and write large numbers in lakhs and crores (commas after the first three digits from the right, then every two) and in millions (commas every three digits), and convert between the systems using 10 lakh = 1 million and 1 crore = 10 million.
+    gateway: false
+    tags: []
+    mastery_check: Writes an eight-digit number from its name in figures, and converts two amounts between lakhs or crores and millions.
+    misconceptions:
+      - id: MIS.NUM.WHOLE.LARGE.LAKH-MILLION
+        text: Treats a lakh or a crore as the same as a million, because each is "the next big unit" of its system.
+        remediation: 'Count the zeros: a lakh is 1,00,000 (5 zeros), a million 1,000,000 (6) and a crore 1,00,00,000 (7), so 10 lakh make a million and a crore is 10 million.'
+      - id: MIS.NUM.WHOLE.LARGE.CONVERT-WRONG-WAY
+        text: Divides where it should multiply when changing systems (or the reverse), so ₹2.5 crore becomes 0.25 million rupees.
+        remediation: A crore is bigger than a million, so a number of crores becomes more millions; check the direction with 1 crore = 10 million before calculating.
+    requires:
+      - skill: NUM.WHOLE.PLACE-VALUE
+        strength: essential
+        weight: 0.8
+        rationale: Lakhs, crores and millions are further places to the left, read with the same place-value chart.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NUM.WHOLE.ESTIMATE
+    name: Round whole numbers and estimate sums and products
+    cluster: NUM.WHOLE
+    grade: 6
+    kind: procedure
+    description: Round a whole number to the nearest 10, 100 or 1000 by looking only at the digit just to the right of that place, and estimate a sum, difference or product from rounded numbers to judge whether an exact answer is reasonable.
+    gateway: false
+    tags: []
+    mastery_check: Rounds two numbers to the nearest hundred and thousand, one with a 5 in the deciding place, and uses rounded values to estimate a product and to spot an exact answer that can't be right.
+    misconceptions:
+      - id: MIS.NUM.WHOLE.ESTIMATE.CHAIN-ROUNDING
+        text: Rounds in steps from the ones digit, so 6,451 to the nearest thousand becomes 6,450, then 6,500, then 7,000.
+        remediation: Look only at the digit just right of the place you are rounding to; for thousands that is the hundreds digit, 4, so 6,451 rounds down to 6,000.
+      - id: MIS.NUM.WHOLE.ESTIMATE.TRUNCATE
+        text: Drops the lower digits instead of rounding, so 7,860 to the nearest thousand becomes 7,000.
+        remediation: Ask which multiple of 1000 is nearer, 7,000 or 8,000; 7,860 is only 140 away from 8,000.
+      - id: MIS.NUM.WHOLE.ESTIMATE.WRONG-PLACE
+        text: Rounds to the wrong place, such as the nearest hundred when the nearest thousand is asked, so 7,860 becomes 7,900.
+        remediation: Underline the digit in the place named (the 7 of 7,860 for thousands) before rounding; the answer then ends in as many zeros as that place has.
+    requires:
+      - skill: NUM.WHOLE.PLACE-VALUE
+        strength: essential
+        weight: 0.8
+        rationale: Rounding to a place means reading the digit in that place and the one to its right.
+        passes: [a]
+    relates_to: [NUM.DEC.ROUND]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NUM.WHOLE.ADD-SUBTRACT
+    name: Add and subtract multi-digit whole numbers
+    cluster: NUM.WHOLE
+    grade: 5
+    kind: procedure
+    description: Add and subtract whole numbers of up to six digits in columns, carrying and borrowing (including borrowing across zeros), choose addition or subtraction in a word problem, and check a difference by adding it back.
+    gateway: true
+    tags: []
+    mastery_check: Adds two five-digit numbers with two carries, subtracts a four-digit number from one with zeros in the middle, and solves one "how many more" word problem.
+    misconceptions:
+      - id: MIS.NUM.WHOLE.ADD-SUBTRACT.SMALLER-FROM-LARGER
+        text: In each column takes the smaller digit from the larger whichever is on top, so 503 − 168 becomes 465.
+        remediation: Always take the bottom digit from the top one; when the top digit is smaller, borrow from the next place first, and check by adding the answer to 168.
+      - id: MIS.NUM.WHOLE.ADD-SUBTRACT.CARRY-FORGOTTEN
+        text: Writes the ones of a column total but doesn't carry the ten, so 478 + 365 becomes 733.
+        remediation: Write the carried 1 above the next column before adding it, and estimate first (about 500 + 400) to catch an answer that is far too small.
+      - id: MIS.NUM.WHOLE.ADD-SUBTRACT.BORROW-ACROSS-ZERO
+        text: When borrowing across zeros, turns each 0 into 9 but doesn't take 1 from the digit it really borrowed from, so 4005 − 1238 becomes 3767.
+        remediation: Rename 4005 as 3 thousands, 9 hundreds, 9 tens and 15 ones in one step, and check by adding back (3767 + 1238 = 5005, not 4005).
+    requires:
+      - skill: NUM.WHOLE.PLACE-VALUE
+        strength: essential
+        weight: 0.8
+        rationale: Column addition and subtraction work place by place, and carrying and borrowing exchange one unit of a place for ten of the next.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NUM.WHOLE.MULTIPLY
+    name: Multiply multi-digit whole numbers
+    cluster: NUM.WHOLE
+    grade: 5
+    kind: procedure
+    description: Multiply whole numbers up to three digits by three digits in columns, multiplying by each digit of the multiplier in turn, shifting each partial product one place further left (one zero for the tens digit, two for the hundreds), and adding the partial products.
+    gateway: true
+    tags: []
+    mastery_check: Multiplies a three-digit number by a two-digit number and by a three-digit number with a zero in it, and solves one rate word problem by multiplication.
+    misconceptions:
+      - id: MIS.NUM.WHOLE.MULTIPLY.NO-PLACE-SHIFT
+        text: Forgets to shift the partial product for the tens digit, so 234 × 56 becomes 1404 + 1170 = 2574.
+        remediation: Say "234 × 50", not "234 × 5", for the second row, and write its 0 before multiplying.
+      - id: MIS.NUM.WHOLE.MULTIPLY.CARRY-BEFORE-MULTIPLY
+        text: Adds the carried digit before multiplying instead of after, so 47 × 6 becomes (4 + 4) × 6 and the answer 482.
+        remediation: Multiply the digit first, then add what was carried; 4 × 6 = 24, and 24 + 4 = 28, so 47 × 6 = 282.
+      - id: MIS.NUM.WHOLE.MULTIPLY.ZERO-MULTIPLIER
+        text: Skips the row for a zero in the multiplier and doesn't shift the next row far enough, so 312 × 205 is worked as 312 × 25 = 7800.
+        remediation: Keep a row (or a placeholder zero) for every digit of the multiplier, so the 2 of 205 gives 312 × 200 = 62 400.
+    requires:
+      - skill: NUM.WHOLE.ADD-SUBTRACT
+        strength: essential
+        weight: 0.7
+        rationale: The partial products are added in columns, and every step carries into the next place.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NUM.WHOLE.LONG-DIVISION
+    name: Divide by long division and interpret the remainder
+    cluster: NUM.WHOLE
+    grade: 5
+    kind: procedure
+    description: Divide a whole number by a one- or two-digit divisor by long division, writing a 0 in the quotient whenever the divisor doesn't go, check that dividend = divisor × quotient + remainder with the remainder smaller than the divisor, and decide from the story whether to round the quotient up, keep it or use the remainder.
+    gateway: true
+    tags: []
+    mastery_check: Divides a four-digit number by a one-digit divisor where the quotient has an inner zero, divides by a two-digit divisor with a remainder and checks it, and answers a word problem that needs the quotient rounded up.
+    misconceptions:
+      - id: MIS.NUM.WHOLE.LONG-DIVISION.DROPPED-ZERO
+        text: Leaves out the 0 in the quotient when a step doesn't go, so 612 ÷ 6 becomes 12.
+        remediation: 'Write one quotient digit above every digit you bring down; when 6 doesn''t go into 1, write 0 there. Estimate first: 612 ÷ 6 is about 100.'
+      - id: MIS.NUM.WHOLE.LONG-DIVISION.REMAINDER-TOO-BIG
+        text: Stops with a remainder as large as the divisor or larger, so 100 ÷ 7 is given as 13 remainder 9.
+        remediation: Compare each remainder with the divisor before moving on; if it isn't smaller, the quotient digit can go up by one.
+      - id: MIS.NUM.WHOLE.LONG-DIVISION.IGNORE-REMAINDER
+        text: Drops the remainder when the story needs the quotient rounded up, so 250 pilgrims in 42-seat buses need 5 buses.
+        remediation: Ask what the remainder means; the 40 people left over still need a bus, so the answer is 6.
+    requires:
+      - skill: NUM.WHOLE.MULTIPLY
+        strength: essential
+        weight: 0.8
+        rationale: Each step of long division multiplies the divisor by a trial digit and subtracts the product.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NUM.WHOLE.BASES
+    name: Write numbers in other bases
+    cluster: NUM.WHOLE
+    grade: 8
+    kind: representation
+    description: Read a numeral in base b as its digits times powers of b (1011 in base 2 is 8 + 0 + 2 + 1 = 11), write a whole number in base 2, 5 or 8 by repeated division by the base, reading the remainders from last to first, and see why base b uses only the digits 0 to b − 1.
+    gateway: false
+    tags: []
+    mastery_check: Converts a base-2 and a base-5 numeral to base 10, and writes a two-digit base-10 number in base 2 by repeated division.
+    misconceptions:
+      - id: MIS.NUM.WHOLE.BASES.REMAINDERS-FORWARD
+        text: Reads the remainders from first to last, so 13, which is 1101 in base 2, is written 1011.
+        remediation: The first remainder is the ones digit; write each new remainder to the left of the ones you have, then check by expanding back (8 + 4 + 0 + 1 = 13).
+      - id: MIS.NUM.WHOLE.BASES.BASE-TEN-READING
+        text: Reads a numeral in another base as if it were base 10, so 101 in base 2 is taken to be one hundred and one.
+        remediation: Write the place values of the base above the digits (8, 4, 2, 1 for base 2) and add digit × place value.
+    requires:
+      - skill: NUM.WHOLE.LONG-DIVISION
+        strength: essential
+        weight: 0.6
+        rationale: Changing to another base is repeated division by the base, keeping each remainder.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
 
 
   # NUM.INT: Integers and the number line
@@ -73,7 +284,7 @@ skills:
     kind: procedure
     description: Add, subtract, multiply and divide signed whole numbers, treating subtraction as adding the opposite and using the sign rules for products and quotients.
     gateway: true
-    tags: [foundation-root]
+    tags: []
     mastery_check: Evaluates four mixed-sign calculations without a slip, including subtracting a negative and dividing two negatives.
     misconceptions:
       - id: MIS.NUM.INT.OPS.SUBTRACT-NEGATIVE
@@ -85,7 +296,17 @@ skills:
       - id: MIS.NUM.INT.OPS.PRODUCT-SIGN
         text: Gives a product or quotient of two negatives a negative sign.
         remediation: Use the pattern 3 × (−2) = −6, 2 × (−2) = −4, … to see the product rising by 2 each step, so (−1) × (−2) = 2.
-    requires: []
+    requires:
+      - skill: NUM.INT.ORDER
+        strength: essential
+        weight: 0.7
+        rationale: Adding and subtracting signed numbers are moves along the number line, and the sign of an answer comes from where it lands.
+        passes: [a]
+      - skill: NUM.WHOLE.MULTIPLY
+        strength: essential
+        weight: 0.6
+        rationale: A product or quotient of integers is the whole-number product or quotient with a sign attached.
+        passes: [a]
     relates_to: []
     provenance: llm
     confidence: 0.6
@@ -151,6 +372,33 @@ skills:
     confidence: 0.6
     reviewed_by: null
     version: 1
+  - id: NUM.INT.ORDER
+    name: Place and order integers on the number line
+    cluster: NUM.INT
+    grade: 6
+    kind: representation
+    description: Mark positive and negative integers on a number line, compare two integers by which lies further right, order a list that includes negatives, and use integers for quantities below and above a zero (temperatures, heights above and below sea level, money owed and saved).
+    gateway: false
+    tags: []
+    mastery_check: Orders five integers, three of them negative, from least to greatest, and says which of two negative temperatures is colder and by how many degrees.
+    misconceptions:
+      - id: MIS.NUM.INT.ORDER.NEGATIVE-MAGNITUDE
+        text: Compares negative numbers by their size without the sign, so −7 is called greater than −3.
+        remediation: Mark both on a number line; the number further to the right is greater, and −3 is 4 steps to the right of −7. On a thermometer, −7 °C is the colder reading.
+      - id: MIS.NUM.INT.ORDER.ZERO-SMALLEST
+        text: Thinks zero is the smallest number, so negative numbers are placed after 0 or left out of an ordering.
+        remediation: Extend the number line to the left of 0 and read a thermometer below freezing; −2 °C is colder, so smaller, than 0 °C.
+    requires:
+      - skill: NUM.WHOLE.PLACE-VALUE
+        strength: essential
+        weight: 0.5
+        rationale: Ordering integers extends ordering whole numbers to the left of zero.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
 
   # NUM.FRAC: Fractions
   - id: NUM.FRAC.EQUIVALENT
@@ -160,7 +408,7 @@ skills:
     kind: procedure
     description: Multiply or divide the numerator and the denominator by the same non-zero number to get an equal fraction, and cancel every common factor to reach lowest terms.
     gateway: false
-    tags: [foundation-root]
+    tags: []
     mastery_check: Reduces two fractions with large common factors to lowest terms and finds a missing numerator in a pair of equivalent fractions.
     misconceptions:
       - id: MIS.NUM.FRAC.EQUIVALENT.ADD-SAME
@@ -169,7 +417,17 @@ skills:
       - id: MIS.NUM.FRAC.EQUIVALENT.PARTIAL-CANCEL
         text: Stops cancelling too early and leaves a common factor, so 24/36 becomes 12/18 or 6/9.
         remediation: Cancel by the HCF in one step, or keep cancelling until the numerator and denominator share no factor except 1.
-    requires: []
+    requires:
+      - skill: NUM.FRAC.MEANING
+        strength: essential
+        weight: 0.8
+        rationale: Two fractions are equivalent when they name the same part of a whole cut into a different number of equal pieces.
+        passes: [a]
+      - skill: NUM.WHOLE.MULTIPLY
+        strength: essential
+        weight: 0.5
+        rationale: Equivalent fractions come from multiplying or dividing the numerator and the denominator by the same number.
+        passes: [a]
     relates_to: [NUM.FACT.HCF-LCM]
     provenance: llm
     confidence: 0.6
@@ -272,6 +530,58 @@ skills:
     confidence: 0.6
     reviewed_by: null
     version: 1
+  - id: NUM.FRAC.MEANING
+    name: Understand a fraction as equal parts of a whole or a set
+    cluster: NUM.FRAC
+    grade: 5
+    kind: concept
+    description: Read a/b as a of b equal parts of a whole, a length or a set, find a fraction of a collection by dividing by the denominator and multiplying by the numerator, notice when the parts are not equal, and place simple fractions, including ones greater than 1, on a number line by counting equal spaces.
+    gateway: true
+    tags: [foundation-root]
+    mastery_check: Names the fraction shaded when the parts are equal, rejects a picture with unequal parts, finds 3/4 of a set of 20, and marks 2/3 and 5/4 on a number line.
+    misconceptions:
+      - id: MIS.NUM.FRAC.MEANING.UNEQUAL-PARTS
+        text: Accepts unequal pieces as fractions, so a roti torn into four unequal pieces is said to show quarters.
+        remediation: Before naming a fraction, check that the pieces are the same size; fold, cut or measure them.
+      - id: MIS.NUM.FRAC.MEANING.PARTS-TO-PARTS
+        text: Writes the shaded parts over the unshaded parts instead of over all the parts, so 3 shaded out of 8 becomes 3/5.
+        remediation: The denominator counts all the equal parts of the whole; 3 shaded of 8 parts is 3/8.
+      - id: MIS.NUM.FRAC.MEANING.NUMBER-LINE-TICKS
+        text: On a number line counts the marks instead of the spaces, so when 3 marks divide 0 to 1 each part is called 1/3 instead of 1/4.
+        remediation: Count the equal spaces between 0 and 1, not the marks; 3 inner marks make 4 spaces, so each space is 1/4.
+    requires: []
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NUM.FRAC.COMPARE
+    name: Compare and order fractions
+    cluster: NUM.FRAC
+    grade: 5
+    kind: procedure
+    description: Compare fractions with the same denominator (more parts is more) or the same numerator (smaller parts are less), against benchmarks such as 1/2 and 1, or by rewriting them over a common denominator (equivalently, cross-multiplying), and order a list of fractions.
+    gateway: false
+    tags: []
+    mastery_check: Orders four fractions with unlike numerators and denominators, using the benchmark 1/2 for one comparison and a common denominator for another, and explains why 1/8 < 1/6.
+    misconceptions:
+      - id: MIS.NUM.FRAC.COMPARE.BIGGER-DENOMINATOR
+        text: Thinks a bigger denominator makes a bigger fraction, so 1/8 is called greater than 1/6.
+        remediation: Share one roti among 8 people and an equal roti among 6; each of the 8 gets the smaller piece, so 1/8 < 1/6.
+      - id: MIS.NUM.FRAC.COMPARE.GAP-COMPARISON
+        text: Compares fractions by the gap between numerator and denominator, so 3/4 and 5/6 are called equal because each is "one part short of a whole".
+        remediation: Each is one part short, but the parts differ; 3/4 is 1/4 short of a whole and 5/6 only 1/6 short, so 5/6 is larger. Check over a common denominator, 9/12 and 10/12.
+    requires:
+      - skill: NUM.FRAC.EQUIVALENT
+        strength: essential
+        weight: 0.7
+        rationale: Fractions with unlike denominators are compared by rewriting them as equivalent fractions over a common denominator.
+        passes: [a]
+    relates_to: [NUM.DEC.COMPARE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
 
   # NUM.DEC: Decimals and rounding
   - id: NUM.DEC.CONVERT
@@ -294,6 +604,11 @@ skills:
         text: Thinks a decimal with more digits is larger, so 0.125 > 0.5.
         remediation: Pad with zeros to the same length (0.125 against 0.500) and compare place by place.
     requires:
+      - skill: NUM.DEC.COMPARE
+        strength: essential
+        weight: 0.5
+        rationale: Reading 0.35 as 35 hundredths uses the place values to the right of the decimal point.
+        passes: [a]
       - skill: NUM.FRAC.EQUIVALENT
         strength: essential
         weight: 0.7
@@ -369,6 +684,38 @@ skills:
     confidence: 0.6
     reviewed_by: null
     version: 1
+  - id: NUM.DEC.COMPARE
+    name: Compare and order decimals by place value
+    cluster: NUM.DEC
+    grade: 6
+    kind: procedure
+    description: Compare decimals by lining up the decimal points and comparing digits from the left (whole part, then tenths, hundredths, …), knowing that a zero on the end changes nothing (0.5 = 0.50) and that there is always another decimal between two different ones, and order decimals with different numbers of digits.
+    gateway: false
+    tags: []
+    mastery_check: Orders five decimals of different lengths, one with a zero in the tenths place, says which of 12.4 and 12.17 is larger and why, and names a decimal between 0.3 and 0.4.
+    misconceptions:
+      - id: MIS.NUM.DEC.COMPARE.LONGER-IS-LARGER
+        text: Thinks a decimal with more digits after the point is larger, reading those digits as a whole number, so 12.17 > 12.4 and 0.004 > 0.03.
+        remediation: Pad with zeros so both have the same number of places (12.40 and 12.17) and compare from the tenths; 4 tenths beat 1 tenth.
+      - id: MIS.NUM.DEC.COMPARE.SHORTER-IS-LARGER
+        text: Thinks a decimal with fewer digits is larger because hundredths and thousandths are "tiny", so 12.7 > 12.94.
+        remediation: Compare the tenths first; 9 tenths beat 7 tenths whatever comes after, so 12.94 is larger.
+    requires:
+      - skill: NUM.WHOLE.PLACE-VALUE
+        strength: essential
+        weight: 0.7
+        rationale: Decimals are compared place by place from the left, as whole numbers are, with places continuing to the right of the point.
+        passes: [a]
+      - skill: NUM.FRAC.MEANING
+        strength: helpful
+        weight: 0.4
+        rationale: A tenth and a hundredth are fractions of one whole, which is why 0.4 is more than 0.17.
+        passes: [a]
+    relates_to: [NUM.FRAC.COMPARE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
 
   # NUM.RATIO: Ratio, proportion and percentage
   - id: NUM.RATIO.PROPORTION
@@ -396,7 +743,7 @@ skills:
     cluster: NUM.RATIO
     grade: 8
     kind: procedure
-    description: Find a percentage of a quantity, express one quantity as a percentage of another, and express an increase, decrease or error as a percentage of the original value, including reversing a percentage change.
+    description: Find a percentage of a quantity, express one quantity as a percentage of another, and express an increase, decrease or error as a percentage of the original value (profit and loss on the cost price, discount on the marked price), including reversing a percentage change.
     gateway: false
     tags: [applied]
     mastery_check: Finds a percentage increase, a percentage error, and an original price from the price after a discount.
@@ -426,6 +773,220 @@ skills:
     confidence: 0.6
     reviewed_by: null
     version: 1
+  - id: NUM.RATIO.SIMPLE-INTEREST
+    name: Find simple interest and the amount
+    cluster: NUM.RATIO
+    grade: 7
+    kind: procedure
+    description: Use simple interest SI = P × R × T/100 for a principal P at R% a year for T years (a time in months is divided by 12 first), find the amount A = P + SI, and find any one of P, R and T when the others and the interest or amount are known.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds the simple interest and the amount for a loan over a time given in years and months, and finds the rate from a principal, a time and an amount.
+    misconceptions:
+      - id: MIS.NUM.RATIO.SIMPLE-INTEREST.MONTHS-AS-YEARS
+        text: Puts a time in months straight into PRT/100, so 9 months is used as T = 9.
+        remediation: R is a rate per year, so write the time in years first; 9 months is 9/12 = 3/4 of a year.
+      - id: MIS.NUM.RATIO.SIMPLE-INTEREST.AMOUNT-AS-INTEREST
+        text: Gives the amount when the interest is asked (or the reverse), or puts the amount into PRT/100 in place of the interest.
+        remediation: Interest is only the extra money, SI = A − P; use SI, never A, in SI = PRT/100.
+      - id: MIS.NUM.RATIO.SIMPLE-INTEREST.PERCENT-NOT-DIVIDED
+        text: Forgets to divide by 100, so ₹2500 at 8% for 2 years earns ₹40 000.
+        remediation: R% means R hundredths. Estimate first; 8% of ₹2500 is ₹200 a year, so an answer in tens of thousands is a hundred times too big.
+    requires:
+      - skill: NUM.DEC.CONVERT
+        strength: essential
+        weight: 0.5
+        rationale: A rate of R% is R hundredths of the principal each year.
+        passes: [a]
+      - skill: EALG.EXPR.SUBSTITUTE
+        strength: essential
+        weight: 0.6
+        rationale: Every problem substitutes P, R and T into SI = PRT/100.
+        passes: [a]
+      - skill: NUM.RATIO.PROPORTION
+        strength: helpful
+        weight: 0.3
+        rationale: Finding P, R or T from the others is a unitary-method step (interest is proportional to each of P, R and T).
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NUM.RATIO.COMPOUND-INTEREST
+    name: Find compound interest and model growth and depreciation
+    cluster: NUM.RATIO
+    grade: 9
+    kind: procedure
+    description: Find the amount A = P(1 + R/100)ⁿ and the compound interest A − P when interest is added yearly, or half-yearly at R/2 per cent for 2n periods; compare it with simple interest on the same sum; find P or R from the others; and use the same multiplier with (1 − R/100) for depreciation and with (1 + R/100) for growth such as population.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds the compound interest on a loan for 2 years compounded yearly and for 1 year compounded half-yearly, the difference between compound and simple interest for 2 years, and the value of a machine after two years of depreciation.
+    misconceptions:
+      - id: MIS.NUM.RATIO.COMPOUND-INTEREST.SIMPLE-FOR-COMPOUND
+        text: Adds the first year's interest again every year, which gives the simple interest instead of the compound interest.
+        remediation: In year 2 the interest is on the new, larger principal; build a year-by-year table, then compare it with P(1 + R/100)ⁿ.
+      - id: MIS.NUM.RATIO.COMPOUND-INTEREST.HALF-YEAR-RATE
+        text: For half-yearly compounding halves the rate but keeps the number of years, or doubles the periods but keeps the yearly rate.
+        remediation: Count periods and the rate per period together; 1 year half-yearly at 8% a year is 2 periods at 4% each.
+      - id: MIS.NUM.RATIO.COMPOUND-INTEREST.DEPRECIATION-PLUS
+        text: Uses (1 + R/100) for depreciation, or takes off the same amount every year.
+        remediation: Depreciation multiplies the value by (1 − R/100) each year; a ₹60 000 scooter losing 10% a year is worth 60 000 × 0.9 × 0.9 after 2 years.
+    requires:
+      - skill: NUM.RATIO.SIMPLE-INTEREST
+        strength: essential
+        weight: 0.6
+        rationale: Compound interest is simple interest for one period at a time, with the interest added to the principal.
+        passes: [a]
+      - skill: NUM.RATIO.PERCENT
+        strength: essential
+        weight: 0.7
+        rationale: Each year multiplies the amount by 1 + R/100, the multiplier for an R% increase.
+        passes: [a]
+      - skill: NUM.POW.LAWS
+        strength: essential
+        weight: 0.5
+        rationale: n years of growth is the multiplier raised to the power n.
+        passes: [a]
+    relates_to: [SEQ.PROG.GP-TERM]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NUM.RATIO.GST
+    name: Work out GST on a sale
+    cluster: NUM.RATIO
+    grade: 10
+    kind: procedure
+    description: Find the GST on a sale as a percentage of the price after any discount, split it equally into CGST and SGST for a sale within a state, find the price the buyer pays, work backwards from the price paid to the price before tax or to the tax rate, and find the tax a dealer pays as output tax minus input tax.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds the price paid for an item after a discount and 18% GST and the CGST in it, the price before tax from the price paid, and a dealer's net GST from the buying and selling prices.
+    misconceptions:
+      - id: MIS.NUM.RATIO.GST.GST-BEFORE-DISCOUNT
+        text: Charges GST on the list price instead of on the price after the discount.
+        remediation: Tax is charged on what the buyer is actually asked to pay; take off the discount first, then add GST on the reduced price.
+      - id: MIS.NUM.RATIO.GST.SPLIT-TWICE
+        text: Charges CGST and SGST each at the full GST rate, or calls the whole GST the CGST, so an 18% item is taxed 36%.
+        remediation: CGST and SGST are each half of the GST rate; 18% GST is 9% CGST plus 9% SGST.
+    requires:
+      - skill: NUM.RATIO.PERCENT
+        strength: essential
+        weight: 0.9
+        rationale: GST problems are percentage increases on a discounted price, and the reverse problems undo a percentage increase.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NUM.RATIO.RECURRING-DEPOSIT
+    name: Find the interest and maturity value of a recurring deposit
+    cluster: NUM.RATIO
+    grade: 10
+    kind: procedure
+    description: For a recurring deposit of ₹P a month for n months at r% a year, find the interest as simple interest for one month on the sum of the monthly balances, I = P × n(n + 1)/2 × r/(12 × 100), and the maturity value nP + I, and work back to the instalment or the number of months.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds the interest and the maturity value of a two-year recurring deposit, and finds the monthly instalment from a given maturity value.
+    misconceptions:
+      - id: MIS.NUM.RATIO.RECURRING-DEPOSIT.WHOLE-SUM-FULL-TIME
+        text: Charges interest on the whole deposit nP for the whole period, as if it were all paid in on the first day.
+        remediation: Each instalment earns interest only from the month it is paid; the first earns for n months and the last for 1, so the interest is on P(n + (n − 1) + … + 1) = P·n(n + 1)/2 for one month.
+      - id: MIS.NUM.RATIO.RECURRING-DEPOSIT.MONTHS-NOT-DIVIDED
+        text: Leaves out the 12 in r/(12 × 100), treating the one-month principal as if it were kept for a year.
+        remediation: The sum of the monthly balances is kept for one month, which is 1/12 of a year, so the yearly rate is divided by 12.
+    requires:
+      - skill: NUM.RATIO.SIMPLE-INTEREST
+        strength: essential
+        weight: 0.8
+        rationale: The interest on a recurring deposit is simple interest on the total of the monthly balances for one month.
+        passes: [a]
+      - skill: SEQ.PROG.AP-SUM
+        strength: helpful
+        weight: 0.4
+        rationale: The total of the monthly balances is P(1 + 2 + … + n) = P·n(n + 1)/2.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NUM.RATIO.SHARES
+    name: Work with shares and dividends
+    cluster: NUM.RATIO
+    grade: 10
+    kind: procedure
+    description: For shares with a face value and a market value, find the number of shares an investment buys (investment ÷ market value), the yearly income from a dividend declared as a percentage of the face value, and the rate of return on the money invested (income ÷ investment × 100), and tell shares bought at a premium from ones at a discount.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds the income and the rate of return on shares bought at a premium, and decides which of two investments gives the better return.
+    misconceptions:
+      - id: MIS.NUM.RATIO.SHARES.DIVIDEND-ON-MARKET
+        text: Works out the dividend as a percentage of the market value instead of the face value.
+        remediation: The company declares the dividend on the face value printed on the share; the market price only decides how many shares the money buys.
+      - id: MIS.NUM.RATIO.SHARES.RETURN-EQUALS-DIVIDEND
+        text: Takes the rate of return to be the dividend rate, ignoring that the shares cost more or less than their face value.
+        remediation: Return = income ÷ money invested × 100; a 12% dividend on ₹10 shares bought at ₹15 returns only 8%.
+      - id: MIS.NUM.RATIO.SHARES.SHARES-BY-FACE
+        text: Finds the number of shares by dividing the investment by the face value instead of the market value.
+        remediation: Each share is bought at its market price, so the number of shares is investment ÷ market value.
+    requires:
+      - skill: NUM.RATIO.PERCENT
+        strength: essential
+        weight: 0.8
+        rationale: The dividend is a percentage of the face value, and the return is the income as a percentage of the investment.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: NUM.RATIO.PROPERTIES
+    name: Use continued proportion and the properties of proportion
+    cluster: NUM.RATIO
+    grade: 10
+    kind: procedure
+    description: 'Find the mean proportional √(ab) and the third and fourth proportionals, use continued proportion (a : b = b : c, so b² = ac), and use invertendo, alternendo, componendo, dividendo and componendo-and-dividendo, (a + b)/(a − b) = (c + d)/(c − d), to simplify a proportion or solve an equation.'
+    gateway: false
+    tags: []
+    mastery_check: Finds a mean proportional and a fourth proportional, and solves one equation by componendo and dividendo.
+    misconceptions:
+      - id: MIS.NUM.RATIO.PROPERTIES.MEAN-AS-AVERAGE
+        text: Takes the mean proportional of a and b to be their average (a + b)/2 instead of √(ab).
+        remediation: 'In a : x = x : b, cross-multiplying gives x² = ab, so x = √(ab); for 4 and 25 it is 10, not 14.5.'
+      - id: MIS.NUM.RATIO.PROPERTIES.TERM-ORDER
+        text: 'Puts the terms in the wrong order when finding a third or fourth proportional, such as solving 3 : 5 = x : 12 for the fourth proportional to 3, 5 and 12.'
+        remediation: 'Write the terms in the order they are named, a : b = c : x, with the unknown last, then cross-multiply; x = bc/a.'
+      - id: MIS.NUM.RATIO.PROPERTIES.COMPONENDO-ONE-SIDE
+        text: Applies componendo or dividendo to one side of the proportion only.
+        remediation: Each property changes both ratios in the same way; test it on numbers such as 2/3 = 4/6 before using it.
+    requires:
+      - skill: NUM.RATIO.PROPORTION
+        strength: essential
+        weight: 0.8
+        rationale: Every property starts from a proportion a/b = c/d and cross-multiplication.
+        passes: [a]
+      - skill: EALG.EXPR.RATIONAL
+        strength: essential
+        weight: 0.5
+        rationale: Componendo and dividendo are applied to algebraic fractions, which then have to be simplified.
+        passes: [a]
+      - skill: EALG.LINEQ.SOLVE
+        strength: helpful
+        weight: 0.4
+        rationale: After the properties are applied, what is left is a linear equation for the unknown.
+        passes: [a]
+      - skill: NUM.POW.ROOTS
+        strength: helpful
+        weight: 0.3
+        rationale: The mean proportional is a square root.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
 
   # NUM.FACT: Factors, multiples and primes
   - id: NUM.FACT.PRIME
@@ -435,7 +996,7 @@ skills:
     kind: procedure
     description: Break a whole number into a product of primes by repeated division by the smallest prime or by a factor tree, and write it with index notation.
     gateway: false
-    tags: [foundation-root]
+    tags: []
     mastery_check: Writes the prime factorisations of two numbers above 100 in index form, one with a prime factor above 10.
     misconceptions:
       - id: MIS.NUM.FACT.PRIME.ONE-IS-PRIME
@@ -447,7 +1008,12 @@ skills:
       - id: MIS.NUM.FACT.PRIME.DROPS-REPEAT
         text: Lists each prime once and forgets the repeats, so 72 = 2 × 3.
         remediation: Multiply your factorisation back out; it must give the original number.
-    requires: []
+    requires:
+      - skill: NUM.FACT.DIVISIBILITY
+        strength: essential
+        weight: 0.7
+        rationale: Each step of a factor tree or of repeated division asks which prime divides the number, which the divisibility tests answer.
+        passes: [a]
     relates_to: [NUM.FACT.FTA]
     provenance: llm
     confidence: 0.6
@@ -488,7 +1054,7 @@ skills:
     cluster: NUM.FACT
     grade: 10
     kind: concept
-    description: Use the fact that every whole number above 1 has exactly one prime factorisation to find HCF and LCM by prime powers, to use HCF × LCM = a × b for two numbers, and to decide divisibility, e.g. why 6ⁿ can never end in 0.
+    description: Use the fact that every whole number above 1 has exactly one prime factorisation to find HCF and LCM by prime powers, to use HCF × LCM = a × b for two numbers, to decide divisibility, e.g. why 6ⁿ can never end in 0, and to show that a prime dividing a² must divide a, the step that proves √p irrational for every prime p.
     gateway: false
     tags: []
     mastery_check: Uses HCF × LCM = product to find a missing number, and explains from the prime factorisation why a given power can't end in a given digit.
@@ -515,6 +1081,36 @@ skills:
     confidence: 0.7
     reviewed_by: null
     version: 1
+  - id: NUM.FACT.DIVISIBILITY
+    name: Test divisibility without dividing
+    cluster: NUM.FACT
+    grade: 6
+    kind: procedure
+    description: Decide whether a number is divisible by 2, 3, 4, 5, 6, 8, 9, 10 or 11 from its digits (the last one, two or three digits, the digit sum, or the alternating digit sum for 11), and combine tests only for co-prime factors, such as 2 and 3 for 6 or 3 and 4 for 12.
+    gateway: false
+    tags: []
+    mastery_check: Tests a six-digit number for divisibility by 3, 4, 8, 9 and 11 without dividing, and finds the missing digit that makes a number divisible by 9 or by 12.
+    misconceptions:
+      - id: MIS.NUM.FACT.DIVISIBILITY.LAST-DIGIT-THREE
+        text: Thinks a number is divisible by 3 when it ends in 3, 6 or 9, so 263 is judged divisible by 3 and 372 is not.
+        remediation: Only 2, 5 and 10 are decided by the last digit. For 3 and 9 add the digits; 3 + 7 + 2 = 12, so 372 is divisible by 3.
+      - id: MIS.NUM.FACT.DIVISIBILITY.NON-COPRIME-COMBINE
+        text: Combines tests for factors that share a factor, so a number divisible by 2 and by 4 is said to be divisible by 8.
+        remediation: Combine tests only for co-prime factors; 12 is divisible by 2 and by 4 but not by 8. For 8, test the last three digits.
+      - id: MIS.NUM.FACT.DIVISIBILITY.ELEVEN-SUM
+        text: Tests for 11 with the ordinary digit sum, so 6230 (digit sum 11) is judged divisible by 11.
+        remediation: Use the alternating sum, 6 − 2 + 3 − 0 = 7; the number is divisible by 11 only when that difference is 0 or a multiple of 11.
+    requires:
+      - skill: NUM.WHOLE.LONG-DIVISION
+        strength: essential
+        weight: 0.5
+        rationale: Divisible means dividing leaves remainder 0, and each test can be checked by dividing.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
 
   # NUM.REAL: Rational and real numbers
   - id: NUM.REAL.RATIONAL
@@ -522,7 +1118,7 @@ skills:
     cluster: NUM.REAL
     grade: 8
     kind: representation
-    description: Place positive and negative fractions on the number line, compare and order them using a common denominator, and find rational numbers between two given ones, for example by averaging.
+    description: Place positive and negative fractions on the number line, compare and order them using a common denominator, and find rational numbers between two given ones, for example by averaging, which shows there are infinitely many between any two (the rationals are dense).
     gateway: false
     tags: []
     mastery_check: Orders four rational numbers including two negative fractions, and finds the rational number halfway between two given ones.
@@ -537,6 +1133,11 @@ skills:
         text: Compares fractions by their denominators alone and ignores the numerators, so 3/20 is called smaller than 1/8.
         remediation: Rewrite both over a common denominator (6/40 and 5/40), or as decimals (0.15 and 0.125), before comparing.
     requires:
+      - skill: NUM.FRAC.COMPARE
+        strength: essential
+        weight: 0.6
+        rationale: Ordering rational numbers extends comparing positive fractions to negative ones.
+        passes: [a]
       - skill: NUM.FRAC.ADD
         strength: essential
         weight: 0.6
@@ -547,7 +1148,7 @@ skills:
         weight: 0.4
         rationale: Negative rationals sit on the number line exactly where the integers taught it.
         passes: [a]
-    relates_to: [NUM.REAL.DECIMAL-EXPANSION]
+    relates_to: []
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -587,10 +1188,10 @@ skills:
     cluster: NUM.REAL
     grade: 9
     kind: concept
-    description: Recognise an irrational number as one whose decimal neither ends nor repeats (such as √2, √5 or π), locate one between two integers, and prove by contradiction that √p is irrational for a prime p.
+    description: Recognise an irrational number as one whose decimal neither ends nor repeats (such as √2, √5 or π), locate one between two integers, and prove by contradiction that √2 or √3 is irrational, using only that the square of a number which is not a multiple of 2 (or of 3) is not a multiple of it either. The general step for any prime p (p divides a² only if p divides a) comes from the Fundamental Theorem of Arithmetic in class 10 (NUM.FACT.FTA).
     gateway: false
     tags: [proof]
-    mastery_check: Proves that √3 is irrational, and says which of a list of numbers are irrational with a reason for each.
+    mastery_check: Proves by contradiction that √3 is irrational, checking the remainders of squares on division by 3, and says which of a list of numbers are irrational with a reason for each.
     misconceptions:
       - id: MIS.NUM.REAL.IRRATIONAL.ALL-ROOTS
         text: Thinks every square root is irrational, so √49 or √(9/4) is called irrational.
@@ -1216,6 +1817,31 @@ skills:
     version: 1
 
   # GEOM.ANGLE: Angles and parallel lines
+  - id: GEOM.ANGLE.MEASURE
+    name: Measure, draw and classify angles
+    cluster: GEOM.ANGLE
+    grade: 5
+    kind: procedure
+    description: Measure and draw angles with a protractor, reading the scale that starts at 0 on the arm along the base line, estimate an angle first, see an angle as an amount of turn (a full turn is 360°, a right angle 90°), and classify angles as acute, right, obtuse, straight or reflex.
+    gateway: false
+    tags: [foundation-root]
+    mastery_check: Measures an obtuse angle on the correct protractor scale, finds a reflex angle from the smaller angle beside it, and works out the angle a clock hand turns through.
+    misconceptions:
+      - id: MIS.GEOM.ANGLE.MEASURE.WRONG-SCALE
+        text: Reads the protractor's other scale, so an angle of 125° is read as 55°.
+        remediation: Estimate first (smaller or bigger than a right angle?), then read the scale that starts at 0 on the arm lying along the base line.
+      - id: MIS.GEOM.ANGLE.MEASURE.ARM-LENGTH
+        text: Thinks an angle with longer arms, or drawn with a bigger arc, is a bigger angle.
+        remediation: An angle measures the turn between the arms, not their length; extend the arms of a small drawing and measure again to see that the angle stays the same.
+      - id: MIS.GEOM.ANGLE.MEASURE.REFLEX-READING
+        text: Mixes up an angle and the reflex angle on the other side of it, giving 65° for a marked reflex angle of 295°, or the reverse.
+        remediation: The two angles between the same arms make a full turn; measure the smaller one and take it from 360° for the reflex angle.
+    requires: []
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
   - id: GEOM.ANGLE.PAIRS
     name: Use angle facts for intersecting and parallel lines
     cluster: GEOM.ANGLE
@@ -1223,7 +1849,7 @@ skills:
     kind: procedure
     description: Find unknown angles using vertically opposite angles (equal), a linear pair (sum 180°), angles at a point (sum 360°), and, for a transversal across parallel lines, corresponding and alternate angles (equal) and co-interior angles (sum 180°).
     gateway: false
-    tags: [foundation-root]
+    tags: []
     mastery_check: Finds three unknown angles in a parallel-lines figure, naming the fact used at each step, and solves for x when two angle expressions form a linear pair.
     misconceptions:
       - id: MIS.GEOM.ANGLE.PAIRS.CO-INTERIOR-EQUAL
@@ -1235,7 +1861,12 @@ skills:
       - id: MIS.GEOM.ANGLE.PAIRS.LINEAR-PAIR-90
         text: Takes a linear pair (or angles on a straight line) to add to 90° or 360°.
         remediation: A straight line is a half turn, 180°; a full turn around a point is 360°.
-    requires: []
+    requires:
+      - skill: GEOM.ANGLE.MEASURE
+        strength: essential
+        weight: 0.6
+        rationale: Angle facts are about sizes of turn in degrees, with 180° on a straight line and 360° round a point.
+        passes: [a]
     relates_to: []
     provenance: llm
     confidence: 0.7
@@ -1266,6 +1897,370 @@ skills:
     relates_to: []
     provenance: llm
     confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+
+  # GEOM.SYM: Symmetry (v1.2)
+  - id: GEOM.SYM.LINE
+    name: Find lines of symmetry and rotational symmetry
+    cluster: GEOM.SYM
+    grade: 6
+    kind: concept
+    description: Find the lines of symmetry of a figure (a regular n-gon has n, a rectangle that isn't a square 2, a circle infinitely many), complete a figure that is symmetric about a line, and find the order of rotational symmetry and the smallest angle of rotation, 360° divided by the order.
+    gateway: false
+    tags: []
+    mastery_check: Gives the number of lines of symmetry and the order of rotational symmetry for four shapes, one a non-square rectangle and one a regular hexagon, and finds the smallest angle that turns a figure onto itself.
+    misconceptions:
+      - id: MIS.GEOM.SYM.LINE.DIAGONALS
+        text: Counts the diagonals of a rectangle or a parallelogram as lines of symmetry.
+        remediation: Fold a paper rectangle along a diagonal; the halves don't match. A rectangle that isn't a square has only its two mid-lines, and a slanted parallelogram has none.
+      - id: MIS.GEOM.SYM.LINE.VERTICAL-ONLY
+        text: Looks only for an upright mirror line, missing horizontal and slanting lines of symmetry.
+        remediation: Turn the page as you test, and try every line through the centre; a square has four lines of symmetry, two of them slanting.
+      - id: MIS.GEOM.SYM.LINE.ORDER-ZERO
+        text: Gives a figure with no rotational symmetry the order 0 instead of 1.
+        remediation: Count how many times the figure fits onto itself in one full turn; the full turn always counts, so the least possible order is 1.
+    requires:
+      - skill: GEOM.ANGLE.MEASURE
+        strength: helpful
+        weight: 0.4
+        rationale: The angle of rotational symmetry is a fraction of a full turn of 360°.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # GEOM.TRI: Congruence and properties of triangles (v1.1 board switch, classes 7-9)
+  - id: GEOM.TRI.CONGRUENCE
+    name: Prove triangles congruent and use congruence
+    cluster: GEOM.TRI
+    grade: 9
+    kind: procedure
+    description: Decide whether two triangles are congruent by SSS, SAS, ASA, AAS or RHS, write the correspondence of vertices in matching order, use the corresponding parts of congruent triangles (CPCT) to find or prove equal sides and angles, and see why SSA and AAA do not guarantee congruence.
+    gateway: true
+    tags: [proof]
+    mastery_check: Names the criterion for three pairs of triangles, one of them an SSA pair that isn't enough, writes the correspondence in order, and uses CPCT to find an unknown side and an unknown angle.
+    misconceptions:
+      - id: MIS.GEOM.TRI.CONGRUENCE.SSA-ACCEPTED
+        text: Accepts two sides and an angle that is not between them (SSA), or three equal angles (AAA), as proof that two triangles are congruent.
+        remediation: Build two different triangles from the same SSA data, or two equiangular triangles of different sizes; SAS needs the angle between the two sides, and AAA gives only similarity.
+      - id: MIS.GEOM.TRI.CONGRUENCE.WRONG-CORRESPONDENCE
+        text: Writes the vertices in an order that doesn't match the equal parts, and then reads off the wrong pair of sides or angles.
+        remediation: Mark the equal parts on the figure first, then write the congruence so that matching vertices sit in matching places; △ABC ≅ △PQR means A↔P, B↔Q and C↔R, so BC = QR.
+    requires:
+      - skill: GEOM.ANGLE.TRIANGLE-SUM
+        strength: essential
+        weight: 0.6
+        rationale: Congruence proofs use angle facts, and AAS becomes ASA through the 180° angle sum.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.TRI.ISOSCELES
+    name: Use the isosceles-triangle theorem and its converse
+    cluster: GEOM.TRI
+    grade: 9
+    kind: procedure
+    description: Prove and use that the angles opposite equal sides of a triangle are equal, and conversely that the sides opposite equal angles are equal, to find unknown sides and angles and to show that a triangle is isosceles or equilateral.
+    gateway: false
+    tags: [proof]
+    mastery_check: Finds a side from two equal angles, finds the angles of an isosceles triangle from an exterior angle, and proves a triangle isosceles from given angle facts.
+    misconceptions:
+      - id: MIS.GEOM.TRI.ISOSCELES.ADJACENT-NOT-OPPOSITE
+        text: Takes the equal sides to be the ones next to the equal angles instead of opposite them, so ∠B = ∠C is read as AB = BC.
+        remediation: Each angle faces one side; mark the side opposite each equal angle. If ∠B = ∠C, the sides facing them, AC and AB, are equal.
+      - id: MIS.GEOM.TRI.ISOSCELES.CONVERSE-UNUSED
+        text: Uses "equal sides give equal angles" but not the converse, so two equal angles are not seen as giving two equal sides.
+        remediation: Learn both directions together, AB = AC exactly when ∠C = ∠B, and look for equal angles whenever a length is asked.
+    requires:
+      - skill: GEOM.TRI.CONGRUENCE
+        strength: essential
+        weight: 0.7
+        rationale: Both the theorem and its converse are proved by splitting the triangle into two congruent halves.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.TRI.INEQUALITY
+    name: Use the triangle inequality and the side–angle order
+    cluster: GEOM.TRI
+    grade: 7
+    kind: concept
+    description: Decide whether three lengths can form a triangle (the two shorter sides must add to more than the longest, so a third side lies strictly between the difference and the sum of the other two), and use that in a triangle the longer side is opposite the larger angle, and conversely.
+    gateway: false
+    tags: []
+    mastery_check: Decides which of three triples of lengths form a triangle, gives the possible lengths of a third side from two sides, and names the longest side from the angles.
+    misconceptions:
+      - id: MIS.GEOM.TRI.INEQUALITY.ONE-CHECK
+        text: Checks only one pair of sides, often the first two, so 2, 9 and 5 are accepted because 2 + 9 > 5.
+        remediation: The test that decides it is the two shorter sides against the longest; 2 + 5 = 7 is less than 9, so no triangle.
+      - id: MIS.GEOM.TRI.INEQUALITY.EQUAL-ALLOWED
+        text: Accepts a sum equal to the third side, so 3, 4 and 7 is thought to make a triangle.
+        remediation: If the two shorter sides add exactly to the longest, the "triangle" lies flat on a line; the sum must be strictly greater.
+      - id: MIS.GEOM.TRI.INEQUALITY.SIDE-ANGLE-MISMATCH
+        text: Puts the longest side next to the largest angle instead of opposite it.
+        remediation: Each angle faces one side, and the largest angle faces the longest side; mark the side across from each angle.
+    requires:
+      - skill: GEOM.ANGLE.TRIANGLE-SUM
+        strength: essential
+        weight: 0.5
+        rationale: Finding which angle is largest usually starts by working out the third angle from the 180° sum.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.TRI.CENTROID
+    name: Use the centroid of a triangle
+    cluster: GEOM.TRI
+    grade: 9
+    kind: procedure
+    description: 'Use that the three medians of a triangle (each from a vertex to the midpoint of the opposite side) meet at one point, the centroid, which divides each median in the ratio 2 : 1 counting from the vertex, and find lengths along the medians from this.'
+    gateway: false
+    tags: []
+    mastery_check: Finds both parts of a median from the whole and the whole from one part, and explains why the centroid is two-thirds of the way along each median from the vertex.
+    misconceptions:
+      - id: MIS.GEOM.TRI.CENTROID.RATIO-REVERSED
+        text: 'Puts the longer part of the median next to the side instead of the vertex, taking AG : GD as 1 : 2.'
+        remediation: The centroid is nearer the side; it is two-thirds of the way from the vertex. Split a median into three equal parts and mark G at the second mark from the vertex.
+      - id: MIS.GEOM.TRI.CENTROID.HALVES
+        text: Thinks the centroid is the midpoint of each median.
+        remediation: 'The midpoint of one median is not where the other two cross; check on an accurate drawing, or use the 2 : 1 rule.'
+    requires:
+      - skill: NUM.RATIO.PROPORTION
+        strength: essential
+        weight: 0.6
+        rationale: 'The centroid splits each median in the ratio 2 : 1, so its parts are 2/3 and 1/3 of the median.'
+        passes: [a]
+      - skill: GEOM.QUAD.MIDPOINT-THEOREM
+        strength: helpful
+        weight: 0.4
+        rationale: 'The 2 : 1 property is proved with the midpoint theorem.'
+        passes: [a]
+    relates_to: [CG.PLANE.SECTION]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # GEOM.PROOF: Statements and proof (v1.1)
+  - id: GEOM.PROOF.CONVERSE
+    name: Write converses and disprove claims with counterexamples
+    cluster: GEOM.PROOF
+    grade: 9
+    kind: concept
+    description: Write the converse of an if–then statement and decide whether it is true, prove an "if and only if" statement by proving both directions, and disprove a general claim with one counterexample, a case where the "if" part holds and the "then" part fails.
+    gateway: false
+    tags: [proof]
+    mastery_check: Writes the converses of two geometry statements and decides which is true, and gives a counterexample to a false claim about numbers.
+    misconceptions:
+      - id: MIS.GEOM.PROOF.CONVERSE.CONVERSE-ALWAYS-TRUE
+        text: Assumes the converse of a true statement is true, so "a square has equal diagonals" is turned into "a quadrilateral with equal diagonals is a square".
+        remediation: Test the converse on its own; a rectangle that isn't a square, or an isosceles trapezium, has equal diagonals.
+      - id: MIS.GEOM.PROOF.CONVERSE.EXAMPLES-PROVE
+        text: Thinks a few examples that fit prove a claim, or offers an example that fits the claim as a counterexample.
+        remediation: A general claim needs a proof that covers every case; one case where it fails is enough to show it is false, and a case where it holds proves nothing.
+      - id: MIS.GEOM.PROOF.CONVERSE.HYPOTHESIS-FAILS
+        text: Offers as a counterexample a case where the "if" part is false, such as x = 1 against "if x² > 4 then x > 2".
+        remediation: A counterexample must make the "if" part true and the "then" part false; check both before offering it.
+    requires:
+      - skill: GEOM.ANGLE.PAIRS
+        strength: helpful
+        weight: 0.4
+        rationale: The first converses met are angle facts, such as equal alternate angles meaning the lines are parallel.
+        passes: [a]
+      - skill: GEOM.SHAPE.PYTHAGORAS
+        strength: helpful
+        weight: 0.3
+        rationale: The converse of Pythagoras' theorem is the standard example of a true converse.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  # GEOM.QUAD: Quadrilaterals and polygons (v1.1 and v1.2, classes 8-9)
+  - id: GEOM.QUAD.TYPES
+    name: Classify quadrilaterals by their properties
+    cluster: GEOM.QUAD
+    grade: 8
+    kind: concept
+    description: Classify quadrilaterals as trapezium, kite, parallelogram, rhombus, rectangle or square from their sides, angles and diagonals, see how the types nest (every square is a rectangle and a rhombus), and use the 360° angle sum of a quadrilateral.
+    gateway: false
+    tags: []
+    mastery_check: Finds an unknown angle from the 360° sum, names the most specific type from given properties, and finds the angles of a kite and a trapezium from one or two given angles.
+    misconceptions:
+      - id: MIS.GEOM.QUAD.TYPES.EXCLUSIVE-CLASSES
+        text: Thinks the types exclude each other, so a square is "not a rectangle" and a rhombus is "not a parallelogram".
+        remediation: List what a rectangle needs (four right angles); a square has all of it, so it is a special rectangle, and a special rhombus too.
+      - id: MIS.GEOM.QUAD.TYPES.PROTOTYPE
+        text: Recognises a shape only in its usual position, so a square standing on a corner is called a rhombus and "not a square".
+        remediation: Turn the page; the type depends on sides and angles, not on how the shape is drawn.
+      - id: MIS.GEOM.QUAD.TYPES.ANGLE-SUM-180
+        text: Uses 180° as the angle sum of a quadrilateral, as for a triangle.
+        remediation: A diagonal splits a quadrilateral into two triangles, so its angles add to 2 × 180° = 360°.
+    requires:
+      - skill: GEOM.ANGLE.TRIANGLE-SUM
+        strength: essential
+        weight: 0.7
+        rationale: The 360° sum comes from two triangles, and the angle properties of the special quadrilaterals come from parallel-line and triangle angle facts.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.QUAD.POLYGON-ANGLES
+    name: Find the angle sums of polygons
+    cluster: GEOM.QUAD
+    grade: 8
+    kind: procedure
+    description: Use that the interior angles of an n-sided polygon add to (n − 2) × 180° and its exterior angles, one at each vertex, add to 360°, and find each interior and exterior angle of a regular polygon, or its number of sides from one angle.
+    gateway: false
+    tags: []
+    mastery_check: Finds the interior angle sum of an octagon, each interior angle of a regular hexagon, and the number of sides of a regular polygon from its exterior angle.
+    misconceptions:
+      - id: MIS.GEOM.QUAD.POLYGON-ANGLES.N-TIMES-180
+        text: Uses n × 180° or (n − 1) × 180° for the interior angle sum of an n-gon.
+        remediation: The diagonals from one vertex cut an n-gon into n − 2 triangles; count them on a hexagon (4 triangles, 720°) to check.
+      - id: MIS.GEOM.QUAD.POLYGON-ANGLES.EXTERIOR-SUM-VARIES
+        text: Thinks the exterior angles add to more for a polygon with more sides, as the interior angles do.
+        remediation: Walk round the polygon; at each corner you turn through its exterior angle, and one lap is always a single full turn, 360°.
+    requires:
+      - skill: GEOM.QUAD.TYPES
+        strength: essential
+        weight: 0.6
+        rationale: The n-gon rule extends the quadrilateral's 360° from two triangles to n − 2 triangles.
+        passes: [a]
+      - skill: EALG.LINEQ.SOLVE
+        strength: helpful
+        weight: 0.4
+        rationale: Finding the number of sides from an angle means solving an equation such as (n − 2) × 180 = 1440.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.QUAD.PARALLELOGRAM
+    name: Prove and use the properties of a parallelogram
+    cluster: GEOM.QUAD
+    grade: 9
+    kind: procedure
+    description: Prove and use that a diagonal splits a parallelogram into two congruent triangles, so that opposite sides and opposite angles are equal and the diagonals bisect each other, and use the conditions that make a quadrilateral a parallelogram (both pairs of opposite sides equal, one pair equal and parallel, or diagonals that bisect each other).
+    gateway: false
+    tags: [proof]
+    mastery_check: Finds unknown sides, angles and diagonal parts of a parallelogram, and decides from given facts whether a quadrilateral must be a parallelogram.
+    misconceptions:
+      - id: MIS.GEOM.QUAD.PARALLELOGRAM.DIAGONALS-EQUAL
+        text: Thinks the diagonals of every parallelogram are equal (true only for a rectangle) or perpendicular (true only for a rhombus).
+        remediation: Draw a slanted parallelogram and measure; its diagonals bisect each other but have different lengths and don't meet at right angles.
+      - id: MIS.GEOM.QUAD.PARALLELOGRAM.ONE-PAIR-ENOUGH
+        text: Accepts one pair of parallel sides, or one pair of equal sides, as enough to make a quadrilateral a parallelogram.
+        remediation: The tests need both pairs of opposite sides, or one pair that is both equal and parallel, or bisecting diagonals; an isosceles trapezium has one equal pair and is not a parallelogram.
+    requires:
+      - skill: GEOM.TRI.CONGRUENCE
+        strength: essential
+        weight: 0.8
+        rationale: Every property is proved from the two congruent triangles a diagonal makes.
+        passes: [a]
+      - skill: GEOM.QUAD.TYPES
+        strength: essential
+        weight: 0.6
+        rationale: The skill starts from the definition of a parallelogram among the quadrilaterals and its angle facts.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.QUAD.MIDPOINT-THEOREM
+    name: Use the midpoint theorem and its converse
+    cluster: GEOM.QUAD
+    grade: 9
+    kind: procedure
+    description: Use that the segment joining the midpoints of two sides of a triangle is parallel to the third side and half as long, and conversely that a line through the midpoint of one side parallel to a second side bisects the third, to find lengths and to show that the midpoints of any quadrilateral form a parallelogram.
+    gateway: false
+    tags: [proof]
+    mastery_check: Finds a side from a midpoint segment and the reverse, finds the perimeter of the triangle formed by joining the three midpoints, and uses the converse once.
+    misconceptions:
+      - id: MIS.GEOM.QUAD.MIDPOINT-THEOREM.NOT-HALVED
+        text: Takes the midpoint segment to be as long as the third side, or twice as long.
+        remediation: The midpoint segment cuts off a triangle half the size in every length, so it is half the third side; check on squared paper.
+      - id: MIS.GEOM.QUAD.MIDPOINT-THEOREM.CONVERSE-NOT-PARALLEL
+        text: Uses the converse for a line through a midpoint that is not known to be parallel to a side.
+        remediation: The converse needs both facts, through a midpoint and parallel to a second side; check both before saying the third side is bisected.
+    requires:
+      - skill: GEOM.QUAD.PARALLELOGRAM
+        strength: essential
+        weight: 0.6
+        rationale: The theorem is proved by completing a parallelogram and using its equal opposite sides.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.QUAD.INTERCEPT
+    name: Use the equal intercept theorem
+    cluster: GEOM.QUAD
+    grade: 9
+    kind: procedure
+    description: Use that if three or more parallel lines cut off equal intercepts on one transversal, they cut off equal intercepts on every transversal, to find lengths cut by parallel lines and to divide a segment into equal parts.
+    gateway: false
+    tags: []
+    mastery_check: Finds lengths on a second transversal from equal intercepts on the first, and finds the length of the line through the midpoints of the slanting sides of a trapezium.
+    misconceptions:
+      - id: MIS.GEOM.QUAD.INTERCEPT.EQUAL-TO-FIRST
+        text: Thinks the intercepts on the second transversal equal the ones on the first, instead of equalling each other.
+        remediation: The theorem says the pieces on each transversal are equal among themselves; a slanting transversal has longer pieces than a perpendicular one.
+    requires:
+      - skill: GEOM.QUAD.MIDPOINT-THEOREM
+        strength: essential
+        weight: 0.7
+        rationale: The equal intercept theorem is proved, and usually applied, through the midpoint theorem and its converse.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.QUAD.AREA-THEOREMS
+    name: Use the area theorems for figures between the same parallels
+    cluster: GEOM.QUAD
+    grade: 9
+    kind: procedure
+    description: Use that parallelograms on the same base and between the same parallels have equal areas, that a triangle has half the area of a parallelogram on the same base between the same parallels, that triangles on the same base between the same parallels have equal areas, and that a median divides a triangle into two of equal area.
+    gateway: false
+    tags: []
+    mastery_check: Finds a triangle's area from a parallelogram on the same base and parallels, finds the area of a parallelogram with a different slanting side, and finds the areas a median and a second median make.
+    misconceptions:
+      - id: MIS.GEOM.QUAD.AREA-THEOREMS.EQUAL-AREA-NEEDS-CONGRUENT
+        text: Thinks figures can have equal areas only if they are congruent, so two different-looking triangles on the same base between the same parallels are said to differ in area.
+        remediation: Area depends only on base and height; slide the top vertex along the parallel line and neither the base nor the height changes, so the area doesn't either.
+    requires:
+      - skill: MENS.AREA.POLYGONS
+        strength: essential
+        weight: 0.8
+        rationale: Each theorem follows from area = base × height for a parallelogram and half of that for a triangle.
+        passes: [a]
+      - skill: GEOM.QUAD.PARALLELOGRAM
+        strength: helpful
+        weight: 0.4
+        rationale: The proofs cut and rearrange parallelograms using their congruent parts.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
     reviewed_by: null
     version: 1
 
@@ -1377,6 +2372,498 @@ skills:
     confidence: 0.7
     reviewed_by: null
     version: 1
+  - id: GEOM.SHAPE.SIMILAR-AREAS
+    name: Use the ratio of areas of similar figures
+    cluster: GEOM.SHAPE
+    grade: 10
+    kind: procedure
+    description: Use that the areas of similar triangles, and of any similar figures, are in the ratio of the squares of corresponding sides (and the volumes of similar solids in the ratio of the cubes), to find an area from a side ratio, a side ratio from two areas, and a real area from a map or model scale.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds the area of a similar triangle from a side ratio, the side ratio from two areas, and a real area from a map scale.
+    misconceptions:
+      - id: MIS.GEOM.SHAPE.SIMILAR-AREAS.LINEAR-SCALING
+        text: Scales areas by the side ratio itself instead of its square, so doubling the sides is thought to double the area.
+        remediation: Draw a 1 × 1 square and a 2 × 2 square; the sides double but four small squares fit in the big one, so the area grows by 2² = 4.
+      - id: MIS.GEOM.SHAPE.SIMILAR-AREAS.SQUARE-ROOT-FORGOTTEN
+        text: Takes the ratio of areas as the ratio of sides, without the square root.
+        remediation: 'If the areas are in the ratio 25 : 49, the sides are in the ratio √25 : √49 = 5 : 7.'
+      - id: MIS.GEOM.SHAPE.SIMILAR-AREAS.POWER-MIXUP
+        text: Uses the cube of the side ratio for areas, or the square for volumes.
+        remediation: Areas have two dimensions, so they scale by the square; volumes have three, so they scale by the cube.
+    requires:
+      - skill: GEOM.SHAPE.SIMILAR
+        strength: essential
+        weight: 0.9
+        rationale: The skill applies to similar figures and their ratio of corresponding sides.
+        passes: [a]
+      - skill: NUM.POW.ROOTS
+        strength: helpful
+        weight: 0.4
+        rationale: Going from an area ratio back to a side ratio takes square roots.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+
+  # GEOM.CIRCLE: Circle theorems (v1.1 board switch, classes 9-10; vocabulary for v1.2)
+  - id: GEOM.CIRCLE.VOCABULARY
+    name: Name the parts of a circle and draw circles
+    cluster: GEOM.CIRCLE
+    grade: 5
+    kind: concept
+    description: Name the centre, radius, diameter and circumference of a circle, use d = 2r, see that every point of the circle is one radius from the centre (so a point is inside, on or outside the circle by its distance from the centre), and draw a circle of a given radius or diameter with compasses.
+    gateway: false
+    tags: [foundation-root]
+    mastery_check: Finds a radius from a diameter and the reverse, says whether points lie inside, on or outside a circle from their distances to the centre, and sets the compasses for a circle of given diameter.
+    misconceptions:
+      - id: MIS.GEOM.CIRCLE.VOCABULARY.RADIUS-DIAMETER
+        text: Mixes up the radius and the diameter, so a circle of diameter 10 cm is drawn with the compasses opened to 10 cm.
+        remediation: The radius goes from the centre to the circle, the diameter right across through the centre, so d = 2r; set the compasses to half the diameter.
+      - id: MIS.GEOM.CIRCLE.VOCABULARY.CHORD-AS-DIAMETER
+        text: Calls any chord a diameter, even one that doesn't pass through the centre.
+        remediation: A diameter must pass through the centre, and it is the longest chord; any other chord is shorter.
+    requires: []
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.CIRCLE.CHORDS
+    name: Use the chord properties of a circle
+    cluster: GEOM.CIRCLE
+    grade: 9
+    kind: procedure
+    description: Use that the perpendicular from the centre to a chord bisects it (and the line from the centre to a chord's midpoint is perpendicular to it), that equal chords are equally far from the centre and subtend equal angles there (and conversely), and that exactly one circle passes through three points not on a line; find chord lengths and distances with Pythagoras' theorem.
+    gateway: false
+    tags: []
+    mastery_check: Finds a chord from the radius and its distance from the centre, finds that distance from the chord, and decides which of two chords is nearer the centre.
+    misconceptions:
+      - id: MIS.GEOM.CIRCLE.CHORDS.HALF-CHORD-FORGOTTEN
+        text: Uses the whole chord instead of half of it in the right triangle with the radius.
+        remediation: The perpendicular from the centre bisects the chord, so the right triangle has the radius as its hypotenuse and half the chord as one side; double the half at the end.
+      - id: MIS.GEOM.CIRCLE.CHORDS.LONGER-FURTHER
+        text: Thinks a longer chord is further from the centre.
+        remediation: The longest chord, a diameter, passes through the centre; as a chord moves away from the centre it gets shorter.
+    requires:
+      - skill: GEOM.TRI.CONGRUENCE
+        strength: essential
+        weight: 0.6
+        rationale: The chord properties are proved with congruent triangles (RHS and SSS) made by radii.
+        passes: [a]
+      - skill: GEOM.SHAPE.PYTHAGORAS
+        strength: essential
+        weight: 0.8
+        rationale: Chord lengths and distances from the centre come from the right triangle of radius, half-chord and distance.
+        passes: [a]
+      - skill: GEOM.CIRCLE.VOCABULARY
+        strength: essential
+        weight: 0.5
+        rationale: The skill is stated in terms of the centre, radius, chord and diameter.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.CIRCLE.CIRCUMCIRCLE
+    name: Find the circumcentre and circumcircle of a triangle
+    cluster: GEOM.CIRCLE
+    grade: 9
+    kind: concept
+    description: Find the circumcentre of a triangle as the point where the perpendicular bisectors of its sides meet, equally far from the three vertices, and say where it lies; inside an acute triangle, at the midpoint of the hypotenuse of a right triangle, and outside an obtuse triangle.
+    gateway: false
+    tags: []
+    mastery_check: Finds the circumradius of a right triangle from its sides and of an equilateral triangle from its side, and says where the circumcentre lies for an acute, a right and an obtuse triangle.
+    misconceptions:
+      - id: MIS.GEOM.CIRCLE.CIRCUMCIRCLE.ALWAYS-INSIDE
+        text: Thinks the circumcentre always lies inside the triangle.
+        remediation: Draw the perpendicular bisectors for an obtuse triangle; they meet outside it. For a right triangle they meet on the hypotenuse, at its midpoint.
+      - id: MIS.GEOM.CIRCLE.CIRCUMCIRCLE.CENTROID-CONFUSION
+        text: Uses the meeting point of the medians (the centroid) as the circumcentre, or the reverse.
+        remediation: The circumcentre is equally far from the vertices, so it lies on the perpendicular bisectors of the sides; the centroid lies on the medians. They coincide only in an equilateral triangle.
+    requires:
+      - skill: GEOM.CIRCLE.CHORDS
+        strength: essential
+        weight: 0.6
+        rationale: The sides of the triangle are chords of its circumcircle, and the perpendicular bisector of a chord passes through the centre.
+        passes: [a]
+      - skill: GEOM.CONSTRUCT.BASIC
+        strength: helpful
+        weight: 0.4
+        rationale: The circumcentre is found by constructing perpendicular bisectors.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.CIRCLE.ANGLES
+    name: Use the angle theorems of a circle
+    cluster: GEOM.CIRCLE
+    grade: 9
+    kind: procedure
+    description: Use that the angle an arc subtends at the centre is twice the angle it subtends at any point on the rest of the circle, that angles in the same segment are equal, and that the angle in a semicircle is a right angle.
+    gateway: false
+    tags: [proof]
+    mastery_check: Finds an angle at the circle from the angle at the centre and the reverse, uses angles in the same segment once, and uses the angle in a semicircle with Pythagoras' theorem.
+    misconceptions:
+      - id: MIS.GEOM.CIRCLE.ANGLES.CENTRE-EQUALS-CIRCUMFERENCE
+        text: Takes the angle at the centre to equal the angle at the circle, or halves where it should double.
+        remediation: The angle at the centre is twice the angle at the circle on the same arc; check with a semicircle, 180° at the centre and 90° on the circle.
+      - id: MIS.GEOM.CIRCLE.ANGLES.WRONG-ARC
+        text: Pairs an angle at the circle with the centre angle that stands on the other arc.
+        remediation: Shade the arc that the angle at the circle opens onto; the centre angle that is twice it opens onto the same arc, and may be a reflex angle.
+    requires:
+      - skill: GEOM.TRI.ISOSCELES
+        strength: essential
+        weight: 0.6
+        rationale: Radii make isosceles triangles, which the proofs and most angle calculations use.
+        passes: [a]
+      - skill: GEOM.CIRCLE.CHORDS
+        strength: essential
+        weight: 0.5
+        rationale: The theorems are about the angles chords and arcs subtend, building on equal chords subtending equal angles at the centre.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.CIRCLE.CYCLIC
+    name: Use the properties of cyclic quadrilaterals
+    cluster: GEOM.CIRCLE
+    grade: 9
+    kind: procedure
+    description: Use that the opposite angles of a quadrilateral whose vertices lie on a circle add to 180°, that an exterior angle of a cyclic quadrilateral equals the interior opposite angle, and the converse to show that four points lie on one circle.
+    gateway: false
+    tags: [proof]
+    mastery_check: Finds two unknown angles of a cyclic quadrilateral, uses the exterior-angle property once, and decides from its angles whether a quadrilateral is cyclic.
+    misconceptions:
+      - id: MIS.GEOM.CIRCLE.CYCLIC.ADJACENT-SUPPLEMENTARY
+        text: Adds neighbouring angles to 180° instead of opposite ones.
+        remediation: In a cyclic quadrilateral ABCD it is the opposite angles, A with C and B with D, that add to 180°; neighbouring angles need not.
+      - id: MIS.GEOM.CIRCLE.CYCLIC.OPPOSITE-EQUAL
+        text: Treats a cyclic quadrilateral like a parallelogram and makes its opposite angles equal.
+        remediation: Opposite angles of a cyclic quadrilateral stand on the two arcs that make up the whole circle, so they add to 180°; they are equal only in a rectangle.
+      - id: MIS.GEOM.CIRCLE.CYCLIC.ALL-CYCLIC
+        text: Assumes every quadrilateral can be drawn with its four vertices on a circle.
+        remediation: Only a quadrilateral whose opposite angles add to 180° is cyclic; a parallelogram that isn't a rectangle never is.
+    requires:
+      - skill: GEOM.CIRCLE.ANGLES
+        strength: essential
+        weight: 0.9
+        rationale: The opposite-angle property is proved from the angle at the centre being twice the angle at the circle.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.CIRCLE.TANGENT-SECANT
+    name: Use the intersecting chords and tangent–secant theorems
+    cluster: GEOM.CIRCLE
+    grade: 10
+    kind: procedure
+    description: Use that when two chords AB and CD (or the lines through them) cross at P, PA · PB = PC · PD, whether P is inside or outside the circle, and that for a tangent PT and a secant PAB from an outside point P, PT² = PA · PB.
+    gateway: false
+    tags: []
+    mastery_check: Finds a missing part of two crossing chords, a tangent length from a secant, and a part of a secant from a tangent.
+    misconceptions:
+      - id: MIS.GEOM.CIRCLE.TANGENT-SECANT.WHOLE-SECANT
+        text: Uses PA · AB (the outside part times the chord) instead of PA · PB (the outside part times the whole secant).
+        remediation: Both lengths are measured from P, to the near point A and to the far point B, so PT² = PA × PB with PB = PA + AB.
+      - id: MIS.GEOM.CIRCLE.TANGENT-SECANT.SUM-NOT-PRODUCT
+        text: Adds the parts instead of multiplying them, as in PA + PB = PC + PD.
+        remediation: The theorem comes from similar triangles, whose equal ratios PA/PC = PD/PB make the products equal; test it on a diameter crossing a chord.
+    requires:
+      - skill: GEOM.SHAPE.SIMILAR
+        strength: essential
+        weight: 0.8
+        rationale: Both theorems are proved from a pair of similar triangles.
+        passes: [a]
+      - skill: GEOM.SHAPE.CIRCLE-PARTS
+        strength: essential
+        weight: 0.6
+        rationale: The tangent–secant form needs tangents, secants and the point of contact.
+        passes: [a]
+      - skill: GEOM.CIRCLE.ANGLES
+        strength: helpful
+        weight: 0.4
+        rationale: Angles in the same segment give the similar triangles of the proof.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.CIRCLE.ALTERNATE-SEGMENT
+    name: Use the alternate segment theorem and touching circles
+    cluster: GEOM.CIRCLE
+    grade: 10
+    kind: procedure
+    description: Use that the angle between a tangent and a chord through the point of contact equals the angle the chord subtends in the alternate segment, and that when two circles touch, the point of contact lies on the line of centres, whose length is r₁ + r₂ when they touch outside and r₁ − r₂ when one touches the other inside.
+    gateway: false
+    tags: [proof]
+    mastery_check: Finds an angle in the alternate segment from a tangent–chord angle and the reverse, and finds the distance between the centres of two touching circles in both cases.
+    misconceptions:
+      - id: MIS.GEOM.CIRCLE.ALTERNATE-SEGMENT.SAME-SEGMENT
+        text: Equates the tangent–chord angle with an angle in the segment on the same side as that angle instead of the alternate one.
+        remediation: The equal angle lies across the chord from the tangent–chord angle; shade the angle between tangent and chord and look on the other side of the chord.
+      - id: MIS.GEOM.CIRCLE.ALTERNATE-SEGMENT.TOUCH-ADD-ALWAYS
+        text: Adds the radii for circles that touch inside as well as for circles that touch outside.
+        remediation: When one circle touches the other from inside, the centres lie on the same side of the point of contact, so they are r₁ − r₂ apart; draw both cases.
+    requires:
+      - skill: GEOM.CIRCLE.ANGLES
+        strength: essential
+        weight: 0.8
+        rationale: The theorem is proved from the angle at the centre and the angle in a semicircle.
+        passes: [a]
+      - skill: GEOM.SHAPE.CIRCLE-PARTS
+        strength: essential
+        weight: 0.7
+        rationale: It starts from the tangent being perpendicular to the radius at the point of contact.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  # GEOM.CONSTRUCT: Ruler-and-compass constructions and loci (v1.1 ICSE, v1.2)
+  - id: GEOM.CONSTRUCT.BASIC
+    name: Carry out basic ruler-and-compass constructions
+    cluster: GEOM.CONSTRUCT
+    grade: 7
+    kind: procedure
+    description: With a ruler and compasses, construct the perpendicular bisector of a segment, the bisector of an angle, the perpendicular from a point to a line, a copy of an angle, angles of 60°, 90° and those made from them by halving and adding (30°, 45°, 75°, 105°, 120°, …), and a triangle from three sides (SSS), two sides and the included angle (SAS) or two angles and the side between them (ASA).
+    gateway: false
+    tags: [sketch]
+    mastery_check: Constructs the perpendicular bisector of a segment and a 75° angle with compasses only, says which angles can be made by halving and combining 60° and 90°, and decides whether a triangle with three given sides can be constructed.
+    misconceptions:
+      - id: MIS.GEOM.CONSTRUCT.BASIC.SHORT-ARCS
+        text: Draws the arcs for a perpendicular bisector with a radius of half the segment or less, so they meet in one point or not at all.
+        remediation: Open the compasses to more than half the segment; arcs from both ends then cross at two points, and the line through those points is the bisector.
+      - id: MIS.GEOM.CONSTRUCT.BASIC.BISECT-ANY-ANGLE
+        text: Thinks any angle, such as 50° or 70°, can be made with compasses alone, or treats bisecting as doubling.
+        remediation: Compasses give 60° (an equilateral triangle) and 90° (a perpendicular); bisecting halves an angle, and halves and sums of these give 30°, 45°, 15°, 75°, 105°, 120°, 135° and so on.
+    requires:
+      - skill: GEOM.ANGLE.MEASURE
+        strength: essential
+        weight: 0.6
+        rationale: Constructed angles are named and checked in degrees.
+        passes: [a]
+      - skill: GEOM.CIRCLE.VOCABULARY
+        strength: essential
+        weight: 0.5
+        rationale: Every construction draws arcs of a set radius about a centre.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.CONSTRUCT.POLYGONS
+    name: Construct quadrilaterals and regular hexagons
+    cluster: GEOM.CONSTRUCT
+    grade: 9
+    kind: procedure
+    description: Construct quadrilaterals, parallelograms, rectangles, rhombuses and squares from enough given sides, angles and diagonals, working out missing lengths and angles from their properties first (a rhombus's diagonals bisect each other at right angles), and construct a regular hexagon from its side with 120° angles or by stepping its side round a circle.
+    gateway: false
+    tags: [sketch]
+    mastery_check: Constructs a rhombus from its two diagonals and a parallelogram from two sides and an angle, working out the needed lengths and angles first, and constructs a regular hexagon of given side.
+    misconceptions:
+      - id: MIS.GEOM.CONSTRUCT.POLYGONS.NOT-ENOUGH-DATA
+        text: Tries to construct a quadrilateral from its four sides alone, not seeing that four sides don't fix its shape.
+        remediation: A frame of four sticks can be pushed out of shape; a quadrilateral needs five independent measurements, such as four sides and a diagonal.
+      - id: MIS.GEOM.CONSTRUCT.POLYGONS.HEXAGON-SIDE
+        text: Thinks the side of a regular hexagon drawn in a circle differs from the radius, or steps the compasses round with the diameter.
+        remediation: A regular hexagon is six equilateral triangles meeting at the centre, so its side equals the radius; step round the circle with the radius setting.
+      - id: MIS.GEOM.CONSTRUCT.POLYGONS.WHOLE-DIAGONALS
+        text: Uses the whole diagonals instead of their halves to find a rhombus's side, so diagonals of 6 cm and 8 cm give a side of 10 cm.
+        remediation: The diagonals of a rhombus bisect each other at right angles, so a side is the hypotenuse of a right triangle with legs half of each diagonal; √(3² + 4²) = 5 cm.
+    requires:
+      - skill: GEOM.CONSTRUCT.BASIC
+        strength: essential
+        weight: 0.8
+        rationale: Every step is a basic construction, such as copying an angle or a perpendicular bisector.
+        passes: [a]
+      - skill: GEOM.QUAD.POLYGON-ANGLES
+        strength: essential
+        weight: 0.5
+        rationale: The angles to construct come from the angle sums, such as 120° for a regular hexagon.
+        passes: [a]
+      - skill: GEOM.QUAD.PARALLELOGRAM
+        strength: helpful
+        weight: 0.4
+        rationale: Constructing a parallelogram or rhombus from its diagonals uses the fact that they bisect each other.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.CONSTRUCT.LOCI
+    name: Describe and construct loci
+    cluster: GEOM.CONSTRUCT
+    grade: 10
+    kind: concept
+    description: Describe and construct the locus of points at a fixed distance from a point (a circle) or from a line (a pair of parallel lines), equally far from two points (the perpendicular bisector) or from two crossing lines (the pair of angle bisectors), and find the points that satisfy two such conditions at once.
+    gateway: false
+    tags: [sketch]
+    mastery_check: Describes three loci in words and constructs them, and finds the points that are equally far from two given points and at a given distance from one of them.
+    misconceptions:
+      - id: MIS.GEOM.CONSTRUCT.LOCI.ONE-SIDE-ONLY
+        text: Draws only one of the two parallel lines for points at a fixed distance from a line, or only one bisector for points equally far from two crossing lines.
+        remediation: Points 3 cm from a line lie on both sides of it; points equally far from two crossing lines lie on both angle bisectors, which are perpendicular to each other.
+      - id: MIS.GEOM.CONSTRUCT.LOCI.SEGMENT-NOT-LINE
+        text: Draws the locus as a segment or a single point instead of the whole line or circle, such as only the midpoint of AB for points equally far from A and B.
+        remediation: A locus is every point that satisfies the condition; test points far along the line, which satisfy it too.
+    requires:
+      - skill: GEOM.CONSTRUCT.BASIC
+        strength: essential
+        weight: 0.7
+        rationale: The loci are drawn with the perpendicular-bisector and angle-bisector constructions.
+        passes: [a]
+      - skill: GEOM.TRI.CONGRUENCE
+        strength: essential
+        weight: 0.5
+        rationale: Showing that every point of the bisector is equally far from the two points (or lines) is a congruence proof.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: GEOM.CONSTRUCT.CIRCLES
+    name: Construct tangents, circumcircles and incircles
+    cluster: GEOM.CONSTRUCT
+    grade: 10
+    kind: procedure
+    description: Construct the two tangents to a circle from an outside point (using the circle on the line to the centre as diameter, since the angle in a semicircle is a right angle), the circumcircle of a triangle from the perpendicular bisectors of its sides, its incircle from the bisectors of its angles, and a regular hexagon inside or around a circle.
+    gateway: false
+    tags: [sketch]
+    mastery_check: Constructs the two tangents from an outside point and gives their length, constructs the circumcircle and the incircle of a given triangle, and finds the inradius of a right triangle.
+    misconceptions:
+      - id: MIS.GEOM.CONSTRUCT.CIRCLES.INCENTRE-CIRCUMCENTRE
+        text: Uses the perpendicular bisectors to find the incentre, or the angle bisectors for the circumcentre.
+        remediation: The incircle touches all three sides, so its centre is equally far from the sides and lies on the angle bisectors; the circumcircle passes through the vertices, so its centre lies on the perpendicular bisectors.
+      - id: MIS.GEOM.CONSTRUCT.CIRCLES.INRADIUS-TO-VERTEX
+        text: Takes the inradius as the distance from the incentre to a vertex instead of the perpendicular distance to a side.
+        remediation: The incircle touches each side at the foot of the perpendicular from the incentre; drop that perpendicular and set the compasses to its length.
+    requires:
+      - skill: GEOM.CONSTRUCT.LOCI
+        strength: essential
+        weight: 0.7
+        rationale: The incentre and circumcentre are found as points on two loci, the angle bisectors and the perpendicular bisectors.
+        passes: [a]
+      - skill: GEOM.SHAPE.CIRCLE-PARTS
+        strength: essential
+        weight: 0.7
+        rationale: A tangent is perpendicular to the radius at its point of contact, which is what the tangent construction produces.
+        passes: [a]
+      - skill: GEOM.CIRCLE.CIRCUMCIRCLE
+        strength: helpful
+        weight: 0.5
+        rationale: Knowing where the circumcentre lies tells you what the construction should give.
+        passes: [a]
+      - skill: GEOM.CIRCLE.ANGLES
+        strength: helpful
+        weight: 0.4
+        rationale: The tangent construction relies on the angle in a semicircle being a right angle.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+
+  # MENS.UNITS: Measures and units (v1.2 catch-up, class 5)
+  - id: MENS.UNITS.CONVERT
+    name: Convert between metric units of length, mass and capacity
+    cluster: MENS.UNITS
+    grade: 5
+    kind: procedure
+    description: Measure length, mass and capacity in metric units and convert between them (km, m, cm, mm; kg, g; L, mL) by multiplying or dividing by 10, 100 or 1000, including mixed measurements such as 3 km 250 m, and know that square and cubic units change by the square and the cube of the length factor (1 m² = 10 000 cm²).
+    gateway: false
+    tags: []
+    mastery_check: Converts four measurements between units, two of them mixed, adds two lengths given in mixed units, and converts an area from m² to cm².
+    misconceptions:
+      - id: MIS.MENS.UNITS.CONVERT.WRONG-DIRECTION
+        text: Divides when changing to a smaller unit, or multiplies when changing to a larger one, so 4 L 75 mL becomes 4.075 mL.
+        remediation: A smaller unit needs more of them; millilitres are smaller than litres, so 4 L is 4000 mL. Ask "more or fewer?" before calculating.
+      - id: MIS.MENS.UNITS.CONVERT.LINEAR-AREA
+        text: Converts square or cubic units with the length factor, so 1 m² is taken as 100 cm².
+        remediation: A square metre is 100 cm by 100 cm, so it holds 100 × 100 = 10 000 cm²; draw it on squared paper.
+      - id: MIS.MENS.UNITS.CONVERT.MIXED-CONCAT
+        text: Writes a mixed measurement by joining its numbers, so 4 L 75 mL becomes 475 mL and 7 m 8 cm becomes 78 cm.
+        remediation: Convert each part separately and add; 4 L = 4000 mL, and 4000 + 75 = 4075 mL.
+    requires:
+      - skill: NUM.WHOLE.MULTIPLY
+        strength: essential
+        weight: 0.6
+        rationale: Metric conversions multiply or divide by 10, 100 or 1000.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MENS.UNITS.TIME
+    name: Work with clock time, durations and calendars
+    cluster: MENS.UNITS
+    grade: 5
+    kind: procedure
+    description: Read time on 12-hour and 24-hour clocks, convert between hours, minutes and seconds, find the time a duration after or before a given time and the duration between two times (including across noon and midnight), and count days on a calendar.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds the duration of a film in minutes, the duration of a night journey across midnight, and the number of days between two dates in different months.
+    misconceptions:
+      - id: MIS.MENS.UNITS.TIME.DECIMAL-TIME
+        text: Treats clock times like decimals, so 3:30 to 5:15 is worked as 5.15 − 3.30 and 1 h 45 min is written as 145 minutes.
+        remediation: An hour has 60 minutes, not 100; count on from the earlier time to the next full hour, then to the later time.
+      - id: MIS.MENS.UNITS.TIME.ACROSS-NOON
+        text: Subtracts the clock readings directly across noon or midnight, so 10:30 am to 2:15 pm is worked as 10:30 − 2:15.
+        remediation: Count on to 12 o'clock and then past it (10:30 am to noon is 1 h 30 min, noon to 2:15 pm is 2 h 15 min), or change to 24-hour times first.
+    requires:
+      - skill: NUM.WHOLE.MULTIPLY
+        strength: essential
+        weight: 0.5
+        rationale: Hours become minutes and minutes become seconds by multiplying by 60, and durations add and subtract in 60s.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: MENS.UNITS.MONEY
+    name: Calculate with rupees and paise
+    cluster: MENS.UNITS
+    grade: 5
+    kind: procedure
+    description: Write amounts of money in rupees and paise (₹1 = 100 paise, so ₹12.50 is 12 rupees 50 paise), add and subtract amounts in a bill, find the cost of several items from the rate and the rate from the total, and work out the change from a payment.
+    gateway: false
+    tags: [applied]
+    mastery_check: Totals a bill of four items with paise, finds the change from a ₹100 note, and finds the cost of one item from the cost of several.
+    misconceptions:
+      - id: MIS.MENS.UNITS.MONEY.PAISE-PLACE
+        text: Writes paise in the wrong place, so 7 rupees 5 paise becomes ₹7.5 instead of ₹7.05.
+        remediation: Paise are hundredths of a rupee, so they always take two places after the point; 5 paise is ₹0.05.
+    requires:
+      - skill: NUM.WHOLE.MULTIPLY
+        strength: essential
+        weight: 0.7
+        rationale: The cost of several items is the rate times the number of items, and rupees become paise by multiplying by 100.
+        passes: [a]
+    relates_to: [MENS.UNITS.CONVERT]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
 
   # MENS.AREA: Perimeter and area
   - id: MENS.AREA.POLYGONS
@@ -1386,7 +2873,7 @@ skills:
     kind: procedure
     description: Use the area formulas for rectangles, triangles (half base times height), parallelograms and trapeziums (half the sum of the parallel sides times the height), and split composite shapes into these pieces; perimeter is the distance round the outside.
     gateway: false
-    tags: [foundation-root]
+    tags: []
     mastery_check: Finds the area of a trapezium and of a composite L-shaped figure, and the perimeter of the composite figure, in the right units.
     misconceptions:
       - id: MIS.MENS.AREA.POLYGONS.SLANT-AS-HEIGHT
@@ -1398,7 +2885,12 @@ skills:
       - id: MIS.MENS.AREA.POLYGONS.TRIANGLE-NO-HALF
         text: Forgets the half in the triangle and trapezium formulas.
         remediation: A triangle is half of a parallelogram with the same base and height; draw the copy to see it.
-    requires: []
+    requires:
+      - skill: NUM.WHOLE.MULTIPLY
+        strength: essential
+        weight: 0.6
+        rationale: Every area formula multiplies two lengths, and counting unit squares in rows is multiplication.
+        passes: [a]
     relates_to: []
     provenance: llm
     confidence: 0.7
@@ -1461,6 +2953,11 @@ skills:
         text: Squares π times r, computing (πr)² instead of π times r².
         remediation: 'Only r is squared: work out r² first, then multiply by π.'
     requires:
+      - skill: GEOM.CIRCLE.VOCABULARY
+        strength: essential
+        weight: 0.6
+        rationale: The formulas need the radius, and the commonest slip is putting in the diameter instead.
+        passes: [a]
       - skill: EALG.EXPR.SUBSTITUTE
         strength: essential
         weight: 0.6
@@ -1511,6 +3008,38 @@ skills:
         weight: 0.5
         rationale: The student must tell arc, sector and segment apart.
         passes: [a]
+  - id: MENS.AREA.BRAHMAGUPTA
+    name: Use Brahmagupta's formula for a cyclic quadrilateral
+    cluster: MENS.AREA
+    grade: 9
+    kind: procedure
+    description: Find the area of a cyclic quadrilateral with sides a, b, c and d as √((s − a)(s − b)(s − c)(s − d)), where s is half the perimeter, and see Heron's formula as the case in which one side shrinks to zero.
+    gateway: false
+    tags: []
+    mastery_check: Finds the area of a cyclic quadrilateral from its four sides, checks it on a rectangle, and gets Heron's formula back by putting d = 0.
+    misconceptions:
+      - id: MIS.MENS.AREA.BRAHMAGUPTA.ANY-QUADRILATERAL
+        text: Uses Brahmagupta's formula for a quadrilateral that is not cyclic.
+        remediation: The formula holds only when the four vertices lie on a circle; for any other quadrilateral, split it along a diagonal and use Heron's formula twice.
+      - id: MIS.MENS.AREA.BRAHMAGUPTA.S-FACTOR-KEPT
+        text: Keeps an extra factor s as in Heron's formula, writing √(s(s − a)(s − b)(s − c)(s − d)).
+        remediation: Heron's s(s − a)(s − b)(s − c) is Brahmagupta's product with d = 0, where s − d is just s; with four sides there is no extra s.
+    requires:
+      - skill: MENS.AREA.HERON
+        strength: essential
+        weight: 0.8
+        rationale: The formula has the same form as Heron's, with the same half-perimeter s.
+        passes: [a]
+      - skill: GEOM.CIRCLE.CYCLIC
+        strength: helpful
+        weight: 0.4
+        rationale: The formula applies only to cyclic quadrilaterals.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
   - id: MENS.SOLID.PRISMS
     name: Find surface areas and volumes of cuboids and cylinders
     cluster: MENS.SOLID
@@ -1531,6 +3060,11 @@ skills:
         text: Forgets the factor 2 in a cuboid's surface area, counting only three faces.
         remediation: Each face has an opposite partner; list all six faces.
     requires:
+      - skill: MENS.SOLID.NETS
+        strength: helpful
+        weight: 0.4
+        rationale: The surface area of a cuboid or cylinder is the area of its net.
+        passes: [a]
       - skill: MENS.AREA.POLYGONS
         strength: essential
         weight: 0.8
@@ -1613,6 +3147,63 @@ skills:
     confidence: 0.7
     reviewed_by: null
     version: 1
+  - id: MENS.SOLID.NETS
+    name: Count faces, edges and vertices and match solids to nets
+    cluster: MENS.SOLID
+    grade: 6
+    kind: representation
+    description: Count the faces, edges and vertices of cubes, cuboids, prisms and pyramids and check Euler's relation F + V − E = 2, match a solid to a net that folds into it, and picture the top, front and side views of a simple solid.
+    gateway: false
+    tags: [foundation-root]
+    mastery_check: Counts the faces, vertices and edges of a prism and a pyramid and checks Euler's relation, picks the nets that fold into a cube, and finds the area of card in the net of a cuboid.
+    misconceptions:
+      - id: MIS.MENS.SOLID.NETS.HIDDEN-FACES
+        text: Counts only the faces, edges or vertices that show in a drawing, so a drawn cuboid is said to have 3 faces.
+        remediation: Handle a real box, or imagine the back of the drawing; a cuboid always has 6 faces, 12 edges and 8 vertices.
+      - id: MIS.MENS.SOLID.NETS.ANY-SIX-SQUARES
+        text: Thinks any arrangement of six squares folds into a cube.
+        remediation: Cut out the net and fold it; a 2 × 3 block of squares, or a row of more than four, makes faces overlap.
+    requires: []
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: MENS.SOLID.PYRAMID
+    name: Find the surface area and volume of a pyramid
+    cluster: MENS.SOLID
+    grade: 9
+    kind: procedure
+    description: For a right pyramid on a square or rectangular base, find the slant height of each triangular face from the height and half the base edge (Pythagoras' theorem), the lateral and total surface areas, and the volume, one third of the base area times the height.
+    gateway: false
+    tags: []
+    mastery_check: Finds the slant height and total surface area of a square pyramid from its base edge and height, and its volume.
+    misconceptions:
+      - id: MIS.MENS.SOLID.PYRAMID.NO-THIRD
+        text: Gives a pyramid the volume of a prism on the same base, base area × height, forgetting the one third.
+        remediation: Three equal pyramids fill the cube or prism on the same base and height, so a pyramid's volume is one third of base area × height.
+      - id: MIS.MENS.SOLID.PYRAMID.SLANT-HEIGHT-MIX
+        text: Uses the vertical height for the triangular faces, or the slant height in the volume.
+        remediation: The faces are triangles whose height is the slant height l; the volume uses the vertical height h, from the apex straight down to the base.
+      - id: MIS.MENS.SOLID.PYRAMID.WHOLE-BASE-EDGE
+        text: Uses the whole base edge instead of half of it with the height to find the slant height.
+        remediation: The slant height runs from the apex to the midpoint of a base edge, which is half an edge from the centre of a square base, so l = √(h² + (a/2)²).
+    requires:
+      - skill: MENS.SOLID.PRISMS
+        strength: essential
+        weight: 0.6
+        rationale: The pyramid's volume is one third of the prism on the same base, and its surface area adds face areas the same way.
+        passes: [a]
+      - skill: GEOM.SHAPE.PYTHAGORAS
+        strength: essential
+        weight: 0.7
+        rationale: The slant height comes from a right triangle with the height and half the base edge.
+        passes: [a]
+    relates_to: [MENS.SOLID.ROUND]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
 
   # DATA.REP: Organising and displaying data
   - id: DATA.REP.FREQUENCY
@@ -1622,7 +3213,7 @@ skills:
     kind: representation
     description: Tally raw data into an ungrouped or grouped (class-interval) frequency table, use exclusive classes such as 10–20 meaning 10 ≤ x < 20, add relative and cumulative frequency columns, and find class marks.
     gateway: false
-    tags: [foundation-root]
+    tags: []
     mastery_check: Groups 20 raw values into given classes, and adds relative-frequency and cumulative-frequency columns that check out (relative frequencies sum to 1, the last cumulative frequency is the total).
     misconceptions:
       - id: MIS.DATA.REP.FREQUENCY.BOUNDARY-DOUBLE
@@ -1634,7 +3225,12 @@ skills:
       - id: MIS.DATA.REP.FREQUENCY.CLASS-MARK
         text: Takes the class width or the lower limit as the class mark.
         remediation: 'The class mark is the middle of the class: (lower + upper)/2.'
-    requires: []
+    requires:
+      - skill: NUM.DEC.CONVERT
+        strength: helpful
+        weight: 0.3
+        rationale: Relative frequencies are written as decimals or percentages of the total.
+        passes: [a]
     relates_to: []
     provenance: llm
     confidence: 0.7
@@ -1660,6 +3256,11 @@ skills:
         text: Plots a frequency polygon at the class limits instead of the class marks.
         remediation: Each point sits at the middle of its class, at the top-centre of its histogram bar.
     requires:
+      - skill: DATA.REP.PICTOGRAPH
+        strength: helpful
+        weight: 0.3
+        rationale: Bar graphs grow out of pictographs, with a scale in place of a key.
+        passes: [a]
       - skill: DATA.REP.FREQUENCY
         strength: essential
         weight: 0.8
@@ -1734,6 +3335,137 @@ skills:
     confidence: 0.6
     reviewed_by: null
     version: 1
+  - id: DATA.REP.PICTOGRAPH
+    name: Read and draw pictographs
+    cluster: DATA.REP
+    grade: 5
+    kind: representation
+    description: Read and draw a pictograph in which each symbol stands for a stated number of items (the key), including half and quarter symbols, choose a sensible key, and answer "how many", "how many more" and "how many in all" questions from it.
+    gateway: false
+    tags: []
+    mastery_check: Reads three values from a pictograph with a key of 10 that includes a half symbol, answers a "how many more" question, and chooses a key for a new row of data.
+    misconceptions:
+      - id: MIS.DATA.REP.PICTOGRAPH.KEY-IGNORED
+        text: Counts the symbols instead of multiplying by the key, so 7 symbols with a key of 5 is read as 7.
+        remediation: Read the key first and write it beside the graph; each symbol is 5, so 7 symbols are 7 × 5 = 35.
+      - id: MIS.DATA.REP.PICTOGRAPH.PART-SYMBOL
+        text: Reads a half symbol as a whole one, or as 1 item.
+        remediation: Half a symbol is half the key; with 1 symbol = 10, half a symbol is 5.
+      - id: MIS.DATA.REP.PICTOGRAPH.READ-OFF-NOT-DIFFERENCE
+        text: Answers "how many more" by reading off one of the values instead of subtracting.
+        remediation: '"How many more" compares two values: read both, then take the smaller from the larger.'
+    requires:
+      - skill: NUM.WHOLE.MULTIPLY
+        strength: essential
+        weight: 0.5
+        rationale: Each row's value is the number of symbols times the key.
+        passes: [a]
+      - skill: NUM.FRAC.MEANING
+        strength: helpful
+        weight: 0.3
+        rationale: A part symbol stands for a fraction of the key.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
+  - id: DATA.REP.STACKED-BAR
+    name: Draw and read stacked and 100% stacked bar graphs
+    cluster: DATA.REP
+    grade: 9
+    kind: representation
+    description: Read and draw stacked bar graphs, where each bar is split into parts that add up to a group's total, and 100% stacked bar graphs, where every bar has the same height and each part shows its percentage of the group, and use them to compare both totals and shares across groups.
+    gateway: false
+    tags: [sketch]
+    mastery_check: Reads a part and a total from a stacked bar graph, turns the parts of one group into the percentages of a 100% stacked bar, and shows with numbers that a larger share need not be a larger count.
+    misconceptions:
+      - id: MIS.DATA.REP.STACKED-BAR.SEGMENT-TOP-AS-VALUE
+        text: Reads the scale at the top (or bottom) edge of a segment as that segment's value, instead of the top reading minus the bottom reading.
+        remediation: A segment's value is its length; subtract the scale reading at its bottom edge from the reading at its top edge.
+      - id: MIS.DATA.REP.STACKED-BAR.SHARE-AS-COUNT
+        text: Reads a larger percentage in a 100% stacked bar as a larger number of people, although the groups have different totals.
+        remediation: A 100% bar hides the size of each group; multiply each percentage by its group's total before comparing counts.
+    requires:
+      - skill: DATA.REP.GRAPHS
+        strength: essential
+        weight: 0.7
+        rationale: A stacked bar graph is a bar graph whose bars are split into parts.
+        passes: [a]
+      - skill: NUM.RATIO.PERCENT
+        strength: essential
+        weight: 0.6
+        rationale: A 100% stacked bar shows each part as a percentage of its group.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: DATA.REP.CLASS-BOUNDARIES
+    name: Use class limits, class boundaries and class size
+    cluster: DATA.REP
+    grade: 9
+    kind: representation
+    description: Tell class limits (the stated end values of a class, such as 10–19) from class boundaries (halfway between neighbouring classes, 9.5–19.5), turn inclusive classes into continuous ones by moving each limit by half the gap, and find the class size and the class mark.
+    gateway: false
+    tags: []
+    mastery_check: Converts a table of inclusive classes into continuous ones, gives the class size, and finds the class mark of a class and an upper boundary from the class marks.
+    misconceptions:
+      - id: MIS.DATA.REP.CLASS-BOUNDARIES.LIMIT-DIFFERENCE-SIZE
+        text: Takes the class size of 10–19 as 19 − 10 = 9 instead of 10.
+        remediation: The class size is the distance between the boundaries, 19.5 − 9.5 = 10, or between the lower limits of two neighbouring classes, 20 − 10.
+      - id: MIS.DATA.REP.CLASS-BOUNDARIES.WHOLE-GAP
+        text: Moves each limit by the whole gap between classes instead of half of it, so 10–19 becomes 9–20.
+        remediation: The gap between 19 and 20 is 1, and the two classes share it, so each moves by half; the boundaries are 9.5 and 19.5.
+    requires:
+      - skill: DATA.REP.FREQUENCY
+        strength: essential
+        weight: 0.8
+        rationale: Class limits and boundaries belong to a grouped frequency table.
+        passes: [a]
+      - skill: NUM.DEC.OPERATIONS
+        strength: helpful
+        weight: 0.3
+        rationale: Boundaries lie half a gap away, as in 19.5 or 1.45.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: DATA.REP.OGIVE
+    name: Draw a cumulative frequency curve and read from it
+    cluster: DATA.REP
+    grade: 10
+    kind: representation
+    description: Draw a less-than ogive by plotting each cumulative frequency against its upper class boundary and joining the points, and read from it the median (at n/2), the quartiles (at n/4 and 3n/4), the interquartile range and how many values lie below a given value.
+    gateway: false
+    tags: [sketch]
+    mastery_check: Builds the cumulative frequency table and plots the ogive for a grouped distribution, and reads the median, the quartiles and the interquartile range from it.
+    misconceptions:
+      - id: MIS.DATA.REP.OGIVE.PLOT-AT-MIDPOINT
+        text: Plots cumulative frequencies at the class marks or the lower boundaries instead of the upper boundaries.
+        remediation: '"Less than 20" counts everything up to the end of the 10–20 class, so its point goes at 20, the upper boundary.'
+      - id: MIS.DATA.REP.OGIVE.READ-AT-N
+        text: Reads the median at the cumulative frequency n, or the quartiles at n/2 and n, instead of at n/2, n/4 and 3n/4.
+        remediation: The median splits the data in half, so start from n/2 on the cumulative-frequency axis; Q₁ is at n/4 and Q₃ at 3n/4.
+    requires:
+      - skill: DATA.REP.CLASS-BOUNDARIES
+        strength: essential
+        weight: 0.6
+        rationale: The ogive's points sit at the upper class boundaries.
+        passes: [a]
+      - skill: DATA.REP.GRAPHS
+        strength: essential
+        weight: 0.6
+        rationale: Drawing and reading the curve uses graph scales as for other statistical graphs.
+        passes: [a]
+    relates_to: [DATA.CENT.GROUPED-MEDIAN-MODE, DATA.DISP.QUARTILE]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
 
   # DATA.CENT: Measures of central tendency
   - id: DATA.CENT.RAW
@@ -1786,10 +3518,10 @@ skills:
         text: In the step-deviation method, forgets to multiply the mean of u by h, using x̄ = A + Σfu/Σf.
         remediation: 'u counted steps of h, so turn steps back into units: x̄ = A + h·Σfu/Σf.'
     requires:
-      - skill: DATA.CENT.RAW
+      - skill: DATA.CENT.WEIGHTED-MEAN
         strength: essential
-        weight: 0.8
-        rationale: The grouped mean generalises the raw mean to repeated values.
+        weight: 0.7
+        rationale: The mean of a frequency table is a weighted mean, Σfx/Σf, with the frequencies as weights.
         passes: [a]
       - skill: DATA.REP.FREQUENCY
         strength: essential
@@ -1846,6 +3578,65 @@ skills:
     confidence: 0.7
     reviewed_by: null
     version: 1
+  - id: DATA.CENT.WEIGHTED-MEAN
+    name: Find a weighted mean and combine group means
+    cluster: DATA.CENT
+    grade: 9
+    kind: procedure
+    description: Find a weighted average Σwx/Σw when values count unequally (marks with different weightages, prices of different quantities, credits), decide when weighting is needed, and combine the means of groups of different sizes as a weighted mean of the group means.
+    gateway: false
+    tags: [applied]
+    mastery_check: Finds a weighted final mark from component marks and weightages and the combined mean of two groups of different sizes, and explains why the plain average of the two means is wrong.
+    misconceptions:
+      - id: MIS.DATA.CENT.WEIGHTED-MEAN.UNWEIGHTED-AVERAGE
+        text: Averages the values or the group means without weighting, so classes of 30 and 10 students with means 60 and 80 are given a combined mean of 70.
+        remediation: Count every student once; the combined mean is (30 × 60 + 10 × 80)/40 = 65, nearer the bigger class's mean.
+      - id: MIS.DATA.CENT.WEIGHTED-MEAN.DIVIDE-BY-COUNT
+        text: Divides Σwx by the number of values (or groups) instead of by the total weight Σw.
+        remediation: The weights play the part of frequencies, so divide by their total, Σw.
+    requires:
+      - skill: DATA.CENT.RAW
+        strength: essential
+        weight: 0.8
+        rationale: A weighted mean is the ordinary mean with each value counted as many times as its weight.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: DATA.CENT.HISTOGRAM-MODE
+    name: Estimate the mode from a histogram
+    cluster: DATA.CENT
+    grade: 10
+    kind: procedure
+    description: Find the modal class as the tallest bar of a histogram with equal class widths, and estimate the mode by joining each top corner of the tallest bar to the facing top corner of the neighbouring bar and reading where the two lines cross, which gives the same value as mode = l + h(f₁ − f₀)/(2f₁ − f₀ − f₂).
+    gateway: false
+    tags: [sketch]
+    mastery_check: Picks the modal class from a histogram and estimates the mode by the crossed-lines method, checking it with the formula.
+    misconceptions:
+      - id: MIS.DATA.CENT.HISTOGRAM-MODE.CLASS-MARK-AS-MODE
+        text: Gives the middle of the tallest bar as the mode, ignoring the heights of the neighbouring bars.
+        remediation: The crossing point leans towards the taller neighbour; if the bar on the right is taller than the one on the left, the mode is right of the middle.
+      - id: MIS.DATA.CENT.HISTOGRAM-MODE.LINES-UNCROSSED
+        text: Joins the top-left corner of the tallest bar to the left neighbour and the top-right corner to the right neighbour, so the lines don't cross over the tallest bar.
+        remediation: Draw a cross; the top-left corner of the tallest bar goes to the top-left corner of the bar on its right, and the top-right corner to the top-right corner of the bar on its left.
+    requires:
+      - skill: DATA.REP.GRAPHS
+        strength: essential
+        weight: 0.7
+        rationale: The method is drawn on a histogram of the grouped data.
+        passes: [a]
+      - skill: DATA.CENT.RAW
+        strength: essential
+        weight: 0.4
+        rationale: It estimates the mode, the most frequent value, for grouped data.
+        passes: [a]
+    relates_to: [DATA.CENT.GROUPED-MEDIAN-MODE]
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
 
   # DATA.DISP: Measures of dispersion
   - id: DATA.DISP.QUARTILE
@@ -1855,7 +3646,7 @@ skills:
     kind: procedure
     description: Find the lower and upper quartiles of raw data (the (n + 1)/4th and 3(n + 1)/4th ordered values) or of grouped data (the median formula with n/4 and 3n/4), the interquartile range Q₃ − Q₁ and the quartile deviation (Q₃ − Q₁)/2.
     gateway: false
-    tags: [diploma-only]
+    tags: []
     mastery_check: Finds Q₁, Q₃ and the quartile deviation of a raw data set and of a grouped distribution.
     misconceptions:
       - id: MIS.DATA.DISP.QUARTILE.NO-HALF
@@ -1953,6 +3744,33 @@ skills:
     relates_to: [DATA.DISP.MEAN-DEVIATION]
     provenance: llm
     confidence: 0.7
+    reviewed_by: null
+    version: 1
+  - id: DATA.DISP.COMBINED
+    name: Find the combined mean and standard deviation of two groups
+    cluster: DATA.DISP
+    grade: 11
+    kind: procedure
+    description: Combine two groups of sizes n₁ and n₂, with means x̄₁ and x̄₂ and standard deviations σ₁ and σ₂, into the combined mean x̄ = (n₁x̄₁ + n₂x̄₂)/(n₁ + n₂) and the combined variance σ² = [n₁(σ₁² + d₁²) + n₂(σ₂² + d₂²)]/(n₁ + n₂), where dᵢ = x̄ᵢ − x̄, and work backwards to one group from the whole.
+    gateway: false
+    tags: []
+    mastery_check: Finds the combined mean and standard deviation of two groups from their sizes, means and standard deviations, and finds the mean and variance of one group from the whole and the other group.
+    misconceptions:
+      - id: MIS.DATA.DISP.COMBINED.AVERAGE-SDS
+        text: Averages the two variances or standard deviations, ignoring how far apart the group means are.
+        remediation: The combined spread includes each group mean's distance from the overall mean; add nᵢdᵢ² for each group, or work through Σx and Σx².
+      - id: MIS.DATA.DISP.COMBINED.SD-NOT-SQUARED
+        text: Puts the standard deviations into the formula where the variances belong, using σ instead of σ².
+        remediation: The formula combines variances; square each standard deviation first, and take the square root only at the end.
+    requires:
+      - skill: DATA.DISP.VARIANCE
+        strength: essential
+        weight: 0.9
+        rationale: The combined variance is built from each group's variance and mean, through Σx².
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
     reviewed_by: null
     version: 1
 
@@ -2204,6 +4022,36 @@ skills:
     version: 1
 
   # PROB.BASIC: Probability of events
+  - id: PROB.BASIC.CHANCE
+    name: Describe chance on a scale from 0 to 1
+    cluster: PROB.BASIC
+    grade: 6
+    kind: concept
+    description: Describe how likely an event is (impossible, unlikely, even chance, likely, certain), place events on a probability scale from 0 to 1 using fractions such as 1/2 and 3/4, compare the chances of two events by the fraction of ways they can happen, and tell a fair game, where each player is equally likely to win, from an unfair one.
+    gateway: false
+    tags: []
+    mastery_check: Places five events on a 0–1 scale, picks the more likely of two events from counts, and says how to make an unfair dice game fair.
+    misconceptions:
+      - id: MIS.PROB.BASIC.CHANCE.EQUALLY-LIKELY-OUTCOMES
+        text: Thinks every possible outcome is equally likely, so a sum of 7 and a sum of 2 with two dice are given the same chance.
+        remediation: Count the ways each can happen; 7 can be made in 6 ways and 2 in only 1 way (1 + 1), so 7 is six times as likely.
+      - id: MIS.PROB.BASIC.CHANCE.GAMBLERS-FALLACY
+        text: Thinks that after a run of heads, tails is "due" and so more likely on the next toss.
+        remediation: A coin has no memory; each toss is heads with chance 1/2, whatever came before.
+      - id: MIS.PROB.BASIC.CHANCE.MORE-IS-LIKELIER
+        text: Judges by the number of winning items instead of the fraction, so a bag with 3 red balls out of 10 is thought likelier to give red than one with 2 red out of 4.
+        remediation: Compare fractions of each bag; 3/10 is less than 2/4 = 5/10.
+    requires:
+      - skill: NUM.FRAC.MEANING
+        strength: helpful
+        weight: 0.4
+        rationale: Chances are fractions between 0 and 1, such as 1/2 for an even chance or 1/4 for one part in four.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
+    reviewed_by: null
+    version: 1
   - id: PROB.BASIC.SAMPLE-SPACE
     name: List the sample space of a random experiment
     cluster: PROB.BASIC
@@ -2211,7 +4059,7 @@ skills:
     kind: representation
     description: List every possible outcome of an experiment systematically, with a list, a two-way table or a tree diagram, count them, and describe an event as the set of outcomes it contains.
     gateway: false
-    tags: [foundation-root]
+    tags: []
     mastery_check: Draws the table for two dice or the tree for three coins, counts the outcomes, and lists the outcomes of a described event.
     misconceptions:
       - id: MIS.PROB.BASIC.SAMPLE-SPACE.ORDER-IGNORED
@@ -2220,7 +4068,17 @@ skills:
       - id: MIS.PROB.BASIC.SAMPLE-SPACE.ADD-NOT-MULTIPLY
         text: Adds the outcomes of each stage instead of multiplying, so two dice give 12 outcomes.
         remediation: 'Each of the 6 results of the first die pairs with each of the 6 of the second: a 6-by-6 table has 36 cells.'
-    requires: []
+    requires:
+      - skill: PROB.BASIC.CHANCE
+        strength: helpful
+        weight: 0.4
+        rationale: Listing outcomes builds on the idea of a random experiment whose outcomes have chances.
+        passes: [a]
+      - skill: NUM.WHOLE.MULTIPLY
+        strength: helpful
+        weight: 0.3
+        rationale: Counting outcomes of a two-stage experiment, such as 6 × 6 for two dice, is multiplication.
+        passes: [a]
     relates_to: []
     provenance: llm
     confidence: 0.7
@@ -2261,7 +4119,7 @@ skills:
   - id: PROB.BASIC.CLASSICAL
     name: Find a probability by counting equally likely outcomes
     cluster: PROB.BASIC
-    grade: 10
+    grade: 9
     kind: procedure
     description: Use P(E) = favourable outcomes ÷ total outcomes when all outcomes are equally likely, for coins, dice, cards, numbered discs and bags of balls, with P(not E) = 1 − P(E) and 0 ≤ P(E) ≤ 1.
     gateway: false
@@ -2506,5 +4364,40 @@ skills:
     relates_to: []
     provenance: llm
     confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+
+  # PROB.RV: Random variables (v1.1, ISC XII)
+  - id: PROB.RV.MEAN
+    name: Write a probability distribution and find its mean
+    cluster: PROB.RV
+    grade: 12
+    kind: procedure
+    description: List the values of a discrete random variable with their probabilities (a probability distribution, whose probabilities add to 1), find an unknown probability from that, and find the mean (expected value) E(X) = Σxᵢpᵢ.
+    gateway: false
+    tags: []
+    mastery_check: Writes the distribution of the number of heads in three tosses of a coin, finds a missing probability, and finds the mean of a given distribution and of a simple game.
+    misconceptions:
+      - id: MIS.PROB.RV.MEAN.MEAN-OF-VALUES
+        text: Averages the values of X without weighting them by their probabilities.
+        remediation: Each value counts in proportion to its probability; E(X) = Σxp is a weighted mean with the probabilities as weights.
+      - id: MIS.PROB.RV.MEAN.SUM-NOT-ONE
+        text: Leaves an unknown probability out, or lets the probabilities add to more or less than 1.
+        remediation: Every outcome gives some value of X, so the probabilities add to exactly 1; use that equation to find an unknown before anything else.
+    requires:
+      - skill: PROB.COND.MULTIPLICATION
+        strength: essential
+        weight: 0.6
+        rationale: The probabilities of a distribution such as the number of sixes in two throws come from multiplying independent probabilities.
+        passes: [a]
+      - skill: DATA.CENT.WEIGHTED-MEAN
+        strength: essential
+        weight: 0.6
+        rationale: The mean of a distribution is a weighted mean with the probabilities as weights.
+        passes: [a]
+    relates_to: []
+    provenance: llm
+    confidence: 0.6
     reviewed_by: null
     version: 1

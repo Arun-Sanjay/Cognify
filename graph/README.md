@@ -13,6 +13,8 @@ graph/
   src/mappings/<framework>.yaml   which skills each curriculum unit covers, and how deeply
   src/routes.yaml                 student routes (origin → destination frameworks)
   items/<file>.yaml               our own questions, each proven right by the CAS
+  glossary/maths-terms.yaml       key terms with Kannada and Hindi glosses (the languages team's file;
+                                  graph:check reads only its ids, for skills' key_terms)
   build/                          compiled output (written by graph:build; committed)
   sources/                        notes on the documents we read (references only)
 ```
@@ -31,6 +33,8 @@ npm run graph:check -- --errors-only                 # hide warnings
 npm run graph:check -- --item ALG.QUAD.FORMULA.I3    # one item's check in detail, choice by choice
 npm run graph:build                                  # check, then write build/ (refuses while any error remains)
 ```
+
+For a check of your own that doesn't share `.build-graph` with anyone (several people editing at once), build privately and run the same CLI: `npx tsc -p tsconfig.graph.json --outDir .build-<name> && node .build-<name>/src/graph/graphCli.js check --file algebra`. The statistics report has its own command ("Statistics for the report", below).
 
 - Both scripts compile only `bridge/src/graph` and `bridge/src/grading`, into `bridge/.build-graph/` (gitignored). They never touch `bridge/dist`, which the app runs.
 - They take a few seconds for the whole graph, CAS checks included (most of it nested integrals). An item whose check takes over a second gets a warning.
@@ -118,6 +122,7 @@ skills:
         rationale: The formula needs a, b and c read off the standard form.
         passes: [a]                # optional; the default is [a]
     relates_to: [ALG.QUAD.FACTOR]  # alternatives with no order between them
+    key_terms: [TERM.ALG.QUADRATIC_FORMULA, TERM.ALG.DISCRIMINANT]  # optional: glossary ids (see "Key terms")
     alignments: []                 # optional: [{system: CCSS, code: HSA-REI.B.4}]
     provenance: llm                # llm | expert | data
     confidence: 0.7                # our confidence in the skill as scoped, 0–1
@@ -132,6 +137,15 @@ skills:
   - `foundation-root` marks a deliberate starting point. Such a skill may have no prerequisites without an orphan warning, and routes may start from it.
   - `diploma-only` marks a skill taught only in the diploma.
 - **Misconceptions** are real mistakes students make, written in our own words, with how to put them right. Mcq distractors point at them.
+
+### Key terms
+
+`key_terms` (optional) lists the words a student must know to learn the skill, as ids from `graph/glossary/maths-terms.yaml`: `key_terms: [TERM.ALG.QUADRATIC_FORMULA, TERM.ALG.DISCRIMINANT]`. The tutor glosses these first, in the student's language, when it explains the skill (plan §5 rule 22: "denominator = ಛೇದ / हर"); it finds other glossary terms in the text by itself, so list only the ones the skill is about.
+
+- **Use ids that exist.** graph:check reads the glossary's ids (and nothing else in it: the glossary is the languages team's file, with its own checks) and reports an unknown id as an error, with the closest id as a suggestion: `key_terms TERM.ALG.STANDARD_FROM isn't in glossary/maths-terms.yaml (did you mean TERM.ALG.STANDARD_FORM?)` `[dangling-reference]`. Find ids with `grep -n "english: discriminant" graph/glossary/maths-terms.yaml`.
+- **Most important first**, two to five of them, each once (a repeat is a warning and is kept once).
+- **A term the glossary lacks** is the languages team's to add, with its Kannada and Hindi checked (docs/languages/glossary-method.md). Don't edit the glossary from a skill file, and don't invent an id: leave the term out, and say so in your notes.
+- In `build/graph.json` every skill has `keyTerms`, a list of ids in the order written, `[]` when it has none. `nodes.jsonl` has it among the skill's properties.
 
 ## Edges
 
@@ -226,13 +240,19 @@ routes:
 - The same framework may sit on both sides of a route when the bounds keep them apart (`KA-STATE-2026-27@5` → `KA-STATE-2026-27@8`). If the bounds overlap, the shared units count on both sides and are never a gap, so graph:check warns (`[route-overlap]`).
 - An origin or destination framework with no mapping yet gets a warning (`[no-mapping]`): an unmapped origin makes every goal skill a gap.
 
-The compiler gives every route a prior table (plan §4.3, §6.2), counting only the units inside the bounds. It covers the destination's skills and all their ancestors:
+The compiler gives every route a prior table (plan §4.3, §6.2), counting only the units inside the bounds.
+
+- **The goals** (`destinationSkills`) are the skills the destination covers at **core or extended** depth. A skill it only introduces isn't a goal: an intro isn't teaching to mastery.
+- **The scope** (one `priors` row each) is the goals and all their ancestors.
+- **The prior**, first match wins:
 
 | The skill is… | Prior |
 |---|---|
+| covered by the origin at core or extended depth | **0.75** (0.60 on the catch-up track) |
 | covered by the destination at core or extended, and by the origin not at all or only at intro | **0.30** (a gap) |
-| covered by the origin at any depth | **0.75** (0.60 on the catch-up track) |
-| anything else (an ancestor neither syllabus names) | **0.50** |
+| anything else: only introduced, or an ancestor neither syllabus names | **0.50** |
+
+An intro counts on neither side: a skill the origin only introduced is not "taught" (it's a gap if the destination teaches it, 0.50 otherwise), and one the destination only introduces is not a goal. These are the learner model's rules (`bridge/src/learner/priors.ts` and `graphAdapter.ts`, which the app runs), so the table in `graph.json` is exactly what the app computes from the same build. `bridge/test/graphRoutePriorParity.test.ts` compares the two, route by route and skill by skill, on the bounded test fixture and on the real graph, and fails on any difference. (Builds up to commit bb7c35b counted intro-only destination skills as goals and gave 0.75 to anything the origin introduced; the app never did.)
 
 In `build/graph.json` a route keeps `origin` and `destination` as plain framework ids, each once and without bounds, so older readers still work. The bounds are in `originScopes` and `destinationScopes` (`{framework, from, to}`, with no `from`/`to` when unbounded), and the units they let in are listed in `originUnits` and `destinationUnits` (`"<framework>/<unit id>"`). Code that works out coverage itself should count only those units; the `priors` table already does.
 
@@ -307,6 +327,8 @@ Juxtaposition stays inside the argument, as in every textbook: `\sin 2x` is sin(
 A few conventions:
 
 - Variables are single letters or Greek letters. In verify fields, name Greek ones without the backslash: `variable: theta`.
+- A letter with a number for subscript is a constant or a variable, never a function: `c_1(x + 1)` is c₁ times (x + 1), and so are `C_{2}(…)`, `a_{10}(…)` and `\theta_1(…)`. `f` and `g` are the exception: `f_1(x)` is a function.
+- Each check reads its LaTeX on its own, so a letter means in one item only what that item makes it: `f` can be a PDE's arbitrary function in one item and a class frequency (`6 + 11 + f + 9 + 7 = 50`) in the next. (Until 2026-11-13 the first reading of `f` fixed its meaning for every later item, so a pde family with `f` broke `DATA.REP.FREQUENCY.I3`; it no longer does.)
 - Subscripted roots like `x_1 = 2, x_2 = 3` are read as values of x.
 - Write the unit step as `u(t - a)` or `u_a(t)` in Laplace items, or `\mathcal{U}(t - a)` anywhere.
 - `f(x)` is read as a function call, so don't use function names in answers (`y = …` and `f(x) = …` labels at the start are fine).
@@ -858,7 +880,7 @@ A partial differential equation, checked by substitution at sample points, in on
   - `constants` is how many arbitrary constants the answer may have (default 0). Constants of the PDE itself, like `c` in `u_{tt} = c^2 u_{xx}`, don't count.
 - **`family`**: the answer is the PDE you get by eliminating the family's arbitrary constants (`parameters`, by default every letter that isn't a variable) or arbitrary functions (`f`, `g`). Every member of the family must satisfy the answer. The answer must contain a derivative and none of the constants, and it must not hold for every surface (`0 = 0`). `order: 2` also requires a second-order answer. `function` defaults to `z`.
 
-Write derivatives as `u_x`, `u_{xx}`, `u_{xt}` or `\frac{\partial^2 u}{\partial x^2}`. With variables `[x, y]`, `p`, `q`, `r`, `s` and `t` mean z_x, z_y, z_xx, z_xy and z_yy (the textbook notation). Name arbitrary functions `f` and `g`: other letters are read as variables, so `\phi(x)` is φ times x. `domain` restricts the sampling, as for `equivalent`.
+Write derivatives as `u_x`, `u_{xx}`, `u_{xt}` or `\frac{\partial^2 u}{\partial x^2}`. A family with an arbitrary `f` is safe beside items that use `f` as a number (see "The LaTeX the checker reads"). With variables `[x, y]`, `p`, `q`, `r`, `s` and `t` mean z_x, z_y, z_xx, z_xy and z_yy (the textbook notation). Name arbitrary functions `f` and `g`: other letters are read as variables, so `\phi(x)` is φ times x. `domain` restricts the sampling, as for `equivalent`.
 
 ```yaml
 - id: PDE.SEP.CLASSICAL.I1
@@ -942,7 +964,8 @@ A conceptual mcq whose choices are words ("Which of these is a function?") can't
 | `yaml-syntax`, `yaml-escape` | the file isn't valid YAML, or LaTeX lost its backslashes inside double quotes |
 | `missing-field`, `wrong-type`, `bad-value`, `out-of-range`, `missing-id`, `not-a-mapping` | a field is missing, has the wrong type or isn't one of its allowed values (did-you-mean suggestions included) |
 | `bad-id`, `duplicate-id`, `file-name-mismatch`, `pass-mismatch` | an id breaks the format above or is used twice; `file:` or `pass:` doesn't match the file |
-| `dangling-reference`, `self-reference` | a cluster, strand, prerequisite, relates_to, misconception, framework or mapped skill doesn't exist |
+| `dangling-reference`, `self-reference` | a cluster, strand, prerequisite, relates_to, misconception, framework, mapped skill or key term doesn't exist |
+| `no-glossary`, `glossary-unreadable` | a skill has key_terms, but the graph folder has no `glossary/maths-terms.yaml`, or it can't be read (a warning when no skill has key_terms) |
 | `duplicate-edge`, `cycle`, `too-many-prerequisites` | the same edge twice in one pass; a cycle of prerequisites; more than 4 essential prerequisites |
 | `item-check-failed` | the CAS proved the answer wrong (or an mcq distractor right); the message says where |
 | `item-check-invalid` | the item can't be checked: unreadable LaTeX, or a verify block that doesn't fit the question |
@@ -955,6 +978,7 @@ A conceptual mcq whose choices are words ("Which of these is a function?") can't
 | Code | Meaning |
 |---|---|
 | `unknown-field` | a misspelt or unsupported field (it's ignored) |
+| `duplicate-key-term` | a skill lists the same key term twice (kept once) |
 | `redundant-edge` | implied by a longer path; dropped from the build |
 | `orphan`, `later-grade-prerequisite`, `relates-and-requires`, `route-starts-high` | probably a missing or backwards edge |
 | `too-few-items` (stubs), `gateway-stub` | unfinished skills |
@@ -970,9 +994,9 @@ A conceptual mcq whose choices are words ("Which of these is a function?") can't
 - **`graph.json`** is what the bridge loads: one compact JSON object, `formatVersion` 1.
   - `contentHash` (`sha256:…`) is computed over everything else in the file.
   - `counts`, `strands`, and `clusters`, each cluster with a summary: its skills, stub count, grade range, gateway skills, item count, and the other clusters its skills require. Placement tests the clusters first (plan §6.2).
-  - `skills`, and `edges` after merging and transitive reduction, each with `strength`, `weight`, `conf`, `passes` and `rationales`.
+  - `skills`, each with its `keyTerms` (glossary ids, `[]` when none), and `edges` after merging and transitive reduction, each with `strength`, `weight`, `conf`, `passes` and `rationales`.
   - `relatesTo`, `frameworks` and `units` (the mappings).
-  - `routes`, each with its prior table: one row per skill in scope, with the prior and the origin and destination depths. `originScopes`/`destinationScopes` hold the class or semester bounds and `originUnits`/`destinationUnits` the units inside them (see "Routes").
+  - `routes`, each with its goals (`destinationSkills`) and its prior table: one row per skill in scope (the goals and their ancestors), with the prior and the origin and destination depths. `originScopes`/`destinationScopes` hold the class or semester bounds and `originUnits`/`destinationUnits` the units inside them (see "Routes").
   - `items`, with their verify blocks, so Phase 3 grading can run the same checks on students' answers; manual items have `needsReview: true`.
 - **`nodes.jsonl`** and **`relationships.jsonl`** hold the whole graph, one record per line, in the record shape of the [Learning Commons Knowledge Graph](https://docs.learningcommons.org/knowledge-graph/) JSONL export (CZI, CC BY 4.0). See its [local files](https://docs.learningcommons.org/knowledge-graph/using-knowledge-graph/local-files) and [common relationship properties](https://docs.learningcommons.org/knowledge-graph/schema-reference/common-relationship-properties) pages. That way the two graphs can be loaded side by side:
   - a node is `{"type":"node","identifier","labels","properties"}`;
@@ -983,6 +1007,25 @@ A conceptual mcq whose choices are words ("Which of these is a function?") can't
   - **relationships**: `hasChild` (strand → cluster → skill, framework → unit), `requires` (skill → prerequisite, with strength, weight, conf and passes), `relatesTo`, `covers` (unit → skill, with depth and order), `assesses` (item → skill), `targets` (item → misconception), `hinders` (misconception → skill), and `hasOrigin` / `hasDestination` (route → framework).
 
   `hasChild` and `relatesTo` mean what they mean in Learning Commons. Identifiers are our readable ids, not UUIDs, so diffs of the build stay reviewable.
+
+## Statistics for the report: graphCli stats
+
+`docs/graph/graph-v1-statistics.md` (the course report's figures on the graph) is written by code, so its numbers can be made again from the graph at any time. There's no npm script for it (`bridge/package.json` belongs to the bridge team), so build the graph code privately and run it from `bridge/`:
+
+```bash
+npx tsc -p tsconfig.graph.json --outDir .build-graph
+node .build-graph/src/graph/graphCli.js stats --out docs/graph/graph-v1-statistics.md                    # the report
+node .build-graph/src/graph/graphCli.js stats --out docs/graph/graph-v1-statistics.md --date 2026-11-13  # with "built on" in it
+```
+
+- **It describes the graph as graph:check sees it**: the same loader, validator and compiled build. It refuses a graph with errors, and a stale `graph/build/` (run graph:build first, or pass `--allow-stale`, and the report then says it describes `graph/src/` as compiled now).
+- **The same inputs give the same bytes.** There's no date in the report unless you pass `--date`.
+- `--out` is taken from the repository root (the folder holding `graph/`), whatever folder you run it from. The title's version comes from the file name (`graph-v1.1-statistics.md` gives "v1.1"), or `--label`.
+- **Every claim about the graph is computed or checked.** A sentence such as "no edge runs backwards" or "every conf 0.5 edge is one pass in three" appears only while it holds. Edges added after pass c are counted apart from the ones pass c voted against.
+- **Two inputs record events, not the graph**, in `docs/graph/data/` (or `--data <folder>`):
+  - `pass-c-ballot.json`: the 236 disputed edges pass c was asked about, with the pass that proposed each, its strength, file and candidate set, and the calls the judges flagged as debatable. Pass c's yes votes are `src/edges-pass-c/`; a ballot edge with no pass c proposal is a no vote. A test checks that every pass c proposal is on the ballot.
+  - `gold-v1.json`: the faculty review's gold sample as data, the same as `faculty-review-key.md` row for row (a test checks that). The report's section on the sample reads it, so the sample stays as drawn while reviewers mark it. If the edges have changed since the draw, the report says so.
+- **The faculty sample is redrawn only with `--faculty-sample`.** That rewrites `docs/graph/faculty-review-sample.md`, `faculty-review-key.md` and `data/gold-v1.json` from the graph as it is now. The draw is deterministic: within each cell, edges are taken in the order of sha256(`gold-v1|<skill>|<prerequisite>`), and the form's rows in the order of sha256(`gold-v1|form|<skill>|<prerequisite>`). The same graph gives the same sample, row for row. Don't redraw a sample reviewers are already marking: their answers belong to the old rows.
 
 ## For reviewers
 

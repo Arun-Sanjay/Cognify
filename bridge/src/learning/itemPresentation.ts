@@ -214,6 +214,82 @@ export function practiceHint(
   }
 }
 
+/**
+ * Whether a hint states the item's final answer: the worked solution always
+ * does; a lower rung does when one of its formulas writes the answer (or a
+ * part of it: "x = 6" of "x = 6, y = 3") as written, on its own or after an
+ * equals sign ("so $k = 2$", "$D = 9 + 40 = 49$"). Plan §5 rule 7 lets such a
+ * hint come only after a try (learningAttempts.ts `hintLevelAllowed`).
+ *
+ * A literal reading on purpose (whitespace, \left, \right, \dfrac and thin
+ * spaces aside), so it is cheap enough to run on every attempt view: an
+ * answer the student would still have to work out from the hint
+ * ("$p(-2) = 2(-2)^3 - 5(-2) + 7$" for 1) isn't counted, and that arithmetic
+ * is the student's to do. The tutor's answer guard (tutor/answerGuard.ts) is
+ * the CAS-strength check for Claude's words.
+ */
+export function hintGivesAnswerAway(item: Pick<CompiledItem, "id" | "answer" | "choices">, hint: Pick<ItemHint, "markdown" | "isFullSolution">): boolean {
+  if (hint.isFullSolution) return true;
+  const answerLatex = solutionFor({ ...item, solution: [] }).answerLatex;
+  if (!answerLatex) return false;
+  const answerParts = splitTopLevel(comparableLatex(answerLatex), [","]).filter((part) => part.length > 0);
+  const formulas = [...hint.markdown.matchAll(/\$\$([^$]+)\$\$|\$([^$]+)\$/g)].map((match) => comparableLatex(match[1] ?? match[2] ?? ""));
+  return answerParts.some((part) => formulas.some((formula) => formulaStates(formula, part)));
+}
+
+/** LaTeX as hintGivesAnswerAway compares it. */
+function comparableLatex(latex: string): string {
+  return latex
+    .replace(/\\(?:left|right|displaystyle|textstyle)(?![A-Za-z])/g, "")
+    .replace(/\\[,;:!]/g, "")
+    .replace(/\\[dt]frac(?![A-Za-z])/g, "\\frac")
+    .replace(/\s+/g, "");
+}
+
+/** Splits at the separators outside any brackets ("(5,2)" stays whole). */
+function splitTopLevel(text: string, separators: readonly string[]): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    if (character === "(" || character === "[" || character === "{") depth += 1;
+    else if (character === ")" || character === "]" || character === "}") depth = Math.max(0, depth - 1);
+    else if (depth === 0) {
+      const separator = separators.find((candidate) => text.startsWith(candidate, index));
+      if (separator) {
+        parts.push(text.slice(start, index));
+        start = index + separator.length;
+        index = start - 1;
+      }
+    }
+  }
+  parts.push(text.slice(start));
+  return parts;
+}
+
+/**
+ * Whether one formula states an answer part: "x=5" when the formula has x
+ * on one side and 5 on a later one ("x=\frac{10}{2}=5" too); a value or
+ * expression when it is the formula, or stands after an equals sign.
+ */
+function formulaStates(formula: string, answerPart: string): boolean {
+  if (formula === answerPart) return true;
+  const answerSides = splitTopLevel(answerPart, ["="]);
+  for (const piece of splitTopLevel(formula, [",", ";", "\\quad", "\\qquad", "\\text{and}", "\\text{or}"])) {
+    if (piece === answerPart) return true;
+    const sides = splitTopLevel(piece, ["="]);
+    if (answerSides.length === 2) {
+      const [left, right] = answerSides;
+      const leftIndex = sides.indexOf(left);
+      if (leftIndex >= 0 && sides.slice(leftIndex + 1).includes(right)) return true;
+    } else if (answerSides.length === 1 && sides.slice(1).includes(answerPart)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /** The item as the student sees it (decision 7). */
 export function presentItem(item: CompiledItem): PresentedItem {
   const choices = presentsChoices(item) ? keyedChoices(item).map(({ choiceId, latex }) => ({ choiceId, latex })) : null;

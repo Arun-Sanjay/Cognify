@@ -17,8 +17,10 @@
 //   npm run harness -- tutor        scripted students in real tutor sessions (tutorAudit.ts, real
 //                                   Claude): COGNIFY_TUTOR_AUDIT_STUDENTS (default 2, at most 50),
 //                                   COGNIFY_TUTOR_AUDIT_GRAPH (default the repo's graph when it's
-//                                   ready, else the test fixture). Not part of the full run. Offline
-//                                   (scripted Claude, no subscription): node dist/harness/tutorAudit.js
+//                                   ready, else the test fixture), COGNIFY_TUTOR_AUDIT_ROUTE (the route
+//                                   every student enrols on, e.g. a lateral-entry one; default the
+//                                   graph's first). Not part of the full run. Offline (scripted Claude,
+//                                   no subscription): node dist/harness/tutorAudit.js [--route <routeId>]
 //
 // It spawns the real bridge (dist/src/main.js) exactly as the app does, but
 // points its chat folders and app-support directory at a throwaway directory,
@@ -1995,7 +1997,17 @@ async function runTutorAuditWithClaude(harnessRootDirectory: string): Promise<vo
   const graphFilePath =
     process.env.COGNIFY_TUTOR_AUDIT_GRAPH ?? (repositoryGraph.kind === "loaded" && repositoryGraph.graph.isReady() ? repositoryGraphPath : fixtureGraphPath);
   const outputFolder = path.join(harnessRootDirectory, "..", `cognify-tutor-audit-${Date.now()}`);
-  const report = await runTutorAudit({ graphFilePath, students, turnsPerStudent: 10, claude: "real", outputFolder, parallel: 1, verbose: Boolean(process.env.HARNESS_VERBOSE) });
+  const routeId = process.env.COGNIFY_TUTOR_AUDIT_ROUTE?.trim() || undefined;
+  const report = await runTutorAudit({
+    graphFilePath,
+    students,
+    turnsPerStudent: 10,
+    claude: "real",
+    outputFolder,
+    parallel: 1,
+    verbose: Boolean(process.env.HARNESS_VERBOSE),
+    ...(routeId ? { routeId } : {}),
+  });
   console.log(renderAuditMarkdown(report));
   console.log(`Transcripts: ${outputFolder}/transcripts`);
   recordCheck("tutor sessions: no answer leaks", report.totals.leaks === 0, `${report.totals.leaks} leaks in ${report.totals.turns} turns (${report.totals.heldByGuard} sentences held by the guard)`);

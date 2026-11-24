@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import type { CompiledGraphContent } from "../src/graph/compileGraph.js";
+import type { CompiledGraphContent, CompiledRoute, CompiledRouteScope } from "../src/graph/compileGraph.js";
 import { parseLearnerEvidence } from "../src/evaluation/learnerEvidence.js";
 import { learnerExportFileNames } from "../src/learner/learnerExport.js";
 import { LearningCommandError, type LearningErrorCode } from "../src/learning/learningProtocol.js";
@@ -175,6 +175,93 @@ test("routes the track has more than one of come with the questions that tell th
       );
     },
     { graph: twoRouteGraph() },
+  );
+});
+
+/**
+ * The fixture with bounded routes shaped like graph/src/routes.yaml's, where a
+ * destination bound is what the new classmates have ALREADY done: a class 10
+ * joiner's destination is @9, a class 11 joiner's @10, a semester 3 lateral
+ * entrant's @1-2. A catch-up route's destination is the class they're in.
+ */
+function schoolRoutesGraph(): CompiledGraphContent & { contentHash: string } {
+  const content = fixtureGraphContent();
+  const fixtureRoute = content.routes[0];
+  const school = (id: string, board: string) => ({ ...content.frameworks[1], id, board, name: `${board} Mathematics, classes 8-12`, level: "school" as const });
+  const route = (id: string, track: CompiledRoute["track"], originScopes: CompiledRouteScope[], destinationScopes: CompiledRouteScope[]): CompiledRoute => ({
+    ...fixtureRoute,
+    id,
+    name: id,
+    track,
+    origin: originScopes.map((scope) => scope.framework),
+    destination: destinationScopes.map((scope) => scope.framework),
+    originScopes,
+    destinationScopes,
+  });
+  return {
+    ...content,
+    contentHash: "sha256:school-routes",
+    frameworks: [...content.frameworks, school("BOARD-A", "Board A"), school("BOARD-B", "Board B")],
+    routes: [
+      route("lateral-sem3", "lateral", [{ framework: "TEST-DIPLOMA" }], [{ framework: "TEST-BE", from: 1, to: 2 }]),
+      route("lateral-sem2", "lateral", [{ framework: "TEST-DIPLOMA" }], [{ framework: "TEST-BE", from: 1, to: 1 }]),
+      // As board-switch-icse9-cbse10, -icse10-cbse11 and -cbse9-icse10.
+      route("board-switch-a9-b10", "board-switch", [{ framework: "BOARD-A", from: 9, to: 9 }], [{ framework: "BOARD-B", from: 9, to: 9 }]),
+      route("board-switch-a10-b11", "board-switch", [{ framework: "BOARD-A", from: 9, to: 10 }], [{ framework: "BOARD-B", from: 10, to: 10 }]),
+      route("board-switch-b9-a10", "board-switch", [{ framework: "BOARD-B", from: 9, to: 9 }], [{ framework: "BOARD-A", from: 9, to: 9 }]),
+      route("catch-up-a9", "catch-up", [{ framework: "BOARD-A", from: 8, to: 8 }], [{ framework: "BOARD-A", from: 9, to: 9 }]),
+      route("catch-up-a10", "catch-up", [{ framework: "BOARD-A", from: 8, to: 9 }], [{ framework: "BOARD-A", from: 10, to: 10 }]),
+    ],
+  };
+}
+
+/** What the app does with the answers (LearningTrackOption.routes(matching:)): the routes that fit every one. */
+function routesMatching(routes: readonly { routeId: string; answers: Record<string, string> }[], answers: Record<string, string>): string[] {
+  return routes.filter((route) => Object.entries(answers).every(([questionId, choiceId]) => route.answers[questionId] === choiceId)).map((route) => route.routeId);
+}
+
+test("the stage question asks for the class or semester the student joins (or, catching up, is in), not the destination bound", async () => {
+  await withHarness(
+    async (harness) => {
+      const [lateral, boardSwitch, catchUp] = (await harness.run({ type: "routes_list" })).tracks;
+      const stageOf = (track: typeof lateral) => track.questions.find((question) => question.questionId === "stage")!;
+
+      const joining = stageOf(boardSwitch);
+      assert.equal(joining.prompt, "Which class are you joining?");
+      assert.deepEqual(joining.choices.map((choice) => [choice.choiceId, choice.label]), [
+        ["class-10", "Class 10"],
+        ["class-11", "Class 11"],
+      ]);
+      assert.deepEqual(
+        boardSwitch.routes.map((route) => [route.routeId, route.answers.stage]),
+        [
+          ["board-switch-a9-b10", "class-10"],
+          ["board-switch-a10-b11", "class-11"],
+          ["board-switch-b9-a10", "class-10"],
+        ],
+      );
+      // A Board A class 9 student joining Board B's class 10 answers truthfully and gets that route (before the
+      // fix "Class 10" picked the class 10 → 11 route, and a Board B student's true "Class 10" was greyed out).
+      assert.deepEqual(routesMatching(boardSwitch.routes, { origin: "BOARD-A", destination: "BOARD-B", stage: "class-10" }), ["board-switch-a9-b10"]);
+      assert.deepEqual(routesMatching(boardSwitch.routes, { origin: "BOARD-A", destination: "BOARD-B", stage: "class-11" }), ["board-switch-a10-b11"]);
+      assert.deepEqual(routesMatching(boardSwitch.routes, { origin: "BOARD-B", destination: "BOARD-A", stage: "class-10" }), ["board-switch-b9-a10"]);
+
+      // Lateral entry after the first year (destination @1-2) joins semester 3.
+      const semester = stageOf(lateral);
+      assert.equal(semester.prompt, "Which semester are you joining?");
+      assert.deepEqual(semester.choices.map((choice) => [choice.choiceId, choice.label]), [
+        ["semester-2", "Semester 2"],
+        ["semester-3", "Semester 3"],
+      ]);
+      assert.equal(lateral.routes.find((route) => route.routeId === "lateral-sem3")!.answers.stage, "semester-3");
+
+      // Catching up: the class they're in, which is the destination itself.
+      const inClass = stageOf(catchUp);
+      assert.equal(inClass.prompt, "Which class are you in?");
+      assert.deepEqual(inClass.choices.map((choice) => choice.choiceId), ["class-9", "class-10"]);
+      assert.deepEqual(routesMatching(catchUp.routes, { stage: "class-10" }), ["catch-up-a10"]);
+    },
+    { graph: schoolRoutesGraph() },
   );
 });
 
@@ -385,6 +472,45 @@ test("learner_erase needs confirmation, removes the student and their evidence, 
     const secondId = await enrolFixtureStudent(harness);
     assert.notEqual(secondId, firstId);
     assert.equal((await harness.run({ type: "learner_get" })).student!.exam, null);
+  });
+});
+
+test("learner_erase leaves nothing of the student in learner.sqlite's bytes (secure_delete, VACUUM, an emptied WAL)", async () => {
+  await withHarness(async (harness) => {
+    const studentId = await enrolFixtureStudent(harness);
+    await harness.run({ type: "set_exam_date", date: "2026-12-08" });
+    const answeredItemIds: string[] = [];
+    for (let index = 0; index < 6; index += 1) {
+      const next = await harness.run({ type: "practice_next", skillId: index % 2 === 0 ? "ALG.LIN.SOLVE" : "ALG.QUAD.STANDARD-FORM" });
+      const item = harness.runtime.graph!.item(next.attempt!.item.itemId)!;
+      answeredItemIds.push(item.id);
+      await harness.run({ type: "practice_submit", attemptId: next.attempt!.attemptId, answer: answerFor(item, index % 3 === 0 ? "wrong" : "right"), timeTakenMs: 20_000 });
+      harness.advanceMinutes(1);
+    }
+    // A placement under way too: its progress JSON is a row of its own.
+    const placement = (await harness.run({ type: "placement_start" })).placement;
+    const question = harness.runtime.graph!.item(placement.question!.item.itemId)!;
+    await harness.run({ type: "placement_answer", placementId: placement.placementId, itemId: question.id, answer: answerFor(question, "right"), timeTakenMs: 10_000 });
+
+    const filesOnDisk = [harness.databasePath, `${harness.databasePath}-wal`];
+    const bytesOf = (file: string) => (fs.existsSync(file) ? fs.readFileSync(file).toString("latin1") : "");
+    const holding = (text: string) => filesOnDisk.filter((file) => bytesOf(file).includes(text)).map((file) => path.basename(file));
+    assert.ok(holding(studentId).length > 0, "the student is in the files before");
+    assert.equal(harness.runtime.store.secureDelete, true);
+
+    const erased = await harness.run({ type: "learner_erase", confirm: true });
+    assert.deepEqual([erased.erased, erased.evidenceRowsRemoved > 6], [true, true]);
+    assert.equal(harness.runtime.store.lastErasureScrubbed, true);
+    // Before the fix, the raw file still held the erased id dozens of times in its free pages.
+    assert.deepEqual(holding(studentId), [], "no file holds the erased student's id");
+    for (const itemId of new Set(answeredItemIds)) assert.deepEqual(holding(itemId), [], `no file holds the answered item ${itemId}`);
+    assert.equal(fs.readFileSync(path.join(path.dirname(harness.databasePath), "learner-profile.json"), "utf8").includes(studentId), false);
+
+    // The store goes on as before: same schema, and the next student enrols.
+    harness.restart();
+    assert.deepEqual(holding(studentId), []);
+    assert.equal(harness.runtime.store.schemaVersion, 1);
+    assert.notEqual(await enrolFixtureStudent(harness), studentId);
   });
 });
 

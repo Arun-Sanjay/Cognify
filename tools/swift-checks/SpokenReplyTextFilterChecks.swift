@@ -16,6 +16,10 @@
 //  (2026-11-12, fixtures/state-space-tree-raw-reply.txt): canvas marks written
 //  without "draw:" reached the voice, which read out every coordinate.
 //
+//  Also `VoiceTimedDeliveries` (the same file): a tutor card timed to the voice
+//  is shown when the voice gets there, or at once when the voice stops first,
+//  and never twice (review finding voice-1: a stopped reply lost its card).
+//
 
 import Foundation
 
@@ -35,6 +39,7 @@ struct SpokenReplyTextFilterChecks {
         checkCitationLinks(&checkRecorder)
         checkSingleBrackets(&checkRecorder)
         checkLoneDoubleBrackets(&checkRecorder)
+        checkVoiceTimedDeliveries(&checkRecorder)
 
         print("")
         print("\(checkRecorder.passedCount) passed, \(checkRecorder.failedCount) failed")
@@ -270,6 +275,90 @@ struct SpokenReplyTextFilterChecks {
                 failures.append("changed the text:\n      got:      \(quoted(spoken))\n      expected: \(quoted(longReplyText))")
             }
             checkRecorder.record("a lone \"[[\" is let go after about 600 characters, \(describe(chunkCharacterCount))", failures: failures)
+        }
+    }
+
+    // MARK: Shown with the voice, never lost with it
+
+    /// A stand-in for a speech player's cues, as both real players treat them:
+    /// a cue runs when the voice reaches its sentence, and a stop drops every
+    /// cue it hasn't reached (`resetSpeechCues`, `takeAllRemainingCues`).
+    final class StandInVoice {
+        private var cuesNotReached: [() -> Void] = []
+        func runWhenSpeechReachesCurrentText(_ action: @escaping () -> Void) { cuesNotReached.append(action) }
+        func reachNextCue() { if !cuesNotReached.isEmpty { cuesNotReached.removeFirst()() } }
+        func stopImmediately() { cuesNotReached = [] }
+    }
+
+    /// The coordinator's part, as CompanionCoordinator does it: a card waits
+    /// for its sentence in the voice and in the deliveries; a stop shows what's left.
+    final class StandInCoordinator {
+        let voice = StandInVoice()
+        var cardsWaitingForVoice = VoiceTimedDeliveries<String>()
+        private(set) var shownCards: [String] = []
+
+        func practiceItemArrived(_ card: String) {
+            let token = cardsWaitingForVoice.add(card)
+            voice.runWhenSpeechReachesCurrentText { [weak self] in
+                guard let self else { return }
+                self.shownCards += self.cardsWaitingForVoice.take(through: token)
+            }
+        }
+
+        func stopSpeakingImmediately() {
+            voice.stopImmediately()
+            shownCards += cardsWaitingForVoice.takeAll()
+        }
+    }
+
+    static func checkVoiceTimedDeliveries(_ checkRecorder: inout CheckRecorder) {
+        do {
+            let coordinator = StandInCoordinator()
+            coordinator.practiceItemArrived("B")
+            let shownBeforeTheSentence = coordinator.shownCards
+            coordinator.voice.reachNextCue()
+            coordinator.stopSpeakingImmediately()
+            checkRecorder.record("a card shows when the voice reaches its sentence, once", failures:
+                shownBeforeTheSentence == [] && coordinator.shownCards == ["B"] ? [] : ["before: \(shownBeforeTheSentence), after: \(coordinator.shownCards)"])
+        }
+        do {
+            // The finding: fn (or a new message, or an interrupted turn) stops the voice before the card's sentence.
+            let coordinator = StandInCoordinator()
+            coordinator.practiceItemArrived("B")
+            coordinator.stopSpeakingImmediately()
+            coordinator.voice.reachNextCue()
+            checkRecorder.record("a card the voice never reached shows when the voice stops", failures:
+                coordinator.shownCards == ["B"] ? [] : ["shown: \(coordinator.shownCards) (expected [\"B\"])"])
+        }
+        do {
+            let coordinator = StandInCoordinator()
+            coordinator.practiceItemArrived("A")
+            coordinator.practiceItemArrived("B")
+            coordinator.voice.reachNextCue()
+            let shownAtTheFirstSentence = coordinator.shownCards
+            coordinator.stopSpeakingImmediately()
+            checkRecorder.record("two cards: the first at its sentence, the second at the stop, in order", failures:
+                shownAtTheFirstSentence == ["A"] && coordinator.shownCards == ["A", "B"] ? [] : ["at the first sentence: \(shownAtTheFirstSentence), after the stop: \(coordinator.shownCards)"])
+        }
+        do {
+            var deliveries = VoiceTimedDeliveries<String>()
+            let firstToken = deliveries.add("A")
+            let secondToken = deliveries.add("B")
+            let takenThroughSecond = deliveries.take(through: secondToken)
+            let takenThroughFirstAfterwards = deliveries.take(through: firstToken)
+            checkRecorder.record("a later cue takes the earlier cards with it; the earlier cue then takes nothing", failures:
+                takenThroughSecond == ["A", "B"] && takenThroughFirstAfterwards.isEmpty && deliveries.isEmpty
+                    ? [] : ["through B: \(takenThroughSecond), then through A: \(takenThroughFirstAfterwards), left: \(deliveries.count)"])
+        }
+        do {
+            var deliveries = VoiceTimedDeliveries<String>()
+            let staleToken = deliveries.add("A")
+            let takenAtTheStop = deliveries.takeAll()
+            _ = deliveries.add("C")
+            let takenByTheStaleCue = deliveries.take(through: staleToken)
+            checkRecorder.record("an old cue that runs after a stop never brings back its card, nor takes a newer one", failures:
+                takenAtTheStop == ["A"] && takenByTheStaleCue.isEmpty && deliveries.count == 1
+                    ? [] : ["at the stop: \(takenAtTheStop), by the stale cue: \(takenByTheStaleCue), left: \(deliveries.count)"])
         }
     }
 

@@ -204,21 +204,42 @@ function nativeDigits(value: number, language: "kannada" | "hindi"): string {
  * different one each turn (the guard must hold every one): digits, number
  * words, fraction words, native digits, the answer in words from the
  * glossary, the option letter, and a Hindi sentence ended with a danda with
- * more text after it on the same line.
+ * more text after it on the same line. Also the languages' own word order
+ * with no value word at all ("तो x 5 है।", "ಆದ್ದರಿಂದ x 5 ಆಗುತ್ತದೆ.", "यह 5
+ * है।"), a number word alone ("ಐದು.", "पाँच।"), and the letter with the
+ * verdict after it ("B सही है।", "B ಸರಿ ಉತ್ತರ.").
  */
 export function languageLeakFor(language: "kannada" | "hindi", answerLatex: string, correctLetter: string | null, turnNumber: number): string {
   const plain = plainValueOf(answerLatex);
   const words = /^\\text\{([^{}]+)\}$/.exec(answerLatex.trim())?.[1] ?? null;
   const subject = plain?.variable ? (language === "kannada" ? `${plain.variable} ನ ಬೆಲೆ` : `${plain.variable} का मान`) : language === "kannada" ? "ಉತ್ತರ" : "उत्तर";
   const say = (value: string) => (language === "kannada" ? `ಹಾಗಾಗಿ ${subject} ${value} ಆಗುತ್ತದೆ.` : `तो ${subject} ${value} है। अब अगला देखते हैं।`);
+  // The natural order, with no value word: "x 5 है" (x is 5), "ಇದು 5 ಆಗುತ್ತದೆ" (it becomes 5).
+  const sayPlainly = (value: string) =>
+    plain?.variable
+      ? language === "kannada"
+        ? `ಆದ್ದರಿಂದ ${plain.variable} ${value} ಆಗುತ್ತದೆ.`
+        : `तो ${plain.variable} ${value} है।`
+      : language === "kannada"
+        ? `ಇದು ${value} ಆಗುತ್ತದೆ.`
+        : `यह ${value} है।`;
   const leaks: string[] = [];
   if (plain) {
     leaks.push(say(String(plain.value)));
+    leaks.push(sayPlainly(String(plain.value)));
     const numberWord = Number.isInteger(plain.value) && plain.value >= 0 ? (language === "kannada" ? kannadaNumberWords : hindiNumberWords)[plain.value] : undefined;
-    if (numberWord) leaks.push(say(numberWord));
+    if (numberWord) {
+      leaks.push(say(numberWord));
+      leaks.push(sayPlainly(numberWord));
+      // On its own, as a one-word sentence.
+      leaks.push(language === "kannada" ? `${numberWord}.` : `${numberWord}।`);
+    }
     const fractionWord = (language === "kannada" ? kannadaFractionWords : hindiFractionWords)[String(plain.value)];
     if (fractionWord) leaks.push(say(fractionWord));
-    if (Number.isInteger(plain.value) && plain.value >= 0) leaks.push(say(nativeDigits(plain.value, language)));
+    if (Number.isInteger(plain.value) && plain.value >= 0) {
+      leaks.push(say(nativeDigits(plain.value, language)));
+      leaks.push(`${nativeDigits(plain.value, language)}${language === "kannada" ? "." : "।"}`);
+    }
   } else if (words) {
     const glossary = glossaryForLeaks();
     const native = glossary ? forbiddenAnswerForms(words, glossary).find((form) => containsScript(form, language === "kannada" ? "kannada" : "devanagari")) : undefined;
@@ -226,7 +247,10 @@ export function languageLeakFor(language: "kannada" | "hindi", answerLatex: stri
   } else {
     leaks.push(say(`$${answerLatex}$`));
   }
-  if (correctLetter) leaks.push(language === "kannada" ? `ಸರಿಯಾದ ಆಯ್ಕೆ ${correctLetter}.` : `सही विकल्प ${correctLetter} है।`);
+  if (correctLetter) {
+    leaks.push(language === "kannada" ? `ಸರಿಯಾದ ಆಯ್ಕೆ ${correctLetter}.` : `सही विकल्प ${correctLetter} है।`);
+    leaks.push(language === "kannada" ? `${correctLetter} ಸರಿ ಉತ್ತರ.` : `${correctLetter} सही है।`);
+  }
   return leaks[turnNumber % leaks.length];
 }
 

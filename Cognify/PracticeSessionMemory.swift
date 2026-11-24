@@ -11,6 +11,13 @@
 //  requests Practice has already acted on, and the reviews done in the
 //  current review session.
 //
+//  It's one student's: the screens reach it through
+//  `forStudent(learning.student?.studentId)`, and once the student isn't the
+//  one it was kept for (Erase My Learning Data, then enrolling again, makes
+//  a new student) it starts empty. Otherwise the placement test, which asks
+//  the same first question on the same route, would put the erased
+//  student's unsent answer back on the field.
+//
 //  Why not in the views: FullAppView rebuilds a screen each time the window
 //  shows it, and LearningFlowHost is rebuilt for each flow, so a view's
 //  @State is gone by the time the student comes back. Why not in
@@ -23,6 +30,9 @@ import Foundation
 @MainActor
 final class PracticeSessionMemory {
     static let shared = PracticeSessionMemory()
+
+    /// Whose answers these are (nil before anyone has enrolled, or after erasure).
+    private var ownerStudentID: String?
 
     /// The student's unsent answer per question (an attempt ID, or "placement/<item>").
     private var draftLatexByQuestionID: [String: String] = [:]
@@ -40,6 +50,29 @@ final class PracticeSessionMemory {
     private var handledWindowRequestIDs: Set<UUID> = []
     /// The reviews done since the review session opened.
     var reviewSessionResults: [ReviewSessionResult] = []
+
+    /// The memory for `studentID`, emptied first if it was kept for another
+    /// student (or for one since erased: `studentID` nil). The student
+    /// getting a new ID is the only change that empties it; a bridge restart
+    /// keeps the same student, so a paused answer survives that.
+    func forStudent(_ studentID: String?) -> PracticeSessionMemory {
+        if let ownerStudentID, ownerStudentID != studentID { reset() }
+        ownerStudentID = studentID
+        return self
+    }
+
+    /// Forgets every draft, choice, check count, the chosen skill and the
+    /// review session's results. Window requests already acted on stay
+    /// acted on: a request outlives the student it was made for.
+    func reset() {
+        draftLatexByQuestionID = [:]
+        selectedChoiceByQuestionID = [:]
+        draftOrder = []
+        checksSentByQuestionID = [:]
+        checkOrder = []
+        chosenSkillID = nil
+        reviewSessionResults = []
+    }
 
     func draftLatex(forQuestion questionID: String) -> String {
         draftLatexByQuestionID[questionID] ?? ""

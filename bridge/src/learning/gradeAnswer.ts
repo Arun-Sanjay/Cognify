@@ -14,8 +14,11 @@
 //   "cannot-grade": neither becomes evidence.
 //
 // The feedback line is short and never gives the answer away unless the
-// caller says the attempt is over (`revealAnswer`). The worked solution is
-// always worked out, for the caller to send when the attempt ends.
+// caller says the attempt is over (`revealAnswer`); then a wrong answer's
+// line says the answer and points at the worked solution instead of "Have
+// another look", since there is nothing left to try (plan §5 rule 17: what
+// to do next). The worked solution is always worked out, for the caller to
+// send when the attempt ends.
 
 import type { CompiledItem } from "../graph/compileGraph.js";
 import { readLatex } from "../grading/cas.js";
@@ -65,6 +68,9 @@ export const feedbackLines = {
   correct: "That's right.",
   incorrect: "Not quite. Have another look.",
   incorrectWithMisconception: "Not quite. Check your method on this one.",
+  /** The last try (or a one-try review or check): the answer follows, then the worked solution. */
+  incorrectFinal: "Not quite.",
+  incorrectWithMisconceptionFinal: "Not quite: that's a common mix-up.",
   dontKnow: "That's fine.",
   empty: "Type an answer first, or choose I don't know.",
   unreadable: "I couldn't read that as maths. Check it and send it again.",
@@ -77,6 +83,12 @@ export function gradeAnswer(item: CompiledItem, answer: LearnerAnswer, options: 
     misconceptionId === null ? null : (options.misconception?.(misconceptionId) ?? { misconceptionId, text: "", remediation: "" });
   const withReveal = (line: string): string =>
     options.revealAnswer && solution.answerLatex ? `${line} The answer is $${solution.answerLatex}$.` : line;
+  /** A wrong answer's line: a nudge while tries remain; once it's over, the answer and "here's how it goes". */
+  const wrongLine = (hasMisconception: boolean): string => {
+    if (!options.revealAnswer) return hasMisconception ? feedbackLines.incorrectWithMisconception : feedbackLines.incorrect;
+    const line = withReveal(hasMisconception ? feedbackLines.incorrectWithMisconceptionFinal : feedbackLines.incorrectFinal);
+    return solution.stepsMarkdown.length > 0 ? `${line} Here's how it goes.` : line;
+  };
 
   switch (answer.kind) {
     case "dont-know":
@@ -124,7 +136,7 @@ export function gradeAnswer(item: CompiledItem, answer: LearnerAnswer, options: 
           evidence: { outcome: "incorrect", gradedCorrectness: 0, gradedBy: "cas", misconceptionIds: [] },
           chosenChoiceId: null,
           misconception: null,
-          feedbackMarkdown: withReveal(feedbackLines.incorrect),
+          feedbackMarkdown: wrongLine(false),
           solution,
           checkMessage: result.message,
         };
@@ -156,7 +168,7 @@ export function gradeAnswer(item: CompiledItem, answer: LearnerAnswer, options: 
       evidence: { outcome: "incorrect", gradedCorrectness: 0, gradedBy, misconceptionIds: choice.misconceptionId ? [choice.misconceptionId] : [] },
       chosenChoiceId: choice.choiceId,
       misconception,
-      feedbackMarkdown: withReveal(misconception ? feedbackLines.incorrectWithMisconception : feedbackLines.incorrect),
+      feedbackMarkdown: wrongLine(misconception !== null),
       solution,
       checkMessage,
     };

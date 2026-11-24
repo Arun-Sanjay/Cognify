@@ -50,7 +50,6 @@ struct PlacementResultScreen: View {
             result: shownResult,
             graph: learning.graph,
             learner: learning.learner,
-            routeName: learning.student?.routeName,
             isLoading: learning.isLoading(.placementResult),
             isNotBuilt: !learning.isBuilt(.placementResult),
             errorMessage: learning.errorNotice(during: [.placementResult])?.message,
@@ -87,7 +86,6 @@ struct PlacementResultState {
     var graph: LearningGraphView?
     /// For the names of the skills not placed yet.
     var learner: LearnerState?
-    var routeName: String?
     var isLoading = false
     var isNotBuilt = false
     var errorMessage: String?
@@ -184,7 +182,7 @@ struct PlacementResultContent: View {
 
     @ViewBuilder
     private func resultContent(_ result: PlacementResultView) -> some View {
-        Text("From \(result.questionsAsked) questions, Cognify placed \(PracticeCardText.percent(result.classifiedShare)) of the \(result.scopeSize) skills \(state.routeName.map { "your route (\($0))" } ?? "your route") rests on.")
+        Text(Self.openingSentence(result))
             .font(CognifyDesign.Typography.body)
             .foregroundStyle(Palette.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
@@ -278,13 +276,51 @@ struct PlacementResultContent: View {
                         }
                     }
                 } else {
-                    Text("No breaks found: what your route needs rests on foundations you already have.")
-                        .font(.system(size: 15, design: .serif))
-                        .foregroundStyle(Palette.primaryText)
-                        .fixedSize(horizontal: false, vertical: true)
+                    let words = Self.noBreaksWords(result)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(words.title)
+                            .font(.system(size: 15, design: .serif))
+                            .foregroundStyle(Palette.primaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let detail = words.detail {
+                            Text(detail)
+                                .font(CognifyDesign.Typography.body)
+                                .foregroundStyle(Palette.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
+    }
+
+    /// The result's first line. It names no route: a result belongs to the
+    /// test that made it, and after a route change (the student and their
+    /// placements stay) the route they're on now isn't the one it covered.
+    static func openingSentence(_ result: PlacementResultView) -> String {
+        "From \(result.questionsAsked) questions, Cognify placed \(PracticeCardText.percent(result.classifiedShare)) of the \(result.scopeSize) skills this test covered."
+    }
+
+    /// "Where it breaks" when the result names no foundation break. A break
+    /// is a missing skill whose own essential foundations are known, so "no
+    /// breaks" means one of two opposite things: nothing is missing, or the
+    /// gaps go further back than the test could pin down (the skills under
+    /// them weren't placed, so no missing skill has known foundations yet).
+    static func noBreaksWords(_ result: PlacementResultView) -> (title: String, detail: String?) {
+        if result.unknownCount == 0 {
+            return result.uncertainCount == 0
+                ? ("No breaks found: everything this test covered rests on foundations you already have.", nil)
+                : ("No breaks found: you have every skill the test could place.", "Cognify places the others as you learn.")
+        }
+        let lowestGradeWithGaps = result.gapsByGrade.filter { $0.unknown > 0 }.min { $0.grade < $1.grade }
+        let gapsStart = lowestGradeWithGaps.map { "Gaps show from \($0.gradeLabel), but the test" } ?? "The test"
+        let firstStep = result.nextSkills.first.map { "Start with \($0.name), and Cognify finds the rest as you learn." }
+            ?? "Cognify finds where they start as you learn."
+        return (
+            "Your gaps go back further than the test could pin down.",
+            "\(gapsStart) couldn't place the skills they rest on, so it can't say yet where they break. \(firstStep)"
+        )
     }
 
     /// A break opens its skill on the Map (closing the result): the whole row is the button.

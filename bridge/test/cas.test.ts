@@ -751,3 +751,43 @@ describe("limits of 0/0 forms that approach linearly", () => {
     expectStatus("\\text{DNE}", limit("\\frac{|x|}{x}"), "passed");
   });
 });
+
+// Compute Engine declares every unknown name it reads, with the type of its first use. On one
+// shared engine that made verdicts depend on what was read before: after a PDE family with an
+// arbitrary f, the class frequency f of "6 + 11 + f + 9 + 7 = 50" no longer read (and the other
+// way round, f(x² − y²) read as f times x² − y²). Every reading and every check now runs in a
+// scope of its own (mathEngine.ts withIsolatedScope).
+describe("one reading or check can't change how the next reads a name", () => {
+  const frequency: AnswerCheckVerify = { type: "solutions", equations: ["6 + 11 + f + 9 + 7 = 50"], variables: ["f"], expectedCount: 1 };
+  const radial: PdeVerify = { type: "pde", function: "z", variables: ["x", "y"], family: "z = f(x^2 - y^2)", conditions: [] };
+
+  test("f as a PDE's arbitrary function, then as a number, then as a function again", () => {
+    expectStatus("f = 17", frequency, "passed");
+    expectStatus("yp + xq = 0", radial, "passed");
+    expectStatus("f = 17", frequency, "passed");
+    expectStatus("f = 18", frequency, "failed");
+    expectStatus("yp + xq = 0", radial, "passed");
+    expectStatus("yp - xq = 0", radial, "failed");
+  });
+
+  test("reading a student's f(x) or a tutor's g(t) leaves f and g free", () => {
+    assert.equal(readLatex("f(x) = x^2").ok, false, "f(x) is still an unknown function in an answer");
+    assert.equal(readLatex("g(t) + 1").ok, false);
+    expectStatus("f = 17", frequency, "passed");
+    const reading = readLatex("6 + 11 + f + 9 + 7");
+    assert.ok(reading.ok);
+    assert.equal(numericValue(reading.expression.subs({ f: 17 }))?.re, 50);
+  });
+
+  test("a letter with a number for subscript is a constant: c_1(x + 1) is a product, read in any order", () => {
+    const legendre: AnswerCheckVerify = { type: "ode", equation: "(x + 1)^2 y'' + (x + 1) y' - y = 0", variable: "x", function: "y", initial: [], constants: 2 };
+    expectStatus("y = c_1(x + 1) + \\frac{c_2}{x + 1}", legendre, "passed");
+    expectStatus("y = c_{1}(x + 1) + c_{2}(x + 1)^{-1}", legendre, "passed");
+    expectStatus("y = c_1(x + 1)^2 + \\frac{c_2}{x + 1}", legendre, "failed");
+    const product = readLatex("c_1(x + 1)");
+    assert.ok(product.ok && product.expression.json !== undefined && JSON.stringify(product.expression.json).startsWith('["Multiply"'), JSON.stringify(product.ok && product.expression.json));
+    assert.ok(readLatex("\\theta_1(x + 1)").ok);
+    // f and g keep their subscripted forms as functions.
+    assert.equal(readLatex("f_1(x)").ok, false);
+  });
+});

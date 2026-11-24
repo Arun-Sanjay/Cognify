@@ -34,6 +34,12 @@ export interface LanguageProfile {
   moveTowardEnglish: boolean;
   /** ISO time of the last change (language, stage or the toggle). */
   changedAt?: string;
+  /**
+   * ISO time the student last said "Not now" to a suggested English stage.
+   * The next suggestion counts sessions from the later of this and
+   * `changedAt`, so a declined offer waits another five sessions.
+   */
+  stageOfferDeclinedAt?: string;
 }
 
 export type GlossaryConfidence = "high" | "medium" | "low";
@@ -173,6 +179,9 @@ export function parseLanguageProfile(value: unknown): LanguageProfile {
     moveTowardEnglish: raw.moveTowardEnglish === true,
   };
   if (typeof raw.changedAt === "string" && raw.changedAt) profile.changedAt = raw.changedAt;
+  if (typeof raw.stageOfferDeclinedAt === "string" && raw.stageOfferDeclinedAt && Number.isFinite(Date.parse(raw.stageOfferDeclinedAt))) {
+    profile.stageOfferDeclinedAt = raw.stageOfferDeclinedAt;
+  }
   return profile;
 }
 
@@ -227,14 +236,31 @@ export const itemsCheckedForLanguageDiagnoses = 10;
  * The stage to offer next, or null. Offered only with "Move toward English"
  * on, after 5 sessions at this stage with no "language" diagnosis in the last
  * 10 items. The student accepts or declines; the engine never moves silently.
+ *
+ * It's one past the stage the student is actually taught at
+ * (`effectiveEnglishStage`), not the stored one: a mix (Kanglish, Hinglish)
+ * is taught at 2 or more whatever is stored, so a board-switch student saved
+ * at 1 on a mix is offered 3, never the 2 they already have.
  */
 export function nextStageSuggestion(profile: LanguageProfile, history: StageHistory): EnglishStage | null {
-  if (profile.explanationLanguage === "english" || !profile.moveTowardEnglish || profile.englishStage >= 3) return null;
+  if (profile.explanationLanguage === "english" || !profile.moveTowardEnglish) return null;
+  const taughtAt = effectiveEnglishStage(profile);
+  if (taughtAt >= 3) return null;
   if (history.sessionsAtStage < sessionsBeforeSuggestingNextStage) return null;
   const recent = history.recentItemDiagnoses.slice(-itemsCheckedForLanguageDiagnoses);
   if (recent.length < itemsCheckedForLanguageDiagnoses) return null;
   if (recent.includes("language")) return null;
-  return (profile.englishStage + 1) as EnglishStage;
+  return (taughtAt + 1) as EnglishStage;
+}
+
+/**
+ * Since when the next-stage offer counts sessions: the later of the
+ * profile's last change and the last declined offer (milliseconds; -∞ when
+ * neither is known).
+ */
+export function stageSuggestionCountsFrom(profile: LanguageProfile): number {
+  const times = [profile.changedAt, profile.stageOfferDeclinedAt].map((time) => (time ? Date.parse(time) : Number.NaN)).filter((time) => Number.isFinite(time));
+  return times.length > 0 ? Math.max(...times) : Number.NEGATIVE_INFINITY;
 }
 
 /** The profile after the student accepted a stage (or chose one in Settings). */

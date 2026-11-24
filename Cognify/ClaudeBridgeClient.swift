@@ -1539,11 +1539,19 @@ extension ClaudeBridgeClient: LearningBridgeCommanding {
 
     /// `englishStage` nil: a new language starts at the track's starting stage, the same language keeps its stage.
     func setLearnerLanguage(_ explanationLanguage: ExplanationLanguage, englishStage: Int?) async throws -> LearnerSetLanguageReply {
-        try await sendCommand([
-            "type": "learner_set_language",
-            "explanationLanguage": explanationLanguage.rawValue,
-            "englishStage": Self.jsonValue(englishStage),
-        ], replyType: LearnerSetLanguageReply.self)
+        try await sendCommand(
+            LearnerLanguageCommandFields.fields(explanationLanguage: explanationLanguage, englishStage: englishStage),
+            replyType: LearnerSetLanguageReply.self
+        )
+    }
+
+    /// learner_set_language without a language: "Move toward English" (nil leaves it), and/or "Not now" to the
+    /// stage the last session offered (the bridge saves `stageOfferDeclinedAt`). The language and stage stay.
+    func updateLearnerLanguagePreferences(moveTowardEnglish: Bool?, declinesStageSuggestion: Bool) async throws -> LearnerSetLanguageReply {
+        try await sendCommand(
+            LearnerLanguageCommandFields.fields(moveTowardEnglish: moveTowardEnglish, declinesStageSuggestion: declinesStageSuggestion),
+            replyType: LearnerSetLanguageReply.self
+        )
     }
 
     func startPlacement(abandoningCurrent: Bool) async throws -> PlacementState {

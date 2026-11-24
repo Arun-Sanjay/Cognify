@@ -24,9 +24,12 @@ struct ReviewSessionView: View {
     @State private var selectedChoiceID: String?
     @State private var pendingAction: PracticePendingAction?
     @State private var hasAskedForFirstReview = false
+    /// The session's first review_next failed: nothing is known about what's due.
+    @State private var firstReviewFailed = false
     @State private var questionShownAt = Date()
 
-    private let memory = PracticeSessionMemory.shared
+    /// The student's own (emptied once the student changes: erased, then enrolled again).
+    private var memory: PracticeSessionMemory { PracticeSessionMemory.shared.forStudent(learning.student?.studentId) }
 
     var body: some View {
         ReviewSessionContent(state: state, actions: actions)
@@ -34,13 +37,16 @@ struct ReviewSessionView: View {
                 // A new session: last session's results go, and the first review is fetched.
                 memory.reviewSessionResults = []
                 if learning.reviewAttempt == nil || learning.reviewAttempt?.finished == true {
-                    await fetchNextReview()
+                    // An older review error isn't this session's: only this fetch's own failure counts.
+                    if learning.errorNotice(during: [.review]) != nil { learning.dismissError() }
+                    await fetchFirstReview()
                 }
                 hasAskedForFirstReview = true
             }
             .onChange(of: learning.reviewAttempt?.attemptId) { _, attemptID in
                 questionShownAt = Date()
                 selectedChoiceID = attemptID.flatMap { memory.selectedChoice(forQuestion: $0) }
+                if attemptID != nil { firstReviewFailed = false }
             }
     }
 
@@ -57,6 +63,7 @@ struct ReviewSessionView: View {
             checksSent: learning.reviewAttempt.map { memory.checksSent(forQuestion: $0.attemptId) },
             pendingAction: pendingAction,
             hasLoaded: hasAskedForFirstReview && !learning.isLoading(.review),
+            firstReviewFailed: firstReviewFailed,
             isNotBuilt: !learning.isBuilt(.review),
             errorMessage: learning.errorNotice(during: [.review])?.message,
             isSampleData: learning.isShowingSampleData
@@ -90,12 +97,23 @@ struct ReviewSessionView: View {
             getNewReview: {
                 learning.dismissError()
                 run(.next) { await fetchNextReview() }
+            },
+            retryFirstReview: {
+                learning.dismissError()
+                run(.next) { await fetchFirstReview() }
             }
         )
     }
 
     private func fetchNextReview() async {
         await learning.nextReview()
+    }
+
+    /// The session's first fetch. If it fails, the screen says the reviews
+    /// didn't load (not "nothing to review", which would contradict Today's count).
+    private func fetchFirstReview() async {
+        await fetchNextReview()
+        firstReviewFailed = learning.reviewAttempt == nil && learning.errorNotice(during: [.review]) != nil
     }
 
     private func submit(_ answer: LearnerAnswer) {
@@ -152,6 +170,8 @@ struct ReviewSessionState {
     var pendingAction: PracticePendingAction?
     /// The first review_next has come back (before that, "Finding your reviews").
     var hasLoaded = true
+    /// That first review_next failed, so what's due isn't known.
+    var firstReviewFailed = false
     var isNotBuilt = false
     var errorMessage: String?
     var isSampleData = false
@@ -163,6 +183,8 @@ struct ReviewSessionState {
         case question
         case summary
         case nothingDue
+        /// The first fetch failed: the reviews didn't load (it isn't "nothing due").
+        case couldNotLoad
         case notBuilt
     }
 
@@ -170,7 +192,8 @@ struct ReviewSessionState {
         if attempt != nil { return .question }
         if isNotBuilt { return .notBuilt }
         if !hasLoaded || pendingAction == .next { return .loading }
-        return results.isEmpty ? .nothingDue : .summary
+        if results.isEmpty { return firstReviewFailed ? .couldNotLoad : .nothingDue }
+        return .summary
     }
 
     /// "Review 2 of 4": this one's place, out of those done and those still due.
@@ -188,6 +211,8 @@ struct ReviewSessionActions {
     var finish: () -> Void = {}
     var dismissError: () -> Void = {}
     var getNewReview: () -> Void = {}
+    /// The first fetch failed: ask again.
+    var retryFirstReview: () -> Void = {}
 }
 
 // MARK: - Content
@@ -214,7 +239,12 @@ struct ReviewSessionContent: View {
         } content: {
             VStack(alignment: .leading, spacing: LearningFlowMetrics.sectionSpacing) {
                 if let errorMessage = state.errorMessage {
-                    LearningErrorBanner(message: errorMessage, actionTitle: "Get another", action: actions.getNewReview, onDismiss: actions.dismissError)
+                    if state.phase == .couldNotLoad {
+                        // The card below has Try again; "Get another" would mean there was a first.
+                        LearningErrorBanner(message: errorMessage, onDismiss: actions.dismissError)
+                    } else {
+                        LearningErrorBanner(message: errorMessage, actionTitle: "Get another", action: actions.getNewReview, onDismiss: actions.dismissError)
+                    }
                 }
                 switch state.phase {
                 case .question:
@@ -232,6 +262,20 @@ struct ReviewSessionContent: View {
                         Button("Done", action: actions.finish)
                             .buttonStyle(CognifyProminentCapsuleButtonStyle(isSmall: true))
                             .keyboardShortcut(.defaultAction)
+                    }
+                case .couldNotLoad:
+                    LearningStatusCard(
+                        systemImageName: "exclamationmark.arrow.triangle.2.circlepath",
+                        title: "Your reviews didn't load",
+                        message: "Nothing is lost: the skills that are due wait until you're back. Try again, or come back to them from Today."
+                    ) {
+                        HStack(spacing: 10) {
+                            Button("Try again", action: actions.retryFirstReview)
+                                .buttonStyle(CognifyProminentCapsuleButtonStyle(isSmall: true))
+                                .keyboardShortcut(.defaultAction)
+                            Button("Done", action: actions.finish)
+                                .buttonStyle(CognifySecondaryCapsuleButtonStyle(isSmall: true))
+                        }
                     }
                 case .notBuilt:
                     LearningStatusCard(

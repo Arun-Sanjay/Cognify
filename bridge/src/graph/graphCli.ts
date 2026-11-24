@@ -8,6 +8,9 @@
 //   npm run graph:check -- --item ALG.QUAD.FORMULA.I2   one item's check in detail
 //   npm run graph:build                         check, then write graph/build/ (refuses while errors remain)
 //   … -- --graph <folder>                       another graph folder (default: the repo's graph/)
+//   node .build-graph/src/graph/graphCli.js stats --out docs/graph/graph-v1-statistics.md
+//                                               the statistics report (graphStatisticsCommand.ts); with
+//                                               --faculty-sample it also redraws the faculty gold sample
 //
 // Exit code 1 when there are errors (in the --file selection, if given).
 
@@ -16,21 +19,41 @@ import { writeCompiledGraph } from "./compileGraph.js";
 import { defaultGraphDirectory, fileMatches } from "./graphLocations.js";
 import { graphSourceExists } from "./loadGraphSource.js";
 import { runGraphCheck, type GraphCheckResult } from "./graphPipeline.js";
+import { runStatisticsCommand } from "./graphStatisticsCommand.js";
 import type { GraphProblem, SourceFileSummary } from "./types.js";
 
 interface CliOptions {
-  command: "check" | "build";
+  command: "check" | "build" | "stats";
   graphDirectory: string;
   file?: string;
   item?: string;
   errorsOnly: boolean;
   summary: boolean;
+  /** stats only */
+  out?: string;
+  data?: string;
+  label?: string;
+  date?: string;
+  facultySample: boolean;
+  allowStale: boolean;
 }
+
+const usage = [
+  "usage: graphCli.js check|build [--file <name>] [--item <id>] [--errors-only] [--summary] [--graph <folder>]",
+  "       graphCli.js stats --out <report.md> [--faculty-sample] [--data <folder>] [--label v1] [--date YYYY-MM-DD] [--allow-stale] [--graph <folder>]",
+].join("\n");
 
 function parseArguments(argv: string[]): CliOptions | string {
   const [command, ...rest] = argv;
-  if (command !== "check" && command !== "build") return `usage: graphCli.js check|build [--file <name>] [--item <id>] [--errors-only] [--summary] [--graph <folder>]`;
-  const options: CliOptions = { command, graphDirectory: process.env.COGNIFY_GRAPH_DIRECTORY ?? defaultGraphDirectory, errorsOnly: false, summary: false };
+  if (command !== "check" && command !== "build" && command !== "stats") return usage;
+  const options: CliOptions = {
+    command,
+    graphDirectory: process.env.COGNIFY_GRAPH_DIRECTORY ?? defaultGraphDirectory,
+    errorsOnly: false,
+    summary: false,
+    facultySample: false,
+    allowStale: false,
+  };
   for (let index = 0; index < rest.length; index += 1) {
     const argument = rest[index];
     const value = () => {
@@ -45,11 +68,18 @@ function parseArguments(argv: string[]): CliOptions | string {
       else if (argument === "--graph") options.graphDirectory = path.resolve(value());
       else if (argument === "--errors-only") options.errorsOnly = true;
       else if (argument === "--summary") options.summary = true;
-      else return `unknown option ${argument}`;
+      else if (command === "stats" && argument === "--out") options.out = value();
+      else if (command === "stats" && argument === "--data") options.data = value();
+      else if (command === "stats" && argument === "--label") options.label = value();
+      else if (command === "stats" && argument === "--date") options.date = value();
+      else if (command === "stats" && argument === "--faculty-sample") options.facultySample = true;
+      else if (command === "stats" && argument === "--allow-stale") options.allowStale = true;
+      else return `unknown option ${argument}\n${usage}`;
     } catch (error) {
       return (error as Error).message;
     }
   }
+  if (command === "stats" && !options.out) return `stats needs --out <report.md> (e.g. --out docs/graph/graph-v1-statistics.md)\n${usage}`;
   return options;
 }
 
@@ -63,6 +93,19 @@ function main(): number {
   if (!graphSourceExists(options.graphDirectory)) {
     console.error(`No graph source yet: ${path.join(options.graphDirectory, "src")} doesn't exist. See graph/README.md to start one.`);
     return 1;
+  }
+  if (options.command === "stats") {
+    const stats = runStatisticsCommand({
+      graphDirectory: options.graphDirectory,
+      out: options.out!,
+      data: options.data,
+      label: options.label,
+      date: options.date,
+      facultySample: options.facultySample,
+      allowStale: options.allowStale,
+    });
+    for (const message of stats.messages) (stats.status === 0 ? console.log : console.error)(message);
+    return stats.status;
   }
   const result = runGraphCheck(options.graphDirectory);
   if (options.item) return printItem(result, options.item);

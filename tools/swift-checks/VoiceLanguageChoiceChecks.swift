@@ -6,6 +6,9 @@
 //  bridge's speech choice for each explanation language means for the voice
 //  pipeline (Scribe's language, the on-device locale, which player speaks),
 //  and that anything missing or unknown keeps today's English pipeline.
+//  Also: a running tutor session keeps the voice of the language it started
+//  in, whatever Settings says since (`VoiceLanguageChoice.forChat`; review
+//  finding voice-2: a Kannada session was spoken by the Flash voice).
 //  Compiled with that file and OnDeviceSpeechSupport.swift into a small
 //  program and run, like the other checks; nothing goes over the network.
 //
@@ -49,6 +52,8 @@ struct VoiceLanguageChoiceChecks {
         checkUnknownValuesFallBackToEnglish(&checkRecorder)
         checkOnDeviceLocales(&checkRecorder)
         checkLogDescription(&checkRecorder)
+        checkTheLanguageByNameMatchesTheBridge(&checkRecorder)
+        checkATutorSessionKeepsItsLanguage(&checkRecorder)
 
         print("")
         print("\(checkRecorder.passedCount) passed, \(checkRecorder.failedCount) failed")
@@ -158,6 +163,41 @@ struct VoiceLanguageChoiceChecks {
         expect(choice(for: bridgeChoice("kannada")).logDescription, equals: "Scribe kn, on-device kn-IN, Text to Dialogue voice (language unset)", "Kannada", &failures)
         expect(VoiceLanguageChoice.english.logDescription, equals: "Scribe en, on-device en-IN, Flash voice", "English", &failures)
         checkRecorder.record("the debug log says which language and voice", failures: failures)
+    }
+
+    /// The mapping by name (for a session's own language) is the bridge's speech choice, field for field.
+    static func checkTheLanguageByNameMatchesTheBridge(_ checkRecorder: inout VoiceLanguageCheckRecorder) {
+        var failures: [String] = []
+        for bridgeSpeechChoice in bridgeSpeechChoices {
+            for forcing in [false, true] {
+                let byName = VoiceLanguageChoice(explanationLanguage: bridgeSpeechChoice.language, forcesTextToDialogueLanguageCode: forcing)
+                expect(byName, equals: choice(for: bridgeSpeechChoice, forcingLanguageCode: forcing), "\(bridgeSpeechChoice.language)\(forcing ? ", forcing the code" : "")", &failures)
+            }
+        }
+        expect(VoiceLanguageChoice(explanationLanguage: "tamil"), equals: nil, "a language this app doesn't know", &failures)
+        expect(VoiceLanguageChoice(explanationLanguage: "unrecognized"), equals: nil, "the decoder's stand-in for one", &failures)
+        checkRecorder.record("a language by name gives the bridge's own choice for it", failures: failures)
+    }
+
+    static func checkATutorSessionKeepsItsLanguage(_ checkRecorder: inout VoiceLanguageCheckRecorder) {
+        var failures: [String] = []
+        let savedEnglish = choice(for: bridgeChoice("english"))
+        let savedKannada = choice(for: bridgeChoice("kannada"))
+        // The finding: a Kannada session, then Settings → Language switched to English.
+        let kannadaSessionAfterSwitchingToEnglish = VoiceLanguageChoice.forChat(runningTutorSessionLanguage: "kannada", savedExplanationLanguage: "english", savedChoice: savedEnglish)
+        expect(describe(kannadaSessionAfterSwitchingToEnglish.replyVoice), equals: "Text to Dialogue (unset)", "a Kannada session after a switch to English: the Kannada voice", &failures)
+        expect(kannadaSessionAfterSwitchingToEnglish.transcriptionLanguageCode, equals: "kn", "and Scribe in Kannada", &failures)
+        let kanglishSessionAfterSwitchingToHindi = VoiceLanguageChoice.forChat(runningTutorSessionLanguage: "kannada-english", savedExplanationLanguage: "hindi", savedChoice: choice(for: bridgeChoice("hindi")))
+        expect(describe(kanglishSessionAfterSwitchingToHindi.replyVoice), equals: "Text to Dialogue (unset)", "a Kanglish session after a switch to Hindi", &failures)
+        let englishSessionAfterSwitchingToKannada = VoiceLanguageChoice.forChat(runningTutorSessionLanguage: "english", savedExplanationLanguage: "kannada", savedChoice: savedKannada)
+        expect(englishSessionAfterSwitchingToKannada, equals: .english, "an English session after a switch to Kannada stays English", &failures)
+        // Everywhere else, the saved choice, exactly as the bridge sent it.
+        expect(VoiceLanguageChoice.forChat(runningTutorSessionLanguage: nil, savedExplanationLanguage: "kannada", savedChoice: savedKannada), equals: savedKannada, "no session: the saved choice", &failures)
+        expect(VoiceLanguageChoice.forChat(runningTutorSessionLanguage: "kannada", savedExplanationLanguage: "kannada", savedChoice: savedKannada), equals: savedKannada, "a session in the saved language: the bridge's choice", &failures)
+        expect(VoiceLanguageChoice.forChat(runningTutorSessionLanguage: "kannada", savedExplanationLanguage: nil, savedChoice: nil), equals: VoiceLanguageChoice(explanationLanguage: "kannada"), "before learner_get answers: the session's", &failures)
+        expect(VoiceLanguageChoice.forChat(runningTutorSessionLanguage: "unrecognized", savedExplanationLanguage: "english", savedChoice: savedEnglish), equals: savedEnglish, "a session language this app doesn't know: the saved choice", &failures)
+        expect(VoiceLanguageChoice.forChat(runningTutorSessionLanguage: nil, savedExplanationLanguage: nil, savedChoice: nil), equals: .english, "nothing known: English, as before", &failures)
+        checkRecorder.record("a running tutor session keeps its language's voice and Scribe; other chats follow Settings", failures: failures)
     }
 
     // MARK: Helpers

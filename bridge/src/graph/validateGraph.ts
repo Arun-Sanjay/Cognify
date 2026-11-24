@@ -119,6 +119,7 @@ export function validateGraph(source: GraphSource, verifications: ReadonlyMap<st
     }
     if (skill.gateway && skill.isStub) collector.warning("gateway-stub", skill.location, skill.id, "is a gateway skill but still a stub (no mastery_check); hub skills are reviewed first");
   }
+  checkKeyTerms(collector, source);
 
   // ── edges ──
   const seenProposals = new Set<string>();
@@ -252,6 +253,32 @@ export function validateGraph(source: GraphSource, verifications: ReadonlyMap<st
   }
 
   return { problems: collector.problems, mergedEdges, reducedEdges, redundantEdges, cycles, routePriors };
+}
+
+// key_terms name glossary ids (graph/glossary/maths-terms.yaml). An unknown id would be skipped by the
+// tutor without a word, so it's an error here, with the closest id as a suggestion.
+function checkKeyTerms(collector: ProblemCollector, source: GraphSource): void {
+  const users = source.skills.filter((skill) => skill.keyTerms.length > 0);
+  const glossary = source.glossary;
+  if (glossary && !glossary.readable) {
+    const message = `couldn't be read as a glossary (${glossary.error ?? "unknown problem"}), so no skill's key_terms can be checked`;
+    if (users.length > 0) collector.error("glossary-unreadable", { file: glossary.file }, undefined, `${message}: ${users.length} skill${users.length === 1 ? "" : "s"} name key terms`);
+    else collector.warning("glossary-unreadable", { file: glossary.file }, undefined, message);
+    return;
+  }
+  if (users.length === 0) return;
+  if (!glossary) {
+    for (const skill of users) {
+      collector.error("no-glossary", skill.location, skill.id, `key_terms names ${skill.keyTerms.join(", ")}, but this graph folder has no glossary/maths-terms.yaml to find them in`);
+    }
+    return;
+  }
+  const termIds = new Set(glossary.termIds);
+  for (const skill of users) {
+    for (const term of skill.keyTerms) {
+      if (!termIds.has(term)) collector.error("dangling-reference", skill.location, skill.id, `key_terms ${term} isn't in ${glossary.file}${didYouMean(closestMatch(term, termIds))}`);
+    }
+  }
 }
 
 /** The classes a school framework's bound may name, and the semesters a diploma or BE one's may. */

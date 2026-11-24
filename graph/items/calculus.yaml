@@ -14,6 +14,12 @@
 #   with `equivalent` against the equation obtained by eliminating the constants, written in the form
 #   the elimination produces: graph:check has no verify type that substitutes a family into a PDE.
 #   Their answers were worked twice by hand; they are the items to review first.
+# - Graph v1.1 round (2026-11-13): 99 items added (I5-I7), so every skill has at least 6, with at least
+#   one at each difficulty, for the tutor's worked example, guided problems, independent problem and
+#   later retrieval. Mcq PDE items now use the pde verify type (PDE.FORM.CONSTANTS.I6,
+#   PDE.SEP.CLASSICAL.I6). Non-mcq PDE items and families with an arbitrary function f still use
+#   `equivalent`: the app's itemPresentation has no pde case yet, and a pde family check with f
+#   breaks the shared engine's reading of f in other items (DATA.REP.FREQUENCY.I3).
 
 file: calculus
 items:
@@ -88,6 +94,50 @@ items:
     misconceptions: [MIS.LIM.IDEA.INTUITIVE.LIMIT-IS-VALUE, MIS.LIM.IDEA.INTUITIVE.UNDEFINED-NO-LIMIT]
     provenance: llm
 
+  - id: LIM.IDEA.INTUITIVE.I5
+    skill: LIM.IDEA.INTUITIVE
+    kind: numeric
+    difficulty: 2
+    prompt: 'A table of $f(x) = \dfrac{2^{x} - 1}{x}$ gives $f(-0.01) \approx 0.6908$, $f(-0.001) \approx 0.6929$, $f(0.001) \approx 0.6934$ and $f(0.01) \approx 0.6956$. Estimate $\lim_{x \to 0} f(x)$ to 2 decimal places.'
+    answer: '0.69'
+    solution:
+      - 'From the left the values rise towards about $0.693$; from the right they fall towards the same number.'
+      - 'Both sides settle near $0.693$, so the limit is about $0.69$ (it is exactly $\ln 2$), even though $f(0)$ is not defined.'
+    verify: {type: limit, expression: '\frac{2^{x} - 1}{x}', variable: x, to: '0', decimals: 2}
+    misconceptions: [MIS.LIM.IDEA.INTUITIVE.UNDEFINED-NO-LIMIT]
+    provenance: llm
+
+  - id: LIM.IDEA.INTUITIVE.I6
+    skill: LIM.IDEA.INTUITIVE
+    kind: numeric
+    difficulty: 3
+    prompt: 'Find the left-hand limit $\lim_{x \to 1^-} \dfrac{|x^2 - 1|}{x - 1}$.'
+    answer: '-2'
+    solution:
+      - 'For $x$ just below 1 (between $-1$ and $1$), $x^2 - 1 < 0$, so $|x^2 - 1| = 1 - x^2$.'
+      - '$\dfrac{1 - x^2}{x - 1} = -(1 + x) \to -2$. From the right the limit is $2$, so the two-sided limit does not exist.'
+    verify: {type: limit, expression: '\frac{|x^2 - 1|}{x - 1}', variable: x, to: '1', side: left, tolerance: 1e-5}
+    misconceptions: [MIS.LIM.IDEA.INTUITIVE.ONE-SIDED]
+    provenance: llm
+
+  - id: LIM.IDEA.INTUITIVE.I7
+    skill: LIM.IDEA.INTUITIVE
+    kind: mcq
+    difficulty: 1
+    prompt: 'The graph of $y = g(x)$ is the straight line $y = 2x + 1$, except that at $x = 4$ there is an open circle at $(4, 9)$ and a filled dot at $(4, 3)$, so $g(4) = 3$. Find $\lim_{x \to 4} g(x)$.'
+    choices:
+      - {latex: '9', correct: true}
+      - {latex: '3', misconception: MIS.LIM.IDEA.INTUITIVE.LIMIT-IS-VALUE}
+      - {latex: '\text{DNE}', misconception: MIS.LIM.IDEA.INTUITIVE.UNDEFINED-NO-LIMIT}
+    solution:
+      - 'On both sides of $x = 4$ the graph follows $y = 2x + 1$, heading for the height $2(4) + 1 = 9$.'
+      - 'So the limit is 9. The separate dot, $g(4) = 3$, does not change it.'
+    verify:
+      type: mcq
+      check: {type: limit, expression: '2x + 1', variable: x, to: '4'}
+    misconceptions: [MIS.LIM.IDEA.INTUITIVE.LIMIT-IS-VALUE, MIS.LIM.IDEA.INTUITIVE.UNDEFINED-NO-LIMIT]
+    provenance: llm
+
   # ── LIM.IDEA.LAWS ──────────────────────────────────────────────────────────────
 
   - id: LIM.IDEA.LAWS.I1
@@ -152,6 +202,37 @@ items:
     misconceptions: [MIS.LIM.IDEA.LAWS.ZERO-DENOMINATOR, MIS.LIM.IDEA.INTUITIVE.ONE-SIDED]
     provenance: llm
 
+  - id: LIM.IDEA.LAWS.I5
+    skill: LIM.IDEA.LAWS
+    kind: mcq
+    difficulty: 1
+    prompt: 'Find $\lim_{x \to -3} (x^2 + 2x)$.'
+    choices:
+      - {latex: '3', correct: true}
+      - {latex: '-15', misconception: MIS.LIM.IDEA.LAWS.NEGATIVE-SUBSTITUTION}
+      - {latex: '15', misconception: MIS.LIM.IDEA.LAWS.NEGATIVE-SUBSTITUTION}
+    solution:
+      - 'A polynomial is continuous everywhere, so substitute, with $-3$ in brackets: $(-3)^2 + 2(-3)$.'
+      - '$= 9 - 6 = 3$'
+    verify:
+      type: mcq
+      check: {type: limit, expression: 'x^2 + 2x', variable: x, to: '-3'}
+    misconceptions: [MIS.LIM.IDEA.LAWS.NEGATIVE-SUBSTITUTION]
+    provenance: llm
+
+  - id: LIM.IDEA.LAWS.I6
+    skill: LIM.IDEA.LAWS
+    kind: numeric
+    difficulty: 3
+    prompt: 'Find $\lim_{x \to 2} \dfrac{x^2 + 5}{x^2 - 4}$. Write DNE if the limit does not exist.'
+    answer: '\text{DNE}'
+    solution:
+      - 'The numerator tends to $9$ and the denominator to $0$, so the quotient law cannot be used, and $\frac{9}{0}$ is not $0$.'
+      - 'Just above $x = 2$ the denominator is a small positive number and the quotient grows without bound; just below, it is negative and the quotient falls without bound. The two sides disagree, so the limit does not exist.'
+    verify: {type: limit, expression: '\frac{x^2 + 5}{x^2 - 4}', variable: x, to: '2'}
+    misconceptions: [MIS.LIM.IDEA.LAWS.ZERO-DENOMINATOR]
+    provenance: llm
+
   # ── LIM.EVAL.FACTORISE ─────────────────────────────────────────────────────────
 
   - id: LIM.EVAL.FACTORISE.I1
@@ -212,6 +293,37 @@ items:
     misconceptions: []
     provenance: llm
 
+  - id: LIM.EVAL.FACTORISE.I5
+    skill: LIM.EVAL.FACTORISE
+    kind: mcq
+    difficulty: 1
+    prompt: 'Find $\lim_{x \to 3} \dfrac{x^2 - 9}{x^2 - 3x}$.'
+    choices:
+      - {latex: '2', correct: true}
+      - {latex: '0', misconception: MIS.LIM.EVAL.FACTORISE.ZERO-OVER-ZERO}
+      - {latex: '1', misconception: MIS.LIM.EVAL.FACTORISE.ZERO-OVER-ZERO}
+    solution:
+      - 'Substitution gives $\frac{0}{0}$, so $(x - 3)$ is a factor of both: $\dfrac{(x - 3)(x + 3)}{x(x - 3)} = \dfrac{x + 3}{x}$ for $x \ne 3$.'
+      - 'Now substitute: $\frac{6}{3} = 2$.'
+    verify:
+      type: mcq
+      check: {type: limit, expression: '\frac{x^2 - 9}{x^2 - 3x}', variable: x, to: '3'}
+    misconceptions: [MIS.LIM.EVAL.FACTORISE.ZERO-OVER-ZERO]
+    provenance: llm
+
+  - id: LIM.EVAL.FACTORISE.I6
+    skill: LIM.EVAL.FACTORISE
+    kind: numeric
+    difficulty: 3
+    prompt: 'Find $\lim_{x \to 1} \dfrac{x^3 + x^2 - 2}{x^2 - 1}$.'
+    answer: '\frac{5}{2}'
+    solution:
+      - 'At $x = 1$ the numerator is $1 + 1 - 2 = 0$, so $(x - 1)$ is a factor: $x^3 + x^2 - 2 = (x - 1)(x^2 + 2x + 2)$.'
+      - '$\dfrac{(x - 1)(x^2 + 2x + 2)}{(x - 1)(x + 1)} = \dfrac{x^2 + 2x + 2}{x + 1} \to \dfrac{5}{2}$'
+    verify: {type: limit, expression: '\frac{x^3 + x^2 - 2}{x^2 - 1}', variable: x, to: '1'}
+    misconceptions: [MIS.LIM.EVAL.FACTORISE.FACTOR-ERROR]
+    provenance: llm
+
   # ── LIM.EVAL.RATIONALISE ───────────────────────────────────────────────────────
 
   - id: LIM.EVAL.RATIONALISE.I1
@@ -270,6 +382,32 @@ items:
       - 'Cancel $(x - 2)$: $\dfrac{2}{\sqrt{3x - 2} + \sqrt{x + 2}} \to \dfrac{2}{2 + 2} = \dfrac{1}{2}$.'
     verify: {type: limit, expression: '\frac{\sqrt{3x - 2} - \sqrt{x + 2}}{x - 2}', variable: x, to: '2'}
     misconceptions: []
+    provenance: llm
+
+  - id: LIM.EVAL.RATIONALISE.I5
+    skill: LIM.EVAL.RATIONALISE
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find $\lim_{x \to 0} \dfrac{\sqrt{1 + x} - \sqrt{1 - x}}{x}$.'
+    answer: '1'
+    solution:
+      - 'Multiply top and bottom by the conjugate $\sqrt{1 + x} + \sqrt{1 - x}$: the numerator becomes $(1 + x) - (1 - x) = 2x$.'
+      - '$\dfrac{2x}{x\left(\sqrt{1 + x} + \sqrt{1 - x}\right)} = \dfrac{2}{\sqrt{1 + x} + \sqrt{1 - x}} \to \dfrac{2}{2} = 1$'
+    verify: {type: limit, expression: '\frac{\sqrt{1 + x} - \sqrt{1 - x}}{x}', variable: x, to: '0'}
+    misconceptions: [MIS.LIM.EVAL.RATIONALISE.ONE-SIDE-ONLY]
+    provenance: llm
+
+  - id: LIM.EVAL.RATIONALISE.I6
+    skill: LIM.EVAL.RATIONALISE
+    kind: numeric
+    difficulty: 3
+    prompt: 'Find $\lim_{x \to 1} \dfrac{\sqrt{x + 8} - 3}{\sqrt{x + 3} - 2}$.'
+    answer: '\frac{2}{3}'
+    solution:
+      - 'Rationalise both: $\sqrt{x + 8} - 3 = \dfrac{x - 1}{\sqrt{x + 8} + 3}$ and $\sqrt{x + 3} - 2 = \dfrac{x - 1}{\sqrt{x + 3} + 2}$.'
+      - 'Cancel $x - 1$: $\dfrac{\sqrt{x + 3} + 2}{\sqrt{x + 8} + 3} \to \dfrac{4}{6} = \dfrac{2}{3}$'
+    verify: {type: limit, expression: '\frac{\sqrt{x + 8} - 3}{\sqrt{x + 3} - 2}', variable: x, to: '1'}
+    misconceptions: [MIS.LIM.EVAL.RATIONALISE.ONE-SIDE-ONLY]
     provenance: llm
 
   # ── LIM.EVAL.POWER-RULE ────────────────────────────────────────────────────────
@@ -335,6 +473,37 @@ items:
       - 'That is $6 \cdot 1^5 = 6$.'
     verify: {type: limit, expression: '\frac{(1 + x)^6 - 1}{x}', variable: x, to: '0'}
     misconceptions: []
+    provenance: llm
+
+  - id: LIM.EVAL.POWER-RULE.I5
+    skill: LIM.EVAL.POWER-RULE
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find $\lim_{x \to 3} \dfrac{x^4 - 81}{x - 3}$.'
+    answer: '108'
+    solution:
+      - 'This is the standard form with $n = 4$ and $a = 3$, since $81 = 3^4$.'
+      - '$na^{n - 1} = 4 \cdot 3^3 = 108$'
+    verify: {type: limit, expression: '\frac{x^4 - 81}{x - 3}', variable: x, to: '3'}
+    misconceptions: [MIS.LIM.EVAL.POWER-RULE.EXPONENT]
+    provenance: llm
+
+  - id: LIM.EVAL.POWER-RULE.I6
+    skill: LIM.EVAL.POWER-RULE
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find $\lim_{x \to 2} \dfrac{x^{-2} - \frac{1}{4}}{x - 2}$.'
+    choices:
+      - {latex: '-\frac{1}{4}', correct: true}
+      - {latex: '\frac{1}{8}', misconception: MIS.LIM.EVAL.POWER-RULE.EXPONENT}
+      - {latex: '-\frac{1}{2}', misconception: MIS.LIM.EVAL.POWER-RULE.EXPONENT}
+    solution:
+      - '$\frac{1}{4} = 2^{-2}$, so this is the standard form with $n = -2$ and $a = 2$.'
+      - '$na^{n - 1} = -2 \cdot 2^{-3} = -\frac{1}{4}$'
+    verify:
+      type: mcq
+      check: {type: limit, expression: '\frac{x^{-2} - \frac{1}{4}}{x - 2}', variable: x, to: '2'}
+    misconceptions: [MIS.LIM.EVAL.POWER-RULE.EXPONENT]
     provenance: llm
 
   # ── LIM.EVAL.TRIG ──────────────────────────────────────────────────────────────
@@ -407,6 +576,32 @@ items:
     misconceptions: [MIS.LIM.EVAL.TRIG.DEGREES]
     provenance: llm
 
+  - id: LIM.EVAL.TRIG.I5
+    skill: LIM.EVAL.TRIG
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find $\lim_{x \to 0} \dfrac{x}{\tan 4x}$.'
+    answer: '\frac{1}{4}'
+    solution:
+      - 'Write it as $\dfrac{1}{4} \cdot \dfrac{4x}{\tan 4x}$.'
+      - '$\dfrac{4x}{\tan 4x} \to 1$, so the limit is $\frac{1}{4}$.'
+    verify: {type: limit, expression: '\frac{x}{\tan 4x}', variable: x, to: '0'}
+    misconceptions: [MIS.LIM.EVAL.TRIG.IGNORE-K]
+    provenance: llm
+
+  - id: LIM.EVAL.TRIG.I6
+    skill: LIM.EVAL.TRIG
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find $\lim_{x \to 0} \dfrac{\sin 2x + 3x}{4x + \sin 6x}$.'
+    answer: '\frac{1}{2}'
+    solution:
+      - 'Divide every term by $x$: $\dfrac{\frac{\sin 2x}{x} + 3}{4 + \frac{\sin 6x}{x}}$.'
+      - '$\frac{\sin 2x}{x} \to 2$ and $\frac{\sin 6x}{x} \to 6$, so the limit is $\frac{2 + 3}{4 + 6} = \frac{1}{2}$.'
+    verify: {type: limit, expression: '\frac{\sin 2x + 3x}{4x + \sin 6x}', variable: x, to: '0'}
+    misconceptions: [MIS.LIM.EVAL.TRIG.IGNORE-K]
+    provenance: llm
+
   # ── LIM.EVAL.EXP-LOG ───────────────────────────────────────────────────────────
 
   - id: LIM.EVAL.EXP-LOG.I1
@@ -477,6 +672,24 @@ items:
       - 'The first two factors tend to 1, so the limit is $\frac{2}{3}$.'
     verify: {type: limit, expression: '\frac{e^{2x} - 1}{\ln(1 + 3x)}', variable: x, to: '0'}
     misconceptions: []
+    provenance: llm
+
+  - id: LIM.EVAL.EXP-LOG.I6
+    skill: LIM.EVAL.EXP-LOG
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find $\lim_{x \to 0} \dfrac{e^{4x} - 1}{3x}$.'
+    choices:
+      - {latex: '\frac{4}{3}', correct: true}
+      - {latex: '\frac{1}{3}', misconception: MIS.LIM.EVAL.EXP-LOG.IGNORE-K}
+      - {latex: '1', misconception: MIS.LIM.EVAL.EXP-LOG.IGNORE-K}
+    solution:
+      - 'Write it as $\dfrac{4}{3} \cdot \dfrac{e^{4x} - 1}{4x}$.'
+      - 'The second factor tends to 1, so the limit is $\frac{4}{3}$.'
+    verify:
+      type: mcq
+      check: {type: limit, expression: '\frac{e^{4x} - 1}{3x}', variable: x, to: '0'}
+    misconceptions: [MIS.LIM.EVAL.EXP-LOG.IGNORE-K]
     provenance: llm
 
   # ── LIM.EVAL.INFINITY ──────────────────────────────────────────────────────────
@@ -555,6 +768,19 @@ items:
     misconceptions: []
     provenance: llm
 
+  - id: LIM.EVAL.INFINITY.I6
+    skill: LIM.EVAL.INFINITY
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find $\lim_{x \to \infty} \dfrac{\sqrt{9x^2 + 3x}}{2x - 1}$.'
+    answer: '\frac{3}{2}'
+    solution:
+      - 'Divide top and bottom by $x$ (for $x > 0$, $\sqrt{x^2} = x$): $\dfrac{\sqrt{9 + \frac{3}{x}}}{2 - \frac{1}{x}}$.'
+      - 'As $x \to \infty$ this tends to $\dfrac{\sqrt{9}}{2} = \dfrac{3}{2}$.'
+    verify: {type: limit, expression: '\frac{\sqrt{9x^2 + 3x}}{2x - 1}', variable: x, to: '\infty'}
+    misconceptions: [MIS.LIM.EVAL.INFINITY.INFINITY-OVER-INFINITY]
+    provenance: llm
+
   # ── LIM.CONT.POINT ─────────────────────────────────────────────────────────────
 
   - id: LIM.CONT.POINT.I1
@@ -625,6 +851,19 @@ items:
       type: mcq
       check: {type: limit, expression: '\begin{cases} x^2 + 1 & x < 1 \\ 4x - 1 & x \ge 1 \end{cases}', variable: x, to: '1'}
     misconceptions: [MIS.LIM.CONT.POINT.ONE-PIECE, MIS.LIM.CONT.POINT.VALUE-ENOUGH]
+    provenance: llm
+
+  - id: LIM.CONT.POINT.I6
+    skill: LIM.CONT.POINT
+    kind: numeric
+    difficulty: 3
+    prompt: 'Find the value of $k$ that makes $f(x) = \begin{cases} \dfrac{x^2 - 2x - 3}{x - 3}, & x < 3 \\ k - x, & x \ge 3 \end{cases}$ continuous at $x = 3$.'
+    answer: '7'
+    solution:
+      - 'For $x < 3$: $\dfrac{(x - 3)(x + 1)}{x - 3} = x + 1$, so the left-hand limit is $4$.'
+      - 'The right-hand limit and $f(3)$ are both $k - 3$. Continuity needs $k - 3 = 4$, so $k = 7$.'
+    verify: {type: limit, expression: '\frac{x^2 - 2x - 3}{x - 3} + 3', variable: x, to: '3'}
+    misconceptions: [MIS.LIM.CONT.POINT.ONE-PIECE]
     provenance: llm
 
   # ── LIM.CONT.DIFFERENTIABLE ────────────────────────────────────────────────────
@@ -706,6 +945,19 @@ items:
     misconceptions: [MIS.LIM.CONT.DIFFERENTIABLE.PIECE-SLOPES-ONLY]
     provenance: llm
 
+  - id: LIM.CONT.DIFFERENTIABLE.I6
+    skill: LIM.CONT.DIFFERENTIABLE
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find the left-hand derivative of $f(x) = |x^2 - 4|$ at $x = 2$, that is $\lim_{h \to 0^-} \dfrac{f(2 + h) - f(2)}{h}$.'
+    answer: '-4'
+    solution:
+      - 'For $h < 0$ close to 0, $(2 + h)^2 - 4 = 4h + h^2 < 0$, so $f(2 + h) = -4h - h^2$; and $f(2) = 0$.'
+      - '$\dfrac{-4h - h^2}{h} = -4 - h \to -4$. The right-hand derivative is $4$, so $f$ is continuous but not differentiable at 2.'
+    verify: {type: limit, expression: '\frac{|(2 + h)^2 - 4| - |2^2 - 4|}{h}', variable: h, to: '0', side: left, tolerance: 1e-5}
+    misconceptions: [MIS.LIM.CONT.DIFFERENTIABLE.CONTINUOUS-IMPLIES]
+    provenance: llm
+
   # ── DIF.IDEA.FIRST-PRINCIPLES ──────────────────────────────────────────────────
 
   - id: DIF.IDEA.FIRST-PRINCIPLES.I1
@@ -779,6 +1031,25 @@ items:
     misconceptions: []
     provenance: llm
 
+  - id: DIF.IDEA.FIRST-PRINCIPLES.I6
+    skill: DIF.IDEA.FIRST-PRINCIPLES
+    kind: mcq
+    difficulty: 2
+    prompt: 'Using $f''(a) = \lim_{h \to 0} \dfrac{f(a + h) - f(a)}{h}$, find $f''(2)$ for $f(x) = 3x^2 - x$.'
+    choices:
+      - {latex: '11', correct: true}
+      - {latex: '1', misconception: MIS.DIF.IDEA.FIRST-PRINCIPLES.F-OF-X-PLUS-H}
+      - {latex: '-1', misconception: MIS.DIF.IDEA.FIRST-PRINCIPLES.EXPAND}
+      - {latex: '0', misconception: MIS.DIF.IDEA.FIRST-PRINCIPLES.H-TOO-EARLY}
+    solution:
+      - '$f(2) = 10$ and $f(2 + h) = 3(4 + 4h + h^2) - (2 + h) = 10 + 11h + 3h^2$.'
+      - '$\dfrac{f(2 + h) - f(2)}{h} = \dfrac{11h + 3h^2}{h} = 11 + 3h \to 11$'
+    verify:
+      type: mcq
+      check: {type: limit, expression: '\frac{3(2 + h)^2 - (2 + h) - 10}{h}', variable: h, to: '0'}
+    misconceptions: [MIS.DIF.IDEA.FIRST-PRINCIPLES.F-OF-X-PLUS-H, MIS.DIF.IDEA.FIRST-PRINCIPLES.EXPAND, MIS.DIF.IDEA.FIRST-PRINCIPLES.H-TOO-EARLY]
+    provenance: llm
+
   # ── DIF.IDEA.MEANING ───────────────────────────────────────────────────────────
 
   - id: DIF.IDEA.MEANING.I1
@@ -849,6 +1120,37 @@ items:
       - 'As $h \to 0$ this tends to 8 km/h, twice the average over the first 2 hours.'
     verify: {type: limit, expression: '\frac{2(2 + h)^2 - 8}{h}', variable: h, to: '0'}
     misconceptions: [MIS.DIF.IDEA.MEANING.AVERAGE-INSTANT]
+    provenance: llm
+
+  - id: DIF.IDEA.MEANING.I6
+    skill: DIF.IDEA.MEANING
+    kind: numeric
+    difficulty: 1
+    prompt: 'A cyclist''s distance from home $t$ hours after she sets out is $d(t) = 3t^2 + 2t$ km. Find her average speed between $t = 1$ and $t = 2$, in km/h.'
+    answer: '11'
+    solution:
+      - '$d(1) = 5$ km and $d(2) = 16$ km.'
+      - 'Average rate of change $= \dfrac{16 - 5}{2 - 1} = 11$ km/h.'
+    verify: {type: evaluate, expression: '\frac{(3 \cdot 2^2 + 2 \cdot 2) - (3 \cdot 1^2 + 2 \cdot 1)}{2 - 1}'}
+    misconceptions: [MIS.DIF.IDEA.MEANING.AVERAGE-INSTANT]
+    provenance: llm
+
+  - id: DIF.IDEA.MEANING.I7
+    skill: DIF.IDEA.MEANING
+    kind: mcq
+    difficulty: 2
+    prompt: 'The tangent to $y = f(x)$ at the point where $x = 2$ is the line $y = -3x + 10$. Use it to estimate $f(2.1)$.'
+    choices:
+      - {latex: '3.7', correct: true}
+      - {latex: '5', misconception: MIS.DIF.IDEA.MEANING.INTERCEPT-AS-SLOPE}
+      - {latex: '4.4', misconception: MIS.DIF.IDEA.MEANING.VALUE-NOT-SLOPE}
+    solution:
+      - 'The tangent touches the curve at $x = 2$, so $f(2) = -6 + 10 = 4$, and its slope gives $f''(2) = -3$.'
+      - 'Near $x = 2$ the curve follows its tangent: $f(2.1) \approx 4 + (-3)(0.1) = 3.7$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '-3 \cdot 2.1 + 10'}
+    misconceptions: [MIS.DIF.IDEA.MEANING.INTERCEPT-AS-SLOPE, MIS.DIF.IDEA.MEANING.VALUE-NOT-SLOPE]
     provenance: llm
 
   # ── DIF.IDEA.STANDARD ──────────────────────────────────────────────────────────
@@ -925,6 +1227,37 @@ items:
     misconceptions: [MIS.DIF.IDEA.STANDARD.ROOT-OR-RECIPROCAL]
     provenance: llm
 
+  - id: DIF.IDEA.STANDARD.I6
+    skill: DIF.IDEA.STANDARD
+    kind: expression
+    difficulty: 3
+    prompt: 'Differentiate $y = \dfrac{2}{\sqrt[4]{x^3}}$ for $x > 0$.'
+    answer: '-\frac{3}{2}x^{-\frac{7}{4}}'
+    solution:
+      - 'Rewrite as a single power: $y = 2x^{-3/4}$.'
+      - '$\dfrac{dy}{dx} = 2 \cdot \left(-\frac{3}{4}\right)x^{-3/4 - 1} = -\frac{3}{2}x^{-7/4}$'
+    verify: {type: derivative, of: '\frac{2}{\sqrt[4]{x^3}}', variable: x, domain: {x: '(0, \infty)'}}
+    misconceptions: [MIS.DIF.IDEA.STANDARD.ROOT-OR-RECIPROCAL, MIS.DIF.IDEA.STANDARD.NEGATIVE-EXPONENT]
+    provenance: llm
+
+  - id: DIF.IDEA.STANDARD.I7
+    skill: DIF.IDEA.STANDARD
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find $\dfrac{d}{dx}(\cosec x)$.'
+    choices:
+      - {latex: '-\cosec x\cot x', correct: true}
+      - {latex: '\cosec x\cot x', misconception: MIS.DIF.IDEA.STANDARD.TRIG-SIGNS}
+      - {latex: '-\cosec^2 x', misconception: MIS.DIF.IDEA.STANDARD.TRIG-SIGNS}
+    solution:
+      - '$\cosec x = \dfrac{1}{\sin x}$ is a co-function, so its derivative carries a minus sign.'
+      - '$\dfrac{d}{dx}(\cosec x) = -\cosec x\cot x$ ($-\cosec^2 x$ is the derivative of $\cot x$).'
+    verify:
+      type: mcq
+      check: {type: derivative, of: '\cosec x', variable: x}
+    misconceptions: [MIS.DIF.IDEA.STANDARD.TRIG-SIGNS]
+    provenance: llm
+
   # ── DIF.IDEA.EXP-LOG ───────────────────────────────────────────────────────────
 
   - id: DIF.IDEA.EXP-LOG.I1
@@ -998,6 +1331,32 @@ items:
       - '$e^{x + 2} = e^2 \cdot e^x$, a constant times $e^x$, so its derivative is $e^{x + 2}$.'
       - '$\ln(x^4) = 4\ln x$ for $x > 0$, whose derivative is $\dfrac{4}{x}$.'
     verify: {type: derivative, of: 'e^{x + 2} + \ln(x^4)', variable: x, domain: {x: '(0, \infty)'}}
+    misconceptions: [MIS.DIF.IDEA.EXP-LOG.LN-CONSTANT]
+    provenance: llm
+
+  - id: DIF.IDEA.EXP-LOG.I6
+    skill: DIF.IDEA.EXP-LOG
+    kind: expression
+    difficulty: 2
+    prompt: 'Differentiate $y = 3^{x} + \log_{3} x$ for $x > 0$.'
+    answer: '3^{x}\ln 3 + \frac{1}{x\ln 3}'
+    solution:
+      - '$\dfrac{d}{dx}3^x = 3^x\ln 3$.'
+      - '$\log_3 x = \dfrac{\ln x}{\ln 3}$, whose derivative is $\dfrac{1}{x\ln 3}$.'
+    verify: {type: derivative, of: '3^{x} + \log_{3} x', variable: x, domain: {x: '(0, \infty)'}}
+    misconceptions: [MIS.DIF.IDEA.EXP-LOG.MISSING-LN, MIS.DIF.IDEA.EXP-LOG.POWER-RULE-ON-EXP]
+    provenance: llm
+
+  - id: DIF.IDEA.EXP-LOG.I7
+    skill: DIF.IDEA.EXP-LOG
+    kind: numeric
+    difficulty: 3
+    prompt: 'Find the slope of the curve $y = x^2 + 2e^{x} - \ln(x^5) + e^{3}$ at $x = 2$.'
+    answer: '2e^{2} + \frac{3}{2}'
+    solution:
+      - 'For $x > 0$, $\ln(x^5) = 5\ln x$, and $e^3$ is a constant, so $\dfrac{dy}{dx} = 2x + 2e^x - \dfrac{5}{x}$.'
+      - 'At $x = 2$: $4 + 2e^2 - \frac{5}{2} = 2e^2 + \frac{3}{2}$.'
+    verify: {type: evaluate, expression: '\frac{d}{dx}\left(x^2 + 2e^{x} - \ln(x^5) + e^{3}\right)', at: {x: '2'}}
     misconceptions: [MIS.DIF.IDEA.EXP-LOG.LN-CONSTANT]
     provenance: llm
 
@@ -1077,6 +1436,19 @@ items:
     misconceptions: []
     provenance: llm
 
+  - id: DIF.RULE.LINEARITY.I6
+    skill: DIF.RULE.LINEARITY
+    kind: expression
+    difficulty: 3
+    prompt: 'Differentiate $y = \dfrac{(x + 1)^2}{x^2}$ for $x \ne 0$ by expanding and splitting the fraction first.'
+    answer: '-\frac{2}{x^2} - \frac{2}{x^3}'
+    solution:
+      - '$y = \dfrac{x^2 + 2x + 1}{x^2} = 1 + 2x^{-1} + x^{-2}$.'
+      - 'The constant 1 goes to 0: $\dfrac{dy}{dx} = -2x^{-2} - 2x^{-3} = -\dfrac{2}{x^2} - \dfrac{2}{x^3}$'
+    verify: {type: derivative, of: '\frac{(x + 1)^2}{x^2}', variable: x}
+    misconceptions: [MIS.DIF.RULE.LINEARITY.SPLIT-QUOTIENT, MIS.DIF.RULE.LINEARITY.CONSTANT-STAYS]
+    provenance: llm
+
   # ── DIF.RULE.PRODUCT ───────────────────────────────────────────────────────────
 
   - id: DIF.RULE.PRODUCT.I1
@@ -1149,6 +1521,37 @@ items:
     misconceptions: []
     provenance: llm
 
+  - id: DIF.RULE.PRODUCT.I6
+    skill: DIF.RULE.PRODUCT
+    kind: expression
+    difficulty: 3
+    prompt: 'Differentiate $y = \sqrt{x}\,(x^2 + 1)\cos x$ for $x > 0$.'
+    answer: '\frac{(x^2 + 1)\cos x}{2\sqrt{x}} + 2x\sqrt{x}\cos x - \sqrt{x}(x^2 + 1)\sin x'
+    solution:
+      - 'Three factors: $u = \sqrt{x}$, $v = x^2 + 1$, $w = \cos x$, with $u'' = \frac{1}{2\sqrt{x}}$, $v'' = 2x$, $w'' = -\sin x$.'
+      - '$(uvw)'' = u''vw + uv''w + uvw'' = \dfrac{(x^2 + 1)\cos x}{2\sqrt{x}} + 2x\sqrt{x}\cos x - \sqrt{x}(x^2 + 1)\sin x$'
+    verify: {type: derivative, of: '\sqrt{x}(x^2 + 1)\cos x', variable: x, domain: {x: '(0, \infty)'}}
+    misconceptions: [MIS.DIF.RULE.PRODUCT.ONE-TERM]
+    provenance: llm
+
+  - id: DIF.RULE.PRODUCT.I7
+    skill: DIF.RULE.PRODUCT
+    kind: mcq
+    difficulty: 1
+    prompt: 'Differentiate $y = x^3\cos x$.'
+    choices:
+      - {latex: '3x^2\cos x - x^3\sin x', correct: true}
+      - {latex: '-3x^2\sin x', misconception: MIS.DIF.RULE.PRODUCT.MULTIPLY-DERIVATIVES}
+      - {latex: '3x^2\cos x', misconception: MIS.DIF.RULE.PRODUCT.ONE-TERM}
+    solution:
+      - '$u = x^3$ and $v = \cos x$, so $u'' = 3x^2$ and $v'' = -\sin x$.'
+      - '$(uv)'' = u''v + uv'' = 3x^2\cos x - x^3\sin x$'
+    verify:
+      type: mcq
+      check: {type: derivative, of: 'x^3\cos x', variable: x}
+    misconceptions: [MIS.DIF.RULE.PRODUCT.MULTIPLY-DERIVATIVES, MIS.DIF.RULE.PRODUCT.ONE-TERM]
+    provenance: llm
+
   # ── DIF.RULE.QUOTIENT ──────────────────────────────────────────────────────────
 
   - id: DIF.RULE.QUOTIENT.I1
@@ -1218,6 +1621,25 @@ items:
       - '$C''(1) = \dfrac{15}{25} = \dfrac{3}{5}$'
     verify: {type: evaluate, expression: '\frac{d}{dt}\left(\frac{5t}{t^2 + 4}\right)', at: {t: '1'}}
     misconceptions: []
+    provenance: llm
+
+  - id: DIF.RULE.QUOTIENT.I6
+    skill: DIF.RULE.QUOTIENT
+    kind: mcq
+    difficulty: 1
+    prompt: 'Differentiate $y = \dfrac{x^2}{x - 3}$.'
+    choices:
+      - {latex: '\frac{x^2 - 6x}{(x - 3)^2}', correct: true}
+      - {latex: '\frac{6x - x^2}{(x - 3)^2}', misconception: MIS.DIF.RULE.QUOTIENT.ORDER}
+      - {latex: '2x', misconception: MIS.DIF.RULE.QUOTIENT.DIVIDE-DERIVATIVES}
+      - {latex: '\frac{x^2 - 6x}{x - 3}', misconception: MIS.DIF.RULE.QUOTIENT.NO-SQUARE}
+    solution:
+      - '$u = x^2$ and $v = x - 3$: $\dfrac{u''v - uv''}{v^2} = \dfrac{2x(x - 3) - x^2 \cdot 1}{(x - 3)^2}$.'
+      - '$= \dfrac{x^2 - 6x}{(x - 3)^2}$'
+    verify:
+      type: mcq
+      check: {type: derivative, of: '\frac{x^2}{x - 3}', variable: x}
+    misconceptions: [MIS.DIF.RULE.QUOTIENT.ORDER, MIS.DIF.RULE.QUOTIENT.DIVIDE-DERIVATIVES, MIS.DIF.RULE.QUOTIENT.NO-SQUARE]
     provenance: llm
 
   # ── DIF.RULE.CHAIN ─────────────────────────────────────────────────────────────
@@ -1293,6 +1715,32 @@ items:
       - 'Outer $e^u$, middle $u = \cos v$, inner $v = 3x$.'
       - '$\dfrac{dy}{dx} = e^{\cos 3x} \cdot (-\sin 3x) \cdot 3$'
     verify: {type: derivative, of: 'e^{\cos 3x}', variable: x}
+    misconceptions: [MIS.DIF.RULE.CHAIN.FORGET-INNER]
+    provenance: llm
+
+  - id: DIF.RULE.CHAIN.I6
+    skill: DIF.RULE.CHAIN
+    kind: expression
+    difficulty: 2
+    prompt: 'Differentiate $y = \cos^2(3x + 1)$.'
+    answer: '-6\cos(3x + 1)\sin(3x + 1)'
+    solution:
+      - 'Three layers: the outer square, then $\cos$, then the inner $3x + 1$.'
+      - '$\dfrac{dy}{dx} = 2\cos(3x + 1) \cdot \left(-\sin(3x + 1)\right) \cdot 3 = -6\cos(3x + 1)\sin(3x + 1)$, which is also $-3\sin(6x + 2)$.'
+    verify: {type: derivative, of: '\cos^2(3x + 1)', variable: x}
+    misconceptions: [MIS.DIF.RULE.CHAIN.POWER-NOTATION, MIS.DIF.RULE.CHAIN.FORGET-INNER]
+    provenance: llm
+
+  - id: DIF.RULE.CHAIN.I7
+    skill: DIF.RULE.CHAIN
+    kind: expression
+    difficulty: 3
+    prompt: 'Differentiate $y = \sqrt{1 + \sin^2 x}$.'
+    answer: '\frac{\sin x\cos x}{\sqrt{1 + \sin^2 x}}'
+    solution:
+      - 'Three layers: a square root of $1 + u^2$, with $u = \sin x$ inside.'
+      - '$\dfrac{dy}{dx} = \dfrac{1}{2\sqrt{1 + \sin^2 x}} \cdot 2\sin x \cdot \cos x = \dfrac{\sin x\cos x}{\sqrt{1 + \sin^2 x}}$'
+    verify: {type: derivative, of: '\sqrt{1 + \sin^2 x}', variable: x}
     misconceptions: [MIS.DIF.RULE.CHAIN.FORGET-INNER]
     provenance: llm
 
@@ -1372,6 +1820,24 @@ items:
     misconceptions: []
     provenance: llm
 
+  - id: DIF.RULE.SECOND.I6
+    skill: DIF.RULE.SECOND
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find $\dfrac{d^2y}{dx^2}$ for $y = \cos(x^2)$.'
+    choices:
+      - {latex: '-2\sin(x^2) - 4x^2\cos(x^2)', correct: true}
+      - {latex: '4x^2\sin^2(x^2)', misconception: MIS.DIF.RULE.SECOND.SQUARE-FIRST}
+      - {latex: '-4x^2\cos(x^2)', misconception: MIS.DIF.RULE.SECOND.PRODUCT-AGAIN}
+    solution:
+      - '$y'' = -2x\sin(x^2)$, which is a product of $-2x$ and $\sin(x^2)$.'
+      - '$y'''' = -2\sin(x^2) - 2x \cdot 2x\cos(x^2) = -2\sin(x^2) - 4x^2\cos(x^2)$'
+    verify:
+      type: mcq
+      check: {type: derivative, of: '\cos(x^2)', variable: x, order: 2}
+    misconceptions: [MIS.DIF.RULE.SECOND.SQUARE-FIRST, MIS.DIF.RULE.SECOND.PRODUCT-AGAIN]
+    provenance: llm
+
   # ── DIF.FORM.INVERSE-TRIG ──────────────────────────────────────────────────────
 
   - id: DIF.FORM.INVERSE-TRIG.I1
@@ -1441,6 +1907,24 @@ items:
       - 'Product rule: $1 \cdot \sin^{-1}x + x \cdot \dfrac{1}{\sqrt{1 - x^2}}$.'
     verify: {type: derivative, of: 'x\sin^{-1}x', variable: x, domain: {x: '(-1, 1)'}}
     misconceptions: [MIS.DIF.FORM.INVERSE-TRIG.RECIPROCAL]
+    provenance: llm
+
+  - id: DIF.FORM.INVERSE-TRIG.I6
+    skill: DIF.FORM.INVERSE-TRIG
+    kind: mcq
+    difficulty: 2
+    prompt: 'Differentiate $y = \cos^{-1}(3x)$ for $|x| < \frac{1}{3}$.'
+    choices:
+      - {latex: '-\frac{3}{\sqrt{1 - 9x^2}}', correct: true}
+      - {latex: '\frac{3}{\sqrt{1 - 9x^2}}', misconception: MIS.DIF.FORM.INVERSE-TRIG.FORMULA-MIXUP}
+      - {latex: '\frac{3\sin 3x}{\cos^2 3x}', misconception: MIS.DIF.FORM.INVERSE-TRIG.RECIPROCAL}
+    solution:
+      - '$\dfrac{d}{du}\cos^{-1}u = -\dfrac{1}{\sqrt{1 - u^2}}$, here with $u = 3x$ and $\dfrac{du}{dx} = 3$.'
+      - '$\dfrac{dy}{dx} = -\dfrac{3}{\sqrt{1 - 9x^2}}$'
+    verify:
+      type: mcq
+      check: {type: derivative, of: '\cos^{-1}(3x)', variable: x, domain: {x: '(-\frac{1}{3}, \frac{1}{3})'}}
+    misconceptions: [MIS.DIF.FORM.INVERSE-TRIG.FORMULA-MIXUP, MIS.DIF.FORM.INVERSE-TRIG.RECIPROCAL]
     provenance: llm
 
   # ── DIF.FORM.IMPLICIT ──────────────────────────────────────────────────────────
@@ -1515,6 +1999,19 @@ items:
     misconceptions: [MIS.DIF.FORM.IMPLICIT.MISSING-DYDX]
     provenance: llm
 
+  - id: DIF.FORM.IMPLICIT.I6
+    skill: DIF.FORM.IMPLICIT
+    kind: numeric
+    difficulty: 3
+    prompt: 'The point $(2, 4)$ lies on the curve $x^3 + y^3 = 9xy$. Find $\dfrac{dy}{dx}$ there.'
+    answer: '\frac{4}{5}'
+    solution:
+      - '$3x^2 + 3y^2\dfrac{dy}{dx} = 9y + 9x\dfrac{dy}{dx}$ (the product rule on $9xy$).'
+      - '$\dfrac{dy}{dx} = \dfrac{3y - x^2}{y^2 - 3x} = \dfrac{12 - 4}{16 - 6} = \dfrac{4}{5}$ at $(2, 4)$.'
+    verify: {type: evaluate, expression: '-\frac{\frac{\partial}{\partial x}(x^3 + y^3 - 9xy)}{\frac{\partial}{\partial y}(x^3 + y^3 - 9xy)}', at: {x: '2', y: '4'}}
+    misconceptions: [MIS.DIF.FORM.IMPLICIT.XY-TERM, MIS.DIF.FORM.IMPLICIT.MISSING-DYDX]
+    provenance: llm
+
   # ── DIF.FORM.LOGARITHMIC ───────────────────────────────────────────────────────
 
   - id: DIF.FORM.LOGARITHMIC.I1
@@ -1573,6 +2070,37 @@ items:
       - 'Multiply by $y = (\sin x)^x$.'
     verify: {type: derivative, of: '(\sin x)^{x}', variable: x, domain: {x: '(0, \pi)'}}
     misconceptions: [MIS.DIF.FORM.LOGARITHMIC.POWER-OR-EXP-RULE]
+    provenance: llm
+
+  - id: DIF.FORM.LOGARITHMIC.I5
+    skill: DIF.FORM.LOGARITHMIC
+    kind: mcq
+    difficulty: 1
+    prompt: 'For $y = x^{x}$ ($x > 0$), find the slope $\dfrac{dy}{dx}$ at $x = e$.'
+    choices:
+      - {latex: '2e^{e}', correct: true}
+      - {latex: 'e^{e}', misconception: MIS.DIF.FORM.LOGARITHMIC.POWER-OR-EXP-RULE}
+      - {latex: '2', misconception: MIS.DIF.FORM.LOGARITHMIC.FORGET-Y}
+    solution:
+      - '$\ln y = x\ln x$, so $\dfrac{1}{y}\dfrac{dy}{dx} = \ln x + 1$ and $\dfrac{dy}{dx} = x^x(\ln x + 1)$.'
+      - 'At $x = e$: $e^e(1 + 1) = 2e^e$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\frac{d}{dx}(x^{x})', at: {x: 'e'}}
+    misconceptions: [MIS.DIF.FORM.LOGARITHMIC.POWER-OR-EXP-RULE, MIS.DIF.FORM.LOGARITHMIC.FORGET-Y]
+    provenance: llm
+
+  - id: DIF.FORM.LOGARITHMIC.I6
+    skill: DIF.FORM.LOGARITHMIC
+    kind: expression
+    difficulty: 2
+    prompt: 'Differentiate $y = x^{\ln x}$ for $x > 0$.'
+    answer: '2\ln x \cdot x^{\ln x - 1}'
+    solution:
+      - '$\ln y = \ln x \cdot \ln x = (\ln x)^2$.'
+      - '$\dfrac{1}{y}\dfrac{dy}{dx} = \dfrac{2\ln x}{x}$, so $\dfrac{dy}{dx} = x^{\ln x} \cdot \dfrac{2\ln x}{x} = 2\ln x \cdot x^{\ln x - 1}$.'
+    verify: {type: derivative, of: 'x^{\ln x}', variable: x, domain: {x: '(0, \infty)'}}
+    misconceptions: [MIS.DIF.FORM.LOGARITHMIC.FORGET-Y, MIS.DIF.FORM.LOGARITHMIC.POWER-OR-EXP-RULE]
     provenance: llm
 
   # ── DIF.FORM.PARAMETRIC ────────────────────────────────────────────────────────
@@ -1636,6 +2164,37 @@ items:
     verify:
       type: mcq
       check: {type: derivative, parametric: {x: 't^2', y: 't^3', parameter: t}, variable: t, order: 2, domain: {t: '(0, \infty)'}}
+    misconceptions: [MIS.DIF.FORM.PARAMETRIC.SECOND-DERIVATIVE]
+    provenance: llm
+
+  - id: DIF.FORM.PARAMETRIC.I5
+    skill: DIF.FORM.PARAMETRIC
+    kind: mcq
+    difficulty: 1
+    prompt: 'Find $\dfrac{dy}{dx}$ for the curve $x = t + 1$, $y = t^2$.'
+    choices:
+      - {latex: '2t', correct: true}
+      - {latex: '\frac{1}{2t}', misconception: MIS.DIF.FORM.PARAMETRIC.UPSIDE-DOWN}
+      - {latex: '\frac{t^2}{t + 1}', misconception: MIS.DIF.FORM.PARAMETRIC.RATIO-OF-FUNCTIONS}
+    solution:
+      - '$\dfrac{dx}{dt} = 1$ and $\dfrac{dy}{dt} = 2t$.'
+      - '$\dfrac{dy}{dx} = \dfrac{2t}{1} = 2t$'
+    verify:
+      type: mcq
+      check: {type: derivative, parametric: {x: 't + 1', y: 't^2', parameter: t}, variable: t}
+    misconceptions: [MIS.DIF.FORM.PARAMETRIC.UPSIDE-DOWN, MIS.DIF.FORM.PARAMETRIC.RATIO-OF-FUNCTIONS]
+    provenance: llm
+
+  - id: DIF.FORM.PARAMETRIC.I6
+    skill: DIF.FORM.PARAMETRIC
+    kind: expression
+    difficulty: 3
+    prompt: 'For the circle $x = \cos t$, $y = \sin t$ ($0 < t < \pi$), find $\dfrac{d^2y}{dx^2}$ in terms of $t$.'
+    answer: '-\frac{1}{\sin^3 t}'
+    solution:
+      - '$\dfrac{dy}{dx} = \dfrac{\cos t}{-\sin t} = -\cot t$.'
+      - '$\dfrac{d^2y}{dx^2} = \dfrac{\frac{d}{dt}(-\cot t)}{dx/dt} = \dfrac{\cosec^2 t}{-\sin t} = -\dfrac{1}{\sin^3 t}$'
+    verify: {type: derivative, parametric: {x: '\cos t', y: '\sin t', parameter: t}, variable: t, order: 2, domain: {t: '(0, \pi)'}}
     misconceptions: [MIS.DIF.FORM.PARAMETRIC.SECOND-DERIVATIVE]
     provenance: llm
 
@@ -1717,6 +2276,25 @@ items:
     misconceptions: [MIS.DIF.APPLY.TANGENT-NORMAL.UNEVALUATED-SLOPE]
     provenance: llm
 
+  - id: DIF.APPLY.TANGENT-NORMAL.I6
+    skill: DIF.APPLY.TANGENT-NORMAL
+    kind: mcq
+    difficulty: 1
+    prompt: 'Find the slope of the normal to $y = x^2 + 2x$ at the point where $x = 1$.'
+    choices:
+      - {latex: '-\frac{1}{4}', correct: true}
+      - {latex: '4', misconception: MIS.DIF.APPLY.TANGENT-NORMAL.NORMAL-SLOPE}
+      - {latex: '\frac{1}{4}', misconception: MIS.DIF.APPLY.TANGENT-NORMAL.NORMAL-SLOPE}
+      - {latex: '-4', misconception: MIS.DIF.APPLY.TANGENT-NORMAL.NORMAL-SLOPE}
+    solution:
+      - 'The tangent''s slope is $y''(1) = 2(1) + 2 = 4$.'
+      - 'The normal is perpendicular to it, so its slope is $-\frac{1}{4}$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '-\frac{1}{\frac{d}{dx}(x^2 + 2x)}', at: {x: '1'}}
+    misconceptions: [MIS.DIF.APPLY.TANGENT-NORMAL.NORMAL-SLOPE]
+    provenance: llm
+
   # ── DIF.APPLY.MOTION ───────────────────────────────────────────────────────────
 
   - id: DIF.APPLY.MOTION.I1
@@ -1794,6 +2372,24 @@ items:
     misconceptions: [MIS.DIF.APPLY.MOTION.QUANTITY-MIXUP]
     provenance: llm
 
+  - id: DIF.APPLY.MOTION.I6
+    skill: DIF.APPLY.MOTION
+    kind: mcq
+    difficulty: 3
+    prompt: 'A particle moves along a line so that its displacement after $t$ seconds is $s = t^3 - 9t^2 + 24t$ metres. Find the total distance it travels in the first 5 seconds, in metres.'
+    choices:
+      - {latex: '28', correct: true}
+      - {latex: '20', misconception: MIS.DIF.APPLY.MOTION.QUANTITY-MIXUP}
+      - {latex: '4', misconception: MIS.DIF.APPLY.MOTION.AVERAGE-VELOCITY}
+    solution:
+      - '$v = 3t^2 - 18t + 24 = 3(t - 2)(t - 4)$, so the particle turns round at $t = 2$ and $t = 4$.'
+      - '$s(0) = 0$, $s(2) = 20$, $s(4) = 16$, $s(5) = 20$, so the distance is $20 + 4 + 4 = 28$ m. Its displacement is only $20$ m.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\left|(2^3 - 9 \cdot 2^2 + 24 \cdot 2) - 0\right| + \left|(4^3 - 9 \cdot 4^2 + 24 \cdot 4) - (2^3 - 9 \cdot 2^2 + 24 \cdot 2)\right| + \left|(5^3 - 9 \cdot 5^2 + 24 \cdot 5) - (4^3 - 9 \cdot 4^2 + 24 \cdot 4)\right|'}
+    misconceptions: [MIS.DIF.APPLY.MOTION.QUANTITY-MIXUP, MIS.DIF.APPLY.MOTION.AVERAGE-VELOCITY]
+    provenance: llm
+
   # ── DIF.APPLY.RATES ────────────────────────────────────────────────────────────
 
   - id: DIF.APPLY.RATES.I1
@@ -1831,7 +2427,7 @@ items:
     skill: DIF.APPLY.RATES
     kind: numeric
     difficulty: 3
-    prompt: 'Water is poured at 2 m³ per minute into a tank shaped like an inverted cone of radius 3 m and height 6 m. How fast is the water level rising when the water is 4 m deep, in m per minute?'
+    prompt: 'Water is poured at 2 m³ per minute into a tank shaped like an inverted cone of radius 3 m and height 6 m. How fast is the water level rising when the water is 4 m deep, in m per minute? Give the exact value, in terms of $\pi$.'
     answer: '\frac{1}{2\pi}'
     solution:
       - 'By similar triangles $r = \frac{h}{2}$, so $V = \frac{1}{3}\pi r^2 h = \dfrac{\pi h^3}{12}$.'
@@ -1844,7 +2440,7 @@ items:
     skill: DIF.APPLY.RATES
     kind: numeric
     difficulty: 2
-    prompt: 'Air is pumped into a spherical balloon at 100 cm³ per second. How fast is the radius increasing when the radius is 5 cm, in cm per second?'
+    prompt: 'Air is pumped into a spherical balloon at 100 cm³ per second. How fast is the radius increasing when the radius is 5 cm, in cm per second? Give the exact value, in terms of $\pi$.'
     answer: '\frac{1}{\pi}'
     solution:
       - '$V = \frac{4}{3}\pi r^3$, so $\dfrac{dV}{dt} = 4\pi r^2\dfrac{dr}{dt}$.'
@@ -1869,6 +2465,19 @@ items:
       type: mcq
       check: {type: evaluate, expression: '\frac{d}{dt}\left((10 - 0.2t)^3\right)', at: {t: '0'}}
     misconceptions: [MIS.DIF.APPLY.RATES.SIGN, MIS.DIF.APPLY.RATES.FORGET-CHAIN]
+    provenance: llm
+
+  - id: DIF.APPLY.RATES.I6
+    skill: DIF.APPLY.RATES
+    kind: numeric
+    difficulty: 2
+    prompt: 'A lamp hangs 6 m above a straight path. A girl 1.5 m tall walks away from the point below the lamp at 1.2 m/s. How fast is her shadow getting longer, in m/s?'
+    answer: '0.4'
+    solution:
+      - 'When she is $x$ m from the point below the lamp and her shadow is $s$ m long, similar triangles give $\dfrac{s}{1.5} = \dfrac{x + s}{6}$, so $s = \dfrac{x}{3}$.'
+      - 'Differentiate with respect to $t$: $\dfrac{ds}{dt} = \dfrac{1}{3}\dfrac{dx}{dt} = \dfrac{1.2}{3} = 0.4$ m/s, wherever she is.'
+    verify: {type: evaluate, expression: '\frac{d}{dt}\left(\frac{1.5(10 + 1.2t)}{6 - 1.5}\right)', at: {t: '0'}}
+    misconceptions: [MIS.DIF.APPLY.RATES.SUBSTITUTE-EARLY]
     provenance: llm
 
   # ── DIF.APPLY.MONOTONIC ────────────────────────────────────────────────────────
@@ -1933,6 +2542,38 @@ items:
       - 'In $(0, 2\pi)$ that is $0 < x < \frac{\pi}{6}$ or $\frac{5\pi}{6} < x < 2\pi$.'
     verify: {type: interval, variable: x, predicate: '\frac{d}{dx}(x + 2\cos x) > 0 \land 0 < x < 2\pi'}
     misconceptions: [MIS.DIF.APPLY.MONOTONIC.REVERSED]
+    provenance: llm
+
+  - id: DIF.APPLY.MONOTONIC.I5
+    skill: DIF.APPLY.MONOTONIC
+    kind: interval
+    difficulty: 2
+    prompt: 'Find the open interval on which $f(x) = x^3 - 12x + 1$ is decreasing, that is, where $f''(x) < 0$.'
+    answer: '(-2, 2)'
+    solution:
+      - '$f''(x) = 3x^2 - 12 = 3(x - 2)(x + 2)$.'
+      - 'It is negative between its zeros, so $f$ decreases on $(-2, 2)$.'
+    verify: {type: interval, variable: x, predicate: '\frac{d}{dx}(x^3 - 12x + 1) < 0'}
+    misconceptions: [MIS.DIF.APPLY.MONOTONIC.REVERSED]
+    provenance: llm
+
+  - id: DIF.APPLY.MONOTONIC.I6
+    skill: DIF.APPLY.MONOTONIC
+    kind: mcq
+    difficulty: 3
+    prompt: 'For $f(x) = 3x^5 - 5x^3$, find the set of $x$ where $f''(x) < 0$.'
+    choices:
+      - {latex: '(-1, 0) \cup (0, 1)', correct: true}
+      - {latex: '(-1, 0) \cup (1, \infty)', misconception: MIS.DIF.APPLY.MONOTONIC.ASSUMED-ALTERNATION}
+      - {latex: '(-\infty, -1) \cup (1, \infty)', misconception: MIS.DIF.APPLY.MONOTONIC.REVERSED}
+      - {latex: '\left(-\infty, -\sqrt{\frac{5}{3}}\right) \cup \left(0, \sqrt{\frac{5}{3}}\right)', misconception: MIS.DIF.APPLY.MONOTONIC.SIGN-OF-F}
+    solution:
+      - '$f''(x) = 15x^4 - 15x^2 = 15x^2(x - 1)(x + 1)$.'
+      - 'The factor $x^2$ does not change sign at 0, so test every interval: $f'' < 0$ on $(-1, 0)$ and on $(0, 1)$, and $f''(0) = 0$.'
+    verify:
+      type: mcq
+      check: {type: interval, variable: x, predicate: '\frac{d}{dx}(3x^5 - 5x^3) < 0'}
+    misconceptions: [MIS.DIF.APPLY.MONOTONIC.ASSUMED-ALTERNATION, MIS.DIF.APPLY.MONOTONIC.REVERSED, MIS.DIF.APPLY.MONOTONIC.SIGN-OF-F]
     provenance: llm
 
   # ── DIF.APPLY.EXTREMA ──────────────────────────────────────────────────────────
@@ -2012,6 +2653,24 @@ items:
     misconceptions: [MIS.DIF.APPLY.EXTREMA.SECOND-TEST-REVERSED]
     provenance: llm
 
+  - id: DIF.APPLY.EXTREMA.I6
+    skill: DIF.APPLY.EXTREMA
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find the absolute minimum value of $f(x) = x^3 - 3x^2 + 1$ on the closed interval $[-2, 3]$.'
+    choices:
+      - {latex: '-19', correct: true}
+      - {latex: '-3', misconception: MIS.DIF.APPLY.EXTREMA.FORGET-ENDPOINTS}
+      - {latex: '1', misconception: MIS.DIF.APPLY.EXTREMA.SECOND-TEST-REVERSED}
+    solution:
+      - '$f''(x) = 3x^2 - 6x = 3x(x - 2)$, so the critical points are $x = 0$ and $x = 2$, both inside the interval.'
+      - 'Compare $f(-2) = -19$, $f(0) = 1$, $f(2) = -3$ and $f(3) = 1$: the least is $-19$, at the endpoint $x = -2$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: 'x^3 - 3x^2 + 1', at: {x: '-2'}}
+    misconceptions: [MIS.DIF.APPLY.EXTREMA.FORGET-ENDPOINTS, MIS.DIF.APPLY.EXTREMA.SECOND-TEST-REVERSED]
+    provenance: llm
+
   # ── DIF.APPLY.OPTIMISE ─────────────────────────────────────────────────────────
 
   - id: DIF.APPLY.OPTIMISE.I1
@@ -2084,6 +2743,24 @@ items:
     misconceptions: [MIS.DIF.APPLY.OPTIMISE.WRONG-QUANTITY]
     provenance: llm
 
+  - id: DIF.APPLY.OPTIMISE.I6
+    skill: DIF.APPLY.OPTIMISE
+    kind: mcq
+    difficulty: 2
+    prompt: 'A rectangular vegetable bed of area 50 m² is fenced on three sides; the fourth side is a wall. Each of the two sides at right angles to the wall is $x$ m long. Find the value of $x$ that uses the least fencing.'
+    choices:
+      - {latex: 'x = 5', correct: true}
+      - {latex: 'x = 20', misconception: MIS.DIF.APPLY.OPTIMISE.WRONG-QUANTITY}
+      - {latex: 'x = -5', misconception: MIS.DIF.APPLY.OPTIMISE.DOMAIN}
+    solution:
+      - 'The side along the wall is $\frac{50}{x}$ m, so the fencing is $L = 2x + \frac{50}{x}$ for $x > 0$.'
+      - '$L''(x) = 2 - \frac{50}{x^2} = 0$ gives $x = 5$ ($-5$ is not a length); $L'''' = \frac{100}{x^3} > 0$, so it is a minimum, with $L = 20$ m of fencing.'
+    verify:
+      type: mcq
+      check: {type: solutions, equation: '\frac{d}{dx}\left(2x + \frac{50}{x}\right) = 0', variable: x, expected_count: 1, domain: '(0, \infty)'}
+    misconceptions: [MIS.DIF.APPLY.OPTIMISE.WRONG-QUANTITY, MIS.DIF.APPLY.OPTIMISE.DOMAIN]
+    provenance: llm
+
   # ── INT.INDEF.ANTIDERIVATIVE ───────────────────────────────────────────────────
 
   - id: INT.INDEF.ANTIDERIVATIVE.I1
@@ -2152,6 +2829,19 @@ items:
       - '$f(x) = -\dfrac{1}{x} + C$, and $f(1) = -1 + C = 3$ gives $C = 4$.'
       - '$f(2) = -\frac{1}{2} + 4 = \frac{7}{2}$'
     verify: {type: evaluate, expression: '3 + \int_1^2 \frac{1}{x^2}\,dx'}
+    misconceptions: [MIS.INT.INDEF.ANTIDERIVATIVE.NO-CONSTANT]
+    provenance: llm
+
+  - id: INT.INDEF.ANTIDERIVATIVE.I6
+    skill: INT.INDEF.ANTIDERIVATIVE
+    kind: numeric
+    difficulty: 2
+    prompt: 'A particle''s velocity is $v(t) = 3t^2 - 4t$ m/s, and at $t = 1$ s its position is $s = 5$ m. Find its position at $t = 3$ s, in metres.'
+    answer: '15'
+    solution:
+      - '$s(t) = t^3 - 2t^2 + C$, and $s(1) = 1 - 2 + C = 5$ gives $C = 6$.'
+      - '$s(3) = 27 - 18 + 6 = 15$ m.'
+    verify: {type: evaluate, expression: '5 + \int_1^3 (3t^2 - 4t)\,dt'}
     misconceptions: [MIS.INT.INDEF.ANTIDERIVATIVE.NO-CONSTANT]
     provenance: llm
 
@@ -2231,6 +2921,37 @@ items:
     misconceptions: [MIS.INT.INDEF.STANDARD.LINEAR-INNER]
     provenance: llm
 
+  - id: INT.INDEF.STANDARD.I6
+    skill: INT.INDEF.STANDARD
+    kind: expression
+    difficulty: 2
+    prompt: 'Find $\displaystyle\int \left(\sec x\tan x + \frac{2}{x}\right)dx$.'
+    answer: '\sec x + 2\ln|x| + C'
+    solution:
+      - '$\dfrac{d}{dx}\sec x = \sec x\tan x$ and $\dfrac{d}{dx}\ln|x| = \dfrac{1}{x}$.'
+      - 'So the integral is $\sec x + 2\ln|x| + C$.'
+    verify: {type: antiderivative, integrand: '\sec x\tan x + \frac{2}{x}', variable: x}
+    misconceptions: [MIS.INT.INDEF.STANDARD.TRIG-SIGN]
+    provenance: llm
+
+  - id: INT.INDEF.STANDARD.I7
+    skill: INT.INDEF.STANDARD
+    kind: mcq
+    difficulty: 1
+    prompt: 'Find $\displaystyle\int x^5\,dx$.'
+    choices:
+      - {latex: '\frac{x^6}{6} + C', correct: true}
+      - {latex: '\frac{x^6}{5} + C', misconception: MIS.INT.INDEF.STANDARD.DIVIDE-OLD-POWER}
+      - {latex: '5x^4 + C', misconception: MIS.INT.INDEF.ANTIDERIVATIVE.DIFFERENTIATES}
+    solution:
+      - 'Raise the power by one, then divide by the new power.'
+      - '$\displaystyle\int x^5\,dx = \frac{x^6}{6} + C$'
+    verify:
+      type: mcq
+      check: {type: antiderivative, integrand: 'x^5', variable: x}
+    misconceptions: [MIS.INT.INDEF.STANDARD.DIVIDE-OLD-POWER, MIS.INT.INDEF.ANTIDERIVATIVE.DIFFERENTIATES]
+    provenance: llm
+
   # ── INT.INDEF.REWRITE ──────────────────────────────────────────────────────────
 
   - id: INT.INDEF.REWRITE.I1
@@ -2306,6 +3027,19 @@ items:
       type: mcq
       check: {type: antiderivative, integrand: '\frac{1 + x}{x + x^2}', variable: x}
     misconceptions: [MIS.INT.INDEF.REWRITE.SPLIT-DENOMINATOR, MIS.INT.INDEF.REWRITE.INTEGRATE-SEPARATELY]
+    provenance: llm
+
+  - id: INT.INDEF.REWRITE.I6
+    skill: INT.INDEF.REWRITE
+    kind: expression
+    difficulty: 3
+    prompt: 'Find $\displaystyle\int \frac{(x + 2)^2}{\sqrt{x}}\,dx$ for $x > 0$.'
+    answer: '\frac{2}{5}x^{5/2} + \frac{8}{3}x^{3/2} + 8\sqrt{x} + C'
+    solution:
+      - 'Expand, then divide each term by $x^{1/2}$: $\dfrac{x^2 + 4x + 4}{\sqrt{x}} = x^{3/2} + 4x^{1/2} + 4x^{-1/2}$.'
+      - 'Integrate term by term: $\frac{2}{5}x^{5/2} + \frac{8}{3}x^{3/2} + 8x^{1/2} + C$.'
+    verify: {type: antiderivative, integrand: '\frac{(x + 2)^2}{\sqrt{x}}', variable: x, domain: {x: '(0, \infty)'}}
+    misconceptions: [MIS.INT.INDEF.REWRITE.INTEGRATE-SEPARATELY]
     provenance: llm
 
   # ── INT.INDEF.TRIG-IDENTITIES ──────────────────────────────────────────────────
@@ -2385,6 +3119,24 @@ items:
     misconceptions: [MIS.INT.INDEF.TRIG-IDENTITIES.IDENTITY-SIGN]
     provenance: llm
 
+  - id: INT.INDEF.TRIG-IDENTITIES.I6
+    skill: INT.INDEF.TRIG-IDENTITIES
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find $\displaystyle\int \cos^2 x\,dx$.'
+    choices:
+      - {latex: '\frac{x}{2} + \frac{\sin 2x}{4} + C', correct: true}
+      - {latex: '\frac{\cos^3 x}{3} + C', misconception: MIS.INT.INDEF.TRIG-IDENTITIES.POWER-RULE-ON-TRIG}
+      - {latex: '\frac{x}{2} - \frac{\sin 2x}{4} + C', misconception: MIS.INT.INDEF.TRIG-IDENTITIES.IDENTITY-SIGN}
+    solution:
+      - '$\cos^2 x = \dfrac{1 + \cos 2x}{2}$.'
+      - '$\displaystyle\int \frac{1 + \cos 2x}{2}\,dx = \frac{x}{2} + \frac{\sin 2x}{4} + C$'
+    verify:
+      type: mcq
+      check: {type: antiderivative, integrand: '\cos^2 x', variable: x}
+    misconceptions: [MIS.INT.INDEF.TRIG-IDENTITIES.POWER-RULE-ON-TRIG, MIS.INT.INDEF.TRIG-IDENTITIES.IDENTITY-SIGN]
+    provenance: llm
+
   # ── INT.METHOD.SUBSTITUTION ────────────────────────────────────────────────────
 
   - id: INT.METHOD.SUBSTITUTION.I1
@@ -2456,6 +3208,37 @@ items:
       - '$= \frac{2}{5}u^{5/2} - \frac{2}{3}u^{3/2} + C$, with $u = x + 1$.'
     verify: {type: antiderivative, integrand: 'x\sqrt{x + 1}', variable: x, domain: {x: '(-1, \infty)'}}
     misconceptions: [MIS.INT.METHOD.SUBSTITUTION.LEAVE-IN-U]
+    provenance: llm
+
+  - id: INT.METHOD.SUBSTITUTION.I6
+    skill: INT.METHOD.SUBSTITUTION
+    kind: mcq
+    difficulty: 1
+    prompt: 'Find $\displaystyle\int x\cos(x^2)\,dx$.'
+    choices:
+      - {latex: '\frac{1}{2}\sin(x^2) + C', correct: true}
+      - {latex: '\sin(x^2) + C', misconception: MIS.INT.METHOD.SUBSTITUTION.FORGET-DX}
+      - {latex: '\frac{1}{2}\sin u + C', misconception: MIS.INT.METHOD.SUBSTITUTION.LEAVE-IN-U}
+    solution:
+      - 'Put $u = x^2$: $du = 2x\,dx$, so $x\,dx = \frac{1}{2}\,du$.'
+      - '$\displaystyle\int \frac{1}{2}\cos u\,du = \frac{1}{2}\sin u + C = \frac{1}{2}\sin(x^2) + C$'
+    verify:
+      type: mcq
+      check: {type: antiderivative, integrand: 'x\cos(x^2)', variable: x}
+    misconceptions: [MIS.INT.METHOD.SUBSTITUTION.FORGET-DX, MIS.INT.METHOD.SUBSTITUTION.LEAVE-IN-U]
+    provenance: llm
+
+  - id: INT.METHOD.SUBSTITUTION.I7
+    skill: INT.METHOD.SUBSTITUTION
+    kind: expression
+    difficulty: 3
+    prompt: 'Find $\displaystyle\int \frac{\sin 2x}{1 + \cos^2 x}\,dx$.'
+    answer: '-\ln(1 + \cos^2 x) + C'
+    solution:
+      - 'Put $u = 1 + \cos^2 x$: $du = -2\cos x\sin x\,dx = -\sin 2x\,dx$.'
+      - '$\displaystyle\int \frac{-du}{u} = -\ln|u| + C = -\ln(1 + \cos^2 x) + C$, since $u > 0$.'
+    verify: {type: antiderivative, integrand: '\frac{\sin 2x}{1 + \cos^2 x}', variable: x}
+    misconceptions: [MIS.INT.METHOD.SUBSTITUTION.FORGET-DX]
     provenance: llm
 
   # ── INT.METHOD.PARTS ───────────────────────────────────────────────────────────
@@ -2530,6 +3313,37 @@ items:
     misconceptions: [MIS.INT.METHOD.PARTS.SIGN]
     provenance: llm
 
+  - id: INT.METHOD.PARTS.I6
+    skill: INT.METHOD.PARTS
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find $\displaystyle\int x\sin x\,dx$.'
+    choices:
+      - {latex: '-x\cos x + \sin x + C', correct: true}
+      - {latex: '-x\cos x - \sin x + C', misconception: MIS.INT.METHOD.PARTS.SIGN}
+      - {latex: '-\frac{x^2}{2}\cos x + C', misconception: MIS.INT.METHOD.PARTS.PRODUCT-OF-INTEGRALS}
+    solution:
+      - '$u = x$ and $dv = \sin x\,dx$, so $du = dx$ and $v = -\cos x$.'
+      - '$uv - \displaystyle\int v\,du = -x\cos x - \int(-\cos x)\,dx = -x\cos x + \sin x + C$'
+    verify:
+      type: mcq
+      check: {type: antiderivative, integrand: 'x\sin x', variable: x}
+    misconceptions: [MIS.INT.METHOD.PARTS.SIGN, MIS.INT.METHOD.PARTS.PRODUCT-OF-INTEGRALS]
+    provenance: llm
+
+  - id: INT.METHOD.PARTS.I7
+    skill: INT.METHOD.PARTS
+    kind: expression
+    difficulty: 3
+    prompt: 'Find $\displaystyle\int \tan^{-1}x\,dx$.'
+    answer: 'x\tan^{-1}x - \frac{1}{2}\ln(1 + x^2) + C'
+    solution:
+      - 'Write it as $\displaystyle\int 1 \cdot \tan^{-1}x\,dx$ with $u = \tan^{-1}x$ (inverse trigonometric comes first in ILATE) and $dv = dx$.'
+      - '$x\tan^{-1}x - \displaystyle\int \frac{x}{1 + x^2}\,dx = x\tan^{-1}x - \frac{1}{2}\ln(1 + x^2) + C$'
+    verify: {type: antiderivative, integrand: '\tan^{-1}x', variable: x}
+    misconceptions: [MIS.INT.METHOD.PARTS.WRONG-U]
+    provenance: llm
+
   # ── INT.METHOD.PARTS-REPEATED ──────────────────────────────────────────────────
 
   - id: INT.METHOD.PARTS-REPEATED.I1
@@ -2599,6 +3413,19 @@ items:
       - 'With $f(x) = \sin x$, $f''(x) = \cos x$, so the integral is $e^x\sin x + C$.'
     verify: {type: antiderivative, integrand: 'e^{x}(\sin x + \cos x)', variable: x}
     misconceptions: []
+    provenance: llm
+
+  - id: INT.METHOD.PARTS-REPEATED.I6
+    skill: INT.METHOD.PARTS-REPEATED
+    kind: expression
+    difficulty: 3
+    prompt: 'Find $\displaystyle\int (\ln x)^2\,dx$ for $x > 0$.'
+    answer: 'x(\ln x)^2 - 2x\ln x + 2x + C'
+    solution:
+      - '$u = (\ln x)^2$ and $dv = dx$: $x(\ln x)^2 - \displaystyle\int x \cdot \frac{2\ln x}{x}\,dx = x(\ln x)^2 - 2\int \ln x\,dx$.'
+      - 'By parts again, $\displaystyle\int \ln x\,dx = x\ln x - x$, so the answer is $x(\ln x)^2 - 2x\ln x + 2x + C$.'
+    verify: {type: antiderivative, integrand: '(\ln x)^2', variable: x, domain: {x: '(0, \infty)'}}
+    misconceptions: [MIS.INT.METHOD.PARTS-REPEATED.SIGN-CHAIN]
     provenance: llm
 
   # ── INT.METHOD.PARTIAL-FRACTIONS ───────────────────────────────────────────────
@@ -2678,6 +3505,19 @@ items:
     misconceptions: [MIS.INT.METHOD.PARTIAL-FRACTIONS.CONSTANT-SWAP]
     provenance: llm
 
+  - id: INT.METHOD.PARTIAL-FRACTIONS.I6
+    skill: INT.METHOD.PARTIAL-FRACTIONS
+    kind: expression
+    difficulty: 3
+    prompt: 'Find $\displaystyle\int \frac{2x + 3}{x(x + 1)^2}\,dx$.'
+    answer: '3\ln|x| - 3\ln|x + 1| + \frac{1}{x + 1} + C'
+    solution:
+      - 'Write $\dfrac{2x + 3}{x(x + 1)^2} = \dfrac{A}{x} + \dfrac{B}{x + 1} + \dfrac{D}{(x + 1)^2}$. Putting $x = 0$ gives $A = 3$, $x = -1$ gives $D = -1$, and the $x^2$ terms give $A + B = 0$, so $B = -3$.'
+      - 'Integrate each term: $3\ln|x| - 3\ln|x + 1| + \dfrac{1}{x + 1} + C$.'
+    verify: {type: antiderivative, integrand: '\frac{2x + 3}{x(x + 1)^2}', variable: x}
+    misconceptions: [MIS.INT.METHOD.PARTIAL-FRACTIONS.REPEATED-AS-LOG]
+    provenance: llm
+
   # ── INT.FORMS.QUADRATIC ────────────────────────────────────────────────────────
 
   - id: INT.FORMS.QUADRATIC.I1
@@ -2747,6 +3587,24 @@ items:
     misconceptions: [MIS.INT.FORMS.QUADRATIC.WRONG-FORM]
     provenance: llm
 
+  - id: INT.FORMS.QUADRATIC.I6
+    skill: INT.FORMS.QUADRATIC
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find $\displaystyle\int \frac{dx}{4x^2 + 9}$.'
+    choices:
+      - {latex: '\frac{1}{6}\tan^{-1}\frac{2x}{3} + C', correct: true}
+      - {latex: '\frac{1}{4}\tan^{-1}\frac{2x}{3} + C', misconception: MIS.INT.FORMS.QUADRATIC.MISSING-1-OVER-A}
+      - {latex: '\ln|4x^2 + 9| + C', misconception: MIS.INT.FORMS.QUADRATIC.LOG-OF-QUADRATIC}
+    solution:
+      - 'Take out the 4: $\dfrac{1}{4}\displaystyle\int \frac{dx}{x^2 + \left(\frac{3}{2}\right)^2}$, a $\tan^{-1}$ form with $a = \frac{3}{2}$.'
+      - '$\dfrac{1}{4} \cdot \dfrac{2}{3}\tan^{-1}\dfrac{2x}{3} + C = \dfrac{1}{6}\tan^{-1}\dfrac{2x}{3} + C$'
+    verify:
+      type: mcq
+      check: {type: antiderivative, integrand: '\frac{1}{4x^2 + 9}', variable: x}
+    misconceptions: [MIS.INT.FORMS.QUADRATIC.MISSING-1-OVER-A, MIS.INT.FORMS.QUADRATIC.LOG-OF-QUADRATIC]
+    provenance: llm
+
   # ── INT.FORMS.LINEAR-OVER-QUADRATIC ────────────────────────────────────────────
 
   - id: INT.FORMS.LINEAR-OVER-QUADRATIC.I1
@@ -2806,6 +3664,37 @@ items:
     misconceptions: [MIS.INT.FORMS.LINEAR-OVER-QUADRATIC.WHOLE-AS-LOG]
     provenance: llm
 
+  - id: INT.FORMS.LINEAR-OVER-QUADRATIC.I5
+    skill: INT.FORMS.LINEAR-OVER-QUADRATIC
+    kind: expression
+    difficulty: 2
+    prompt: 'Find $\displaystyle\int \frac{3x + 1}{x^2 + 9}\,dx$.'
+    answer: '\frac{3}{2}\ln(x^2 + 9) + \frac{1}{3}\tan^{-1}\frac{x}{3} + C'
+    solution:
+      - 'Split the numerator: $\dfrac{3x + 1}{x^2 + 9} = \dfrac{3}{2} \cdot \dfrac{2x}{x^2 + 9} + \dfrac{1}{x^2 + 9}$.'
+      - 'The first part is an $f''/f$ form and the second a $\tan^{-1}$ form: $\frac{3}{2}\ln(x^2 + 9) + \frac{1}{3}\tan^{-1}\frac{x}{3} + C$.'
+    verify: {type: antiderivative, integrand: '\frac{3x + 1}{x^2 + 9}', variable: x}
+    misconceptions: [MIS.INT.FORMS.LINEAR-OVER-QUADRATIC.WHOLE-AS-LOG]
+    provenance: llm
+
+  - id: INT.FORMS.LINEAR-OVER-QUADRATIC.I6
+    skill: INT.FORMS.LINEAR-OVER-QUADRATIC
+    kind: mcq
+    difficulty: 3
+    prompt: 'Find $\displaystyle\int \frac{2x + 5}{x^2 + 4x + 8}\,dx$.'
+    choices:
+      - {latex: '\ln(x^2 + 4x + 8) + \frac{1}{2}\tan^{-1}\frac{x + 2}{2} + C', correct: true}
+      - {latex: '\ln(x^2 + 4x + 8) + C', misconception: MIS.INT.FORMS.LINEAR-OVER-QUADRATIC.WHOLE-AS-LOG}
+      - {latex: '2\ln(x^2 + 4x + 8) + \frac{1}{2}\tan^{-1}\frac{x + 2}{2} + C', misconception: MIS.INT.FORMS.LINEAR-OVER-QUADRATIC.MATCH-COEFFICIENTS}
+    solution:
+      - '$2x + 5 = (2x + 4) + 1$, and $2x + 4$ is the derivative of $x^2 + 4x + 8 = (x + 2)^2 + 4$.'
+      - '$\ln(x^2 + 4x + 8) + \displaystyle\int \frac{dx}{(x + 2)^2 + 4} = \ln(x^2 + 4x + 8) + \frac{1}{2}\tan^{-1}\frac{x + 2}{2} + C$'
+    verify:
+      type: mcq
+      check: {type: antiderivative, integrand: '\frac{2x + 5}{x^2 + 4x + 8}', variable: x}
+    misconceptions: [MIS.INT.FORMS.LINEAR-OVER-QUADRATIC.WHOLE-AS-LOG, MIS.INT.FORMS.LINEAR-OVER-QUADRATIC.MATCH-COEFFICIENTS]
+    provenance: llm
+
   # ── INT.FORMS.ROOTS ────────────────────────────────────────────────────────────
 
   - id: INT.FORMS.ROOTS.I1
@@ -2858,6 +3747,31 @@ items:
     solution:
       - '$\displaystyle\int \sqrt{x^2 - a^2}\,dx = \frac{x}{2}\sqrt{x^2 - a^2} - \frac{a^2}{2}\ln\left|x + \sqrt{x^2 - a^2}\right| + C$ with $a = 4$.'
     verify: {type: antiderivative, integrand: '\sqrt{x^2 - 16}', variable: x, domain: {x: '(4, \infty)'}}
+    misconceptions: [MIS.INT.FORMS.ROOTS.FORMULA-SIGN]
+    provenance: llm
+
+  - id: INT.FORMS.ROOTS.I5
+    skill: INT.FORMS.ROOTS
+    kind: expression
+    difficulty: 1
+    prompt: 'Find $\displaystyle\int \sqrt{9 - x^2}\,dx$ for $-3 < x < 3$.'
+    answer: '\frac{x}{2}\sqrt{9 - x^2} + \frac{9}{2}\sin^{-1}\frac{x}{3} + C'
+    solution:
+      - 'Use $\displaystyle\int \sqrt{a^2 - x^2}\,dx = \frac{x}{2}\sqrt{a^2 - x^2} + \frac{a^2}{2}\sin^{-1}\frac{x}{a} + C$ with $a = 3$.'
+    verify: {type: antiderivative, integrand: '\sqrt{9 - x^2}', variable: x, domain: {x: '(-3, 3)'}}
+    misconceptions: [MIS.INT.FORMS.ROOTS.POWER-RULE-ON-ROOT]
+    provenance: llm
+
+  - id: INT.FORMS.ROOTS.I6
+    skill: INT.FORMS.ROOTS
+    kind: expression
+    difficulty: 3
+    prompt: 'Find $\displaystyle\int \sqrt{8 + 2x - x^2}\,dx$ for $-2 < x < 4$.'
+    answer: '\frac{x - 1}{2}\sqrt{8 + 2x - x^2} + \frac{9}{2}\sin^{-1}\frac{x - 1}{3} + C'
+    solution:
+      - 'Complete the square: $8 + 2x - x^2 = 9 - (x - 1)^2$.'
+      - 'With $u = x - 1$ and $a = 3$: $\dfrac{x - 1}{2}\sqrt{8 + 2x - x^2} + \dfrac{9}{2}\sin^{-1}\dfrac{x - 1}{3} + C$'
+    verify: {type: antiderivative, integrand: '\sqrt{8 + 2x - x^2}', variable: x, domain: {x: '(-2, 4)'}}
     misconceptions: [MIS.INT.FORMS.ROOTS.FORMULA-SIGN]
     provenance: llm
 
@@ -2927,6 +3841,37 @@ items:
       - 'The amount is $\displaystyle\int_0^{10} (30 + 6t)\,dt = \left[30t + 3t^2\right]_0^{10} = 300 + 300 = 600$ litres.'
     verify: {type: definite_integral, integrand: '30 + 6t', variable: t, lower: '0', upper: '10'}
     misconceptions: [MIS.INT.DEF.EVALUATE.SUBSTITUTE-INTEGRAND]
+    provenance: llm
+
+  - id: INT.DEF.EVALUATE.I6
+    skill: INT.DEF.EVALUATE
+    kind: numeric
+    difficulty: 3
+    prompt: 'Evaluate $\displaystyle\int_1^4 \frac{(\sqrt{x} - 1)^2}{x}\,dx$.'
+    answer: '2\ln 2 - 1'
+    solution:
+      - '$\dfrac{x - 2\sqrt{x} + 1}{x} = 1 - 2x^{-1/2} + \dfrac{1}{x}$, with antiderivative $x - 4\sqrt{x} + \ln x$.'
+      - '$(4 - 8 + \ln 4) - (1 - 4 + 0) = \ln 4 - 1 = 2\ln 2 - 1$'
+    verify: {type: definite_integral, integrand: '\frac{(\sqrt{x} - 1)^2}{x}', variable: x, lower: '1', upper: '4'}
+    misconceptions: [MIS.INT.DEF.EVALUATE.LOWER-LIMIT-ZERO]
+    provenance: llm
+
+  - id: INT.DEF.EVALUATE.I7
+    skill: INT.DEF.EVALUATE
+    kind: mcq
+    difficulty: 1
+    prompt: 'Evaluate $\displaystyle\int_0^2 3x^2\,dx$.'
+    choices:
+      - {latex: '8', correct: true}
+      - {latex: '12', misconception: MIS.INT.DEF.EVALUATE.SUBSTITUTE-INTEGRAND}
+      - {latex: '-8', misconception: MIS.INT.DEF.EVALUATE.ORDER}
+    solution:
+      - 'An antiderivative of $3x^2$ is $x^3$.'
+      - '$\left[x^3\right]_0^2 = 8 - 0 = 8$'
+    verify:
+      type: mcq
+      check: {type: definite_integral, integrand: '3x^2', variable: x, lower: '0', upper: '2'}
+    misconceptions: [MIS.INT.DEF.EVALUATE.SUBSTITUTE-INTEGRAND, MIS.INT.DEF.EVALUATE.ORDER]
     provenance: llm
 
   # ── INT.DEF.SUBSTITUTION ───────────────────────────────────────────────────────
@@ -2999,6 +3944,24 @@ items:
       - '$\frac{1}{2}\displaystyle\int_1^2 \frac{du}{u} = \frac{1}{2}\ln 2$'
     verify: {type: definite_integral, integrand: '\frac{x}{1 + x^2}', variable: x, lower: '0', upper: '1'}
     misconceptions: []
+    provenance: llm
+
+  - id: INT.DEF.SUBSTITUTION.I6
+    skill: INT.DEF.SUBSTITUTION
+    kind: mcq
+    difficulty: 2
+    prompt: 'Evaluate $\displaystyle\int_0^{\pi/2} e^{\sin x}\cos x\,dx$.'
+    choices:
+      - {latex: 'e - 1', correct: true}
+      - {latex: 'e^{\frac{\pi}{2}} - 1', misconception: MIS.INT.DEF.SUBSTITUTION.OLD-LIMITS}
+      - {latex: '1 - e', misconception: MIS.INT.DEF.EVALUATE.ORDER}
+    solution:
+      - 'Put $u = \sin x$, so $du = \cos x\,dx$; $x = 0$ gives $u = 0$ and $x = \frac{\pi}{2}$ gives $u = 1$.'
+      - '$\displaystyle\int_0^1 e^u\,du = e - 1$'
+    verify:
+      type: mcq
+      check: {type: definite_integral, integrand: 'e^{\sin x}\cos x', variable: x, lower: '0', upper: '\frac{\pi}{2}'}
+    misconceptions: [MIS.INT.DEF.SUBSTITUTION.OLD-LIMITS, MIS.INT.DEF.EVALUATE.ORDER]
     provenance: llm
 
   # ── INT.DEF.PROPERTIES ─────────────────────────────────────────────────────────
@@ -3078,6 +4041,19 @@ items:
     misconceptions: [MIS.INT.DEF.PROPERTIES.PARTIAL-REPLACEMENT]
     provenance: llm
 
+  - id: INT.DEF.PROPERTIES.I6
+    skill: INT.DEF.PROPERTIES
+    kind: numeric
+    difficulty: 2
+    prompt: 'Evaluate $\displaystyle\int_{-\pi/2}^{\pi/2} (x^3\cos x + \cos x)\,dx$.'
+    answer: '2'
+    solution:
+      - '$x^3\cos x$ is odd (an odd function times an even one), so its integral over $\left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$ is $0$.'
+      - '$\cos x$ is even: $2\displaystyle\int_0^{\pi/2}\cos x\,dx = 2$.'
+    verify: {type: definite_integral, integrand: 'x^3\cos x + \cos x', variable: x, lower: '-\frac{\pi}{2}', upper: '\frac{\pi}{2}'}
+    misconceptions: [MIS.INT.DEF.PROPERTIES.ODD-EVEN-MIXUP]
+    provenance: llm
+
   # ── INT.DEF.IMPROPER ───────────────────────────────────────────────────────────
 
   - id: INT.DEF.IMPROPER.I1
@@ -3147,6 +4123,19 @@ items:
       - '$\displaystyle\int_0^t \frac{dx}{1 + x^2} = \tan^{-1}t \to \frac{\pi}{2}$.'
     verify: {type: definite_integral, integrand: '\frac{1}{1 + x^2}', variable: x, lower: '0', upper: '\infty'}
     misconceptions: []
+    provenance: llm
+
+  - id: INT.DEF.IMPROPER.I6
+    skill: INT.DEF.IMPROPER
+    kind: numeric
+    difficulty: 3
+    prompt: 'Evaluate $\displaystyle\int_0^{\infty} \frac{x}{(1 + x^2)^2}\,dx$.'
+    answer: '\frac{1}{2}'
+    solution:
+      - '$\displaystyle\int_0^t \frac{x}{(1 + x^2)^2}\,dx = \left[-\frac{1}{2(1 + x^2)}\right]_0^t = \frac{1}{2} - \frac{1}{2(1 + t^2)}$.'
+      - 'As $t \to \infty$ the last term tends to 0, so the integral converges to $\frac{1}{2}$.'
+    verify: {type: definite_integral, integrand: '\frac{x}{(1 + x^2)^2}', variable: x, lower: '0', upper: '\infty'}
+    misconceptions: [MIS.INT.DEF.IMPROPER.INFINITY-AS-NUMBER]
     provenance: llm
 
   # ── INT.AREA.UNDER-CURVE ───────────────────────────────────────────────────────
@@ -3219,6 +4208,24 @@ items:
     misconceptions: [MIS.INT.AREA.UNDER-CURVE.NET-AREA]
     provenance: llm
 
+  - id: INT.AREA.UNDER-CURVE.I6
+    skill: INT.AREA.UNDER-CURVE
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find the total area between the curve $y = x^2 - 1$ and the $x$-axis from $x = 0$ to $x = 2$.'
+    choices:
+      - {latex: '2', correct: true}
+      - {latex: '\frac{2}{3}', misconception: MIS.INT.AREA.UNDER-CURVE.NET-AREA}
+      - {latex: '-\frac{2}{3}', misconception: MIS.INT.AREA.UNDER-CURVE.NEGATIVE-AREA}
+    solution:
+      - 'The curve crosses the axis at $x = 1$: it is below the axis on $[0, 1]$ and above it on $[1, 2]$.'
+      - '$\left|\displaystyle\int_0^1 (x^2 - 1)\,dx\right| + \int_1^2 (x^2 - 1)\,dx = \frac{2}{3} + \frac{4}{3} = 2$'
+    verify:
+      type: mcq
+      check: {type: definite_integral, integrand: '|x^2 - 1|', variable: x, lower: '0', upper: '2'}
+    misconceptions: [MIS.INT.AREA.UNDER-CURVE.NET-AREA, MIS.INT.AREA.UNDER-CURVE.NEGATIVE-AREA]
+    provenance: llm
+
   # ── INT.AREA.BETWEEN-CURVES ────────────────────────────────────────────────────
 
   - id: INT.AREA.BETWEEN-CURVES.I1
@@ -3276,6 +4283,37 @@ items:
       - '$\displaystyle\int_0^{\pi/4} (\cos x - \sin x)\,dx + \int_{\pi/4}^{\pi/2} (\sin x - \cos x)\,dx = 2(\sqrt{2} - 1)$'
     verify: {type: definite_integral, integrand: '|\sin x - \cos x|', variable: x, lower: '0', upper: '\frac{\pi}{2}'}
     misconceptions: [MIS.INT.AREA.BETWEEN-CURVES.LOWER-MINUS-UPPER]
+    provenance: llm
+
+  - id: INT.AREA.BETWEEN-CURVES.I5
+    skill: INT.AREA.BETWEEN-CURVES
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find the area of the region enclosed between $y = \sqrt{x}$ and $y = x$.'
+    answer: '\frac{1}{6}'
+    solution:
+      - 'The curves meet where $\sqrt{x} = x$, at $x = 0$ and $x = 1$; between them $\sqrt{x}$ is on top (at $x = \frac{1}{4}$: $\frac{1}{2} > \frac{1}{4}$).'
+      - '$\displaystyle\int_0^1 (\sqrt{x} - x)\,dx = \frac{2}{3} - \frac{1}{2} = \frac{1}{6}$'
+    verify: {type: evaluate, expression: '\int_0^1 (\sqrt{x} - x)\,dx'}
+    misconceptions: [MIS.INT.AREA.BETWEEN-CURVES.LOWER-MINUS-UPPER]
+    provenance: llm
+
+  - id: INT.AREA.BETWEEN-CURVES.I6
+    skill: INT.AREA.BETWEEN-CURVES
+    kind: mcq
+    difficulty: 3
+    prompt: 'Find the total area between the curves $y = x^2 - 2x$ and $y = x$ from $x = 0$ to $x = 4$.'
+    choices:
+      - {latex: '\frac{19}{3}', correct: true}
+      - {latex: '\frac{8}{3}', misconception: MIS.INT.AREA.UNDER-CURVE.NET-AREA}
+      - {latex: '-\frac{8}{3}', misconception: MIS.INT.AREA.BETWEEN-CURVES.LOWER-MINUS-UPPER}
+    solution:
+      - 'They meet where $x^2 - 2x = x$, at $x = 0$ and $x = 3$; the line is on top on $[0, 3]$ and the parabola on $[3, 4]$.'
+      - '$\displaystyle\int_0^3 (3x - x^2)\,dx + \int_3^4 (x^2 - 3x)\,dx = \frac{9}{2} + \frac{11}{6} = \frac{19}{3}$'
+    verify:
+      type: mcq
+      check: {type: definite_integral, integrand: '|x - (x^2 - 2x)|', variable: x, lower: '0', upper: '4'}
+    misconceptions: [MIS.INT.AREA.UNDER-CURVE.NET-AREA, MIS.INT.AREA.BETWEEN-CURVES.LOWER-MINUS-UPPER]
     provenance: llm
 
   # ── INT.AREA.REVOLUTION ────────────────────────────────────────────────────────
@@ -3352,6 +4390,19 @@ items:
     misconceptions: [MIS.INT.AREA.REVOLUTION.SQUARE-TERMS, MIS.INT.AREA.REVOLUTION.NO-SQUARE]
     provenance: llm
 
+  - id: INT.AREA.REVOLUTION.I6
+    skill: INT.AREA.REVOLUTION
+    kind: numeric
+    difficulty: 3
+    prompt: 'The arch $y = x(2 - x)$, $0 \le x \le 2$, is rotated about the $x$-axis. Find the volume of the solid it forms.'
+    answer: '\frac{16\pi}{15}'
+    solution:
+      - '$V = \pi\displaystyle\int_0^2 y^2\,dx$ with $y^2 = (2x - x^2)^2 = 4x^2 - 4x^3 + x^4$.'
+      - '$\pi\left[\frac{4x^3}{3} - x^4 + \frac{x^5}{5}\right]_0^2 = \pi\left(\frac{32}{3} - 16 + \frac{32}{5}\right) = \frac{16\pi}{15}$'
+    verify: {type: definite_integral, integrand: '\pi(x(2 - x))^2', variable: x, lower: '0', upper: '2'}
+    misconceptions: [MIS.INT.AREA.REVOLUTION.SQUARE-TERMS]
+    provenance: llm
+
   # ── INT.SPECIAL.REDUCTION ──────────────────────────────────────────────────────
 
   - id: INT.SPECIAL.REDUCTION.I1
@@ -3425,6 +4476,19 @@ items:
       type: mcq
       check: {type: definite_integral, integrand: '\sin^6 x', variable: x, lower: '0', upper: '\pi'}
     misconceptions: [MIS.INT.SPECIAL.REDUCTION.LIMITS, MIS.INT.SPECIAL.REDUCTION.STOP-EARLY]
+    provenance: llm
+
+  - id: INT.SPECIAL.REDUCTION.I6
+    skill: INT.SPECIAL.REDUCTION
+    kind: numeric
+    difficulty: 2
+    prompt: 'Evaluate $\displaystyle\int_0^{\pi/2} \sin^7 x\,dx$.'
+    answer: '\frac{16}{35}'
+    solution:
+      - '$n = 7$ is odd, so there is no factor $\frac{\pi}{2}$: the value is $\frac{6}{7} \cdot \frac{4}{5} \cdot \frac{2}{3}$.'
+      - '$= \frac{48}{105} = \frac{16}{35}$'
+    verify: {type: definite_integral, integrand: '\sin^7 x', variable: x, lower: '0', upper: '\frac{\pi}{2}'}
+    misconceptions: [MIS.INT.SPECIAL.REDUCTION.PI-OVER-2]
     provenance: llm
 
   # ── INT.SPECIAL.GAMMA ──────────────────────────────────────────────────────────
@@ -3503,6 +4567,19 @@ items:
     misconceptions: [MIS.INT.SPECIAL.GAMMA.SCALE]
     provenance: llm
 
+  - id: INT.SPECIAL.GAMMA.I6
+    skill: INT.SPECIAL.GAMMA
+    kind: numeric
+    difficulty: 1
+    prompt: 'Evaluate $\Gamma(6)$.'
+    answer: '120'
+    solution:
+      - '$\Gamma(n) = (n - 1)!$ for a whole number $n$.'
+      - '$\Gamma(6) = 5! = 120$'
+    verify: {type: definite_integral, integrand: 'x^{5} e^{-x}', variable: x, lower: '0', upper: '\infty'}
+    misconceptions: [MIS.INT.SPECIAL.GAMMA.FACTORIAL-SHIFT]
+    provenance: llm
+
   # ── INT.SPECIAL.BETA ───────────────────────────────────────────────────────────
 
   - id: INT.SPECIAL.BETA.I1
@@ -3578,6 +4655,19 @@ items:
     misconceptions: [MIS.INT.SPECIAL.BETA.TRIG-FACTOR]
     provenance: llm
 
+  - id: INT.SPECIAL.BETA.I6
+    skill: INT.SPECIAL.BETA
+    kind: numeric
+    difficulty: 2
+    prompt: 'Evaluate $\displaystyle\int_0^1 x^4(1 - x)^3\,dx$ using the beta function.'
+    answer: '\frac{1}{280}'
+    solution:
+      - 'The powers are $m - 1 = 4$ and $n - 1 = 3$, so it is $B(5, 4) = \dfrac{\Gamma(5)\Gamma(4)}{\Gamma(9)}$.'
+      - '$= \dfrac{4! \cdot 3!}{8!} = \dfrac{144}{40320} = \dfrac{1}{280}$'
+    verify: {type: definite_integral, integrand: 'x^4(1 - x)^3', variable: x, lower: '0', upper: '1'}
+    misconceptions: [MIS.INT.SPECIAL.BETA.EXPONENT-SHIFT]
+    provenance: llm
+
   # ── SER.EXPAND.MACLAURIN ───────────────────────────────────────────────────────
 
   - id: SER.EXPAND.MACLAURIN.I1
@@ -3647,6 +4737,24 @@ items:
       - 'So $\tan x = x + \frac{2x^3}{3!} + \cdots = x + \frac{x^3}{3} + \cdots$.'
     verify: {type: taylor, of: '\tan x', variable: x, at: '0', order: 3}
     misconceptions: [MIS.SER.EXPAND.MACLAURIN.DERIVATIVE-NOT-AT-ZERO]
+    provenance: llm
+
+  - id: SER.EXPAND.MACLAURIN.I6
+    skill: SER.EXPAND.MACLAURIN
+    kind: mcq
+    difficulty: 1
+    prompt: 'Which is the Maclaurin series of $\sin x$ up to the term in $x^5$?'
+    choices:
+      - {latex: 'x - \frac{x^3}{6} + \frac{x^5}{120}', correct: true}
+      - {latex: 'x - x^3 + x^5', misconception: MIS.SER.EXPAND.MACLAURIN.NO-FACTORIAL}
+      - {latex: 'x + \frac{x^3}{6} + \frac{x^5}{120}', misconception: MIS.SER.EXPAND.MACLAURIN.SIGN-PATTERN}
+    solution:
+      - 'The derivatives of $\sin x$ at 0 are $0, 1, 0, -1, 0, 1$.'
+      - 'So $\sin x = x - \dfrac{x^3}{3!} + \dfrac{x^5}{5!} - \cdots = x - \dfrac{x^3}{6} + \dfrac{x^5}{120} - \cdots$'
+    verify:
+      type: mcq
+      check: {type: taylor, of: '\sin x', variable: x, at: '0', order: 5}
+    misconceptions: [MIS.SER.EXPAND.MACLAURIN.NO-FACTORIAL, MIS.SER.EXPAND.MACLAURIN.SIGN-PATTERN]
     provenance: llm
 
   # ── SER.EXPAND.TAYLOR ──────────────────────────────────────────────────────────
@@ -3721,6 +4829,19 @@ items:
     misconceptions: [MIS.SER.EXPAND.TAYLOR.EVALUATE-AT-ZERO]
     provenance: llm
 
+  - id: SER.EXPAND.TAYLOR.I6
+    skill: SER.EXPAND.TAYLOR
+    kind: expression
+    difficulty: 2
+    prompt: 'Expand $\dfrac{1}{x}$ in a Taylor series about $x = 1$ up to the term in $(x - 1)^3$.'
+    answer: '1 - (x - 1) + (x - 1)^2 - (x - 1)^3'
+    solution:
+      - '$f(1) = 1$, $f''(1) = -1$, $f''''(1) = 2$ and $f''''''(1) = -6$.'
+      - 'Divide each by $n!$: $1 - (x - 1) + (x - 1)^2 - (x - 1)^3$.'
+    verify: {type: taylor, of: '\frac{1}{x}', variable: x, at: '1', order: 3}
+    misconceptions: [MIS.SER.EXPAND.TAYLOR.POWERS-OF-X, MIS.SER.EXPAND.TAYLOR.EVALUATE-AT-ZERO]
+    provenance: llm
+
   # ── SER.INDET.LHOPITAL ─────────────────────────────────────────────────────────
 
   - id: SER.INDET.LHOPITAL.I1
@@ -3791,6 +4912,19 @@ items:
     solution:
       - '$\dfrac{1 - \cos x}{3x^2}$ (still $\frac{0}{0}$), then $\dfrac{\sin x}{6x}$ (still $\frac{0}{0}$), then $\dfrac{\cos x}{6} \to \dfrac{1}{6}$.'
     verify: {type: limit, expression: '\frac{x - \sin x}{x^3}', variable: x, to: '0'}
+    misconceptions: [MIS.SER.INDET.LHOPITAL.STOP-EARLY]
+    provenance: llm
+
+  - id: SER.INDET.LHOPITAL.I6
+    skill: SER.INDET.LHOPITAL
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find $\lim_{x \to 0} \dfrac{e^{x} - 1 - x}{x^2}$.'
+    answer: '\frac{1}{2}'
+    solution:
+      - 'It is $\frac{0}{0}$: differentiating top and bottom gives $\dfrac{e^x - 1}{2x}$, which is still $\frac{0}{0}$.'
+      - 'Apply the rule again: $\dfrac{e^x}{2} \to \dfrac{1}{2}$.'
+    verify: {type: limit, expression: '\frac{e^{x} - 1 - x}{x^2}', variable: x, to: '0'}
     misconceptions: [MIS.SER.INDET.LHOPITAL.STOP-EARLY]
     provenance: llm
 
@@ -3871,6 +5005,19 @@ items:
     misconceptions: [MIS.SER.INDET.OTHER-FORMS.FORGET-EXPONENTIATE]
     provenance: llm
 
+  - id: SER.INDET.OTHER-FORMS.I6
+    skill: SER.INDET.OTHER-FORMS
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find $\lim_{x \to \infty} x\sin\dfrac{1}{x}$.'
+    answer: '1'
+    solution:
+      - 'It is a $0 \cdot \infty$ form. Write it as $\dfrac{\sin(1/x)}{1/x}$, a $\frac{0}{0}$ form.'
+      - 'Put $u = \frac{1}{x} \to 0$: $\dfrac{\sin u}{u} \to 1$.'
+    verify: {type: limit, expression: 'x\sin\frac{1}{x}', variable: x, to: '\infty'}
+    misconceptions: [MIS.SER.INDET.OTHER-FORMS.ONE-TO-INFINITY]
+    provenance: llm
+
   # ── PD.DERIV.FIRST ─────────────────────────────────────────────────────────────
 
   - id: PD.DERIV.FIRST.I1
@@ -3941,6 +5088,32 @@ items:
       - '$\dfrac{1}{1 + y^2/x^2} \cdot \left(-\dfrac{y}{x^2}\right) = -\dfrac{y}{x^2 + y^2}$'
     verify: {type: derivative, of: '\tan^{-1}\left(\frac{y}{x}\right)', variable: x}
     misconceptions: [MIS.PD.DERIV.FIRST.CHAIN-INNER]
+    provenance: llm
+
+  - id: PD.DERIV.FIRST.I6
+    skill: PD.DERIV.FIRST
+    kind: expression
+    difficulty: 2
+    prompt: 'For $z = x\sin(xy)$, find $\dfrac{\partial z}{\partial x}$.'
+    answer: '\sin(xy) + xy\cos(xy)'
+    solution:
+      - 'Hold $y$ fixed and use the product rule: $1 \cdot \sin(xy) + x \cdot \dfrac{\partial}{\partial x}\sin(xy)$.'
+      - 'The chain rule gives $\dfrac{\partial}{\partial x}\sin(xy) = y\cos(xy)$, so $z_x = \sin(xy) + xy\cos(xy)$.'
+    verify: {type: derivative, of: 'x\sin(xy)', variable: x}
+    misconceptions: [MIS.PD.DERIV.FIRST.CHAIN-INNER]
+    provenance: llm
+
+  - id: PD.DERIV.FIRST.I7
+    skill: PD.DERIV.FIRST
+    kind: numeric
+    difficulty: 1
+    prompt: 'For $z = x^2y + 3y^2$, find $\dfrac{\partial z}{\partial y}$ at the point $(1, 2)$.'
+    answer: '13'
+    solution:
+      - 'Hold $x$ fixed: $\dfrac{\partial z}{\partial y} = x^2 + 6y$; the factor $x^2$ stays, like the 7 in $\frac{d}{dy}(7y)$.'
+      - 'At $(1, 2)$: $1 + 12 = 13$.'
+    verify: {type: evaluate, expression: '\frac{\partial}{\partial y}(x^2 y + 3y^2)', at: {x: '1', y: '2'}}
+    misconceptions: [MIS.PD.DERIV.FIRST.CONSTANT-DROPPED]
     provenance: llm
 
   # ── PD.DERIV.HIGHER ────────────────────────────────────────────────────────────
@@ -4014,6 +5187,24 @@ items:
     misconceptions: [MIS.PD.DERIV.HIGHER.MIXED-AS-PRODUCT]
     provenance: llm
 
+  - id: PD.DERIV.HIGHER.I6
+    skill: PD.DERIV.HIGHER
+    kind: mcq
+    difficulty: 1
+    prompt: 'For $z = x^4y^3$, find $z_{yy}$.'
+    choices:
+      - {latex: '6x^4y', correct: true}
+      - {latex: '12x^2y^3', misconception: MIS.PD.DERIV.HIGHER.WRONG-VARIABLE}
+      - {latex: '12x^3y^2', misconception: MIS.PD.DERIV.HIGHER.WRONG-VARIABLE}
+    solution:
+      - 'Hold $x$ fixed: $z_y = 3x^4y^2$.'
+      - 'Differentiate with respect to $y$ again: $z_{yy} = 6x^4y$.'
+    verify:
+      type: mcq
+      check: {type: derivative, of: 'x^4 y^3', variable: y, order: 2}
+    misconceptions: [MIS.PD.DERIV.HIGHER.WRONG-VARIABLE]
+    provenance: llm
+
   # ── PD.DERIV.TOTAL ─────────────────────────────────────────────────────────────
 
   - id: PD.DERIV.TOTAL.I1
@@ -4051,7 +5242,7 @@ items:
     skill: PD.DERIV.TOTAL
     kind: numeric
     difficulty: 2
-    prompt: 'A cylinder has radius 5 cm and height 12 cm. Use the total differential to estimate the change in its volume, in cm³, when the radius increases by 0.1 cm and the height decreases by 0.2 cm.'
+    prompt: 'A cylinder has radius 5 cm and height 12 cm. Use the total differential to estimate the change in its volume, in cm³, when the radius increases by 0.1 cm and the height decreases by 0.2 cm. Give your estimate exactly, in terms of $\pi$.'
     answer: '7\pi'
     solution:
       - '$V = \pi r^2h$, so $dV = 2\pi rh\,dr + \pi r^2\,dh$.'
@@ -4075,6 +5266,37 @@ items:
     verify:
       type: mcq
       check: {type: evaluate, expression: '100 \cdot \frac{\frac{\partial}{\partial l}\left(2\pi\sqrt{\frac{l}{g}}\right) \cdot 0.02l}{2\pi\sqrt{\frac{l}{g}}}', at: {l: '1.5', g: '9.8'}}
+    misconceptions: [MIS.PD.DERIV.TOTAL.PERCENT-ERROR]
+    provenance: llm
+
+  - id: PD.DERIV.TOTAL.I5
+    skill: PD.DERIV.TOTAL
+    kind: numeric
+    difficulty: 1
+    prompt: 'For $z = x^2 + y^2$, $x$ changes from 3 to 3.01 and $y$ from 4 to 3.98. Use the total differential to estimate the change in $z$.'
+    answer: '-0.1'
+    solution:
+      - '$dz = 2x\,dx + 2y\,dy$, with $dx = 0.01$ and $dy = -0.02$.'
+      - '$dz = 6(0.01) + 8(-0.02) = 0.06 - 0.16 = -0.1$'
+    verify: {type: evaluate, expression: '\frac{\partial}{\partial x}(x^2 + y^2) \cdot 0.01 + \frac{\partial}{\partial y}(x^2 + y^2) \cdot (-0.02)', at: {x: '3', y: '4'}}
+    misconceptions: [MIS.PD.DERIV.TOTAL.MISSING-TERM]
+    provenance: llm
+
+  - id: PD.DERIV.TOTAL.I6
+    skill: PD.DERIV.TOTAL
+    kind: mcq
+    difficulty: 3
+    prompt: 'The volume of a cone is $V = \frac{1}{3}\pi r^2h$. Its radius is measured 1% too large and its height 2% too large. Use differentials to estimate the percentage error in $V$.'
+    choices:
+      - {latex: '4', correct: true}
+      - {latex: '3', misconception: MIS.PD.DERIV.TOTAL.PERCENT-ERROR}
+      - {latex: '0.04', misconception: MIS.PD.DERIV.TOTAL.PERCENT-ERROR}
+    solution:
+      - '$\ln V = \ln\frac{\pi}{3} + 2\ln r + \ln h$, so $\dfrac{dV}{V} = 2\dfrac{dr}{r} + \dfrac{dh}{h}$.'
+      - '$100\dfrac{dV}{V} = 2(1) + 2 = 4$ percent.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '100 \cdot \frac{\frac{\partial}{\partial r}\left(\frac{1}{3}\pi r^2 h\right) \cdot 0.01r + \frac{\partial}{\partial h}\left(\frac{1}{3}\pi r^2 h\right) \cdot 0.02h}{\frac{1}{3}\pi r^2 h}', at: {r: '2', h: '5'}}
     misconceptions: [MIS.PD.DERIV.TOTAL.PERCENT-ERROR]
     provenance: llm
 
@@ -4136,6 +5358,37 @@ items:
     misconceptions: [MIS.PD.DERIV.CHAIN.MISSING-PATH]
     provenance: llm
 
+  - id: PD.DERIV.CHAIN.I5
+    skill: PD.DERIV.CHAIN
+    kind: mcq
+    difficulty: 1
+    prompt: 'For $z = 3x + y$ with $x = u^2$ and $y = uv$, find $\dfrac{\partial z}{\partial u}$.'
+    choices:
+      - {latex: '6u + v', correct: true}
+      - {latex: '6u', misconception: MIS.PD.DERIV.CHAIN.MISSING-PATH}
+      - {latex: '3v + 2u', misconception: MIS.PD.DERIV.CHAIN.WRONG-PARTNER}
+    solution:
+      - '$\dfrac{\partial z}{\partial u} = z_x x_u + z_y y_u = 3(2u) + 1(v)$.'
+      - '$= 6u + v$'
+    verify:
+      type: mcq
+      check: {type: derivative, of: '3u^2 + uv', variable: u}
+    misconceptions: [MIS.PD.DERIV.CHAIN.MISSING-PATH, MIS.PD.DERIV.CHAIN.WRONG-PARTNER]
+    provenance: llm
+
+  - id: PD.DERIV.CHAIN.I6
+    skill: PD.DERIV.CHAIN
+    kind: expression
+    difficulty: 3
+    prompt: 'For $z = \ln(x^2 + y^2)$ with $x = e^{u}\cos v$ and $y = e^{u}\sin v$, find $\dfrac{\partial z}{\partial u}$.'
+    answer: '2'
+    solution:
+      - '$z_x = \dfrac{2x}{x^2 + y^2}$ and $z_y = \dfrac{2y}{x^2 + y^2}$, while $x_u = x$ and $y_u = y$.'
+      - '$\dfrac{\partial z}{\partial u} = \dfrac{2x \cdot x + 2y \cdot y}{x^2 + y^2} = 2$. Check: $x^2 + y^2 = e^{2u}$, so $z = 2u$.'
+    verify: {type: derivative, of: '\ln((e^{u}\cos v)^2 + (e^{u}\sin v)^2)', variable: u}
+    misconceptions: [MIS.PD.DERIV.CHAIN.MISSING-PATH]
+    provenance: llm
+
   # ── PD.DERIV.IMPLICIT ──────────────────────────────────────────────────────────
 
   - id: PD.DERIV.IMPLICIT.I1
@@ -4190,6 +5443,37 @@ items:
     solution:
       - '$f_x = \sin y - y\sin x$ and $f_y = x\cos y + \cos x$.'
     verify: {type: derivative, implicit: 'x\sin y + y\cos x = 1', variable: x}
+    misconceptions: [MIS.PD.DERIV.IMPLICIT.SIGN]
+    provenance: llm
+
+  - id: PD.DERIV.IMPLICIT.I5
+    skill: PD.DERIV.IMPLICIT
+    kind: mcq
+    difficulty: 1
+    prompt: 'The origin lies on the curve $x^2 + y^2 - 4x + 2y = 0$. Use $\dfrac{dy}{dx} = -\dfrac{f_x}{f_y}$ to find the slope of the curve there.'
+    choices:
+      - {latex: '2', correct: true}
+      - {latex: '-2', misconception: MIS.PD.DERIV.IMPLICIT.SIGN}
+      - {latex: '\frac{1}{2}', misconception: MIS.PD.DERIV.IMPLICIT.UPSIDE-DOWN}
+    solution:
+      - 'With $f = x^2 + y^2 - 4x + 2y$: $f_x = 2x - 4 = -4$ and $f_y = 2y + 2 = 2$ at $(0, 0)$.'
+      - '$\dfrac{dy}{dx} = -\dfrac{-4}{2} = 2$'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '-\frac{\frac{\partial}{\partial x}(x^2 + y^2 - 4x + 2y)}{\frac{\partial}{\partial y}(x^2 + y^2 - 4x + 2y)}', at: {x: '0', y: '0'}}
+    misconceptions: [MIS.PD.DERIV.IMPLICIT.SIGN, MIS.PD.DERIV.IMPLICIT.UPSIDE-DOWN]
+    provenance: llm
+
+  - id: PD.DERIV.IMPLICIT.I6
+    skill: PD.DERIV.IMPLICIT
+    kind: expression
+    difficulty: 2
+    prompt: 'Find $\dfrac{dy}{dx}$ for the curve $e^{x}\sin y = 1$.'
+    answer: '-\tan y'
+    solution:
+      - 'With $f = e^x\sin y - 1$: $f_x = e^x\sin y$ and $f_y = e^x\cos y$.'
+      - '$\dfrac{dy}{dx} = -\dfrac{e^x\sin y}{e^x\cos y} = -\tan y$'
+    verify: {type: derivative, implicit: 'e^{x}\sin y = 1', variable: x}
     misconceptions: [MIS.PD.DERIV.IMPLICIT.SIGN]
     provenance: llm
 
@@ -4267,6 +5551,24 @@ items:
     misconceptions: [MIS.PD.APPLY.JACOBIAN.INVERSE]
     provenance: llm
 
+  - id: PD.APPLY.JACOBIAN.I6
+    skill: PD.APPLY.JACOBIAN
+    kind: mcq
+    difficulty: 2
+    prompt: 'For $u = x^2 - y^2$ and $v = 2xy$, find the value of $\dfrac{\partial(u, v)}{\partial(x, y)}$ at the point $(1, 2)$.'
+    choices:
+      - {latex: '20', correct: true}
+      - {latex: '-12', misconception: MIS.PD.APPLY.JACOBIAN.NOT-A-DETERMINANT}
+      - {latex: '\frac{1}{20}', misconception: MIS.PD.APPLY.JACOBIAN.INVERSE}
+    solution:
+      - '$u_x = 2x$, $u_y = -2y$, $v_x = 2y$, $v_y = 2x$, so $J = \begin{vmatrix} 2x & -2y \\ 2y & 2x \end{vmatrix} = 4x^2 + 4y^2$.'
+      - 'At $(1, 2)$: $J = 4 + 16 = 20$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\frac{\partial}{\partial x}(x^2 - y^2) \cdot \frac{\partial}{\partial y}(2xy) - \frac{\partial}{\partial y}(x^2 - y^2) \cdot \frac{\partial}{\partial x}(2xy)', at: {x: '1', y: '2'}}
+    misconceptions: [MIS.PD.APPLY.JACOBIAN.NOT-A-DETERMINANT, MIS.PD.APPLY.JACOBIAN.INVERSE]
+    provenance: llm
+
   # ── PD.APPLY.TAYLOR-2VAR ───────────────────────────────────────────────────────
 
   - id: PD.APPLY.TAYLOR-2VAR.I1
@@ -4323,6 +5625,37 @@ items:
       - 'At $(0, 0)$: $f = 0$, $f_x = f_y = 1$, $f_{xx} = f_{xy} = f_{yy} = -1$.'
       - '$x + y + \frac{1}{2!}(-x^2 - 2xy - y^2) = (x + y) - \frac{(x + y)^2}{2}$'
     verify: {type: taylor, of: '\ln(1 + x + y)', variables: [x, y], at: ['0', '0'], order: 2}
+    misconceptions: [MIS.PD.APPLY.TAYLOR-2VAR.MIXED-COEFFICIENT]
+    provenance: llm
+
+  - id: PD.APPLY.TAYLOR-2VAR.I5
+    skill: PD.APPLY.TAYLOR-2VAR
+    kind: expression
+    difficulty: 1
+    prompt: 'Expand $e^{x + y}$ in a Maclaurin series up to second-degree terms.'
+    answer: '1 + x + y + \frac{x^2 + 2xy + y^2}{2}'
+    solution:
+      - 'Every partial derivative of $e^{x + y}$ is $e^{x + y}$, which is 1 at $(0, 0)$.'
+      - '$1 + (x + y) + \dfrac{1}{2!}\left(x^2 + 2xy + y^2\right)$'
+    verify: {type: taylor, of: 'e^{x + y}', variables: [x, y], at: ['0', '0'], order: 2}
+    misconceptions: [MIS.PD.APPLY.TAYLOR-2VAR.MIXED-COEFFICIENT]
+    provenance: llm
+
+  - id: PD.APPLY.TAYLOR-2VAR.I6
+    skill: PD.APPLY.TAYLOR-2VAR
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which is the Maclaurin expansion of $e^{x}\ln(1 + y)$ up to second-degree terms?'
+    choices:
+      - {latex: 'y + xy - \frac{y^2}{2}', correct: true}
+      - {latex: 'y + \frac{xy}{2} - \frac{y^2}{2}', misconception: MIS.PD.APPLY.TAYLOR-2VAR.MIXED-COEFFICIENT}
+      - {latex: 'y + 2xy - y^2', misconception: MIS.PD.APPLY.TAYLOR-2VAR.MIXED-COEFFICIENT}
+    solution:
+      - 'At $(0, 0)$: $f = 0$, $f_x = 0$, $f_y = 1$, $f_{xx} = 0$, $f_{xy} = 1$ and $f_{yy} = -1$.'
+      - '$f \approx y + \dfrac{1}{2!}\left(2xy - y^2\right) = y + xy - \dfrac{y^2}{2}$'
+    verify:
+      type: mcq
+      check: {type: taylor, of: 'e^{x}\ln(1 + y)', variables: [x, y], at: ['0', '0'], order: 2}
     misconceptions: [MIS.PD.APPLY.TAYLOR-2VAR.MIXED-COEFFICIENT]
     provenance: llm
 
@@ -4398,6 +5731,24 @@ items:
     misconceptions: [MIS.PD.APPLY.EXTREMA.SADDLE]
     provenance: llm
 
+  - id: PD.APPLY.EXTREMA.I6
+    skill: PD.APPLY.EXTREMA
+    kind: mcq
+    difficulty: 3
+    prompt: 'Find the local minimum value of $f(x, y) = x^3 - 3xy + y^3$.'
+    choices:
+      - {latex: '-1', correct: true}
+      - {latex: '0', misconception: MIS.PD.APPLY.EXTREMA.SADDLE}
+      - {latex: '3', misconception: MIS.PD.APPLY.EXTREMA.UNCOUPLED-EQUATIONS}
+    solution:
+      - '$f_x = 3x^2 - 3y = 0$ and $f_y = 3y^2 - 3x = 0$ together give $y = x^2$ and $x^4 = x$, so the stationary points are $(0, 0)$ and $(1, 1)$.'
+      - '$r = 6x$, $s = -3$, $t = 6y$. At $(0, 0)$, $rt - s^2 = -9 < 0$: a saddle point. At $(1, 1)$, $rt - s^2 = 27 > 0$ and $r = 6 > 0$: a minimum, with $f(1, 1) = -1$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: 'x^3 - 3xy + y^3', at: {x: '1', y: '1'}}
+    misconceptions: [MIS.PD.APPLY.EXTREMA.SADDLE, MIS.PD.APPLY.EXTREMA.UNCOUPLED-EQUATIONS]
+    provenance: llm
+
   # ── PD.APPLY.LAGRANGE ──────────────────────────────────────────────────────────
 
   - id: PD.APPLY.LAGRANGE.I1
@@ -4454,6 +5805,37 @@ items:
     verify:
       type: mcq
       check: {type: evaluate, expression: 'x + y', at: {x: '2', y: '2'}}
+    misconceptions: [MIS.PD.APPLY.LAGRANGE.LAMBDA-AS-ANSWER, MIS.PD.APPLY.LAGRANGE.MAX-MIN-MIXUP]
+    provenance: llm
+
+  - id: PD.APPLY.LAGRANGE.I5
+    skill: PD.APPLY.LAGRANGE
+    kind: solutions
+    difficulty: 1
+    prompt: 'Use a Lagrange multiplier to find the point on the line $2x + y = 5$ closest to the origin, by minimising $x^2 + y^2$. Give $x$, $y$ and $\lambda$.'
+    answer: 'x = 2, y = 1, \lambda = 2'
+    solution:
+      - '$2x = 2\lambda$ and $2y = \lambda$, so $x = \lambda$ and $y = \frac{\lambda}{2}$.'
+      - 'The constraint gives $2\lambda + \frac{\lambda}{2} = 5$, so $\lambda = 2$: the point is $(2, 1)$.'
+    verify: {type: solutions, equations: ['\frac{\partial}{\partial x}(x^2 + y^2) = \lambda \frac{\partial}{\partial x}(2x + y)', '\frac{\partial}{\partial y}(x^2 + y^2) = \lambda \frac{\partial}{\partial y}(2x + y)', '2x + y = 5'], variables: [x, y, lambda], expected_count: 1}
+    misconceptions: [MIS.PD.APPLY.LAGRANGE.DROP-CONSTRAINT]
+    provenance: llm
+
+  - id: PD.APPLY.LAGRANGE.I6
+    skill: PD.APPLY.LAGRANGE
+    kind: mcq
+    difficulty: 3
+    prompt: 'Find the largest value of $xy$ on the ellipse $x^2 + 4y^2 = 8$.'
+    choices:
+      - {latex: '2', correct: true}
+      - {latex: '\frac{1}{4}', misconception: MIS.PD.APPLY.LAGRANGE.LAMBDA-AS-ANSWER}
+      - {latex: '-2', misconception: MIS.PD.APPLY.LAGRANGE.MAX-MIN-MIXUP}
+    solution:
+      - '$y = 2\lambda x$ and $x = 8\lambda y$ give $xy = 2\lambda x^2 = 8\lambda y^2$, so $x^2 = 4y^2$; the constraint then gives $x^2 = 4$ and $y^2 = 1$.'
+      - 'At $(2, 1)$ and $(-2, -1)$, $xy = 2$ (with $\lambda = \frac{1}{4}$); at $(2, -1)$ and $(-2, 1)$, $xy = -2$. The largest value is 2.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: 'xy', at: {x: '2', y: '1'}}
     misconceptions: [MIS.PD.APPLY.LAGRANGE.LAMBDA-AS-ANSWER, MIS.PD.APPLY.LAGRANGE.MAX-MIN-MIXUP]
     provenance: llm
 
@@ -4527,6 +5909,22 @@ items:
     misconceptions: [MIS.PDE.FORM.CONSTANTS.KEEP-CONSTANT]
     provenance: llm
 
+  - id: PDE.FORM.CONSTANTS.I6
+    skill: PDE.FORM.CONSTANTS
+    kind: mcq
+    difficulty: 2
+    prompt: 'Form the partial differential equation by eliminating $a$ and $b$ from $z = ae^{x} + be^{-y}$ ($p = z_x$, $q = z_y$).'
+    choices:
+      - {latex: 'z = p - q', correct: true}
+      - {latex: 'z = p + q', misconception: MIS.PDE.FORM.CONSTANTS.ELIMINATION-SLIP}
+      - {latex: 'z = ae^{x} - q', misconception: MIS.PDE.FORM.CONSTANTS.KEEP-CONSTANT}
+    solution:
+      - '$p = ae^x$ and $q = -be^{-y}$, so $ae^x = p$ and $be^{-y} = -q$.'
+      - 'Substitute back: $z = p - q$.'
+    verify: {type: mcq, check: {type: pde, family: 'z = ae^{x} + be^{-y}', parameters: [a, b]}}
+    misconceptions: [MIS.PDE.FORM.CONSTANTS.ELIMINATION-SLIP, MIS.PDE.FORM.CONSTANTS.KEEP-CONSTANT]
+    provenance: llm
+
   # ── PDE.FORM.FUNCTIONS ─────────────────────────────────────────────────────────
 
   - id: PDE.FORM.FUNCTIONS.I1
@@ -4583,6 +5981,37 @@ items:
       - '$q = x \cdot f''\left(\frac{y}{x}\right) \cdot \frac{1}{x} = f''$, and $p = f - \frac{y}{x}f'' = \frac{z}{x} - \frac{y}{x}q$.'
       - 'Multiply by $x$: $xp = z - yq$, that is $xp + yq = z$.'
     verify: {type: equivalent, expected: 'xp = z - yq'}
+    misconceptions: [MIS.PDE.FORM.FUNCTIONS.MISSING-INNER]
+    provenance: llm
+
+  - id: PDE.FORM.FUNCTIONS.I5
+    skill: PDE.FORM.FUNCTIONS
+    kind: mcq
+    difficulty: 1
+    prompt: 'Form the partial differential equation by eliminating $f$ from $z = f(2x + 3y)$ ($p = z_x$, $q = z_y$).'
+    choices:
+      - {latex: '3p = 2q', correct: true}
+      - {latex: '2p = 3q', misconception: MIS.PDE.FORM.FUNCTIONS.SWAPPED-RATIO}
+      - {latex: 'p = q', misconception: MIS.PDE.FORM.FUNCTIONS.MISSING-INNER}
+    solution:
+      - '$p = 2f''(2x + 3y)$ and $q = 3f''(2x + 3y)$.'
+      - 'Divide: $\frac{p}{q} = \frac{2}{3}$, so $3p = 2q$.'
+    verify:
+      type: mcq
+      check: {type: equivalent, expected: '3p - 2q = 0'}
+    misconceptions: [MIS.PDE.FORM.FUNCTIONS.SWAPPED-RATIO, MIS.PDE.FORM.FUNCTIONS.MISSING-INNER]
+    provenance: llm
+
+  - id: PDE.FORM.FUNCTIONS.I6
+    skill: PDE.FORM.FUNCTIONS
+    kind: expression
+    difficulty: 2
+    prompt: 'Form the partial differential equation by eliminating $f$ from $z = f\left(\frac{y}{x}\right)$ ($p = z_x$, $q = z_y$).'
+    answer: 'xp + yq = 0'
+    solution:
+      - '$p = f''\left(\frac{y}{x}\right) \cdot \left(-\frac{y}{x^2}\right)$ and $q = f''\left(\frac{y}{x}\right) \cdot \frac{1}{x}$.'
+      - 'So $p = -\frac{y}{x}q$, that is $xp + yq = 0$.'
+    verify: {type: equivalent, expected: 'xp = -yq'}
     misconceptions: [MIS.PDE.FORM.FUNCTIONS.MISSING-INNER]
     provenance: llm
 
@@ -4658,6 +6087,19 @@ items:
     misconceptions: [MIS.PDE.FORM.DIRECT.CONSTANT-NOT-FUNCTION, MIS.PDE.FORM.DIRECT.WRONG-VARIABLE]
     provenance: llm
 
+  - id: PDE.FORM.DIRECT.I6
+    skill: PDE.FORM.DIRECT
+    kind: expression
+    difficulty: 2
+    prompt: 'Solve $\dfrac{\partial^2 z}{\partial y^2} = 6xy$ given that $z = x$ and $\dfrac{\partial z}{\partial y} = 0$ when $y = 0$.'
+    answer: 'z = xy^3 + x'
+    solution:
+      - 'Integrate twice in $y$, holding $x$ fixed: $z_y = 3xy^2 + f(x)$ and $z = xy^3 + yf(x) + g(x)$.'
+      - 'At $y = 0$: $z_y = f(x) = 0$ and $z = g(x) = x$, so $z = xy^3 + x$.'
+    verify: {type: ode, equation: 'z'''' = 6xy', variable: y, function: z, initial: [{at: '0', value: 'x'}, {at: '0', derivative: 1, value: '0'}]}
+    misconceptions: [MIS.PDE.FORM.DIRECT.CONSTANT-NOT-FUNCTION, MIS.PDE.FORM.DIRECT.WRONG-VARIABLE]
+    provenance: llm
+
   # ── PDE.FORM.LAGRANGE ──────────────────────────────────────────────────────────
 
   - id: PDE.FORM.LAGRANGE.I1
@@ -4721,6 +6163,19 @@ items:
       - 'On $y = 2x$: $0 - x = f(x - 2x) = f(-x)$, so $f(s) = s$.'
       - 'Then $z - x = x - y$, that is $z = 2x - y$ (check: $p + q = 2 - 1 = 1$).'
     verify: {type: equivalent, expected: 'z - x = x - y'}
+    misconceptions: [MIS.PDE.FORM.LAGRANGE.ONE-INTEGRAL]
+    provenance: llm
+
+  - id: PDE.FORM.LAGRANGE.I6
+    skill: PDE.FORM.LAGRANGE
+    kind: expression
+    difficulty: 2
+    prompt: 'For $x^2p + y^2q = z^2$, the subsidiary equations are $\dfrac{dx}{x^2} = \dfrac{dy}{y^2} = \dfrac{dz}{z^2}$. From the first pair, find an integral with arbitrary constant $c$.'
+    answer: '\frac{1}{y} - \frac{1}{x} = c'
+    solution:
+      - '$\displaystyle\int x^{-2}\,dx = \int y^{-2}\,dy$ gives $-\frac{1}{x} = -\frac{1}{y} + c$, that is $\frac{1}{y} - \frac{1}{x} = c$.'
+      - 'The second pair gives $\frac{1}{z} - \frac{1}{y} = c_2$ in the same way, so the general solution is $\phi\left(\frac{1}{y} - \frac{1}{x}, \frac{1}{z} - \frac{1}{y}\right) = 0$.'
+    verify: {type: ode, equation: 'y'' = \frac{y^2}{x^2}', variable: x, function: y, constants: 1}
     misconceptions: [MIS.PDE.FORM.LAGRANGE.ONE-INTEGRAL]
     provenance: llm
 
@@ -4794,6 +6249,24 @@ items:
     misconceptions: [MIS.PDE.SEP.METHOD.PRODUCT-DERIVATIVE]
     provenance: llm
 
+  - id: PDE.SEP.METHOD.I6
+    skill: PDE.SEP.METHOD
+    kind: mcq
+    difficulty: 2
+    prompt: 'Substitute $u = X(x)T(t)$ into the wave equation $u_{tt} = 9u_{xx}$ and set both sides of the separated equation equal to $-p^2$. Which is $T(t)$, with arbitrary constants?'
+    choices:
+      - {latex: 'T = A\cos(3pt) + B\sin(3pt)', correct: true}
+      - {latex: 'T = A\cos\left(\frac{pt}{3}\right) + B\sin\left(\frac{pt}{3}\right)', misconception: MIS.PDE.SEP.METHOD.CONSTANT-PLACEMENT}
+      - {latex: 'T = Ce^{-9p^2t}', misconception: MIS.PDE.SEP.CLASSICAL.WAVE-AS-HEAT}
+    solution:
+      - '$XT'''' = 9X''''T$, so $\dfrac{T''''}{9T} = \dfrac{X''''}{X} = -p^2$.'
+      - '$T'''' = -9p^2T$ is second order, with auxiliary roots $m = \pm 3p\,i$, so $T = A\cos 3pt + B\sin 3pt$.'
+    verify:
+      type: mcq
+      check: {type: ode, equation: 'T'''' = -9p^2 T', variable: t, function: T, constants: 2}
+    misconceptions: [MIS.PDE.SEP.METHOD.CONSTANT-PLACEMENT, MIS.PDE.SEP.CLASSICAL.WAVE-AS-HEAT]
+    provenance: llm
+
   # ── PDE.SEP.DERIVE ─────────────────────────────────────────────────────────────
 
   - id: PDE.SEP.DERIVE.I1
@@ -4858,6 +6331,18 @@ items:
       - 'Divide by $\rho sA\,\delta x$ and let $\delta x \to 0$: $u_t = c^2u_{xx}$ with $c^2 = \frac{k}{\rho s}$.'
     verify: {type: manual, reason: proof}
     misconceptions: [MIS.PDE.SEP.DERIVE.HEAT-VS-WAVE]
+    provenance: llm
+
+  - id: PDE.SEP.DERIVE.I6
+    skill: PDE.SEP.DERIVE
+    kind: numeric
+    difficulty: 2
+    prompt: 'Waves on a stretched wire obey $u_{tt} = c^2u_{xx}$ with $c = 30$ m/s, and the wire has mass $0.02$ kg per metre. Since $c^2 = \frac{T}{m}$, find the tension $T$, in newtons.'
+    answer: '18'
+    solution:
+      - 'Rearrange $c^2 = \frac{T}{m}$: $T = c^2m = 900 \times 0.02 = 18$ N.'
+    verify: {type: evaluate, expression: '30^2 \cdot 0.02'}
+    misconceptions: []
     provenance: llm
 
   # ── PDE.SEP.CLASSICAL ──────────────────────────────────────────────────────────
@@ -4928,4 +6413,20 @@ items:
       - 'Only $n = 1$ matches the top edge: $u = \dfrac{\sin\pi x\,\sinh\pi y}{\sinh\pi}$.'
     verify: {type: equivalent, expected: '\sin(1 \cdot \pi x)\cdot\frac{\sinh(1 \cdot \pi y)}{\sinh(1 \cdot \pi \cdot 1)}'}
     misconceptions: [MIS.PDE.SEP.CLASSICAL.BOUNDARY-TERMS]
+    provenance: llm
+
+  - id: PDE.SEP.CLASSICAL.I6
+    skill: PDE.SEP.CLASSICAL
+    kind: mcq
+    difficulty: 3
+    prompt: 'Solve $u_t = u_{xx}$ for $0 < x < 2$, $t > 0$, with $u(0, t) = u(2, t) = 0$ and $u(x, 0) = 4\sin\frac{\pi x}{2}$.'
+    choices:
+      - {latex: 'u = 4e^{-\frac{\pi^2 t}{4}}\sin\frac{\pi x}{2}', correct: true}
+      - {latex: 'u = 4e^{-\frac{\pi t}{2}}\sin\frac{\pi x}{2}', misconception: MIS.PDE.SEP.CLASSICAL.TIME-FACTOR-RATE}
+      - {latex: 'u = 4\cos\frac{\pi t}{2}\sin\frac{\pi x}{2}', misconception: MIS.PDE.SEP.CLASSICAL.WAVE-AS-HEAT}
+    solution:
+      - 'With length $L = 2$ the modes are $\sin\frac{n\pi x}{2}$, and $T'' = -\left(\frac{n\pi}{2}\right)^2T$ makes each decay as $e^{-n^2\pi^2t/4}$.'
+      - 'The initial condition is the single mode $n = 1$ with coefficient 4: $u = 4e^{-\pi^2t/4}\sin\frac{\pi x}{2}$.'
+    verify: {type: mcq, check: {type: pde, equation: 'u_t = u_{xx}', variables: [x, t], conditions: [{at: {x: '0'}, value: '0'}, {at: {x: '2'}, value: '0'}, {at: {t: '0'}, value: '4\sin\frac{\pi x}{2}'}]}}
+    misconceptions: [MIS.PDE.SEP.CLASSICAL.TIME-FACTOR-RATE, MIS.PDE.SEP.CLASSICAL.WAVE-AS-HEAT]
     provenance: llm

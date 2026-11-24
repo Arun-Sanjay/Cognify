@@ -67,6 +67,21 @@ final class WidgetSnapshotPublisher {
 
 @MainActor
 extension WidgetSnapshot {
+    /// The snapshot as of the moment the bridge made Today (its `generatedAt`).
+    /// Today's due count is as of then, so carrying it forward from then
+    /// counts every review that has come due since. Made from a Today hours
+    /// old (Cognify runs all day; Today is asked again only when something
+    /// changes), a snapshot stamped "now" would miss those reviews in the
+    /// widget, the reminder and "Review Due Cards".
+    static func asOfToday(_ today: TodaySummary, learner: LearnerState?, calendar: Calendar = .current) -> WidgetSnapshot {
+        WidgetSnapshot(
+            today: today,
+            learner: learner,
+            now: WidgetSnapshotDateParsing.date(from: today.generatedAt) ?? Date(),
+            calendar: calendar
+        )
+    }
+
     /// The widget's view of Today. `learner` adds every review's due time
     /// (Today lists only those due now), so the widget counts later ones too.
     init(today: TodaySummary, learner: LearnerState?, now: Date = Date(), calendar: Calendar = .current, isSample: Bool = false) {

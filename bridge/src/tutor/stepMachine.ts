@@ -116,6 +116,12 @@ export type ItemRun = {
   /** Comes right after a shown solution (rule 10): near-identical, and not unaided. */
   isYourTurn: boolean;
   /**
+   * Already on screen earlier this session: the skill had no fresh item left
+   * for this step, so the least recently used one came back (never the one
+   * just solved). The brief says they've seen it. Older saved sessions lack it.
+   */
+  seenEarlierThisSession?: boolean;
+  /**
    * After this one the frame ends whatever the answer, as this step:
    * "deferred" for the remediation cap's last problem (rule 15), "done" for
    * the your-turn after a closing problem or a missed quick win or review.
@@ -169,6 +175,8 @@ export type LastExchange = {
   helpDecision?: HelpDecision;
   /** A near-identical problem to show worked in full this turn (an example, rule 9's switch). */
   exampleItem?: TutorPracticeItem;
+  /** That example was already shown earlier this session (no fresh one was left). */
+  exampleSeenEarlier?: boolean;
   /** A closed item to go through this turn, before the one now on screen. */
   walkthroughItem?: TutorPracticeItem;
   /** How the turn connects to what came before. */
@@ -196,6 +204,8 @@ export type TurnTransition =
   | "deferred-by-cap"
   | "segment-finished"
   | "session-ended-early"
+  /** The planned minutes are up: on to the closing problem and recall (a normal end, not an early one). */
+  | "time-up"
   | "session-finished";
 
 export type TutorLogEntry =
@@ -285,8 +295,13 @@ export type TutorEvent =
   | { type: "hint-reported"; at: string; level: HintLevel }
   /** The answer guard held `sentences` of the reply that just ended. */
   | { type: "reply-guarded"; at: string; sentences: number }
-  /** The student stops, or the time is up: go to the closing problem and retrieval. */
-  | { type: "end-session"; at: string }
+  /**
+   * The student stops, or the time is up: go to the closing problem and
+   * retrieval. `reason` "time-up" (the planned minutes have passed) skips
+   * the rest the same way but isn't an early end: the session finishes as
+   * done, not "ended early".
+   */
+  | { type: "end-session"; at: string; reason?: "student" | "time-up" }
   /**
    * The student pressed End: the session finishes now, without the closing
    * problem and retrieval (integration: the app's End button, end_tutor_session).
@@ -456,7 +471,7 @@ class SessionRun {
         if (state.status !== "running") return this.ignore("the session hasn't started");
         return this.handleHelpRequest(event);
       case "end-session":
-        return this.handleEndSession();
+        return this.handleEndSession(event.reason === "time-up");
       case "stop":
         return this.handleStop();
     }
@@ -938,7 +953,10 @@ class SessionRun {
       items: this.context.itemsForSkill(frame.skillId),
       purpose: "worked-example",
       usedThisSession: new Set(this.state.usedItemIds),
+      usedInOrder: this.state.usedItemIds,
       seenBefore: this.context.itemsSeenBefore,
+      answeredCorrectly: this.context.answeredCorrectlyBefore,
+      justSolvedItemId: this.justSolvedItemId(),
       like: openItem,
       differentAnswerFrom: openItem,
     });
@@ -946,9 +964,17 @@ class SessionRun {
       this.log({ kind: "no-item", at: this.event.at, skillId: frame.skillId, purpose: "worked-example" });
       return undefined;
     }
+    const seenEarlier = this.state.usedItemIds.includes(example.itemId);
     this.state.usedItemIds.push(example.itemId);
     this.state.lastExchange!.exampleItem = example;
+    if (seenEarlier) this.state.lastExchange!.exampleSeenEarlier = true;
     return example;
+  }
+
+  /** The item this event just answered right: a reused item is never that one. */
+  private justSolvedItemId(): string | undefined {
+    const answer = this.state.lastExchange?.answer;
+    return answer && answer.outcome === "correct" ? answer.itemId : undefined;
   }
 
   // MARK: Claude's hint reports
@@ -980,21 +1006,27 @@ class SessionRun {
 
   // MARK: Ending the session
 
-  private handleEndSession(): void {
+  /**
+   * On to the closing problem and recall, skipping what's left before them.
+   * The part under way is recorded as stopped (a new skill is picked up next
+   * time). `timeUp`: the planned minutes are up, which is a normal finish,
+   * so the session isn't marked as ended early.
+   */
+  private handleEndSession(timeUp: boolean): void {
     const { state } = this;
     if (state.status !== "running") {
-      state.endedEarly = true;
+      if (!timeUp) state.endedEarly = true;
       return this.finishSession();
     }
     const closingIndex = state.plan.segments.findIndex((segment, index) => index >= state.segmentIndex && (segment.kind === "no-help-check" || segment.kind === "retrieval"));
     const currentKind = this.segment?.kind;
     if (currentKind === "no-help-check" || currentKind === "retrieval") return this.ignore("already closing the session");
-    state.endedEarly = true;
+    if (!timeUp) state.endedEarly = true;
     const frame = state.stack[0];
     if (frame) this.recordOutcome("stopped", frame.skillId);
     for (let index = state.segmentIndex + 1; index < (closingIndex === -1 ? state.plan.segments.length : closingIndex); index += 1) {
       const segment = state.plan.segments[index];
-      this.log({ kind: "segment-skipped", at: this.event.at, segmentIndex: index, reason: "the session ended early" });
+      this.log({ kind: "segment-skipped", at: this.event.at, segmentIndex: index, reason: timeUp ? "the session's time was up" : "the session ended early" });
       state.outcomes.push({ segmentIndex: index, kind: segment.kind, skillId: segment.kind === "retrieval" ? segment.skillIds[0] : segment.skillId, result: "skipped" });
     }
     state.stack = [];
@@ -1004,7 +1036,7 @@ class SessionRun {
     if (closingIndex === -1) return this.finishSession();
     state.segmentIndex = closingIndex;
     this.startSegment();
-    this.setTransition("session-ended-early");
+    this.setTransition(timeUp ? "time-up" : "session-ended-early");
   }
 
   /** The End button: finish now, with what was left recorded as stopped (the segment on) or skipped (the rest). */
@@ -1067,7 +1099,10 @@ class SessionRun {
       items: this.context.itemsForSkill(frame.skillId),
       purpose: itemPurpose,
       usedThisSession: new Set(this.state.usedItemIds),
+      usedInOrder: this.state.usedItemIds,
       seenBefore: this.context.itemsSeenBefore,
+      answeredCorrectly: this.context.answeredCorrectlyBefore,
+      justSolvedItemId: this.justSolvedItemId(),
       like: options.like,
       differentAnswerFrom: options.differentAnswerFrom,
       excludedItemIds: excluded,
@@ -1081,12 +1116,14 @@ class SessionRun {
     const shownStepCount = shownStepCountFor(item, fadeStage);
     // A faded example's shown steps, or a your-turn right after a shown solution, are help: no mastery credit (rule 12).
     const builtInAid = shownStepCount > 0 || options.yourTurn ? 1 : 0;
+    const seenEarlierThisSession = this.state.usedItemIds.includes(item.itemId);
     frame.item = {
       item,
       purpose: options.yourTurn ? "your-turn" : itemPurpose,
       fadeStage,
       shownStepCount,
       isYourTurn: options.yourTurn ?? false,
+      ...(seenEarlierThisSession ? { seenEarlierThisSession } : {}),
       endsFrameAs: options.endsFrameAs ?? null,
       ladder: startHintLadder({ itemId: item.itemId, at: this.event.at, helpMode, topicIsNew: frame.fresh, builtInAid }),
       studentWork: [],

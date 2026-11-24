@@ -8,7 +8,8 @@
 //  from the bridge's own types, every optional field filled in) is decoded
 //  and encoded back, and must come out the same, so a field named
 //  differently on the two sides fails here. Also: unknown enum values and
-//  fields are tolerated, answers encode as the bridge reads them, and the
+//  fields are tolerated, an older bridge's replies still read, answers and
+//  learner_set_language's fields encode as the bridge reads them, and the
 //  tutor's chat lines. Compiled together with that one file:
 //
 //      compile_and_run LearningProtocolChecks \
@@ -31,6 +32,7 @@ struct LearningProtocolChecks {
         checkEvents(samples, &recorder)
         checkTolerance(&recorder)
         checkAnswers(&recorder)
+        checkLanguageCommandFields(&recorder)
         print("")
         print("\(recorder.passedCount) passed, \(recorder.failedCount) failed")
         exit(recorder.failedCount == 0 ? 0 : 1)
@@ -229,6 +231,29 @@ struct LearningProtocolChecks {
             olderBridgeFailures.append("learner_updated's language reason didn't decode")
         }
         recorder.record("older replies and the new language fields decode", failures: olderBridgeFailures)
+
+        // A bridge built before the hint rule's moreHintsAfterTry and the saved "Not now".
+        var olderAttemptFailures: [String] = []
+        let olderAttempt = #"{"attemptId":"a","mode":"practice","item":{"itemId":"I","skillId":"S","kind":"numeric","difficulty":1,"promptMarkdown":"$1 + 1$","choices":null,"answerFormat":{"kind":"number","hint":"A number."},"gradedByCode":true,"hintLevels":[1,4]},"skill":{"skillId":"S","name":"Add","gradeLabel":"Class 8"},"detail":null,"triesUsed":0,"maximumTries":2,"hintsGiven":[],"nextHintLevel":1,"finished":false,"review":null,"startedAt":"2026-11-13T09:00:00.000Z"}"#
+        do {
+            let attempt = try JSONDecoder().decode(LearningAttempt.self, from: Data(olderAttempt.utf8))
+            if attempt.moreHintsAfterTry { olderAttemptFailures.append("a missing moreHintsAfterTry became true") }
+            if attempt.nextHintLevel != 1 || attempt.maximumTries != 2 { olderAttemptFailures.append("fields beside it changed: \(attempt)") }
+        } catch {
+            olderAttemptFailures.append("an attempt without moreHintsAfterTry failed to decode: \(error)")
+        }
+        let waitingAttempt = olderAttempt.replacingOccurrences(of: #""nextHintLevel":1"#, with: #""nextHintLevel":null,"moreHintsAfterTry":true"#)
+        if (try? JSONDecoder().decode(LearningAttempt.self, from: Data(waitingAttempt.utf8)))?.moreHintsAfterTry != true {
+            olderAttemptFailures.append("moreHintsAfterTry true didn't decode")
+        }
+        let olderProfile = #"{"explanationLanguage":"kannada","englishStage":1,"moveTowardEnglish":true,"changedAt":"2026-11-13T09:00:00.000Z"}"#
+        do {
+            let profile = try JSONDecoder().decode(LearnerLanguageProfile.self, from: Data(olderProfile.utf8))
+            if profile.stageOfferDeclinedAt != nil { olderAttemptFailures.append("a missing stageOfferDeclinedAt wasn't nil") }
+        } catch {
+            olderAttemptFailures.append("a profile without stageOfferDeclinedAt failed to decode: \(error)")
+        }
+        recorder.record("an attempt and a language profile from before the hint rule and Not now decode", failures: olderAttemptFailures)
     }
 
     // MARK: Answers and tutor lines
@@ -263,6 +288,32 @@ struct LearningProtocolChecks {
             if action.displayText != displayText { lineFailures.append("\(action) shows \(action.displayText)") }
         }
         recorder.record("tutor actions name their command and their chat line", failures: lineFailures)
+    }
+}
+
+extension LearningProtocolChecks {
+    // MARK: learner_set_language's fields
+
+    /// Only what the student changed goes: a "Not now" or the switch must not resend (and so reset) the language.
+    static func checkLanguageCommandFields(_ recorder: inout LearningCheckRecorder) {
+        var failures: [String] = []
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        func text(_ fields: [String: Any]) -> String {
+            guard let data = try? JSONSerialization.data(withJSONObject: fields, options: [.sortedKeys]) else { return "?" }
+            return String(data: data, encoding: .utf8) ?? "?"
+        }
+        let expectations: [([String: Any], String)] = [
+            (LearnerLanguageCommandFields.fields(explanationLanguage: .kannada), #"{"explanationLanguage":"kannada","type":"learner_set_language"}"#),
+            (LearnerLanguageCommandFields.fields(explanationLanguage: .hindiEnglish, englishStage: 2), #"{"englishStage":2,"explanationLanguage":"hindi-english","type":"learner_set_language"}"#),
+            (LearnerLanguageCommandFields.fields(moveTowardEnglish: false), #"{"moveTowardEnglish":false,"type":"learner_set_language"}"#),
+            (LearnerLanguageCommandFields.fields(declinesStageSuggestion: true), #"{"declineStageSuggestion":true,"type":"learner_set_language"}"#),
+            (LearnerLanguageCommandFields.fields(moveTowardEnglish: true, declinesStageSuggestion: true), #"{"declineStageSuggestion":true,"moveTowardEnglish":true,"type":"learner_set_language"}"#),
+        ]
+        for (fields, expected) in expectations where text(fields) != expected {
+            failures.append("sent \(text(fields)), not \(expected)")
+        }
+        recorder.record("learner_set_language sends only what changed (Not now and the switch keep the language)", failures: failures)
     }
 }
 

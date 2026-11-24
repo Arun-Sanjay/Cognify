@@ -33,7 +33,9 @@
 //     text can hold a citation.
 //
 //  What gets through is cut into sentences by `SpokenSentenceSplitter`, at
-//  the end of this file, which both speech players share.
+//  the end of this file, which both speech players share. Also there:
+//  `VoiceTimedDeliveries`, what a reply shows in step with its voice that
+//  must still be shown if the voice stops first (a tutor card).
 //
 
 import Foundation
@@ -412,5 +414,51 @@ nonisolated enum SpokenSentenceSplitter {
             of: #"(?m)^\s*([-•]|\d+\.)\s+"#, with: "", options: .regularExpression
         )
         return speakableText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+// MARK: - Shown with the voice, never lost with it
+
+/// Things a spoken reply shows at their place in the voice that must still
+/// happen when the voice stops before it gets there. A tutor card is one: the
+/// bridge sends a turn's card once (practice_item), at its place in the text,
+/// and the app holds it until the voice reaches that sentence, like a point.
+/// The players drop a cue they never reached (a stop, the talk key, a new
+/// message, an interrupted or failed turn), which is right for a point but
+/// would lose the open problem: the student would have nothing to answer.
+///
+/// So each waits here as well as in the player's cue: its cue takes it (and
+/// any added before it that are still waiting, in order), and a stop takes
+/// everything left. Each is taken once, so a cue that runs after a stop has
+/// already taken its card does nothing (an old card never lands on a newer one).
+nonisolated struct VoiceTimedDeliveries<Item> {
+    private var waitingItems: [(token: Int, item: Item)] = []
+    private var nextToken = 0
+
+    var isEmpty: Bool { waitingItems.isEmpty }
+    var count: Int { waitingItems.count }
+
+    /// Adds one, waiting for the voice. Returns the token its cue passes to `take(through:)`.
+    mutating func add(_ item: Item) -> Int {
+        let token = nextToken
+        nextToken += 1
+        waitingItems.append((token, item))
+        return token
+    }
+
+    /// The voice reached this one: it, and every one added before it that's
+    /// still waiting, in their order. Empty once a stop has taken it.
+    mutating func take(through token: Int) -> [Item] {
+        guard let position = waitingItems.firstIndex(where: { $0.token == token }) else { return [] }
+        let takenItems = waitingItems[...position].map(\.item)
+        waitingItems.removeSubrange(...position)
+        return takenItems
+    }
+
+    /// The voice stopped before reaching them: all that are still waiting, in order.
+    mutating func takeAll() -> [Item] {
+        let takenItems = waitingItems.map(\.item)
+        waitingItems = []
+        return takenItems
     }
 }

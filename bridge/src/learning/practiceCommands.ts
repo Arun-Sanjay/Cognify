@@ -18,6 +18,13 @@
 // first (a short detour) until the student gets one right. One probe chain
 // per skill per session, so a skill that is simply hard isn't probed again
 // and again.
+//
+// "Your turn" (plan §5 rule 10: showing an answer never ends the loop): when
+// an item of the set's skill ends without a right answer (I don't know, the
+// last try wrong, or the worked solution taken as a hint), the next time
+// that skill itself comes up is a question like it, nearest its difficulty,
+// even when the set has ended. A probe or a detour due first still comes
+// first, and a your-turn question that ends unsolved doesn't bring another.
 
 import type { LearnerModel } from "../learner/learnerModel.js";
 import type { LearnerSnapshot } from "../learner/learnerTypes.js";
@@ -33,7 +40,7 @@ import {
   skillChangeAfter,
   submitAnswer,
 } from "./learningAttempts.js";
-import { currentActivitySessionId, learningCommandState, type AttemptPhase, type LearningCommandState } from "./learningCommandState.js";
+import { currentActivitySessionId, learningCommandState, type AttemptPhase, type LearningCommandState, type OpenAttempt } from "./learningCommandState.js";
 import type { LearningCommandContext } from "./learningCommands.js";
 import type {
   AttemptHintReply,
@@ -70,6 +77,9 @@ function skillName(graph: LearningGraph, skillId: string): string {
 function chooseSkill(graph: LearningGraph, model: LearnerModel, snapshot: LearnerSnapshot, state: LearningCommandState, studentId: string): string | null {
   const focus = state.practice.focus;
   const usable = (skillId: string) => graph.skill(skillId) !== undefined && hasItems(graph, skillId);
+  // A question like the one whose solution was just shown comes before the set moves on.
+  const yourTurn = state.practice.yourTurn;
+  if (yourTurn && usable(yourTurn.skillId)) return yourTurn.skillId;
   if (focus && focus.served < state.settings.practiceSetSize && usable(focus.skillId) && !isMasteredStatus(snapshot.get(focus.skillId)?.status)) {
     return focus.skillId;
   }
@@ -98,7 +108,7 @@ function probeTarget(graph: LearningGraph, model: LearnerModel, studentId: strin
   return target && hasItems(graph, target.skillId) ? target : undefined;
 }
 
-type PracticeTarget = { skillId: string; phase: AttemptPhase; detail: string; countsInSet: boolean };
+type PracticeTarget = { skillId: string; phase: AttemptPhase; detail: string; countsInSet: boolean; isYourTurn?: boolean };
 
 /** What to put on screen while practising `baseSkillId`: a detour, a probe, or the skill itself. */
 function practiceTarget(runtime: LearningRuntime, graph: LearningGraph, model: LearnerModel, studentId: string, baseSkillId: string): PracticeTarget {
@@ -183,21 +193,31 @@ export function handlePracticeNext(command: PracticeNextCommand, context: Learni
     if (!chosen) return graph.counts().items === 0 ? emptyReply("no-items", practiceWords.noItemsAnywhere) : emptyReply("nothing-ready", practiceWords.nothingReady);
     baseSkillId = chosen;
   }
-  if (!memory.focus || memory.focus.skillId !== baseSkillId || memory.focus.served >= state.settings.practiceSetSize) {
-    memory.focus = { skillId: baseSkillId, served: 0 };
-  }
+  // A your-turn question is for its own skill: practice moving elsewhere drops it.
+  if (memory.yourTurn && memory.yourTurn.skillId !== baseSkillId) memory.yourTurn = null;
+  const yourTurn = memory.yourTurn;
+  // A set that has ended starts again, except under a your-turn question (it isn't one of the set).
+  const focusIsAnotherSkill = !memory.focus || memory.focus.skillId !== baseSkillId;
+  const setHasEnded = (memory.focus?.served ?? 0) >= state.settings.practiceSetSize;
+  if (focusIsAnotherSkill || (setHasEnded && !yourTurn)) memory.focus = { skillId: baseSkillId, served: 0 };
 
-  const target = practiceTarget(runtime, graph, model, student.studentId, baseSkillId);
+  let target = practiceTarget(runtime, graph, model, student.studentId, baseSkillId);
+  if (yourTurn && target.skillId === baseSkillId && target.countsInSet) {
+    target = { skillId: baseSkillId, phase: "tutor", detail: `${graph.gradeLabel(baseSkillId)} · Your turn`, countsInSet: false, isYourTurn: true };
+  }
   const previous = [...state.attempts.values()].filter((open) => open.mode === "practice").at(-1);
+  const excludedItemIds = new Set([...(previous ? [previous.item.id] : []), ...(target.isYourTurn && yourTurn ? [yourTurn.afterItemId] : [])]);
   const item = chooseFreshItem({
     items: graph.gradableItemsForSkill(target.skillId),
     lastAnsweredAt: lastAnsweredAt(runtime, student.studentId),
     shownThisSession: memory.shownItemIds,
-    targetDifficulty: target.phase === "probe" ? 1 : practiceDifficultyFor(snapshot.get(target.skillId)?.probability),
-    excludedItemIds: previous ? new Set([previous.item.id]) : undefined,
+    // A your-turn question is like the one before it: nearest its difficulty.
+    targetDifficulty: target.phase === "probe" ? 1 : target.isYourTurn && yourTurn ? yourTurn.difficulty : practiceDifficultyFor(snapshot.get(target.skillId)?.probability),
+    excludedItemIds: excludedItemIds.size > 0 ? excludedItemIds : undefined,
   });
   if (!item) return emptyReply("no-items", practiceWords.noItemsFor(skillName(graph, target.skillId)));
   if (target.countsInSet && memory.focus) memory.focus.served += 1;
+  if (target.isYourTurn) memory.yourTurn = null;
   const isProbe = target.phase === "probe";
   const attempt = openAttempt(context, {
     mode: "practice",
@@ -210,8 +230,20 @@ export function handlePracticeNext(command: PracticeNextCommand, context: Learni
     hintsAllowed: !isProbe,
     review: null,
     memory,
+    isYourTurn: target.isYourTurn === true,
   });
   return { attempt: attemptView(graph, attempt), emptyReason: null, message: null };
+}
+
+/**
+ * After an attempt of the set's own skill ends without a right answer, a
+ * question like it comes next (rule 10; see the header). Probes and detours
+ * have their own follow-up, and a your-turn question never brings another.
+ */
+function rememberYourTurn(state: LearningCommandState, attempt: OpenAttempt, solvedIt: boolean): void {
+  if (!attempt.finished || solvedIt || attempt.phase !== "tutor" || attempt.isYourTurn) return;
+  if (state.practice.focus?.skillId !== attempt.skillId) return;
+  state.practice.yourTurn = { skillId: attempt.skillId, afterItemId: attempt.item.id, difficulty: attempt.item.difficulty };
 }
 
 export function handlePracticeSubmit(command: PracticeSubmitCommand, context: LearningCommandContext): AttemptSubmitReply {
@@ -225,6 +257,7 @@ export function handlePracticeSubmit(command: PracticeSubmitCommand, context: Le
     if (attempt.finished && attempt.phase === "probe") {
       advanceProbe(graph, runtime.requireModel(), state, attempt.studentId, attempt.skillId, submitted.graded.verdict === "correct");
     }
+    rememberYourTurn(state, attempt, submitted.graded.verdict === "correct");
     emitEvent({ type: "event", event: "learner_updated", reason: "practice", changedSkillIds: changedSkillIds(submitted) });
   }
   return { attempt: attemptView(graph, attempt), feedback: submitted.feedback, skillChange: skillChangeAfter(runtime, submitted, attempt.skillId) };
@@ -233,5 +266,7 @@ export function handlePracticeSubmit(command: PracticeSubmitCommand, context: Le
 export function handlePracticeHint(command: PracticeHintCommand, context: LearningCommandContext): AttemptHintReply {
   const attempt = attemptFor(context, command.attemptId, "practice");
   const hint = giveHint(context, attempt);
+  // The worked solution ended the attempt: a question like it comes next.
+  if (attempt.solutionShown) rememberYourTurn(learningCommandState(context.runtime), attempt, false);
   return { attempt: attemptView(context.runtime.requireGraph({ ready: false }), attempt), hint };
 }

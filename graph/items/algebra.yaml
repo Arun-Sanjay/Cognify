@@ -13,6 +13,15 @@
 #     answer the same for every such instance. Each says so in its solution.
 #   - Where a prompt asks for 'the least positive' solution of congruences, a substitute check proves
 #     the answer satisfies every congruence; leastness is visible in the solution.
+#   - v1.1 checks for regions (ALG.INEQ.TWO-VARIABLE, LP.GRAPH): '\max(g_1, g_2, …, 0) = 0' says every
+#     constraint g_i <= 0 holds. A corner point is where at least two of the slack expressions s_i (each >= 0
+#     in the region) vanish, which for a feasible point is exactly when the sum of the products of all but
+#     one of them is 0, so expected_count distinct corners make the complete list.
+#   - A strict inequality t > 0 is checked as |t|/t = 1 (undefined on the boundary, -1 beyond it), and
+#     t != 0 as (|t|/t)^2 = 1. sin(pi x) = 0 says x is a whole number; an equivalence class such as
+#     {3, 7, 11} is checked as sin(pi(x - 3)/4) = 0 on the stated set.
+#   - LP optima are the max or min of the corner values (the corner lists are checked separately in the
+#     FEASIBLE-REGION items); "no maximum" on an unbounded region is a limit along a ray that stays in it.
 
 file: algebra
 
@@ -73,6 +82,35 @@ items:
     verify: {type: solutions, equations: ['b = 6', '(-1)^3 + a(-1)^2 - 2(-1) + b = 4'], variables: [a, b], expected_count: 1}
     misconceptions: [MIS.ALG.POLY.TERMINOLOGY.NEGATIVE-SUBSTITUTION]
     provenance: llm
+  - id: ALG.POLY.TERMINOLOGY.I5
+    skill: ALG.POLY.TERMINOLOGY
+    kind: numeric
+    difficulty: 2
+    prompt: 'What is the degree of $p(x) = (x^2 + 3)(2 - x^3) + x^5$ once it has been expanded and collected?'
+    answer: '3'
+    solution:
+      - 'Expand: $(x^2 + 3)(2 - x^3) = 2x^2 - x^5 + 6 - 3x^3$.'
+      - 'Adding $x^5$ cancels the $-x^5$, leaving $p(x) = -3x^3 + 2x^2 + 6$, so the degree is 3, not 5.'
+    verify: {type: limit, expression: '\frac{x \cdot \frac{d}{dx}((x^2 + 3)(2 - x^3) + x^5)}{(x^2 + 3)(2 - x^3) + x^5}', variable: x, to: '\infty'}
+    misconceptions: [MIS.ALG.POLY.TERMINOLOGY.DEGREE-FIRST-TERM]
+    provenance: llm
+  - id: ALG.POLY.TERMINOLOGY.I6
+    skill: ALG.POLY.TERMINOLOGY
+    kind: mcq
+    difficulty: 1
+    prompt: 'What is $p(-1)$ for $p(x) = x^4 - 3x^3 + 2x - 5$?'
+    choices:
+      - {latex: '-3', correct: true}
+      - {latex: '-5', misconception: MIS.ALG.POLY.TERMINOLOGY.NEGATIVE-SUBSTITUTION}
+      - {latex: '-9', misconception: MIS.ALG.POLY.TERMINOLOGY.NEGATIVE-SUBSTITUTION}
+    solution:
+      - 'Substitute in brackets: $(-1)^4 - 3(-1)^3 + 2(-1) - 5$.'
+      - '$(-1)^4 = 1$ and $(-1)^3 = -1$, so $p(-1) = 1 + 3 - 2 - 5 = -3$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: 'x^4 - 3x^3 + 2x - 5', at: {x: '-1'}}
+    misconceptions: [MIS.ALG.POLY.TERMINOLOGY.NEGATIVE-SUBSTITUTION]
+    provenance: llm
 
   - id: ALG.POLY.DIVISION.I1
     skill: ALG.POLY.DIVISION
@@ -130,6 +168,32 @@ items:
     verify: {type: equivalent, expected: '\frac{x^4 + 2x^3 - x + 3}{x^2 + 1}'}
     misconceptions: [MIS.ALG.POLY.DIVISION.MISSING-TERM, MIS.ALG.POLY.DIVISION.STOP-EARLY]
     provenance: llm
+  - id: ALG.POLY.DIVISION.I5
+    skill: ALG.POLY.DIVISION
+    kind: expression
+    difficulty: 2
+    prompt: 'Divide $x^4 - 5x^2 + 3x - 2$ by $x + 2$ (synthetic division works well). Write the result in the form $q(x) + \dfrac{r}{x + 2}$.'
+    answer: 'x^3 - 2x^2 - x + 5 - \frac{12}{x + 2}'
+    solution:
+      - 'Write a 0 for the missing $x^3$ term: coefficients $1, 0, -5, 3, -2$; divide by $x - (-2)$, so use $-2$.'
+      - 'Bring down 1; then $0 - 2 = -2$, $-5 + 4 = -1$, $3 + 2 = 5$, $-2 - 10 = -12$.'
+      - 'Quotient $x^3 - 2x^2 - x + 5$, remainder $-12$.'
+    verify: {type: equivalent, expected: '\frac{x^4 - 5x^2 + 3x - 2}{x + 2}'}
+    misconceptions: [MIS.ALG.POLY.DIVISION.MISSING-TERM, MIS.ALG.POLY.DIVISION.SUBTRACT-SIGN]
+    provenance: llm
+  - id: ALG.POLY.DIVISION.I6
+    skill: ALG.POLY.DIVISION
+    kind: expression
+    difficulty: 3
+    prompt: 'Divide $3x^4 - 2x^3 + 5x - 1$ by $x^2 - x + 2$, and write the result as quotient $+\ \dfrac{\text{remainder}}{x^2 - x + 2}$.'
+    answer: '3x^2 + x - 5 + \frac{9 - 2x}{x^2 - x + 2}'
+    solution:
+      - 'Write the dividend as $3x^4 - 2x^3 + 0x^2 + 5x - 1$.'
+      - '$3x^2$: subtract $3x^4 - 3x^3 + 6x^2$ to leave $x^3 - 6x^2 + 5x - 1$; then $x$: subtract $x^3 - x^2 + 2x$ to leave $-5x^2 + 3x - 1$.'
+      - '$-5$: subtract $-5x^2 + 5x - 10$ to leave $-2x + 9$, of lower degree than the divisor, so stop.'
+    verify: {type: equivalent, expected: '\frac{3x^4 - 2x^3 + 5x - 1}{x^2 - x + 2}'}
+    misconceptions: [MIS.ALG.POLY.DIVISION.MISSING-TERM, MIS.ALG.POLY.DIVISION.STOP-EARLY]
+    provenance: llm
 
   - id: ALG.POLY.FACTOR-THEOREM.I1
     skill: ALG.POLY.FACTOR-THEOREM
@@ -185,6 +249,35 @@ items:
     verify: {type: solutions, equations: ['1 + a + b - 6 = 0', '(-2)^3 + a(-2)^2 + b(-2) - 6 = 0'], variables: [a, b], expected_count: 1}
     misconceptions: [MIS.ALG.POLY.FACTOR-THEOREM.SIGN-OF-ROOT]
     provenance: llm
+  - id: ALG.POLY.FACTOR-THEOREM.I5
+    skill: ALG.POLY.FACTOR-THEOREM
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find the remainder when $x^4 + 2x^3 - x + 7$ is divided by $x - 1$.'
+    answer: '9'
+    solution:
+      - 'By the remainder theorem the remainder is $p(1)$.'
+      - '$p(1) = 1 + 2 - 1 + 7 = 9$'
+    verify: {type: evaluate, expression: 'x^4 + 2x^3 - x + 7', at: {x: '1'}}
+    misconceptions: [MIS.ALG.POLY.FACTOR-THEOREM.SIGN-OF-ROOT]
+    provenance: llm
+  - id: ALG.POLY.FACTOR-THEOREM.I6
+    skill: ALG.POLY.FACTOR-THEOREM
+    kind: mcq
+    difficulty: 2
+    prompt: 'What is the remainder when $2x^3 + x^2 - 13x + 6$ is divided by $2x + 1$?'
+    choices:
+      - {latex: '\frac{25}{2}', correct: true}
+      - {latex: '0', misconception: MIS.ALG.POLY.FACTOR-THEOREM.SIGN-OF-ROOT}
+      - {latex: '18', misconception: MIS.ALG.POLY.FACTOR-THEOREM.LINEAR-COEFF}
+    solution:
+      - '$2x + 1 = 0$ at $x = -\frac{1}{2}$, so the remainder is $p\left(-\frac{1}{2}\right)$.'
+      - '$2\left(-\frac{1}{8}\right) + \frac{1}{4} + \frac{13}{2} + 6 = -\frac{1}{4} + \frac{1}{4} + \frac{13}{2} + 6 = \frac{25}{2}$'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '2x^3 + x^2 - 13x + 6', at: {x: '-\frac{1}{2}'}}
+    misconceptions: [MIS.ALG.POLY.FACTOR-THEOREM.SIGN-OF-ROOT, MIS.ALG.POLY.FACTOR-THEOREM.LINEAR-COEFF]
+    provenance: llm
 
   - id: ALG.POLY.CUBIC.I1
     skill: ALG.POLY.CUBIC
@@ -238,6 +331,30 @@ items:
       - 'Dividing gives $x^2 - 4x - 5 = (x + 1)(x - 5)$, so $x + 1$ appears twice.'
     verify: {type: equivalent, expected: 'x^3 - 3x^2 - 9x - 5'}
     misconceptions: [MIS.ALG.POLY.CUBIC.STOP-AT-ONE]
+    provenance: llm
+  - id: ALG.POLY.CUBIC.I5
+    skill: ALG.POLY.CUBIC
+    kind: solutions
+    difficulty: 2
+    prompt: 'Find all the zeros of $x^3 - 7x - 6$.'
+    answer: 'x = -2, x = -1, x = 3'
+    solution:
+      - 'Try divisors of 6: $p(-1) = -1 + 7 - 6 = 0$, so $x + 1$ is a factor.'
+      - 'Divide (with a 0 for the $x^2$ term): $x^3 - 7x - 6 = (x + 1)(x^2 - x - 6) = (x + 1)(x - 3)(x + 2)$.'
+    verify: {type: solutions, equation: 'x^3 - 7x - 6 = 0', variable: x, expected_count: 3}
+    misconceptions: [MIS.ALG.POLY.CUBIC.STOP-AT-ONE]
+    provenance: llm
+  - id: ALG.POLY.CUBIC.I6
+    skill: ALG.POLY.CUBIC
+    kind: expression
+    difficulty: 3
+    prompt: 'Factorise $3x^3 - 4x^2 - 5x + 2$ completely.'
+    answer: '(x + 1)(3x - 1)(x - 2)'
+    solution:
+      - 'Candidates are $\pm 1, \pm 2, \pm\frac{1}{3}, \pm\frac{2}{3}$: $p(-1) = -3 - 4 + 5 + 2 = 0$.'
+      - 'Divide by $x + 1$: the quotient is $3x^2 - 7x + 2 = (3x - 1)(x - 2)$.'
+    verify: {type: equivalent, expected: '3x^3 - 4x^2 - 5x + 2'}
+    misconceptions: [MIS.ALG.POLY.CUBIC.WRONG-CANDIDATES, MIS.ALG.POLY.CUBIC.ROOT-SIGN-FACTOR]
     provenance: llm
 
   - id: ALG.POLY.ZEROS.I1
@@ -294,6 +411,30 @@ items:
     verify: {type: evaluate, expression: '4 \cdot \frac{1}{2} + \frac{1}{2} \cdot (-2) + (-2) \cdot 4'}
     misconceptions: [MIS.ALG.POLY.ZEROS.SUM-SIGN]
     provenance: llm
+  - id: ALG.POLY.ZEROS.I5
+    skill: ALG.POLY.ZEROS
+    kind: expression
+    difficulty: 2
+    prompt: 'Find the quadratic $x^2 + bx + c$ whose zeros are $2 + \sqrt{3}$ and $2 - \sqrt{3}$.'
+    answer: 'x^2 - 4x + 1'
+    solution:
+      - 'Sum of zeros $= 4$ and product $= 4 - 3 = 1$.'
+      - '$x^2 - (\text{sum})x + \text{product} = x^2 - 4x + 1$'
+    verify: {type: equivalent, expected: '(x - 2 - \sqrt{3})(x - 2 + \sqrt{3})'}
+    misconceptions: [MIS.ALG.POLY.ZEROS.BUILD-SIGN]
+    provenance: llm
+  - id: ALG.POLY.ZEROS.I6
+    skill: ALG.POLY.ZEROS
+    kind: numeric
+    difficulty: 3
+    prompt: 'The zeros of $x^2 - 5x + 3$ are $\alpha$ and $\beta$. Find $\alpha^3 + \beta^3$ without solving.'
+    answer: '80'
+    solution:
+      - '$\alpha + \beta = 5$ and $\alpha\beta = 3$.'
+      - '$\alpha^3 + \beta^3 = (\alpha + \beta)^3 - 3\alpha\beta(\alpha + \beta) = 125 - 45 = 80$'
+    verify: {type: evaluate, expression: '\left(\frac{5 + \sqrt{13}}{2}\right)^3 + \left(\frac{5 - \sqrt{13}}{2}\right)^3'}
+    misconceptions: [MIS.ALG.POLY.ZEROS.SQUARE-SUM]
+    provenance: llm
 
   # ── ALG.LINSYS ─────────────────────────────────────────────────────────────
 
@@ -349,6 +490,30 @@ items:
       - 'Divide by $-2$: $y = \frac{5}{2}x - 4$, so $m = \frac{5}{2}$ and the y-intercept is $-4$.'
     verify: {type: equivalent, expected: '5x - 2y = 8'}
     misconceptions: [MIS.ALG.LINSYS.GRAPH.SLOPE-FROM-STANDARD]
+    provenance: llm
+  - id: ALG.LINSYS.GRAPH.I5
+    skill: ALG.LINSYS.GRAPH
+    kind: solutions
+    difficulty: 1
+    prompt: 'Where does the line $3x - 4y = 12$ cross the y-axis? Give the y-coordinate.'
+    answer: 'y = -3'
+    solution:
+      - 'On the y-axis $x = 0$, so $-4y = 12$.'
+      - '$y = -3$'
+    verify: {type: solutions, equation: '3(0) - 4y = 12', variable: y, expected_count: 1}
+    misconceptions: [MIS.ALG.LINSYS.GRAPH.INTERCEPT-SWAP]
+    provenance: llm
+  - id: ALG.LINSYS.GRAPH.I6
+    skill: ALG.LINSYS.GRAPH
+    kind: expression
+    difficulty: 3
+    prompt: 'A line crosses the x-axis at $(4, 0)$ and the y-axis at $(0, -6)$. Write its equation in the form $ax + by = c$ with whole-number coefficients.'
+    answer: '3x - 2y = 12'
+    solution:
+      - 'The slope is $\frac{-6 - 0}{0 - 4} = \frac{3}{2}$ and the y-intercept is $-6$: $y = \frac{3}{2}x - 6$.'
+      - 'Multiply by 2 and rearrange: $3x - 2y = 12$. Check: $x = 4$ gives $y = 0$, and $x = 0$ gives $y = -6$.'
+    verify: {type: equivalent, expected: '\frac{x}{4} + \frac{y}{-6} = 1'}
+    misconceptions: [MIS.ALG.LINSYS.GRAPH.INTERCEPT-SWAP]
     provenance: llm
 
   - id: ALG.LINSYS.SOLVE-PAIR.I1
@@ -421,6 +586,18 @@ items:
     verify: {type: solutions, equations: ['\frac{2}{x} + \frac{3}{y} = 13', '\frac{5}{x} - \frac{4}{y} = -2'], variables: [x, y], expected_count: 1}
     misconceptions: [MIS.ALG.LINSYS.SOLVE-PAIR.SUBTRACT-SIGNS]
     provenance: llm
+  - id: ALG.LINSYS.SOLVE-PAIR.I6
+    skill: ALG.LINSYS.SOLVE-PAIR
+    kind: solutions
+    difficulty: 2
+    prompt: 'Solve $3x + 4y = 10$ and $2x - 5y = -1$ by elimination.'
+    answer: 'x = 2, y = 1'
+    solution:
+      - 'Make the $x$-coefficients equal: multiply the first by 2 and the second by 3, every term: $6x + 8y = 20$ and $6x - 15y = -3$.'
+      - 'Subtract: $23y = 23$, so $y = 1$; then $3x + 4 = 10$ gives $x = 2$. Check in the second: $4 - 5 = -1$.'
+    verify: {type: solutions, equations: ['3x + 4y = 10', '2x - 5y = -1'], variables: [x, y], expected_count: 1}
+    misconceptions: [MIS.ALG.LINSYS.SOLVE-PAIR.SCALE-ONE-SIDE, MIS.ALG.LINSYS.SOLVE-PAIR.SUBTRACT-SIGNS]
+    provenance: llm
 
   - id: ALG.LINSYS.CONSISTENCY.I1
     skill: ALG.LINSYS.CONSISTENCY
@@ -491,6 +668,30 @@ items:
       check: {type: interval, variable: k, predicate: '2 \cdot 8 - k \cdot k = 0 \land 2 \cdot 8 - k \cdot 4 \ne 0'}
     misconceptions: [MIS.ALG.LINSYS.CONSISTENCY.RATIO-ONLY-AB, MIS.ALG.LINSYS.CONSISTENCY.PARALLEL-INFINITE]
     provenance: llm
+  - id: ALG.LINSYS.CONSISTENCY.I6
+    skill: ALG.LINSYS.CONSISTENCY
+    kind: solutions
+    difficulty: 2
+    prompt: 'For which value of $k$ are the lines $2x - ky = 3$ and $8x + 12y = 12$ the same line?'
+    answer: 'k = -3'
+    solution:
+      - 'The same line needs $\frac{2}{8} = \frac{-k}{12} = \frac{3}{12}$.'
+      - '$\frac{2}{8} = \frac{3}{12} = \frac{1}{4}$ already, and $\frac{-k}{12} = \frac{1}{4}$ gives $k = -3$.'
+    verify: {type: solutions, equation: '\frac{2}{8} = \frac{-k}{12}', variable: k, expected_count: 1}
+    misconceptions: [MIS.ALG.LINSYS.CONSISTENCY.RATIO-ONLY-AB]
+    provenance: llm
+  - id: ALG.LINSYS.CONSISTENCY.I7
+    skill: ALG.LINSYS.CONSISTENCY
+    kind: solutions
+    difficulty: 3
+    prompt: 'For which value of $k$ does the pair $(k - 1)x + 3y = 2$, $6x + (k + 2)y = 4$ have infinitely many solutions?'
+    answer: 'k = 4'
+    solution:
+      - '$\frac{k - 1}{6} = \frac{3}{k + 2}$ gives $(k - 1)(k + 2) = 18$, so $k^2 + k - 20 = 0$ and $k = 4$ or $k = -5$.'
+      - 'Infinitely many solutions also need $\frac{2}{4} = \frac{1}{2}$ to match: at $k = 4$ both ratios are $\frac{1}{2}$; at $k = -5$ they are $-1$, so those lines are parallel (no solution).'
+    verify: {type: solutions, equations: ['(k - 1)(k + 2) = 18', '\frac{k - 1}{6} = \frac{2}{4}'], variables: [k], expected_count: 1}
+    misconceptions: [MIS.ALG.LINSYS.CONSISTENCY.RATIO-ONLY-AB, MIS.ALG.LINSYS.CONSISTENCY.PARALLEL-INFINITE]
+    provenance: llm
 
   - id: ALG.LINSYS.THREE-VARIABLES.I1
     skill: ALG.LINSYS.THREE-VARIABLES
@@ -549,6 +750,196 @@ items:
       - 'Then $y = 35$ and $z = 145 - 30 - 35 = 80$.'
     verify: {type: solutions, equations: ['2x + 3y + z = 205', 'x + 2y + 2z = 240', '3x + y + z = 145'], variables: [x, y, z], expected_count: 1}
     misconceptions: [MIS.ALG.LINSYS.THREE-VARIABLES.DIFFERENT-ELIMINATION, MIS.ALG.LINSYS.THREE-VARIABLES.REUSE-PAIR]
+    provenance: llm
+  - id: ALG.LINSYS.THREE-VARIABLES.I5
+    skill: ALG.LINSYS.THREE-VARIABLES
+    kind: solutions
+    difficulty: 2
+    prompt: 'The angles of a triangle measure $x$, $y$ and $z$ degrees. The largest, $z$, equals the sum of the other two, and $x$ is 10 degrees more than $y$. Find all three angles.'
+    answer: 'x = 50, y = 40, z = 90'
+    solution:
+      - '$x + y + z = 180$, $z = x + y$ and $x = y + 10$.'
+      - 'From the first two, $2z = 180$, so $z = 90$; then $x + y = 90$ with $x = y + 10$ gives $y = 40$, $x = 50$.'
+    verify: {type: solutions, equations: ['x + y + z = 180', 'z = x + y', 'x = y + 10'], variables: [x, y, z], expected_count: 1}
+    misconceptions: [MIS.ALG.LINSYS.THREE-VARIABLES.REUSE-PAIR]
+    provenance: llm
+  - id: ALG.LINSYS.THREE-VARIABLES.I6
+    skill: ALG.LINSYS.THREE-VARIABLES
+    kind: solutions
+    difficulty: 3
+    prompt: 'Solve $2x + 3y = 13$, $3y - z = 5$ and $x + 2z = 10$.'
+    answer: 'x = 2, y = 3, z = 4'
+    solution:
+      - 'Each equation is missing one unknown. From the second, $z = 3y - 5$; put it into the third: $x + 6y - 10 = 10$, so $x + 6y = 20$.'
+      - 'With $2x + 3y = 13$: double it to $4x + 6y = 26$ and subtract, $3x = 6$, so $x = 2$, $y = 3$, $z = 4$. Check: $4 + 9 = 13$, $9 - 4 = 5$, $2 + 8 = 10$.'
+    verify: {type: solutions, equations: ['2x + 3y = 13', '3y - z = 5', 'x + 2z = 10'], variables: [x, y, z], expected_count: 1}
+    misconceptions: [MIS.ALG.LINSYS.THREE-VARIABLES.DIFFERENT-ELIMINATION]
+    provenance: llm
+  - id: ALG.LINSYS.LINEAR-MODEL.I1
+    skill: ALG.LINSYS.LINEAR-MODEL
+    kind: expression
+    difficulty: 1
+    prompt: 'An auto fare in Hubballi is ₹35 to start plus ₹16 for every kilometre. Write the fare $y$ (in ₹) for a ride of $x$ km.'
+    answer: 'y = 16x + 35'
+    solution:
+      - 'At $x = 0$ the fare is the starting ₹35, so $b = 35$.'
+      - 'Each kilometre adds ₹16, so $a = 16$: $y = 16x + 35$.'
+    verify: {type: equivalent, expected: 'y = 35 + 16x'}
+    misconceptions: [MIS.ALG.LINSYS.LINEAR-MODEL.START-AS-RATE]
+    provenance: llm
+  - id: ALG.LINSYS.LINEAR-MODEL.I2
+    skill: ALG.LINSYS.LINEAR-MODEL
+    kind: mcq
+    difficulty: 1
+    prompt: 'A sump holds 600 litres of water, and a pump empties it at 15 litres a minute. Which rule gives the volume $V$ litres left after $t$ minutes?'
+    choices:
+      - {latex: 'V = 600 - 15t', correct: true}
+      - {latex: 'V = 600 + 15t', misconception: MIS.ALG.LINSYS.LINEAR-MODEL.DECAY-SIGN}
+      - {latex: 'V = 15 - 600t', misconception: MIS.ALG.LINSYS.LINEAR-MODEL.START-AS-RATE}
+    solution:
+      - 'At $t = 0$ there are 600 litres, and each minute takes 15 away.'
+      - 'So $V = 600 - 15t$: the rate is negative because the volume falls.'
+    verify:
+      type: mcq
+      check: {type: equivalent, expected: 'V = 600 - 15t'}
+    misconceptions: [MIS.ALG.LINSYS.LINEAR-MODEL.DECAY-SIGN, MIS.ALG.LINSYS.LINEAR-MODEL.START-AS-RATE]
+    provenance: llm
+  - id: ALG.LINSYS.LINEAR-MODEL.I3
+    skill: ALG.LINSYS.LINEAR-MODEL
+    kind: expression
+    difficulty: 2
+    prompt: |
+      The balance on a student's bus pass falls by the same amount every week:
+      after week 1 it is ₹840, after week 2 ₹780, after week 3 ₹720 and after week 4 ₹660.
+      Write the balance $y$ (in ₹) after $x$ weeks in the form $y = ax + b$.
+    answer: 'y = -60x + 900'
+    solution:
+      - 'The balance drops by ₹60 each week, so $a = -60$.'
+      - 'The table starts at week 1, so step back one week for the start: $b = 840 + 60 = 900$. So $y = -60x + 900$.'
+    verify: {type: equivalent, expected: 'y = 840 - 60(x - 1)'}
+    misconceptions: [MIS.ALG.LINSYS.LINEAR-MODEL.FIRST-ROW-START, MIS.ALG.LINSYS.LINEAR-MODEL.DECAY-SIGN]
+    provenance: llm
+  - id: ALG.LINSYS.LINEAR-MODEL.I4
+    skill: ALG.LINSYS.LINEAR-MODEL
+    kind: solutions
+    difficulty: 2
+    prompt: 'A neem sapling is 30 cm tall when it is planted and grows 4 cm a month. After how many months $t$ will it be 1.5 m tall?'
+    answer: 't = 30'
+    solution:
+      - 'Height in cm: $h = 30 + 4t$. Change 1.5 m to 150 cm.'
+      - '$30 + 4t = 150$, so $4t = 120$ and $t = 30$ months.'
+    verify: {type: solutions, equation: '30 + 4t = 150', variable: t, expected_count: 1}
+    misconceptions: [MIS.ALG.LINSYS.LINEAR-MODEL.START-AS-RATE]
+    provenance: llm
+  - id: ALG.LINSYS.LINEAR-MODEL.I5
+    skill: ALG.LINSYS.LINEAR-MODEL
+    kind: mcq
+    difficulty: 2
+    prompt: 'A phone''s battery shows 92% at 7 a.m. and 68% at 10 a.m., falling steadily. In the rule $y = ax + b$ for the charge $y$ (in %) $x$ hours after 7 a.m., what is $a$?'
+    choices:
+      - {latex: '-8', correct: true}
+      - {latex: '8', misconception: MIS.ALG.LINSYS.LINEAR-MODEL.DECAY-SIGN}
+      - {latex: '92', misconception: MIS.ALG.LINSYS.LINEAR-MODEL.START-AS-RATE}
+    solution:
+      - 'In 3 hours the charge changes by $68 - 92 = -24$ percentage points.'
+      - '$a = \frac{-24}{3} = -8$ per hour; the start value $b = 92$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\frac{68 - 92}{10 - 7}'}
+    misconceptions: [MIS.ALG.LINSYS.LINEAR-MODEL.DECAY-SIGN, MIS.ALG.LINSYS.LINEAR-MODEL.START-AS-RATE]
+    provenance: llm
+  - id: ALG.LINSYS.LINEAR-MODEL.I6
+    skill: ALG.LINSYS.LINEAR-MODEL
+    kind: solutions
+    difficulty: 3
+    prompt: 'Mobile plan A costs ₹199 a month plus ₹2 for each GB of data; plan B costs ₹99 a month plus ₹6 per GB. For how many GB $g$ in a month do the two plans cost the same?'
+    answer: 'g = 25'
+    solution:
+      - 'Plan A: $199 + 2g$; plan B: $99 + 6g$. The starting charges are the constants, the per-GB charges the rates.'
+      - '$199 + 2g = 99 + 6g$ gives $100 = 4g$, so $g = 25$. (Beyond 25 GB plan A is cheaper.)'
+    verify: {type: solutions, equation: '199 + 2g = 99 + 6g', variable: g, expected_count: 1}
+    misconceptions: [MIS.ALG.LINSYS.LINEAR-MODEL.START-AS-RATE]
+    provenance: llm
+  - id: ALG.LINSYS.CROSS-MULTIPLY.I1
+    skill: ALG.LINSYS.CROSS-MULTIPLY
+    kind: solutions
+    difficulty: 1
+    prompt: 'Solve by cross-multiplication: $x + y - 7 = 0$ and $2x - y - 2 = 0$.'
+    answer: 'x = 3, y = 4'
+    solution:
+      - '$a_1 = 1, b_1 = 1, c_1 = -7$; $a_2 = 2, b_2 = -1, c_2 = -2$.'
+      - '$b_1c_2 - b_2c_1 = -2 - 7 = -9$, $c_1a_2 - c_2a_1 = -14 + 2 = -12$, $a_1b_2 - a_2b_1 = -1 - 2 = -3$.'
+      - '$x = \frac{-9}{-3} = 3$, $y = \frac{-12}{-3} = 4$'
+    verify: {type: solutions, equations: ['x + y - 7 = 0', '2x - y - 2 = 0'], variables: [x, y], expected_count: 1}
+    misconceptions: [MIS.ALG.LINSYS.CROSS-MULTIPLY.PRODUCT-ORDER]
+    provenance: llm
+  - id: ALG.LINSYS.CROSS-MULTIPLY.I2
+    skill: ALG.LINSYS.CROSS-MULTIPLY
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which values solve $3x - 2y - 4 = 0$ and $x + 5y - 7 = 0$?'
+    choices:
+      - {latex: 'x = 2, y = 1', correct: true}
+      - {latex: 'x = -2, y = -1', misconception: MIS.ALG.LINSYS.CROSS-MULTIPLY.CONSTANT-SIDE}
+      - {latex: 'x = -2, y = 1', misconception: MIS.ALG.LINSYS.CROSS-MULTIPLY.PRODUCT-ORDER}
+    solution:
+      - '$b_1c_2 - b_2c_1 = (-2)(-7) - (5)(-4) = 34$, $c_1a_2 - c_2a_1 = -4 + 21 = 17$, $a_1b_2 - a_2b_1 = 15 + 2 = 17$.'
+      - '$x = \frac{34}{17} = 2$, $y = \frac{17}{17} = 1$. Check: $6 - 2 - 4 = 0$ and $2 + 5 - 7 = 0$.'
+    verify:
+      type: mcq
+      check: {type: substitute, equations: ['3x - 2y - 4 = 0', 'x + 5y - 7 = 0'], variables: [x, y]}
+    misconceptions: [MIS.ALG.LINSYS.CROSS-MULTIPLY.CONSTANT-SIDE, MIS.ALG.LINSYS.CROSS-MULTIPLY.PRODUCT-ORDER]
+    provenance: llm
+  - id: ALG.LINSYS.CROSS-MULTIPLY.I3
+    skill: ALG.LINSYS.CROSS-MULTIPLY
+    kind: solutions
+    difficulty: 2
+    prompt: 'Solve by cross-multiplication: $3x = 2y + 1$ and $x + 4y = 19$.'
+    answer: 'x = 3, y = 4'
+    solution:
+      - 'Bring both to the form $ax + by + c = 0$: $3x - 2y - 1 = 0$ and $x + 4y - 19 = 0$.'
+      - '$b_1c_2 - b_2c_1 = 38 + 4 = 42$, $c_1a_2 - c_2a_1 = -1 + 57 = 56$, $a_1b_2 - a_2b_1 = 12 + 2 = 14$.'
+      - '$x = \frac{42}{14} = 3$, $y = \frac{56}{14} = 4$'
+    verify: {type: solutions, equations: ['3x = 2y + 1', 'x + 4y = 19'], variables: [x, y], expected_count: 1}
+    misconceptions: [MIS.ALG.LINSYS.CROSS-MULTIPLY.CONSTANT-SIDE]
+    provenance: llm
+  - id: ALG.LINSYS.CROSS-MULTIPLY.I4
+    skill: ALG.LINSYS.CROSS-MULTIPLY
+    kind: numeric
+    difficulty: 1
+    prompt: 'For the pair $2x + y - 5 = 0$ and $x - 3y + 1 = 0$, find the denominator $a_1b_2 - a_2b_1$ of the cross-multiplication rule.'
+    answer: '-7'
+    solution:
+      - '$a_1 = 2$, $b_1 = 1$, $a_2 = 1$, $b_2 = -3$.'
+      - '$a_1b_2 - a_2b_1 = 2(-3) - 1(1) = -7$'
+    verify: {type: evaluate, expression: '\begin{vmatrix} 2 & 1 \\ 1 & -3 \end{vmatrix}'}
+    misconceptions: [MIS.ALG.LINSYS.CROSS-MULTIPLY.PRODUCT-ORDER]
+    provenance: llm
+  - id: ALG.LINSYS.CROSS-MULTIPLY.I5
+    skill: ALG.LINSYS.CROSS-MULTIPLY
+    kind: solutions
+    difficulty: 3
+    prompt: 'At a fruit stall in Shivamogga, 4 kg of mangoes and 3 kg of bananas cost ₹540, and 2 kg of mangoes cost ₹90 more than 3 kg of bananas. Using cross-multiplication, find the price $m$ of mangoes and $b$ of bananas, in ₹ per kg.'
+    answer: 'm = 105, b = 40'
+    solution:
+      - '$4m + 3b - 540 = 0$ and $2m - 3b - 90 = 0$.'
+      - '$b_1c_2 - b_2c_1 = -270 - 1620 = -1890$, $c_1a_2 - c_2a_1 = -1080 + 360 = -720$, $a_1b_2 - a_2b_1 = -12 - 6 = -18$.'
+      - '$m = \frac{-1890}{-18} = 105$, $b = \frac{-720}{-18} = 40$'
+    verify: {type: solutions, equations: ['4m + 3b = 540', '2m = 3b + 90'], variables: [m, b], expected_count: 1}
+    misconceptions: [MIS.ALG.LINSYS.CROSS-MULTIPLY.CONSTANT-SIDE]
+    provenance: llm
+  - id: ALG.LINSYS.CROSS-MULTIPLY.I6
+    skill: ALG.LINSYS.CROSS-MULTIPLY
+    kind: solutions
+    difficulty: 3
+    prompt: 'Solve by cross-multiplication: $\dfrac{x}{2} + \dfrac{y}{3} = 2$ and $2x - \dfrac{y}{3} = 3$.'
+    answer: 'x = 2, y = 3'
+    solution:
+      - 'Clear the fractions: $3x + 2y - 12 = 0$ and $6x - y - 9 = 0$.'
+      - '$b_1c_2 - b_2c_1 = -18 - 12 = -30$, $c_1a_2 - c_2a_1 = -72 + 27 = -45$, $a_1b_2 - a_2b_1 = -3 - 12 = -15$.'
+      - '$x = \frac{-30}{-15} = 2$, $y = \frac{-45}{-15} = 3$'
+    verify: {type: solutions, equations: ['\frac{x}{2} + \frac{y}{3} = 2', '2x - \frac{y}{3} = 3'], variables: [x, y], expected_count: 1}
+    misconceptions: [MIS.ALG.LINSYS.CROSS-MULTIPLY.CONSTANT-SIDE, MIS.ALG.LINSYS.CROSS-MULTIPLY.PRODUCT-ORDER]
     provenance: llm
 
   # ── ALG.QUAD ───────────────────────────────────────────────────────────────
@@ -618,6 +1009,23 @@ items:
       - 'So it is linear, not quadratic, and has the single root $x = \frac{5}{2}$.'
     verify: {type: solutions, equation: 'x(x + 2) = x^2 + 5', variable: x, expected_count: 1}
     misconceptions: [MIS.ALG.QUAD.STANDARD-FORM.CANCEL-X]
+    provenance: llm
+  - id: ALG.QUAD.STANDARD-FORM.I6
+    skill: ALG.QUAD.STANDARD-FORM
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which equation is $\dfrac{2}{x + 1} = x - 3$ (with $x \ne -1$) written in standard form?'
+    choices:
+      - {latex: 'x^2 - 2x - 5 = 0', correct: true}
+      - {latex: 'x^2 - 2x - 1 = 0', misconception: MIS.ALG.QUAD.STANDARD-FORM.ONE-SIDE}
+      - {latex: 'x^2 - 2x + 5 = 0', misconception: MIS.ALG.QUAD.STANDARD-FORM.ONE-SIDE}
+    solution:
+      - 'Multiply both sides by $x + 1$: $2 = (x - 3)(x + 1) = x^2 - 2x - 3$.'
+      - 'Take 2 from both sides: $x^2 - 2x - 5 = 0$.'
+    verify:
+      type: mcq
+      check: {type: equivalent, expected: '(x - 3)(x + 1) = 2'}
+    misconceptions: [MIS.ALG.QUAD.STANDARD-FORM.ONE-SIDE]
     provenance: llm
 
   - id: ALG.QUAD.FACTOR.I1
@@ -692,6 +1100,18 @@ items:
     verify: {type: solutions, equation: 'w(w + 6) = 112', variable: w, expected_count: 1, domain: '(0, \infty)'}
     misconceptions: [MIS.ALG.QUAD.FACTOR.NOT-ZERO-SIDE]
     provenance: llm
+  - id: ALG.QUAD.FACTOR.I6
+    skill: ALG.QUAD.FACTOR
+    kind: solutions
+    difficulty: 2
+    prompt: 'A number added to its reciprocal gives $\frac{10}{3}$. Find every such number $x$.'
+    answer: 'x = 3, x = \frac{1}{3}'
+    solution:
+      - '$x + \frac{1}{x} = \frac{10}{3}$; multiply by $3x$: $3x^2 + 3 = 10x$, so $3x^2 - 10x + 3 = 0$.'
+      - '$(3x - 1)(x - 3) = 0$, so $x = \frac{1}{3}$ or $x = 3$.'
+    verify: {type: solutions, equation: 'x + \frac{1}{x} = \frac{10}{3}', variable: x, expected_count: 2}
+    misconceptions: [MIS.ALG.QUAD.FACTOR.ROOT-SIGN]
+    provenance: llm
 
   - id: ALG.QUAD.FORMULA.I1
     skill: ALG.QUAD.FORMULA
@@ -759,6 +1179,18 @@ items:
     verify: {type: solutions, equation: '1 + 14t - 5t^2 = 0', variable: t, expected_count: 1, domain: '(0, \infty)', decimals: 2}
     misconceptions: [MIS.ALG.QUAD.FORMULA.SIGN-B]
     provenance: llm
+  - id: ALG.QUAD.FORMULA.I6
+    skill: ALG.QUAD.FORMULA
+    kind: solutions
+    difficulty: 2
+    prompt: 'Solve $\frac{1}{2}x^2 - x - 3 = 0$ with the quadratic formula, giving the roots in simplest surd form.'
+    answer: 'x = 1 \pm \sqrt{7}'
+    solution:
+      - 'Multiply by 2 first: $x^2 - 2x - 6 = 0$, so $a = 1$, $b = -2$, $c = -6$.'
+      - '$x = \frac{2 \pm \sqrt{4 + 24}}{2} = \frac{2 \pm 2\sqrt{7}}{2} = 1 \pm \sqrt{7}$'
+    verify: {type: solutions, equation: '\frac{1}{2}x^2 - x - 3 = 0', variable: x, expected_count: 2}
+    misconceptions: [MIS.ALG.QUAD.FORMULA.HALF-DENOMINATOR, MIS.ALG.QUAD.FORMULA.SIGN-B]
+    provenance: llm
 
   - id: ALG.QUAD.DISCRIMINANT.I1
     skill: ALG.QUAD.DISCRIMINANT
@@ -824,6 +1256,18 @@ items:
       - '$k < 4$'
     verify: {type: interval, variable: k, predicate: '(-4)^2 - 4 \cdot 1 \cdot k > 0'}
     misconceptions: [MIS.ALG.QUAD.DISCRIMINANT.EQUAL-MEANS-NONE]
+    provenance: llm
+  - id: ALG.QUAD.DISCRIMINANT.I6
+    skill: ALG.QUAD.DISCRIMINANT
+    kind: solutions
+    difficulty: 2
+    prompt: 'For which value of $p$ does $x^2 - px + 9 = 0$ have two equal roots that are positive?'
+    answer: 'p = 6'
+    solution:
+      - 'Equal roots need $D = p^2 - 36 = 0$, so $p = 6$ or $p = -6$.'
+      - 'The equal root is $\frac{p}{2}$: it is $3$ for $p = 6$ and $-3$ for $p = -6$. Only $p = 6$ gives a positive root.'
+    verify: {type: solutions, equation: 'p^2 - 4 \cdot 1 \cdot 9 = 0', variable: p, expected_count: 1, domain: '(0, \infty)'}
+    misconceptions: [MIS.ALG.QUAD.DISCRIMINANT.ONE-K, MIS.ALG.QUAD.DISCRIMINANT.EQUAL-MEANS-NONE]
     provenance: llm
 
   - id: ALG.QUAD.COMPLETE-SQUARE.I1
@@ -892,6 +1336,255 @@ items:
     verify: {type: equivalent, expected: '5 + 4x - x^2'}
     misconceptions: [MIS.ALG.QUAD.COMPLETE-SQUARE.LEADING-COEFF]
     provenance: llm
+  - id: ALG.QUAD.COMPLETE-SQUARE.I6
+    skill: ALG.QUAD.COMPLETE-SQUARE
+    kind: expression
+    difficulty: 1
+    prompt: 'Write $x^2 - 10x + 18$ in the form $(x + p)^2 + q$.'
+    answer: '(x - 5)^2 - 7'
+    solution:
+      - 'Half of $-10$ is $-5$, and $(x - 5)^2 = x^2 - 10x + 25$.'
+      - 'Take the 25 away again: $x^2 - 10x + 18 = (x - 5)^2 - 25 + 18 = (x - 5)^2 - 7$.'
+    verify: {type: equivalent, expected: 'x^2 - 10x + 18'}
+    misconceptions: [MIS.ALG.QUAD.COMPLETE-SQUARE.FORGET-SUBTRACT, MIS.ALG.QUAD.COMPLETE-SQUARE.NO-HALF]
+    provenance: llm
+  - id: ALG.QUAD.REDUCIBLE.I1
+    skill: ALG.QUAD.REDUCIBLE
+    kind: solutions
+    difficulty: 1
+    prompt: 'Solve $x^4 - 13x^2 + 36 = 0$.'
+    answer: 'x = \pm 2, x = \pm 3'
+    solution:
+      - 'Put $u = x^2$: $u^2 - 13u + 36 = 0$, so $(u - 4)(u - 9) = 0$.'
+      - '$x^2 = 4$ gives $x = \pm 2$, and $x^2 = 9$ gives $x = \pm 3$: four roots.'
+    verify: {type: solutions, equation: 'x^4 - 13x^2 + 36 = 0', variable: x, expected_count: 4}
+    misconceptions: [MIS.ALG.QUAD.REDUCIBLE.HALF-ROOTS, MIS.ALG.QUAD.REDUCIBLE.STOP-AT-U]
+    provenance: llm
+  - id: ALG.QUAD.REDUCIBLE.I2
+    skill: ALG.QUAD.REDUCIBLE
+    kind: mcq
+    difficulty: 2
+    prompt: 'Solve $x^4 - 3x^2 - 4 = 0$ over the real numbers.'
+    choices:
+      - {latex: 'x = \pm 2', correct: true}
+      - {latex: 'x = \pm 2, x = \pm 1', misconception: MIS.ALG.QUAD.REDUCIBLE.IMPOSSIBLE-U}
+      - {latex: 'x = 4, x = -1', misconception: MIS.ALG.QUAD.REDUCIBLE.STOP-AT-U}
+      - {latex: 'x = 2', misconception: MIS.ALG.QUAD.REDUCIBLE.HALF-ROOTS}
+    solution:
+      - 'With $u = x^2$: $u^2 - 3u - 4 = (u - 4)(u + 1) = 0$, so $u = 4$ or $u = -1$.'
+      - '$x^2 = -1$ has no real solution; $x^2 = 4$ gives $x = \pm 2$.'
+    verify:
+      type: mcq
+      check: {type: solutions, equation: 'x^4 - 3x^2 - 4 = 0', variable: x, expected_count: 2}
+    misconceptions: [MIS.ALG.QUAD.REDUCIBLE.IMPOSSIBLE-U, MIS.ALG.QUAD.REDUCIBLE.STOP-AT-U, MIS.ALG.QUAD.REDUCIBLE.HALF-ROOTS]
+    provenance: llm
+  - id: ALG.QUAD.REDUCIBLE.I3
+    skill: ALG.QUAD.REDUCIBLE
+    kind: solutions
+    difficulty: 2
+    prompt: 'Solve $x - 5\sqrt{x} + 6 = 0$.'
+    answer: 'x = 4, x = 9'
+    solution:
+      - 'Put $u = \sqrt{x}$, so $x = u^2$: $u^2 - 5u + 6 = 0$ gives $u = 2$ or $u = 3$.'
+      - 'Both are allowed values of $\sqrt{x}$, so $x = 4$ or $x = 9$. Check: $4 - 10 + 6 = 0$ and $9 - 15 + 6 = 0$.'
+    verify: {type: solutions, equation: 'x - 5\sqrt{x} + 6 = 0', variable: x, expected_count: 2, domain: '[0, \infty)'}
+    misconceptions: [MIS.ALG.QUAD.REDUCIBLE.STOP-AT-U]
+    provenance: llm
+  - id: ALG.QUAD.REDUCIBLE.I4
+    skill: ALG.QUAD.REDUCIBLE
+    kind: solutions
+    difficulty: 2
+    prompt: 'Solve $x + \sqrt{x} - 6 = 0$.'
+    answer: 'x = 4'
+    solution:
+      - 'With $u = \sqrt{x}$: $u^2 + u - 6 = (u + 3)(u - 2) = 0$.'
+      - '$\sqrt{x}$ is never negative, so $u = -3$ is impossible; $u = 2$ gives $x = 4$. Check: $4 + 2 - 6 = 0$.'
+    verify: {type: solutions, equation: 'x + \sqrt{x} - 6 = 0', variable: x, expected_count: 1, domain: '[0, \infty)'}
+    misconceptions: [MIS.ALG.QUAD.REDUCIBLE.IMPOSSIBLE-U]
+    provenance: llm
+  - id: ALG.QUAD.REDUCIBLE.I5
+    skill: ALG.QUAD.REDUCIBLE
+    kind: solutions
+    difficulty: 3
+    prompt: 'Solve $(x^2 + x)^2 - 8(x^2 + x) + 12 = 0$.'
+    answer: 'x = -3, x = -2, x = 1, x = 2'
+    solution:
+      - 'Put $u = x^2 + x$: $u^2 - 8u + 12 = (u - 2)(u - 6) = 0$.'
+      - '$x^2 + x = 2$ gives $(x + 2)(x - 1) = 0$; $x^2 + x = 6$ gives $(x + 3)(x - 2) = 0$.'
+    verify: {type: solutions, equation: '(x^2 + x)^2 - 8(x^2 + x) + 12 = 0', variable: x, expected_count: 4}
+    misconceptions: [MIS.ALG.QUAD.REDUCIBLE.STOP-AT-U]
+    provenance: llm
+  - id: ALG.QUAD.REDUCIBLE.I6
+    skill: ALG.QUAD.REDUCIBLE
+    kind: solutions
+    difficulty: 3
+    prompt: 'Solve $2\left(x + \dfrac{1}{x}\right)^2 - 9\left(x + \dfrac{1}{x}\right) + 10 = 0$.'
+    answer: 'x = 1, x = 2, x = \frac{1}{2}'
+    solution:
+      - 'Put $u = x + \frac{1}{x}$: $2u^2 - 9u + 10 = (u - 2)(2u - 5) = 0$.'
+      - '$x + \frac{1}{x} = 2$ gives $(x - 1)^2 = 0$, so $x = 1$; $x + \frac{1}{x} = \frac{5}{2}$ gives $2x^2 - 5x + 2 = 0$, so $x = 2$ or $\frac{1}{2}$.'
+    verify: {type: solutions, equation: '2\left(x + \frac{1}{x}\right)^2 - 9\left(x + \frac{1}{x}\right) + 10 = 0', variable: x, expected_count: 3}
+    misconceptions: [MIS.ALG.QUAD.REDUCIBLE.STOP-AT-U]
+    provenance: llm
+  - id: ALG.QUAD.COMMON-ROOTS.I1
+    skill: ALG.QUAD.COMMON-ROOTS
+    kind: solutions
+    difficulty: 1
+    prompt: 'The equations $x^2 - 5x + 6 = 0$ and $x^2 + kx - 8 = 0$ have a root in common. Find every possible value of $k$.'
+    answer: 'k = 2, k = -\frac{1}{3}'
+    solution:
+      - 'The first factorises as $(x - 2)(x - 3) = 0$, so the shared root is 2 or 3.'
+      - 'Root 2: $4 + 2k - 8 = 0$ gives $k = 2$. Root 3: $9 + 3k - 8 = 0$ gives $k = -\frac{1}{3}$.'
+    verify: {type: solutions, equation: '(6 \cdot 1 - (-8) \cdot 1)^2 = ((-5)(-8) - k \cdot 6)(1 \cdot k - 1 \cdot (-5))', variable: k, expected_count: 2}
+    misconceptions: [MIS.ALG.QUAD.COMMON-ROOTS.ONE-CANDIDATE]
+    provenance: llm
+  - id: ALG.QUAD.COMMON-ROOTS.I2
+    skill: ALG.QUAD.COMMON-ROOTS
+    kind: mcq
+    difficulty: 2
+    prompt: 'For which values of $p$ do $x^2 - 4x + 3 = 0$ and $x^2 + px + 6 = 0$ have a common root?'
+    choices:
+      - {latex: 'p = -7, p = -5', correct: true}
+      - {latex: 'p = -7', misconception: MIS.ALG.QUAD.COMMON-ROOTS.ONE-CANDIDATE}
+      - {latex: 'p = -4', misconception: MIS.ALG.QUAD.COMMON-ROOTS.EQUATE-COEFFICIENTS}
+    solution:
+      - 'The first equation has roots 1 and 3.'
+      - 'Root 1: $1 + p + 6 = 0$, so $p = -7$. Root 3: $9 + 3p + 6 = 0$, so $p = -5$. Both work.'
+    verify:
+      type: mcq
+      check: {type: solutions, equation: '(3 \cdot 1 - 6 \cdot 1)^2 = ((-4) \cdot 6 - p \cdot 3)(1 \cdot p - 1 \cdot (-4))', variable: p, expected_count: 2}
+    misconceptions: [MIS.ALG.QUAD.COMMON-ROOTS.ONE-CANDIDATE, MIS.ALG.QUAD.COMMON-ROOTS.EQUATE-COEFFICIENTS]
+    provenance: llm
+  - id: ALG.QUAD.COMMON-ROOTS.I3
+    skill: ALG.QUAD.COMMON-ROOTS
+    kind: solutions
+    difficulty: 1
+    prompt: 'Find the root that $x^2 + x - 6 = 0$ and $2x^2 - 3x - 2 = 0$ have in common.'
+    answer: 'x = 2'
+    solution:
+      - '$x^2 + x - 6 = (x + 3)(x - 2)$ and $2x^2 - 3x - 2 = (2x + 1)(x - 2)$.'
+      - 'The only root in both lists is $x = 2$.'
+    verify: {type: solutions, equations: ['x^2 + x - 6 = 0', '2x^2 - 3x - 2 = 0'], variables: [x], expected_count: 1}
+    misconceptions: []
+    provenance: llm
+  - id: ALG.QUAD.COMMON-ROOTS.I4
+    skill: ALG.QUAD.COMMON-ROOTS
+    kind: solutions
+    difficulty: 3
+    prompt: 'The equations $x^2 + kx + 3 = 0$ and $x^2 + x + 3k = 0$ have a common root, and $k \ne 1$. Find $k$.'
+    answer: 'k = -4'
+    solution:
+      - 'Let $\alpha$ be the common root and subtract the equations: $(k - 1)\alpha + 3 - 3k = 0$, that is $(k - 1)(\alpha - 3) = 0$.'
+      - 'Since $k \ne 1$, $\alpha = 3$. Then $9 + 3k + 3 = 0$ gives $k = -4$. Check in the second: $9 + 3 - 12 = 0$.'
+    verify: {type: solutions, equation: '(3 \cdot 1 - 3k \cdot 1)^2 = (k \cdot 3k - 1 \cdot 3)(1 \cdot 1 - 1 \cdot k)', variable: k, expected_count: 1, domain: '\mathbb{R} \setminus \{1\}'}
+    misconceptions: [MIS.ALG.QUAD.COMMON-ROOTS.EQUATE-COEFFICIENTS]
+    provenance: llm
+  - id: ALG.QUAD.COMMON-ROOTS.I5
+    skill: ALG.QUAD.COMMON-ROOTS
+    kind: solutions
+    difficulty: 3
+    prompt: 'The equations $x^2 - 3x + a = 0$ and $x^2 + ax - 3 = 0$, with $a \ne -3$, have a common root $x$. Find $a$ and the common root.'
+    answer: 'a = 2, x = 1'
+    solution:
+      - 'Subtract the second from the first: $-3x - ax + a + 3 = 0$, that is $(a + 3)(1 - x) = 0$.'
+      - 'As $a \ne -3$, the common root is $x = 1$, and then $1 - 3 + a = 0$ gives $a = 2$. Check: $1 + 2 - 3 = 0$.'
+    verify: {type: solutions, equations: ['x^2 - 3x + a = 0', 'x^2 + ax - 3 = 0', '\frac{|a + 3|}{a + 3} \cdot \frac{|a + 3|}{a + 3} = 1'], variables: [a, x], expected_count: 1}
+    misconceptions: [MIS.ALG.QUAD.COMMON-ROOTS.EQUATE-COEFFICIENTS]
+    provenance: llm
+  - id: ALG.QUAD.COMMON-ROOTS.I6
+    skill: ALG.QUAD.COMMON-ROOTS
+    kind: solutions
+    difficulty: 2
+    prompt: 'For which $a$ and $b$ do $x^2 + ax + b = 0$ and $2x^2 - 6x + 4 = 0$ have both of their roots in common?'
+    answer: 'a = -3, b = 2'
+    solution:
+      - 'Both roots are shared only when the coefficients are in proportion: $\frac{1}{2} = \frac{a}{-6} = \frac{b}{4}$.'
+      - 'So $a = -3$ and $b = 2$. Check: the roots of $2x^2 - 6x + 4 = 0$ are 1 and 2, and both satisfy $x^2 - 3x + 2 = 0$.'
+    verify: {type: solutions, equations: ['1 + a + b = 0', '4 + 2a + b = 0'], variables: [a, b], expected_count: 1}
+    misconceptions: [MIS.ALG.QUAD.COMMON-ROOTS.EQUATE-COEFFICIENTS]
+    provenance: llm
+  - id: ALG.QUAD.FUNCTION.I1
+    skill: ALG.QUAD.FUNCTION
+    kind: solutions
+    difficulty: 1
+    prompt: 'Find the vertex $(x, y)$ of the parabola $y = x^2 - 6x + 5$.'
+    answer: 'x = 3, y = -4'
+    solution:
+      - 'The axis is $x = -\frac{b}{2a} = \frac{6}{2} = 3$.'
+      - '$y = 9 - 18 + 5 = -4$, so the vertex is $(3, -4)$.'
+    verify: {type: solutions, equations: ['y = x^2 - 6x + 5', '(x + 1)^2 - 6(x + 1) = (x - 1)^2 - 6(x - 1)'], variables: [x, y], expected_count: 1}
+    misconceptions: [MIS.ALG.QUAD.FUNCTION.VERTEX-SIGN]
+    provenance: llm
+  - id: ALG.QUAD.FUNCTION.I2
+    skill: ALG.QUAD.FUNCTION
+    kind: mcq
+    difficulty: 2
+    prompt: 'What is the greatest value of $y = -2x^2 + 8x - 3$?'
+    choices:
+      - {latex: '5', correct: true}
+      - {latex: '-3', misconception: MIS.ALG.QUAD.FUNCTION.VERTEX-SIGN}
+      - {latex: '-27', misconception: MIS.ALG.QUAD.FUNCTION.VERTEX-SIGN}
+    solution:
+      - '$a = -2 < 0$, so the parabola opens downwards and has a greatest value at its vertex.'
+      - 'The axis is $x = -\frac{8}{2(-2)} = 2$, and $y(2) = -8 + 16 - 3 = 5$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '-2x^2 + 8x - 3', at: {x: '-\frac{8}{2(-2)}'}}
+    misconceptions: [MIS.ALG.QUAD.FUNCTION.VERTEX-SIGN]
+    provenance: llm
+  - id: ALG.QUAD.FUNCTION.I3
+    skill: ALG.QUAD.FUNCTION
+    kind: interval
+    difficulty: 2
+    prompt: 'For which real $x$ does the graph of $y = -x^2 + 4x + 5$ lie above the x-axis?'
+    answer: '(-1, 5)'
+    solution:
+      - '$-x^2 + 4x + 5 = -(x - 5)(x + 1)$, with roots $-1$ and $5$.'
+      - '$a < 0$, so the parabola opens downwards and is above the axis between its roots: $-1 < x < 5$.'
+    verify: {type: interval, variable: x, predicate: '-x^2 + 4x + 5 > 0'}
+    misconceptions: [MIS.ALG.QUAD.FUNCTION.OPENS-WRONG-WAY]
+    provenance: llm
+  - id: ALG.QUAD.FUNCTION.I4
+    skill: ALG.QUAD.FUNCTION
+    kind: interval
+    difficulty: 3
+    prompt: 'Find all the values of $k$ for which $x^2 + kx + 4 > 0$ for every real $x$.'
+    answer: '(-4, 4)'
+    solution:
+      - '$a = 1 > 0$, so the quadratic is positive for every $x$ exactly when its graph misses the x-axis: $D = k^2 - 16 < 0$.'
+      - '$k^2 < 16$ gives $-4 < k < 4$.'
+    verify: {type: interval, variable: k, predicate: 'k^2 - 4 \cdot 1 \cdot 4 < 0'}
+    misconceptions: [MIS.ALG.QUAD.FUNCTION.D-ONLY]
+    provenance: llm
+  - id: ALG.QUAD.FUNCTION.I5
+    skill: ALG.QUAD.FUNCTION
+    kind: mcq
+    difficulty: 3
+    prompt: 'For which values of $a$ is $ax^2 + 4x + a$ negative for every real $x$?'
+    choices:
+      - {latex: '(-\infty, -2)', correct: true}
+      - {latex: '(-\infty, -2) \cup (2, \infty)', misconception: MIS.ALG.QUAD.FUNCTION.D-ONLY}
+      - {latex: '(2, \infty)', misconception: MIS.ALG.QUAD.FUNCTION.OPENS-WRONG-WAY}
+    solution:
+      - 'Negative for every $x$ needs the parabola to open downwards ($a < 0$) and to miss the x-axis ($D = 16 - 4a^2 < 0$, so $a^2 > 4$).'
+      - '$a^2 > 4$ gives $a < -2$ or $a > 2$; with $a < 0$ only $a < -2$ remains.'
+    verify:
+      type: mcq
+      check: {type: interval, variable: a, predicate: 'a < 0 \land 16 - 4a^2 < 0'}
+    misconceptions: [MIS.ALG.QUAD.FUNCTION.D-ONLY, MIS.ALG.QUAD.FUNCTION.OPENS-WRONG-WAY]
+    provenance: llm
+  - id: ALG.QUAD.FUNCTION.I6
+    skill: ALG.QUAD.FUNCTION
+    kind: interval
+    difficulty: 2
+    prompt: 'Find the range of $y = -x^2 - 6x - 4$ for real $x$.'
+    answer: '(-\infty, 5]'
+    solution:
+      - 'Complete the square: $-x^2 - 6x - 4 = -(x + 3)^2 + 5$.'
+      - '$a < 0$, so the greatest value is 5, at $x = -3$, and $y$ takes every value up to 5.'
+    verify: {type: interval, variable: y, predicate: '36 - 4(4 + y) \ge 0'}
+    misconceptions: [MIS.ALG.QUAD.FUNCTION.OPENS-WRONG-WAY, MIS.ALG.QUAD.FUNCTION.VERTEX-SIGN]
+    provenance: llm
 
   # ── ALG.INEQ ───────────────────────────────────────────────────────────────
 
@@ -958,6 +1651,23 @@ items:
       - 'Multiply by $-1$ and reverse: $x < -6$.'
     verify: {type: interval, variable: x, predicate: '\frac{x}{3} - \frac{x}{2} > 1'}
     misconceptions: [MIS.ALG.INEQ.LINEAR.NO-FLIP]
+    provenance: llm
+  - id: ALG.INEQ.LINEAR.I6
+    skill: ALG.INEQ.LINEAR
+    kind: mcq
+    difficulty: 1
+    prompt: 'Solve $-4x \le 12$.'
+    choices:
+      - {latex: '[-3, \infty)', correct: true}
+      - {latex: '(-\infty, -3]', misconception: MIS.ALG.INEQ.LINEAR.NO-FLIP}
+      - {latex: '(-3, \infty)', misconception: MIS.ALG.INEQ.LINEAR.ENDPOINT-BRACKET}
+    solution:
+      - 'Divide both sides by $-4$, which reverses the inequality: $x \ge -3$.'
+      - 'The endpoint is included, so $[-3, \infty)$.'
+    verify:
+      type: mcq
+      check: {type: interval, variable: x, predicate: '-4x \le 12'}
+    misconceptions: [MIS.ALG.INEQ.LINEAR.NO-FLIP, MIS.ALG.INEQ.LINEAR.ENDPOINT-BRACKET]
     provenance: llm
 
   - id: ALG.INEQ.SIGN-CHART.I1
@@ -1030,6 +1740,100 @@ items:
     verify: {type: interval, variable: x, predicate: '\frac{x + 1}{(x - 2)^2} > 0'}
     misconceptions: [MIS.ALG.INEQ.SIGN-CHART.INCLUDE-POLE]
     provenance: llm
+  - id: ALG.INEQ.SIGN-CHART.I6
+    skill: ALG.INEQ.SIGN-CHART
+    kind: interval
+    difficulty: 2
+    prompt: 'Solve $x^2 + 2x - 15 \ge 0$.'
+    answer: '(-\infty, -5] \cup [3, \infty)'
+    solution:
+      - '$x^2 + 2x - 15 = (x + 5)(x - 3)$, with critical points $-5$ and $3$.'
+      - 'The product is positive outside them and zero at them: $x \le -5$ or $x \ge 3$.'
+    verify: {type: interval, variable: x, predicate: 'x^2 + 2x - 15 \ge 0'}
+    misconceptions: [MIS.ALG.INEQ.SIGN-CHART.SQUARE-ROOT-BOTH]
+    provenance: llm
+  - id: ALG.INEQ.TWO-VARIABLE.I1
+    skill: ALG.INEQ.TWO-VARIABLE
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which point lies in the region $2x - y > 4$?'
+    choices:
+      - {latex: 'x = 4, y = 1', correct: true}
+      - {latex: 'x = 1, y = 2', misconception: MIS.ALG.INEQ.TWO-VARIABLE.SHADE-BY-SIGN}
+      - {latex: 'x = 3, y = 2', misconception: MIS.ALG.INEQ.TWO-VARIABLE.BOUNDARY-STYLE}
+    solution:
+      - 'Test each point: $(4, 1)$ gives $8 - 1 = 7 > 4$, true.'
+      - '$(1, 2)$ gives $0$, false: it lies above the line, but $2x - y > 4$ is the side below it, because the $y$-coefficient is negative. $(3, 2)$ gives exactly 4: it is on the boundary, which a strict inequality leaves out.'
+    verify:
+      type: mcq
+      check: {type: substitute, equations: ['\frac{|2x - y - 4|}{2x - y - 4} = 1'], variables: [x, y]}
+    misconceptions: [MIS.ALG.INEQ.TWO-VARIABLE.SHADE-BY-SIGN, MIS.ALG.INEQ.TWO-VARIABLE.BOUNDARY-STYLE]
+    provenance: llm
+  - id: ALG.INEQ.TWO-VARIABLE.I2
+    skill: ALG.INEQ.TWO-VARIABLE
+    kind: interval
+    difficulty: 2
+    prompt: 'For which values of $y$ does the point $(2, y)$ satisfy both $x + y \le 6$ and $2x - y \le 1$?'
+    answer: '[3, 4]'
+    solution:
+      - 'Put $x = 2$: the first gives $y \le 4$ and the second $4 - y \le 1$, so $y \ge 3$.'
+      - 'The point must satisfy both: $3 \le y \le 4$.'
+    verify: {type: interval, variable: y, predicate: '2 + y \le 6 \land 2 \cdot 2 - y \le 1'}
+    misconceptions: [MIS.ALG.INEQ.TWO-VARIABLE.ANY-NOT-ALL]
+    provenance: llm
+  - id: ALG.INEQ.TWO-VARIABLE.I3
+    skill: ALG.INEQ.TWO-VARIABLE
+    kind: solutions
+    difficulty: 3
+    prompt: 'Find all the corner points of the region $x \ge 0$, $y \ge 0$, $x + 2y \le 8$, $3x + y \le 9$.'
+    answer: '(0, 0), (3, 0), (2, 3), (0, 4)'
+    solution:
+      - 'On the axes: $3x + y = 9$ meets $y = 0$ at $(3, 0)$, and $x + 2y = 8$ meets $x = 0$ at $(0, 4)$; the other intercepts, $(8, 0)$ and $(0, 9)$, break the other constraint.'
+      - 'The two slanting lines meet where $y = 9 - 3x$ and $x + 18 - 6x = 8$: $x = 2$, $y = 3$. With the origin, the corners are $(0, 0)$, $(3, 0)$, $(2, 3)$ and $(0, 4)$.'
+    verify: {type: solutions, equations: ['\max(-x, -y, x + 2y - 8, 3x + y - 9, 0) = 0', 'xy(8 - x - 2y) + xy(9 - 3x - y) + x(8 - x - 2y)(9 - 3x - y) + y(8 - x - 2y)(9 - 3x - y) = 0'], variables: [x, y], expected_count: 4}
+    misconceptions: [MIS.ALG.INEQ.TWO-VARIABLE.ANY-NOT-ALL]
+    provenance: llm
+  - id: ALG.INEQ.TWO-VARIABLE.I4
+    skill: ALG.INEQ.TWO-VARIABLE
+    kind: interval
+    difficulty: 1
+    prompt: 'The point $(x, 2)$ lies in the region $3x - 2y \ge 2$. Which values can $x$ take?'
+    answer: '[2, \infty)'
+    solution:
+      - 'Put $y = 2$: $3x - 4 \ge 2$, so $3x \ge 6$.'
+      - '$x \ge 2$; the boundary is included because the inequality is $\ge$.'
+    verify: {type: interval, variable: x, predicate: '3x - 2 \cdot 2 \ge 2'}
+    misconceptions: [MIS.ALG.INEQ.TWO-VARIABLE.BOUNDARY-STYLE]
+    provenance: llm
+  - id: ALG.INEQ.TWO-VARIABLE.I5
+    skill: ALG.INEQ.TWO-VARIABLE
+    kind: mcq
+    difficulty: 3
+    prompt: 'For which values of $x$ does the point $(x, x)$ lie in the region $y > 2x - 3$, $y \le 6 - 2x$?'
+    choices:
+      - {latex: '(-\infty, 2]', correct: true}
+      - {latex: '(-\infty, 3)', misconception: MIS.ALG.INEQ.TWO-VARIABLE.ANY-NOT-ALL}
+      - {latex: '(-\infty, 2)', misconception: MIS.ALG.INEQ.TWO-VARIABLE.BOUNDARY-STYLE}
+    solution:
+      - 'Put $y = x$: $x > 2x - 3$ gives $x < 3$, and $x \le 6 - 2x$ gives $x \le 2$.'
+      - 'Both must hold, so $x \le 2$; the second boundary is included because it is $\le$.'
+    verify:
+      type: mcq
+      check: {type: interval, variable: x, predicate: 'x > 2x - 3 \land x \le 6 - 2x'}
+    misconceptions: [MIS.ALG.INEQ.TWO-VARIABLE.ANY-NOT-ALL, MIS.ALG.INEQ.TWO-VARIABLE.BOUNDARY-STYLE]
+    provenance: llm
+  - id: ALG.INEQ.TWO-VARIABLE.I6
+    skill: ALG.INEQ.TWO-VARIABLE
+    kind: numeric
+    difficulty: 2
+    prompt: 'What is the smallest whole number $k$ for which the point $(k, 1)$ lies in the region $3x + 2y > 14$?'
+    answer: '5'
+    solution:
+      - 'Put $y = 1$: $3k + 2 > 14$, so $k > 4$.'
+      - '$k = 4$ lands on the boundary line, which a strict inequality leaves out, so the smallest whole number is 5.'
+    verify: {type: evaluate, expression: '\left\lfloor \frac{14 - 2 \cdot 1}{3} \right\rfloor + 1'}
+    misconceptions: [MIS.ALG.INEQ.TWO-VARIABLE.BOUNDARY-STYLE]
+    provenance: llm
 
   # ── ALG.PFRAC ──────────────────────────────────────────────────────────────
 
@@ -1088,6 +1892,30 @@ items:
     verify: {type: solutions, equations: ['A + B = 7', '-2A + B = -1'], variables: [A, B], expected_count: 1}
     misconceptions: [MIS.ALG.PFRAC.LINEAR.COVER-SIGN]
     provenance: llm
+  - id: ALG.PFRAC.LINEAR.I5
+    skill: ALG.PFRAC.LINEAR
+    kind: expression
+    difficulty: 1
+    prompt: 'Express $\dfrac{3}{(x + 1)(x - 2)}$ in partial fractions.'
+    answer: '\frac{1}{x - 2} - \frac{1}{x + 1}'
+    solution:
+      - 'Write $\frac{3}{(x + 1)(x - 2)} = \frac{A}{x + 1} + \frac{B}{x - 2}$, so $3 = A(x - 2) + B(x + 1)$.'
+      - '$x = 2$ gives $B = 1$; $x = -1$ gives $3 = -3A$, so $A = -1$.'
+    verify: {type: equivalent, expected: '\frac{3}{(x + 1)(x - 2)}'}
+    misconceptions: [MIS.ALG.PFRAC.LINEAR.COVER-SIGN]
+    provenance: llm
+  - id: ALG.PFRAC.LINEAR.I6
+    skill: ALG.PFRAC.LINEAR
+    kind: expression
+    difficulty: 2
+    prompt: 'Express $\dfrac{x + 4}{x^2 - 5x + 6}$ in partial fractions.'
+    answer: '\frac{7}{x - 3} - \frac{6}{x - 2}'
+    solution:
+      - 'Factorise the denominator first: $x^2 - 5x + 6 = (x - 2)(x - 3)$.'
+      - '$x + 4 = A(x - 3) + B(x - 2)$: $x = 2$ gives $A = -6$, and $x = 3$ gives $B = 7$.'
+    verify: {type: equivalent, expected: '\frac{x + 4}{x^2 - 5x + 6}'}
+    misconceptions: [MIS.ALG.PFRAC.LINEAR.UNFACTORED, MIS.ALG.PFRAC.LINEAR.NUMERATOR-SPLIT]
+    provenance: llm
 
   - id: ALG.PFRAC.REPEATED.I1
     skill: ALG.PFRAC.REPEATED
@@ -1142,6 +1970,30 @@ items:
       - '$\frac{u^2 - 2u + 2}{u^3} = \frac{1}{u} - \frac{2}{u^2} + \frac{2}{u^3}$'
     verify: {type: equivalent, expected: '\frac{x^2 + 1}{(x + 1)^3}'}
     misconceptions: [MIS.ALG.PFRAC.REPEATED.ONE-TERM]
+    provenance: llm
+  - id: ALG.PFRAC.REPEATED.I5
+    skill: ALG.PFRAC.REPEATED
+    kind: expression
+    difficulty: 2
+    prompt: 'Express $\dfrac{3x - 1}{(x + 1)^2}$ in partial fractions.'
+    answer: '\frac{3}{x + 1} - \frac{4}{(x + 1)^2}'
+    solution:
+      - 'A squared factor gets a term for each power: $\frac{A}{x + 1} + \frac{B}{(x + 1)^2}$, so $3x - 1 = A(x + 1) + B$.'
+      - 'Compare $x$-coefficients: $A = 3$; then $x = -1$ gives $B = -4$.'
+    verify: {type: equivalent, expected: '\frac{3x - 1}{(x + 1)^2}'}
+    misconceptions: [MIS.ALG.PFRAC.REPEATED.ONE-TERM]
+    provenance: llm
+  - id: ALG.PFRAC.REPEATED.I6
+    skill: ALG.PFRAC.REPEATED
+    kind: solutions
+    difficulty: 3
+    prompt: 'Given $\dfrac{x^2 + 2}{(x - 1)^2(x + 2)} = \dfrac{A}{x - 1} + \dfrac{B}{(x - 1)^2} + \dfrac{C}{x + 2}$, find $A$, $B$ and $C$.'
+    answer: 'A = \frac{1}{3}, B = 1, C = \frac{2}{3}'
+    solution:
+      - '$x^2 + 2 = A(x - 1)(x + 2) + B(x + 2) + C(x - 1)^2$. $x = 1$: $3 = 3B$, so $B = 1$. $x = -2$: $6 = 9C$, so $C = \frac{2}{3}$.'
+      - 'Cover-up can''t give $A$; compare $x^2$-coefficients instead: $1 = A + C$, so $A = \frac{1}{3}$.'
+    verify: {type: solutions, equations: ['0^2 + 2 = A(0 - 1)(0 + 2) + B(0 + 2) + C(0 - 1)^2', '1^2 + 2 = B(1 + 2)', '(-2)^2 + 2 = C(-2 - 1)^2'], variables: [A, B, C], expected_count: 1}
+    misconceptions: [MIS.ALG.PFRAC.REPEATED.COVER-UP-ALL]
     provenance: llm
 
   - id: ALG.PFRAC.QUADRATIC.I1
@@ -1200,6 +2052,30 @@ items:
     verify: {type: equivalent, expected: '\frac{x + 1}{x(x^2 + 1)}'}
     misconceptions: [MIS.ALG.PFRAC.QUADRATIC.CONSTANT-NUMERATOR]
     provenance: llm
+  - id: ALG.PFRAC.QUADRATIC.I5
+    skill: ALG.PFRAC.QUADRATIC
+    kind: expression
+    difficulty: 2
+    prompt: 'Express $\dfrac{2x^2 + 3x + 6}{(x + 1)(x^2 + 4)}$ in partial fractions.'
+    answer: '\frac{1}{x + 1} + \frac{x + 2}{x^2 + 4}'
+    solution:
+      - '$x^2 + 4$ has no real factors, so it gets a linear numerator: $\frac{A}{x + 1} + \frac{Bx + C}{x^2 + 4}$.'
+      - '$x = -1$: $5 = 5A$, so $A = 1$. Then $2x^2 + 3x + 6 - (x^2 + 4) = x^2 + 3x + 2 = (x + 1)(x + 2)$, so $Bx + C = x + 2$.'
+    verify: {type: equivalent, expected: '\frac{2x^2 + 3x + 6}{(x + 1)(x^2 + 4)}'}
+    misconceptions: [MIS.ALG.PFRAC.QUADRATIC.CONSTANT-NUMERATOR, MIS.ALG.PFRAC.QUADRATIC.FORCE-FACTOR]
+    provenance: llm
+  - id: ALG.PFRAC.QUADRATIC.I6
+    skill: ALG.PFRAC.QUADRATIC
+    kind: expression
+    difficulty: 3
+    prompt: 'Express $\dfrac{5x^2 - 3x + 4}{x(x^2 - x + 2)}$ in partial fractions.'
+    answer: '\frac{2}{x} + \frac{3x - 1}{x^2 - x + 2}'
+    solution:
+      - '$x^2 - x + 2$ has discriminant $1 - 8 < 0$, so it stays whole: $\frac{A}{x} + \frac{Bx + C}{x^2 - x + 2}$.'
+      - '$x = 0$: $4 = 2A$, so $A = 2$. Then $5x^2 - 3x + 4 - 2(x^2 - x + 2) = 3x^2 - x = x(3x - 1)$, so $Bx + C = 3x - 1$.'
+    verify: {type: equivalent, expected: '\frac{5x^2 - 3x + 4}{x(x^2 - x + 2)}'}
+    misconceptions: [MIS.ALG.PFRAC.QUADRATIC.CONSTANT-NUMERATOR]
+    provenance: llm
   - id: ALG.PFRAC.IMPROPER.I1
     skill: ALG.PFRAC.IMPROPER
     kind: expression
@@ -1254,9 +2130,115 @@ items:
     verify: {type: equivalent, expected: '\frac{2x^2 + 3x - 1}{x^2 - 1}'}
     misconceptions: [MIS.ALG.PFRAC.IMPROPER.DROP-QUOTIENT]
     provenance: llm
+  - id: ALG.PFRAC.IMPROPER.I5
+    skill: ALG.PFRAC.IMPROPER
+    kind: expression
+    difficulty: 2
+    prompt: 'Express $\dfrac{2x^2 - x - 2}{x^2 - x}$ as a polynomial plus partial fractions.'
+    answer: '2 + \frac{2}{x} - \frac{1}{x - 1}'
+    solution:
+      - 'The degrees are equal, so divide first: $\frac{2x^2 - x - 2}{x^2 - x} = 2 + \frac{x - 2}{x(x - 1)}$.'
+      - '$x - 2 = A(x - 1) + Bx$: $x = 0$ gives $A = 2$, $x = 1$ gives $B = -1$. Keep the 2 in the answer.'
+    verify: {type: equivalent, expected: '\frac{2x^2 - x - 2}{x^2 - x}'}
+    misconceptions: [MIS.ALG.PFRAC.IMPROPER.DROP-QUOTIENT, MIS.ALG.PFRAC.IMPROPER.SPLIT-DIRECTLY]
+    provenance: llm
+  - id: ALG.PFRAC.IMPROPER.I6
+    skill: ALG.PFRAC.IMPROPER
+    kind: expression
+    difficulty: 3
+    prompt: 'Express $\dfrac{x^3}{x^2 - 4}$ as a polynomial plus partial fractions.'
+    answer: 'x + \frac{2}{x - 2} + \frac{2}{x + 2}'
+    solution:
+      - 'Divide: $x^3 = x(x^2 - 4) + 4x$, so $\frac{x^3}{x^2 - 4} = x + \frac{4x}{(x - 2)(x + 2)}$.'
+      - '$4x = A(x + 2) + B(x - 2)$: $x = 2$ gives $A = 2$, and $x = -2$ gives $B = 2$.'
+    verify: {type: equivalent, expected: '\frac{x^3}{x^2 - 4}'}
+    misconceptions: [MIS.ALG.PFRAC.IMPROPER.SPLIT-DIRECTLY, MIS.ALG.PFRAC.IMPROPER.DROP-QUOTIENT]
+    provenance: llm
 
   # ── SEQ.PATTERN ────────────────────────────────────────────────────────────
 
+  - id: SEQ.PATTERN.EXTEND.I1
+    skill: SEQ.PATTERN.EXTEND
+    kind: numeric
+    difficulty: 1
+    prompt: 'What is the next number in the pattern $100, 93, 86, 79, \dots$?'
+    answer: '72'
+    solution:
+      - 'Each number is 7 less than the one before: $100 - 7 = 93$, $93 - 7 = 86$, $86 - 7 = 79$.'
+      - 'So the next number is $79 - 7 = 72$.'
+    verify: {type: evaluate, expression: '100 - 4 \cdot 7'}
+    misconceptions: []
+    provenance: llm
+  - id: SEQ.PATTERN.EXTEND.I2
+    skill: SEQ.PATTERN.EXTEND
+    kind: mcq
+    difficulty: 1
+    prompt: 'What comes next in the pattern $3, 6, 12, 24, \dots$?'
+    choices:
+      - {latex: '48', correct: true}
+      - {latex: '27', misconception: MIS.SEQ.PATTERN.EXTEND.ADD-FOR-MULTIPLY}
+      - {latex: '30', misconception: MIS.SEQ.PATTERN.EXTEND.ADD-FOR-MULTIPLY}
+    solution:
+      - 'The steps are $+3$, $+6$, $+12$, so the pattern does not add the same amount each time.'
+      - 'Each number is double the one before: $3 \times 2 = 6$, $6 \times 2 = 12$, $12 \times 2 = 24$, so the next is $24 \times 2 = 48$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '3 \cdot 2^4'}
+    misconceptions: [MIS.SEQ.PATTERN.EXTEND.ADD-FOR-MULTIPLY]
+    provenance: llm
+  - id: SEQ.PATTERN.EXTEND.I3
+    skill: SEQ.PATTERN.EXTEND
+    kind: mcq
+    difficulty: 2
+    prompt: 'What comes next in the pattern $1, 2, 4, 7, 11, \dots$?'
+    choices:
+      - {latex: '16', correct: true}
+      - {latex: '12', misconception: MIS.SEQ.PATTERN.EXTEND.FIRST-STEP-ONLY}
+      - {latex: '22', misconception: MIS.SEQ.PATTERN.EXTEND.FIRST-STEP-ONLY}
+    solution:
+      - 'Write the steps between neighbours: $+1$, $+2$, $+3$, $+4$. Each step is one more than the last.'
+      - 'The next step is $+5$: $11 + 5 = 16$. (The pattern only looks like doubling at the start: $7 \times 2 = 14$, not 11.)'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '1 + 1 + 2 + 3 + 4 + 5'}
+    misconceptions: [MIS.SEQ.PATTERN.EXTEND.FIRST-STEP-ONLY]
+    provenance: llm
+  - id: SEQ.PATTERN.EXTEND.I4
+    skill: SEQ.PATTERN.EXTEND
+    kind: numeric
+    difficulty: 2
+    prompt: 'Fill in the missing number: $5, 9, \square, 17, 21$.'
+    answer: '13'
+    solution:
+      - 'From 17 to 21 is $+4$, and from 5 to 9 is $+4$: the rule is "add 4".'
+      - 'So the missing number is $9 + 4 = 13$, and $13 + 4 = 17$ checks.'
+    verify: {type: evaluate, expression: '\frac{9 + 17}{2}'}
+    misconceptions: [MIS.SEQ.PATTERN.EXTEND.FIRST-STEP-ONLY]
+    provenance: llm
+  - id: SEQ.PATTERN.EXTEND.I5
+    skill: SEQ.PATTERN.EXTEND
+    kind: numeric
+    difficulty: 3
+    prompt: 'Squares are made from matchsticks in a row: 1 square needs 4 sticks, 2 squares need 7 sticks and 3 squares need 10 sticks. How many matchsticks are needed for a row of 10 squares?'
+    answer: '31'
+    solution:
+      - 'Each new square adds 3 sticks, because it shares one side with the square before.'
+      - 'From 1 square to 10 squares there are 9 steps: $4 + 9 \times 3 = 31$.'
+    verify: {type: evaluate, expression: '4 + 3(10 - 1)'}
+    misconceptions: [MIS.SEQ.PATTERN.EXTEND.POSITION-COUNT]
+    provenance: llm
+  - id: SEQ.PATTERN.EXTEND.I6
+    skill: SEQ.PATTERN.EXTEND
+    kind: numeric
+    difficulty: 2
+    prompt: 'A rangoli pattern has 1, 3, 6 and 10 dots in its 1st, 2nd, 3rd and 4th designs. How many dots are in the 6th design?'
+    answer: '21'
+    solution:
+      - 'The steps are $+2$, $+3$, $+4$: each step is one more than the last.'
+      - '5th design: $10 + 5 = 15$; 6th design: $15 + 6 = 21$.'
+    verify: {type: evaluate, expression: '1 + 2 + 3 + 4 + 5 + 6'}
+    misconceptions: [MIS.SEQ.PATTERN.EXTEND.FIRST-STEP-ONLY, MIS.SEQ.PATTERN.EXTEND.POSITION-COUNT]
+    provenance: llm
   - id: SEQ.PATTERN.RULES.I1
     skill: SEQ.PATTERN.RULES
     kind: numeric
@@ -1312,6 +2294,30 @@ items:
       - 'Subtracting, $2p = 2$: $p = 1$, $q = 1$. Check: $a_5 = 25 + 5 = 30$.'
     verify: {type: solutions, equations: ['p \cdot 1^2 + q \cdot 1 = 2', 'p \cdot 3^2 + q \cdot 3 = 12'], variables: [p, q], expected_count: 1}
     misconceptions: [MIS.SEQ.PATTERN.RULES.N-VERSUS-TERM]
+    provenance: llm
+  - id: SEQ.PATTERN.RULES.I5
+    skill: SEQ.PATTERN.RULES
+    kind: numeric
+    difficulty: 2
+    prompt: 'A sequence has $a_1 = 5$ and $a_{n+1} = a_n + 2n$ for $n \ge 1$. Find $a_4$.'
+    answer: '17'
+    solution:
+      - '$n = 1$: $a_2 = a_1 + 2 = 7$. $n = 2$: $a_3 = a_2 + 4 = 11$.'
+      - '$n = 3$: $a_4 = a_3 + 6 = 17$.'
+    verify: {type: evaluate, expression: '5 + 2(1) + 2(2) + 2(3)'}
+    misconceptions: [MIS.SEQ.PATTERN.RULES.RECURSIVE-START]
+    provenance: llm
+  - id: SEQ.PATTERN.RULES.I6
+    skill: SEQ.PATTERN.RULES
+    kind: expression
+    difficulty: 1
+    prompt: 'Find an explicit rule $a_n$ for the sequence $20, 17, 14, 11, \dots$, with $a_1 = 20$.'
+    answer: 'a_n = 23 - 3n'
+    solution:
+      - 'Each term is 3 less than the one before, so the rule has $-3n$.'
+      - '$-3n$ gives $-3$ at $n = 1$, and $a_1 = 20$, so add 23: $a_n = 23 - 3n$. Check: $a_2 = 17$.'
+    verify: {type: equivalent, expected: '20 - 3(n - 1)'}
+    misconceptions: [MIS.SEQ.PATTERN.RULES.DIFFERENCE-AS-RULE]
     provenance: llm
 
   - id: SEQ.PATTERN.SIGMA.I1
@@ -1378,6 +2384,100 @@ items:
     verify: {type: evaluate, expression: '1 \cdot 2 + 2 \cdot 3 + 3 \cdot 4 + 4 \cdot 5 + 5 \cdot 6 + 6 \cdot 7 + 7 \cdot 8 + 8 \cdot 9 + 9 \cdot 10 + 10 \cdot 11 + 11 \cdot 12 + 12 \cdot 13 + 13 \cdot 14 + 14 \cdot 15 + 15 \cdot 16'}
     misconceptions: [MIS.SEQ.PATTERN.SIGMA.WRONG-START]
     provenance: llm
+  - id: SEQ.PATTERN.SIGMA.I6
+    skill: SEQ.PATTERN.SIGMA
+    kind: numeric
+    difficulty: 1
+    prompt: 'Evaluate $\displaystyle\sum_{k=1}^{10} (2k - 5)$.'
+    answer: '60'
+    solution:
+      - 'Split the sum: $2\sum_{k=1}^{10} k - \sum_{k=1}^{10} 5$.'
+      - 'The constant is added 10 times: $2 \cdot 55 - 50 = 60$.'
+    verify: {type: evaluate, expression: '\sum_{k=1}^{10} (2k - 5)'}
+    misconceptions: [MIS.SEQ.PATTERN.SIGMA.CONSTANT-ONCE]
+    provenance: llm
+  - id: SEQ.PATTERN.DIFFERENCES.I1
+    skill: SEQ.PATTERN.DIFFERENCES
+    kind: expression
+    difficulty: 1
+    prompt: 'The series $3 + 5 + 9 + 15 + 23 + \dots$ has differences $2, 4, 6, 8, \dots$ between its terms. Find its $n$th term $T_n$.'
+    answer: 'T_n = n^2 - n + 3'
+    solution:
+      - '$T_n = T_1 + (\text{the first } n - 1 \text{ differences}) = 3 + (2 + 4 + \dots + 2(n - 1))$.'
+      - '$2(1 + 2 + \dots + (n - 1)) = n(n - 1)$, so $T_n = n^2 - n + 3$. Check: $T_4 = 16 - 4 + 3 = 15$.'
+    verify: {type: equivalent, expected: '3 + n(n - 1)'}
+    misconceptions: [MIS.SEQ.PATTERN.DIFFERENCES.COUNT-DIFFERENCES]
+    provenance: llm
+  - id: SEQ.PATTERN.DIFFERENCES.I2
+    skill: SEQ.PATTERN.DIFFERENCES
+    kind: mcq
+    difficulty: 2
+    prompt: 'The differences of the series $1 + 4 + 10 + 19 + 31 + \dots$ are $3, 6, 9, 12, \dots$. Which is its $n$th term $T_n$?'
+    choices:
+      - {latex: '\frac{3n^2 - 3n + 2}{2}', correct: true}
+      - {latex: '\frac{3n^2 + 3n + 2}{2}', misconception: MIS.SEQ.PATTERN.DIFFERENCES.COUNT-DIFFERENCES}
+      - {latex: '\frac{n^3 + n}{2}', misconception: MIS.SEQ.PATTERN.DIFFERENCES.TERM-AS-SUM}
+    solution:
+      - '$T_n = 1 + 3(1 + 2 + \dots + (n - 1)) = 1 + \frac{3n(n - 1)}{2} = \frac{3n^2 - 3n + 2}{2}$.'
+      - 'Check: $T_3 = \frac{27 - 9 + 2}{2} = 10$. ($\frac{n^3 + n}{2}$ is the sum of the first $n$ terms, not the $n$th term.)'
+    verify:
+      type: mcq
+      check: {type: equivalent, expected: '1 + \frac{3(n - 1)n}{2}'}
+    misconceptions: [MIS.SEQ.PATTERN.DIFFERENCES.COUNT-DIFFERENCES, MIS.SEQ.PATTERN.DIFFERENCES.TERM-AS-SUM]
+    provenance: llm
+  - id: SEQ.PATTERN.DIFFERENCES.I3
+    skill: SEQ.PATTERN.DIFFERENCES
+    kind: expression
+    difficulty: 2
+    prompt: 'The series $3 + 5 + 9 + 15 + \dots$ has $n$th term $T_n = n^2 - n + 3$. Find the sum $S_n$ of its first $n$ terms, as a polynomial in $n$.'
+    answer: 'S_n = \frac{n^3 + 8n}{3}'
+    solution:
+      - '$S_n = \sum k^2 - \sum k + 3n = \frac{n(n + 1)(2n + 1)}{6} - \frac{n(n + 1)}{2} + 3n$.'
+      - 'The first two terms combine to $\frac{n(n + 1)(n - 1)}{3} = \frac{n^3 - n}{3}$, so $S_n = \frac{n^3 - n + 9n}{3} = \frac{n^3 + 8n}{3}$. Check: $S_2 = 8 = 3 + 5$.'
+    verify: {type: equivalent, expected: '\frac{n(n + 1)(2n + 1)}{6} - \frac{n(n + 1)}{2} + 3n'}
+    misconceptions: [MIS.SEQ.PATTERN.DIFFERENCES.TERM-AS-SUM, MIS.SEQ.PATTERN.SIGMA.CONSTANT-ONCE]
+    provenance: llm
+  - id: SEQ.PATTERN.DIFFERENCES.I4
+    skill: SEQ.PATTERN.DIFFERENCES
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find the sum of the first 10 terms of the series $2 + 5 + 10 + 17 + 26 + \dots$, whose differences are the odd numbers $3, 5, 7, 9, \dots$.'
+    answer: '395'
+    solution:
+      - '$T_n = 2 + (3 + 5 + \dots + (2n - 1)) = 2 + (n^2 - 1) = n^2 + 1$.'
+      - '$S_{10} = \sum_{k=1}^{10} k^2 + 10 = 385 + 10 = 395$'
+    verify: {type: evaluate, expression: '2 + 5 + 10 + 17 + 26 + 37 + 50 + 65 + 82 + 101'}
+    misconceptions: [MIS.SEQ.PATTERN.DIFFERENCES.TERM-AS-SUM]
+    provenance: llm
+  - id: SEQ.PATTERN.DIFFERENCES.I5
+    skill: SEQ.PATTERN.DIFFERENCES
+    kind: expression
+    difficulty: 3
+    prompt: 'The series $1 + 3 + 7 + 15 + 31 + \dots$ has differences $2, 4, 8, 16, \dots$, a GP. Find its $n$th term $T_n$.'
+    answer: 'T_n = 2^n - 1'
+    solution:
+      - '$T_n = 1 + (2 + 4 + \dots + 2^{n - 1})$, the first term plus $n - 1$ differences.'
+      - 'The GP sum is $2(2^{n - 1} - 1) = 2^n - 2$, so $T_n = 2^n - 1$. Check: $T_4 = 15$.'
+    verify: {type: equivalent, expected: '1 + 2(2^{n - 1} - 1)'}
+    misconceptions: [MIS.SEQ.PATTERN.DIFFERENCES.COUNT-DIFFERENCES]
+    provenance: llm
+  - id: SEQ.PATTERN.DIFFERENCES.I6
+    skill: SEQ.PATTERN.DIFFERENCES
+    kind: mcq
+    difficulty: 2
+    prompt: 'Find $\displaystyle\sum_{k=1}^{20} \frac{1}{k(k + 1)}$ by writing each term as $\frac{1}{k} - \frac{1}{k + 1}$.'
+    choices:
+      - {latex: '\frac{20}{21}', correct: true}
+      - {latex: '\frac{19}{20}', misconception: MIS.SEQ.PATTERN.DIFFERENCES.TELESCOPE-ENDS}
+      - {latex: '\frac{1}{420}', misconception: MIS.SEQ.PATTERN.DIFFERENCES.TERM-AS-SUM}
+    solution:
+      - '$\left(1 - \frac{1}{2}\right) + \left(\frac{1}{2} - \frac{1}{3}\right) + \dots + \left(\frac{1}{20} - \frac{1}{21}\right)$: every middle part cancels.'
+      - 'What survives is the first part of the first term and the second part of the last: $1 - \frac{1}{21} = \frac{20}{21}$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\sum_{k=1}^{20} \frac{1}{k(k + 1)}'}
+    misconceptions: [MIS.SEQ.PATTERN.DIFFERENCES.TELESCOPE-ENDS, MIS.SEQ.PATTERN.DIFFERENCES.TERM-AS-SUM]
+    provenance: llm
 
   # ── SEQ.PROG ───────────────────────────────────────────────────────────────
 
@@ -1432,6 +2532,30 @@ items:
       - '$105 + (n - 1) \cdot 7 = 994$, so $n - 1 = 127$ and $n = 128$.'
     verify: {type: solutions, equation: '105 + (n - 1) \cdot 7 = 994', variable: n, expected_count: 1}
     misconceptions: [MIS.SEQ.PROG.AP-TERM.N-NOT-N-MINUS-1, MIS.SEQ.PROG.AP-TERM.NON-INTEGER-N]
+    provenance: llm
+  - id: SEQ.PROG.AP-TERM.I5
+    skill: SEQ.PROG.AP-TERM
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find the 20th term of the AP $-4, -1, 2, 5, \dots$.'
+    answer: '53'
+    solution:
+      - '$a = -4$ and $d = -1 - (-4) = 3$.'
+      - '$a_{20} = a + 19d = -4 + 57 = 53$'
+    verify: {type: evaluate, expression: '-4 + (20 - 1) \cdot 3'}
+    misconceptions: [MIS.SEQ.PROG.AP-TERM.N-NOT-N-MINUS-1]
+    provenance: llm
+  - id: SEQ.PROG.AP-TERM.I6
+    skill: SEQ.PROG.AP-TERM
+    kind: solutions
+    difficulty: 2
+    prompt: 'Is 100 a term of the AP $4, 11, 18, \dots$? Find its position $n$, or answer "no solution" if it isn''t a term.'
+    answer: '\text{no solution}'
+    solution:
+      - '$4 + 7(n - 1) = 100$ gives $7(n - 1) = 96$, so $n - 1 = \frac{96}{7}$.'
+      - 'A position must be a whole number, and $\frac{96}{7}$ is not, so 100 is not a term (the terms near it are 95 and 102).'
+    verify: {type: solutions, equations: ['4 + 7(n - 1) = 100', '\sin(\pi n) = 0'], variables: [n], expected_count: 0}
+    misconceptions: [MIS.SEQ.PROG.AP-TERM.NON-INTEGER-N]
     provenance: llm
 
   - id: SEQ.PROG.AP-SUM.I1
@@ -1491,6 +2615,30 @@ items:
       check: {type: equivalent, expected: '(3n^2 + 2n) - (3(n - 1)^2 + 2(n - 1))'}
     misconceptions: [MIS.SEQ.PROG.AP-SUM.SN-AS-AN]
     provenance: llm
+  - id: SEQ.PROG.AP-SUM.I5
+    skill: SEQ.PROG.AP-SUM
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find the sum $2 + 7 + 12 + \dots + 97$.'
+    answer: '990'
+    solution:
+      - 'Number of terms: $2 + 5(n - 1) = 97$ gives $n = 20$.'
+      - '$S_{20} = \frac{20}{2}(2 + 97) = 990$'
+    verify: {type: evaluate, expression: '\sum_{k=1}^{20} (5k - 3)'}
+    misconceptions: [MIS.SEQ.PROG.AP-SUM.TERM-FOR-SUM]
+    provenance: llm
+  - id: SEQ.PROG.AP-SUM.I6
+    skill: SEQ.PROG.AP-SUM
+    kind: solutions
+    difficulty: 3
+    prompt: 'The first $n$ terms of the AP $24, 21, 18, \dots$ add up to 78. Find every possible value of $n$.'
+    answer: 'n = 4, n = 13'
+    solution:
+      - '$\frac{n}{2}[48 - 3(n - 1)] = 78$ gives $n^2 - 17n + 52 = 0$, so $(n - 4)(n - 13) = 0$.'
+      - 'Both are whole numbers and both work: $24 + 21 + 18 + 15 = 78$, and the 5th to 13th terms, $12 + 9 + 6 + 3 + 0 - 3 - 6 - 9 - 12$, add up to 0, so $S_{13} = 78$ too.'
+    verify: {type: solutions, equation: '\frac{n}{2}(2 \cdot 24 + (n - 1)(-3)) = 78', variable: n, expected_count: 2}
+    misconceptions: [MIS.SEQ.PROG.AP-SUM.NEGATIVE-N]
+    provenance: llm
 
   - id: SEQ.PROG.GP-TERM.I1
     skill: SEQ.PROG.GP-TERM
@@ -1542,6 +2690,30 @@ items:
       - 'Then $a = \frac{12}{4} = 3$.'
     verify: {type: solutions, equations: ['a r^2 = 12', 'a r^5 = 96'], variables: [a, r], expected_count: 1}
     misconceptions: [MIS.SEQ.PROG.GP-TERM.RATIO-UPSIDE-DOWN]
+    provenance: llm
+  - id: SEQ.PROG.GP-TERM.I5
+    skill: SEQ.PROG.GP-TERM
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find the 5th term of the GP $81, 27, 9, \dots$.'
+    answer: '1'
+    solution:
+      - '$r = \frac{27}{81} = \frac{1}{3}$.'
+      - '$a_5 = 81 \cdot \left(\frac{1}{3}\right)^4 = \frac{81}{81} = 1$'
+    verify: {type: evaluate, expression: '81 \cdot \left(\frac{27}{81}\right)^{5 - 1}'}
+    misconceptions: [MIS.SEQ.PROG.GP-TERM.RATIO-UPSIDE-DOWN]
+    provenance: llm
+  - id: SEQ.PROG.GP-TERM.I6
+    skill: SEQ.PROG.GP-TERM
+    kind: solutions
+    difficulty: 3
+    prompt: 'The 2nd term of a GP is $-6$ and its 5th term is 48. Find the first term $a$ and the common ratio $r$.'
+    answer: 'a = 3, r = -2'
+    solution:
+      - '$ar = -6$ and $ar^4 = 48$; dividing, $r^3 = -8$, so $r = -2$.'
+      - 'Then $a = \frac{-6}{-2} = 3$. Check: $3(-2)^4 = 48$.'
+    verify: {type: solutions, equations: ['ar = -6', 'ar^4 = 48'], variables: [a, r], expected_count: 1}
+    misconceptions: [MIS.SEQ.PROG.GP-TERM.NEGATIVE-POWER-SIGN]
     provenance: llm
 
   - id: SEQ.PROG.GP-SUM.I1
@@ -1605,6 +2777,18 @@ items:
       - 'The first deposit grows for 4 years, the last for 1: $1000(1.1^4 + 1.1^3 + 1.1^2 + 1.1)$.'
       - 'A GP with $a = 1100$, $r = 1.1$, $n = 4$: $\frac{1100(1.1^4 - 1)}{0.1} = 11000 \times 0.4641 = 5105.1$'
     verify: {type: evaluate, expression: '\sum_{k=1}^{4} 1000(1.1)^{k}'}
+    misconceptions: [MIS.SEQ.PROG.GP-SUM.POWER-N-MINUS-1]
+    provenance: llm
+  - id: SEQ.PROG.GP-SUM.I6
+    skill: SEQ.PROG.GP-SUM
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find the sum of the first 6 terms of $4 + 12 + 36 + \dots$.'
+    answer: '1456'
+    solution:
+      - '$a = 4$, $r = 3$, $n = 6$.'
+      - '$S_6 = \frac{4(3^6 - 1)}{3 - 1} = 2 \cdot 728 = 1456$'
+    verify: {type: evaluate, expression: '\sum_{k=1}^{6} 4 \cdot 3^{k - 1}'}
     misconceptions: [MIS.SEQ.PROG.GP-SUM.POWER-N-MINUS-1]
     provenance: llm
 
@@ -1671,6 +2855,95 @@ items:
       - '$-2 < x - 1 < 2$, so $-1 < x < 3$.'
     verify: {type: interval, variable: x, predicate: '\left|\frac{x - 1}{2}\right| < 1'}
     misconceptions: [MIS.SEQ.PROG.GP-INFINITE.ANY-RATIO]
+    provenance: llm
+  - id: SEQ.PROG.GP-INFINITE.I6
+    skill: SEQ.PROG.GP-INFINITE
+    kind: numeric
+    difficulty: 2
+    prompt: 'Write $0.4\overline{5} = 0.4555\dots$ as a fraction in lowest terms.'
+    answer: '\frac{41}{90}'
+    solution:
+      - '$0.4555\dots = 0.4 + (0.05 + 0.005 + \dots)$, and the bracket is a GP with $a = 0.05$, $r = 0.1$.'
+      - '$0.4 + \frac{0.05}{1 - 0.1} = \frac{2}{5} + \frac{1}{18} = \frac{36 + 5}{90} = \frac{41}{90}$'
+    verify: {type: evaluate, expression: '\frac{4}{10} + \frac{5/100}{1 - 1/10}'}
+    misconceptions: []
+    provenance: llm
+  - id: SEQ.PROG.MEANS.I1
+    skill: SEQ.PROG.MEANS
+    kind: mcq
+    difficulty: 1
+    prompt: 'What is the geometric mean of 4 and 25?'
+    choices:
+      - {latex: '10', correct: true}
+      - {latex: '50', misconception: MIS.SEQ.PROG.MEANS.GM-HALF-PRODUCT}
+      - {latex: '\frac{29}{2}', misconception: MIS.SEQ.PROG.MEANS.GM-HALF-PRODUCT}
+    solution:
+      - '$4, G, 25$ is a GP, so $G^2 = 4 \times 25 = 100$.'
+      - '$G = \sqrt{100} = 10$ (the positive mean of two positive numbers).'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\sqrt{4 \cdot 25}'}
+    misconceptions: [MIS.SEQ.PROG.MEANS.GM-HALF-PRODUCT]
+    provenance: llm
+  - id: SEQ.PROG.MEANS.I2
+    skill: SEQ.PROG.MEANS
+    kind: numeric
+    difficulty: 2
+    prompt: 'Four arithmetic means are inserted between 3 and 23. What is the third of them?'
+    answer: '15'
+    solution:
+      - 'With 4 means there are 6 terms and 5 steps: $23 = 3 + 5d$, so $d = 4$.'
+      - 'The means are $7, 11, 15, 19$; the third is 15.'
+    verify: {type: evaluate, expression: '3 + 3 \cdot \frac{23 - 3}{4 + 1}'}
+    misconceptions: [MIS.SEQ.PROG.MEANS.N-NOT-N-PLUS-1]
+    provenance: llm
+  - id: SEQ.PROG.MEANS.I3
+    skill: SEQ.PROG.MEANS
+    kind: numeric
+    difficulty: 2
+    prompt: 'Two geometric means are inserted between 2 and 54. What is the larger of them?'
+    answer: '18'
+    solution:
+      - 'Two means make 3 steps: $54 = 2r^3$, so $r^3 = 27$ and $r = 3$.'
+      - 'The GP is $2, 6, 18, 54$, so the larger mean is 18.'
+    verify: {type: evaluate, expression: '2 \cdot \left(\frac{54}{2}\right)^{2/3}'}
+    misconceptions: [MIS.SEQ.PROG.MEANS.N-NOT-N-PLUS-1]
+    provenance: llm
+  - id: SEQ.PROG.MEANS.I4
+    skill: SEQ.PROG.MEANS
+    kind: solutions
+    difficulty: 3
+    prompt: 'The arithmetic mean of two positive numbers $a < b$ is 13 and their geometric mean is 12. Find $a$ and $b$.'
+    answer: 'a = 8, b = 18'
+    solution:
+      - '$a + b = 26$ and $ab = 144$, so $a$ and $b$ are the roots of $t^2 - 26t + 144 = 0$.'
+      - '$(t - 8)(t - 18) = 0$, so $a = 8$ and $b = 18$. Check: $\sqrt{144} = 12$.'
+    verify: {type: solutions, equations: ['\frac{a + b}{2} = 13', '\sqrt{ab} = 12', '\frac{b - a}{|b - a|} = 1'], variables: [a, b], expected_count: 1}
+    misconceptions: [MIS.SEQ.PROG.MEANS.GM-HALF-PRODUCT]
+    provenance: llm
+  - id: SEQ.PROG.MEANS.I5
+    skill: SEQ.PROG.MEANS
+    kind: numeric
+    difficulty: 2
+    prompt: 'Use AM $\ge$ GM to find the least value of $x + \dfrac{16}{x}$ for $x > 0$.'
+    answer: '8'
+    solution:
+      - 'For positive $x$ and $\frac{16}{x}$: $\frac{x + 16/x}{2} \ge \sqrt{x \cdot \frac{16}{x}} = 4$, so $x + \frac{16}{x} \ge 8$.'
+      - 'Equality needs $x = \frac{16}{x}$, which happens at $x = 4$, so the least value 8 is reached.'
+    verify: {type: evaluate, expression: '4 + \frac{16}{4}'}
+    misconceptions: [MIS.SEQ.PROG.MEANS.AMGM-ANY-SIGN]
+    provenance: llm
+  - id: SEQ.PROG.MEANS.I6
+    skill: SEQ.PROG.MEANS
+    kind: solutions
+    difficulty: 3
+    prompt: 'For $x > 0$, the expression $4x + \dfrac{9}{x}$ is least at one value of $x$. Find that value.'
+    answer: 'x = \frac{3}{2}'
+    solution:
+      - 'By AM $\ge$ GM, $4x + \frac{9}{x} \ge 2\sqrt{36} = 12$, with equality only when the two parts are equal.'
+      - '$4x = \frac{9}{x}$ gives $x^2 = \frac{9}{4}$, and $x > 0$, so $x = \frac{3}{2}$.'
+    verify: {type: solutions, equation: '4x = \frac{9}{x}', variable: x, expected_count: 1, domain: '(0, \infty)'}
+    misconceptions: [MIS.SEQ.PROG.MEANS.AMGM-ANY-SIGN]
     provenance: llm
 
   # ── FUN.SET ────────────────────────────────────────────────────────────────
@@ -1741,6 +3014,18 @@ items:
     verify: {type: interval, variable: x, predicate: '-1 \le x < 4'}
     misconceptions: [MIS.FUN.SET.NOTATION.INTERVAL-BRACKETS]
     provenance: llm
+  - id: FUN.SET.NOTATION.I6
+    skill: FUN.SET.NOTATION
+    kind: numeric
+    difficulty: 3
+    prompt: 'How many subsets of $\{a, b, c, d\}$ have exactly 2 or exactly 3 elements?'
+    answer: '10'
+    solution:
+      - 'The set has $2^4 = 16$ subsets in all, $\emptyset$ and the whole set included.'
+      - 'Take away $\emptyset$, the 4 one-element subsets and the whole set: $16 - 1 - 4 - 1 = 10$ (that is, 6 pairs and 4 triples).'
+    verify: {type: evaluate, expression: '2^4 - 1 - 4 - 1'}
+    misconceptions: [MIS.FUN.SET.NOTATION.SUBSET-COUNT]
+    provenance: llm
 
   - id: FUN.SET.OPERATIONS.I1
     skill: FUN.SET.OPERATIONS
@@ -1803,6 +3088,18 @@ items:
     verify: {type: interval, variable: x, predicate: '\lnot (x \le 2 \lor x > 5)'}
     misconceptions: [MIS.FUN.SET.OPERATIONS.INTERVAL-ENDPOINTS]
     provenance: llm
+  - id: FUN.SET.OPERATIONS.I6
+    skill: FUN.SET.OPERATIONS
+    kind: interval
+    difficulty: 2
+    prompt: 'Let $A = \{x \in \mathbb{R} : x > 1\}$ and $B = [-2, 3]$. Find $A \cup B$ in interval notation.'
+    answer: '[-2, \infty)'
+    solution:
+      - '$B$ covers $-2$ to $3$, both ends included, and $A$ covers everything above 1.'
+      - 'Together they cover everything from $-2$ on: $[-2, \infty)$.'
+    verify: {type: interval, variable: x, predicate: 'x > 1 \lor (-2 \le x \le 3)'}
+    misconceptions: [MIS.FUN.SET.OPERATIONS.INTERVAL-ENDPOINTS]
+    provenance: llm
 
   # ── FUN.REL ────────────────────────────────────────────────────────────────
 
@@ -1857,6 +3154,30 @@ items:
       - 'The second entries that occur are 0, 1 and 4.'
     verify: {type: interval, variable: y, predicate: 'y = (-2)^2 \lor y = (-1)^2 \lor y = 0^2 \lor y = 1^2 \lor y = 2^2'}
     misconceptions: [MIS.FUN.REL.CARTESIAN.RANGE-CODOMAIN]
+    provenance: llm
+  - id: FUN.REL.CARTESIAN.I5
+    skill: FUN.REL.CARTESIAN
+    kind: numeric
+    difficulty: 1
+    prompt: 'A set $A$ has 4 elements, and $A \times B$ has 20 elements. How many elements does $B$ have?'
+    answer: '5'
+    solution:
+      - '$n(A \times B) = n(A) \cdot n(B)$, so $4 \cdot n(B) = 20$.'
+      - '$n(B) = 5$'
+    verify: {type: evaluate, expression: '\frac{20}{4}'}
+    misconceptions: [MIS.FUN.REL.CARTESIAN.COUNT-ADD]
+    provenance: llm
+  - id: FUN.REL.CARTESIAN.I6
+    skill: FUN.REL.CARTESIAN
+    kind: numeric
+    difficulty: 3
+    prompt: 'A set $A$ has 3 elements and a set $B$ has 2. How many relations from $A$ to $B$ contain exactly 2 ordered pairs?'
+    answer: '15'
+    solution:
+      - 'A relation from $A$ to $B$ is a subset of $A \times B$, which has $3 \times 2 = 6$ pairs.'
+      - 'Choosing 2 of the 6 pairs: $\binom{6}{2} = 15$.'
+    verify: {type: evaluate, expression: '\binom{3 \cdot 2}{2}'}
+    misconceptions: [MIS.FUN.REL.CARTESIAN.COUNT-ADD]
     provenance: llm
 
   - id: FUN.REL.FUNCTION.I1
@@ -1925,6 +3246,30 @@ items:
     verify: {type: solutions, equation: '2^2 + 2k + 1 = (-3)^2 - 3k + 1', variable: k, expected_count: 1}
     misconceptions: [MIS.ALG.POLY.TERMINOLOGY.NEGATIVE-SUBSTITUTION]
     provenance: llm
+  - id: FUN.REL.FUNCTION.I6
+    skill: FUN.REL.FUNCTION
+    kind: expression
+    difficulty: 2
+    prompt: 'If $f(x) = 2x^2 - x$, find $f(x - 1)$ and simplify it.'
+    answer: '2x^2 - 5x + 3'
+    solution:
+      - 'Replace every $x$ by $(x - 1)$: $f(x - 1) = 2(x - 1)^2 - (x - 1)$.'
+      - '$= 2x^2 - 4x + 2 - x + 1 = 2x^2 - 5x + 3$'
+    verify: {type: equivalent, expected: '2(x - 1)^2 - (x - 1)'}
+    misconceptions: [MIS.FUN.REL.FUNCTION.F-TIMES-X]
+    provenance: llm
+  - id: FUN.REL.FUNCTION.I7
+    skill: FUN.REL.FUNCTION
+    kind: numeric
+    difficulty: 1
+    prompt: 'If $g(t) = 5 - t^2$, find $g(-3) + g(2)$.'
+    answer: '-3'
+    solution:
+      - '$g(-3) = 5 - 9 = -4$ and $g(2) = 5 - 4 = 1$.'
+      - '$g(-3) + g(2) = -3$'
+    verify: {type: evaluate, expression: '(5 - (-3)^2) + (5 - 2^2)'}
+    misconceptions: []
+    provenance: llm
 
   - id: FUN.REL.DOMAIN-RANGE.I1
     skill: FUN.REL.DOMAIN-RANGE
@@ -1988,6 +3333,18 @@ items:
       - 'So every real number except 0 is an output. (The domain is $\mathbb{R} \setminus \{2\}$; the range is a different set.)'
     verify: {type: interval, variable: y, defined_for: '2 + \frac{1}{y}'}
     misconceptions: [MIS.FUN.REL.DOMAIN-RANGE.RANGE-AS-DOMAIN]
+    provenance: llm
+  - id: FUN.REL.DOMAIN-RANGE.I6
+    skill: FUN.REL.DOMAIN-RANGE
+    kind: interval
+    difficulty: 2
+    prompt: 'Find the domain of $f(x) = \dfrac{1}{\sqrt{9 - x^2}}$.'
+    answer: '(-3, 3)'
+    solution:
+      - 'The square root needs $9 - x^2 \ge 0$, and the denominator can''t be 0, so $9 - x^2 > 0$.'
+      - '$x^2 < 9$ gives $-3 < x < 3$: this time the endpoints are left out.'
+    verify: {type: interval, variable: x, defined_for: '\frac{1}{\sqrt{9 - x^2}}'}
+    misconceptions: [MIS.FUN.REL.DOMAIN-RANGE.ROOT-STRICT]
     provenance: llm
 
   - id: FUN.REL.ONE-ONE-ONTO.I1
@@ -2055,6 +3412,129 @@ items:
     verify: {type: manual, reason: proof}
     misconceptions: [MIS.FUN.REL.ONE-ONE-ONTO.EXAMPLE-AS-PROOF]
     provenance: llm
+  - id: FUN.REL.ONE-ONE-ONTO.I6
+    skill: FUN.REL.ONE-ONE-ONTO
+    kind: solutions
+    difficulty: 1
+    prompt: 'For $f : \mathbb{R} \to \mathbb{R}$, $f(x) = |x - 2|$, find every $x$ with $f(x) = 5$. (Two answers show that $f$ is not one-one.)'
+    answer: 'x = 7, x = -3'
+    solution:
+      - '$|x - 2| = 5$ means $x - 2 = 5$ or $x - 2 = -5$.'
+      - '$x = 7$ or $x = -3$: two inputs share the output 5.'
+    verify: {type: solutions, equation: '|x - 2| = 5', variable: x, expected_count: 2}
+    misconceptions: [MIS.FUN.REL.ONE-ONE-ONTO.EXAMPLE-AS-PROOF]
+    provenance: llm
+  - id: FUN.REL.ONE-ONE-ONTO.I7
+    skill: FUN.REL.ONE-ONE-ONTO
+    kind: interval
+    difficulty: 2
+    prompt: 'For $f : \mathbb{R} \to \mathbb{R}$, $f(x) = x^2 + 2x$, find the range of $f$. (It shows that $f$ is not onto $\mathbb{R}$.)'
+    answer: '[-1, \infty)'
+    solution:
+      - '$x^2 + 2x = (x + 1)^2 - 1 \ge -1$, and every value from $-1$ up is reached.'
+      - 'The range $[-1, \infty)$ is not the whole codomain $\mathbb{R}$, so $f$ is not onto.'
+    verify: {type: interval, variable: y, predicate: '2^2 + 4y \ge 0'}
+    misconceptions: [MIS.FUN.REL.ONE-ONE-ONTO.ONTO-RANGE]
+    provenance: llm
+  - id: FUN.REL.ONE-ONE-ONTO.I8
+    skill: FUN.REL.ONE-ONE-ONTO
+    kind: solutions
+    difficulty: 2
+    prompt: 'The function $f : [1, \infty) \to [3, \infty)$, $f(x) = x^2 - 2x + 4$, is a bijection. Find the preimage of 12.'
+    answer: 'x = 4'
+    solution:
+      - '$x^2 - 2x + 4 = 12$ gives $x^2 - 2x - 8 = (x - 4)(x + 2) = 0$.'
+      - '$x = -2$ is outside the domain $[1, \infty)$, so the preimage is $x = 4$ alone.'
+    verify: {type: solutions, equation: 'x^2 - 2x + 4 = 12', variable: x, expected_count: 1, domain: '[1, \infty)'}
+    misconceptions: [MIS.FUN.REL.ONE-ONE-ONTO.DOMAIN-IGNORED]
+    provenance: llm
+  - id: FUN.REL.TYPES.I1
+    skill: FUN.REL.TYPES
+    kind: interval
+    difficulty: 1
+    prompt: 'On $A = \{1, 2, 3, \dots, 12\}$, let $a \mathrel{R} b$ when $a - b$ is divisible by 4. List the equivalence class of 3 as a set.'
+    answer: '\{3, 7, 11\}'
+    solution:
+      - 'The class of 3 holds every $b$ in $A$ with $3 - b$ divisible by 4, 3 itself included.'
+      - 'Those are $3$, $3 + 4 = 7$ and $3 + 8 = 11$ ($3 - 4 = -1$ and $15$ are not in $A$).'
+    verify: {type: interval, variable: x, predicate: '\sin\left(\frac{\pi(x - 3)}{4}\right) = 0 \land 1 \le x \le 12'}
+    misconceptions: [MIS.FUN.REL.TYPES.CLASS-INCOMPLETE]
+    provenance: llm
+  - id: FUN.REL.TYPES.I2
+    skill: FUN.REL.TYPES
+    kind: numeric
+    difficulty: 2
+    prompt: 'How many different relations on the set $\{a, b, c\}$ are reflexive?'
+    answer: '64'
+    solution:
+      - 'A reflexive relation must contain all 3 pairs $(a, a)$, $(b, b)$, $(c, c)$.'
+      - 'Each of the other $9 - 3 = 6$ pairs may be in or out: $2^6 = 64$.'
+    verify: {type: evaluate, expression: '2^{3^2 - 3}'}
+    misconceptions: [MIS.FUN.REL.TYPES.REFLEXIVE-SOME]
+    provenance: llm
+  - id: FUN.REL.TYPES.I3
+    skill: FUN.REL.TYPES
+    kind: mcq
+    difficulty: 2
+    prompt: 'On $\{1, 2, 3\}$, the relation is $R = \{(1, 2), (2, 1)\}$. What is the least number of ordered pairs that must be added to make $R$ transitive?'
+    choices:
+      - {latex: '2', correct: true}
+      - {latex: '0', misconception: MIS.FUN.REL.TYPES.TRANSITIVE-BACK-PAIR}
+      - {latex: '1', misconception: MIS.FUN.REL.TYPES.TRANSITIVE-BACK-PAIR}
+    solution:
+      - '$(1, 2)$ and $(2, 1)$ form a chain from 1 back to 1, so transitivity needs $(1, 1)$; the chain $(2, 1)$, $(1, 2)$ needs $(2, 2)$.'
+      - 'With those two added, every chain is covered, and 3 is not involved: 2 pairs.'
+    verify: {type: manual, reason: conceptual}
+    misconceptions: [MIS.FUN.REL.TYPES.TRANSITIVE-BACK-PAIR]
+    provenance: llm
+  - id: FUN.REL.TYPES.I4
+    skill: FUN.REL.TYPES
+    kind: interval
+    difficulty: 2
+    prompt: 'On $\mathbb{R}$, let $x \mathrel{R} y$ when $x - y$ is an integer; this is an equivalence relation. Which numbers in $[0, 3]$ are in the equivalence class of $\frac{1}{2}$?'
+    answer: '\left\{\frac{1}{2}, \frac{3}{2}, \frac{5}{2}\right\}'
+    solution:
+      - 'The class of $\frac{1}{2}$ is every $x$ with $x - \frac{1}{2}$ a whole number (positive, negative or 0).'
+      - 'In $[0, 3]$ those are $\frac{1}{2}$, $\frac{3}{2}$ and $\frac{5}{2}$.'
+    verify: {type: interval, variable: x, predicate: '\sin\left(\pi\left(x - \frac{1}{2}\right)\right) = 0 \land 0 \le x \le 3'}
+    misconceptions: [MIS.FUN.REL.TYPES.CLASS-INCOMPLETE]
+    provenance: llm
+  - id: FUN.REL.TYPES.I5
+    skill: FUN.REL.TYPES
+    kind: numeric
+    difficulty: 3
+    prompt: 'On $\{1, 2, 3, 4, 5\}$, the relation is $R = \{(1, 2), (2, 3), (3, 4), (4, 5)\}$. What is the least number of ordered pairs that must be added to make $R$ transitive?'
+    answer: '6'
+    solution:
+      - 'Chains force $(1, 3)$, $(2, 4)$, $(3, 5)$, and then those force $(1, 4)$, $(2, 5)$ and $(1, 5)$: every pair $(a, b)$ with $a < b$.'
+      - 'There are $\binom{5}{2} = 10$ such pairs, and $R$ has 4 of them, so 6 must be added. The result is transitive and has no pair with $a \ge b$.'
+    verify: {type: evaluate, expression: '\binom{5}{2} - 4'}
+    misconceptions: []
+    provenance: llm
+  - id: FUN.REL.TYPES.I6
+    skill: FUN.REL.TYPES
+    kind: numeric
+    difficulty: 3
+    prompt: 'How many relations on $\{1, 2, 3, 4\}$ are both reflexive and symmetric?'
+    answer: '64'
+    solution:
+      - 'Reflexive fixes the 4 pairs $(a, a)$ as present.'
+      - 'Symmetric makes each of the other pairs come with its partner: $(a, b)$ and $(b, a)$ go in or out together. There are $\binom{4}{2} = 6$ such couples, so $2^6 = 64$.'
+    verify: {type: evaluate, expression: '2^{\binom{4}{2}}'}
+    misconceptions: [MIS.FUN.REL.TYPES.REFLEXIVE-SOME]
+    provenance: llm
+  - id: FUN.REL.TYPES.I7
+    skill: FUN.REL.TYPES
+    kind: interval
+    difficulty: 2
+    prompt: 'On $A = \{1, 2, \dots, 10\}$, let $a \mathrel{R} b$ when $a + b$ is even. List every element of $A$ related to 4, as a set.'
+    answer: '\{2, 4, 6, 8, 10\}'
+    solution:
+      - '$4 + b$ is even exactly when $b$ is even.'
+      - 'So the class of 4 is the even numbers of $A$, 4 itself included: $\{2, 4, 6, 8, 10\}$.'
+    verify: {type: interval, variable: x, predicate: '\sin\left(\frac{\pi x}{2}\right) = 0 \land 1 \le x \le 10'}
+    misconceptions: [MIS.FUN.REL.TYPES.CLASS-INCOMPLETE]
+    provenance: llm
 
   # ── FUN.GRAPH ──────────────────────────────────────────────────────────────
 
@@ -2121,6 +3601,18 @@ items:
     verify: {type: evaluate, expression: '\lfloor -1.5 \rfloor + |-1.5|'}
     misconceptions: [MIS.FUN.GRAPH.STANDARD.FLOOR-NEGATIVE]
     provenance: llm
+  - id: FUN.GRAPH.STANDARD.I6
+    skill: FUN.GRAPH.STANDARD
+    kind: interval
+    difficulty: 2
+    prompt: 'With $[x]$ the greatest integer not more than $x$, find every real $x$ with $[x] = -2$.'
+    answer: '[-2, -1)'
+    solution:
+      - '$[x] = -2$ means $-2 \le x < -1$: from $-2$ itself up to, but not including, $-1$.'
+      - '(For example $[-1.5] = -2$, while $[-2.5] = -3$.)'
+    verify: {type: interval, variable: x, predicate: '\lfloor x \rfloor = -2'}
+    misconceptions: [MIS.FUN.GRAPH.STANDARD.FLOOR-NEGATIVE]
+    provenance: llm
 
   - id: FUN.GRAPH.PIECEWISE.I1
     skill: FUN.GRAPH.PIECEWISE
@@ -2172,6 +3664,30 @@ items:
       - 'First piece: $x^2 = 9$ gives $x = \pm 3$, but only $x = -3$ satisfies $x < 0$.'
       - 'Second piece: $2x + 3 = 9$ gives $x = 3$, which satisfies $x \ge 0$.'
     verify: {type: solutions, equation: '\begin{cases} x^2 & x < 0 \\ 2x + 3 & x \ge 0 \end{cases} = 9', variable: x, expected_count: 2}
+    misconceptions: [MIS.FUN.GRAPH.PIECEWISE.IGNORE-CONDITION]
+    provenance: llm
+  - id: FUN.GRAPH.PIECEWISE.I5
+    skill: FUN.GRAPH.PIECEWISE
+    kind: numeric
+    difficulty: 1
+    prompt: 'Let $f(x) = 3 - x$ for $x < 0$, $f(x) = x^2 + 1$ for $0 \le x < 2$, and $f(x) = 4x$ for $x \ge 2$. Find $f(0) + f(2)$.'
+    answer: '9'
+    solution:
+      - '$x = 0$ belongs to the middle piece ($0 \le x < 2$): $f(0) = 1$.'
+      - '$x = 2$ belongs to the last piece ($x \ge 2$): $f(2) = 8$. So $f(0) + f(2) = 9$.'
+    verify: {type: evaluate, expression: '(0^2 + 1) + 4 \cdot 2'}
+    misconceptions: [MIS.FUN.GRAPH.PIECEWISE.BOUNDARY-PIECE]
+    provenance: llm
+  - id: FUN.GRAPH.PIECEWISE.I6
+    skill: FUN.GRAPH.PIECEWISE
+    kind: solutions
+    difficulty: 3
+    prompt: 'Let $f(x) = 2x + 4$ for $x \le 1$ and $f(x) = x^2 - 3$ for $x > 1$. Solve $f(x) = 6$.'
+    answer: 'x = 1, x = 3'
+    solution:
+      - 'First piece: $2x + 4 = 6$ gives $x = 1$, which satisfies $x \le 1$.'
+      - 'Second piece: $x^2 - 3 = 6$ gives $x = \pm 3$, but only $x = 3$ satisfies $x > 1$.'
+    verify: {type: solutions, equation: '\begin{cases} 2x + 4 & x \le 1 \\ x^2 - 3 & x > 1 \end{cases} = 6', variable: x, expected_count: 2}
     misconceptions: [MIS.FUN.GRAPH.PIECEWISE.IGNORE-CONDITION]
     provenance: llm
 
@@ -2227,6 +3743,30 @@ items:
     verify: {type: equivalent, expected: '\frac{(x^3 + 2x^2 - x + 5) + ((-x)^3 + 2(-x)^2 - (-x) + 5)}{2}'}
     misconceptions: [MIS.FUN.GRAPH.EVEN-ODD.CONSTANT-TERM]
     provenance: llm
+  - id: FUN.GRAPH.EVEN-ODD.I5
+    skill: FUN.GRAPH.EVEN-ODD
+    kind: expression
+    difficulty: 1
+    prompt: 'For $f(x) = x^4 - 3x^2 + 2$, simplify $f(-x) - f(x)$.'
+    answer: '0'
+    solution:
+      - '$(-x)^4 = x^4$ and $(-x)^2 = x^2$, so $f(-x) = x^4 - 3x^2 + 2 = f(x)$.'
+      - '$f(-x) - f(x) = 0$: $f$ is even.'
+    verify: {type: equivalent, expected: '((-x)^4 - 3(-x)^2 + 2) - (x^4 - 3x^2 + 2)'}
+    misconceptions: [MIS.FUN.GRAPH.EVEN-ODD.POWER-SIGN]
+    provenance: llm
+  - id: FUN.GRAPH.EVEN-ODD.I6
+    skill: FUN.GRAPH.EVEN-ODD
+    kind: expression
+    difficulty: 2
+    prompt: 'Write $f(x) = 2x^4 - x^3 + 3x - 7$ as the sum of an even and an odd function. What is the odd part?'
+    answer: '-x^3 + 3x'
+    solution:
+      - 'The odd part is $\frac{f(x) - f(-x)}{2}$, which keeps the odd powers.'
+      - '$f(-x) = 2x^4 + x^3 - 3x - 7$, so the odd part is $-x^3 + 3x$; the constant $-7$ belongs to the even part.'
+    verify: {type: equivalent, expected: '\frac{(2x^4 - x^3 + 3x - 7) - (2(-x)^4 - (-x)^3 + 3(-x) - 7)}{2}'}
+    misconceptions: [MIS.FUN.GRAPH.EVEN-ODD.CONSTANT-TERM]
+    provenance: llm
 
   # ── FUN.OPS ────────────────────────────────────────────────────────────────
 
@@ -2278,6 +3818,30 @@ items:
       - 'The quotient is defined where $g(x) \ne 0$, so $x = 2$ is excluded even though the formula simplifies to $x + 2$.'
     verify: {type: interval, variable: x, defined_for: '\frac{x^2 - 4}{x - 2}'}
     misconceptions: [MIS.FUN.OPS.ARITHMETIC.QUOTIENT-DOMAIN]
+    provenance: llm
+  - id: FUN.OPS.ARITHMETIC.I5
+    skill: FUN.OPS.ARITHMETIC
+    kind: expression
+    difficulty: 1
+    prompt: 'For $f(x) = 3x - 1$ and $g(x) = x + 4$, find $(fg)(x)$ and expand it.'
+    answer: '3x^2 + 11x - 4'
+    solution:
+      - '$(fg)(x) = f(x) \cdot g(x) = (3x - 1)(x + 4)$.'
+      - '$= 3x^2 + 12x - x - 4 = 3x^2 + 11x - 4$'
+    verify: {type: equivalent, expected: '(3x - 1)(x + 4)'}
+    misconceptions: [MIS.FUN.OPS.ARITHMETIC.COMPOSE-FOR-PRODUCT]
+    provenance: llm
+  - id: FUN.OPS.ARITHMETIC.I6
+    skill: FUN.OPS.ARITHMETIC
+    kind: interval
+    difficulty: 2
+    prompt: 'For $f(x) = \sqrt{x + 3}$ and $g(x) = \sqrt{5 - x}$, find the domain of $f + g$.'
+    answer: '[-3, 5]'
+    solution:
+      - '$f$ needs $x \ge -3$ and $g$ needs $x \le 5$.'
+      - '$f + g$ is defined where both are: $-3 \le x \le 5$.'
+    verify: {type: interval, variable: x, defined_for: '\sqrt{x + 3} + \sqrt{5 - x}'}
+    misconceptions: []
     provenance: llm
 
   - id: FUN.OPS.COMPOSE.I1
@@ -2347,6 +3911,18 @@ items:
       type: mcq
       check: {type: equivalent, expected: '\sqrt[5]{(3x + 1)^5}', domain: {x: '(0, \infty)'}}
     misconceptions: [MIS.FUN.OPS.COMPOSE.INNER-OUTER]
+    provenance: llm
+  - id: FUN.OPS.COMPOSE.I6
+    skill: FUN.OPS.COMPOSE
+    kind: solutions
+    difficulty: 2
+    prompt: 'For $f(x) = 2x + 1$ and $g(x) = x^2 - 3$, solve $(f \circ g)(x) = 7$.'
+    answer: 'x = \pm\sqrt{6}'
+    solution:
+      - '$(f \circ g)(x) = f(g(x)) = 2(x^2 - 3) + 1 = 2x^2 - 5$.'
+      - '$2x^2 - 5 = 7$ gives $x^2 = 6$, so $x = \pm\sqrt{6}$.'
+    verify: {type: solutions, equation: '2(x^2 - 3) + 1 = 7', variable: x, expected_count: 2}
+    misconceptions: [MIS.FUN.OPS.COMPOSE.ORDER]
     provenance: llm
 
   - id: FUN.OPS.INVERSE.I1
@@ -2419,6 +3995,18 @@ items:
       check: {type: solutions, equation: 'x^2 - 4x + 1 = 6', variable: x, expected_count: 1, domain: '[2, \infty)'}
     misconceptions: [MIS.FUN.OPS.INVERSE.NOT-ONE-ONE]
     provenance: llm
+  - id: FUN.OPS.INVERSE.I6
+    skill: FUN.OPS.INVERSE
+    kind: expression
+    difficulty: 3
+    prompt: 'Find $f^{-1}$ for $f(x) = \dfrac{x + 2}{x - 1}$ ($x \ne 1$). Write the answer as $y = \dots$'
+    answer: 'y = \frac{x + 2}{x - 1}'
+    solution:
+      - 'Write $y = \frac{x + 2}{x - 1}$ and swap the letters: $x = \frac{y + 2}{y - 1}$, so $xy - x = y + 2$.'
+      - '$y(x - 1) = x + 2$ gives $y = \frac{x + 2}{x - 1}$: this function is its own inverse.'
+    verify: {type: equivalent, expected: 'y = \frac{x + 2}{x - 1}'}
+    misconceptions: [MIS.FUN.OPS.INVERSE.RECIPROCAL]
+    provenance: llm
 
   # ── FUN.EXPLOG ─────────────────────────────────────────────────────────────
 
@@ -2470,6 +4058,42 @@ items:
       - 'As $x \to -\infty$, $2^x \to 0$, so $y \to -3$: the asymptote moves down with the graph.'
     verify: {type: limit, expression: '2^{x} - 3', variable: x, to: '-\infty'}
     misconceptions: [MIS.FUN.EXPLOG.EXPONENTIAL.ASYMPTOTE-SHIFT]
+    provenance: llm
+  - id: FUN.EXPLOG.EXPONENTIAL.I5
+    skill: FUN.EXPLOG.EXPONENTIAL
+    kind: numeric
+    difficulty: 1
+    prompt: 'Evaluate $\left(\frac{1}{2}\right)^{-3}$.'
+    answer: '8'
+    solution:
+      - 'A negative exponent means the reciprocal: $\left(\frac{1}{2}\right)^{-3} = 2^3$.'
+      - '$2^3 = 8$, a positive number.'
+    verify: {type: evaluate, expression: '\left(\frac{1}{2}\right)^{-3}'}
+    misconceptions: [MIS.FUN.EXPLOG.EXPONENTIAL.NEGATIVE-EXPONENT-SIGN]
+    provenance: llm
+  - id: FUN.EXPLOG.EXPONENTIAL.I6
+    skill: FUN.EXPLOG.EXPONENTIAL
+    kind: numeric
+    difficulty: 2
+    prompt: 'A car bought for ₹6,00,000 loses 20% of its value every year. What is it worth after 3 years, in rupees?'
+    answer: '307200'
+    solution:
+      - 'Each year the value is multiplied by $1 - 0.2 = 0.8$; it does not drop by the same amount each year.'
+      - '$600000 \times 0.8^3 = 600000 \times 0.512 = 307200$'
+    verify: {type: evaluate, expression: '600000 \cdot (1 - 0.2)^3'}
+    misconceptions: [MIS.FUN.EXPLOG.EXPONENTIAL.LINEAR-GROWTH]
+    provenance: llm
+  - id: FUN.EXPLOG.EXPONENTIAL.I7
+    skill: FUN.EXPLOG.EXPONENTIAL
+    kind: numeric
+    difficulty: 3
+    prompt: 'A town''s population of 2000 grows by 5% every year. After how many complete years does it first exceed 2500?'
+    answer: '5'
+    solution:
+      - 'After $n$ years the population is $2000 \times 1.05^n$: 5% of a growing number, not a fixed 100 a year.'
+      - '$1.05^4 \approx 1.2155$ gives about 2431, and $1.05^5 \approx 1.2763$ gives about 2553, so 5 years.'
+    verify: {type: evaluate, expression: '\left\lfloor \frac{\ln 1.25}{\ln 1.05} \right\rfloor + 1'}
+    misconceptions: [MIS.FUN.EXPLOG.EXPONENTIAL.LINEAR-GROWTH]
     provenance: llm
 
   - id: FUN.EXPLOG.DEFINITION.I1
@@ -2533,6 +4157,18 @@ items:
     verify: {type: evaluate, expression: '\log_{4} 8'}
     misconceptions: [MIS.FUN.EXPLOG.DEFINITION.SWAP-BASE]
     provenance: llm
+  - id: FUN.EXPLOG.DEFINITION.I6
+    skill: FUN.EXPLOG.DEFINITION
+    kind: numeric
+    difficulty: 1
+    prompt: 'Evaluate $\log_{10} 0.001$ without a calculator.'
+    answer: '-3'
+    solution:
+      - '$0.001 = \frac{1}{1000} = 10^{-3}$.'
+      - 'So $\log_{10} 0.001 = -3$: a logarithm is negative when its argument is between 0 and 1.'
+    verify: {type: evaluate, expression: '\log_{10} 0.001'}
+    misconceptions: [MIS.FUN.EXPLOG.DEFINITION.NEGATIVE-ARGUMENT]
+    provenance: llm
 
   - id: FUN.EXPLOG.LAWS.I1
     skill: FUN.EXPLOG.LAWS
@@ -2584,6 +4220,35 @@ items:
       - '$= 0.9030 + 0.9542 = 1.8572$ (from the rounded values given; the true value is 1.85733…).'
     verify: {type: evaluate, expression: '\log_{10} 72', tolerance: 0.0005}
     misconceptions: [MIS.FUN.EXPLOG.LAWS.POWER-OUTSIDE]
+    provenance: llm
+  - id: FUN.EXPLOG.LAWS.I5
+    skill: FUN.EXPLOG.LAWS
+    kind: numeric
+    difficulty: 1
+    prompt: 'Evaluate $\log_{2} 48 - \log_{2} 3$ exactly.'
+    answer: '4'
+    solution:
+      - '$\log_2 48 - \log_2 3 = \log_2 \frac{48}{3} = \log_2 16$.'
+      - '$2^4 = 16$, so the value is 4.'
+    verify: {type: evaluate, expression: '\log_{2} 48 - \log_{2} 3'}
+    misconceptions: [MIS.FUN.EXPLOG.LAWS.QUOTIENT-OF-LOGS]
+    provenance: llm
+  - id: FUN.EXPLOG.LAWS.I6
+    skill: FUN.EXPLOG.LAWS
+    kind: mcq
+    difficulty: 2
+    prompt: 'Which single logarithm equals $3\log_{10} 2 + 2\log_{10} 5 - \log_{10} 4$?'
+    choices:
+      - {latex: '\log_{10} 50', correct: true}
+      - {latex: '\log_{10} 15', misconception: MIS.FUN.EXPLOG.LAWS.POWER-OUTSIDE}
+      - {latex: '\log_{10} 29', misconception: MIS.FUN.EXPLOG.LAWS.LOG-OF-SUM}
+    solution:
+      - 'Move each coefficient in as a power: $\log_{10} 2^3 + \log_{10} 5^2 - \log_{10} 4 = \log_{10} 8 + \log_{10} 25 - \log_{10} 4$.'
+      - 'Combine: $\log_{10} \frac{8 \times 25}{4} = \log_{10} 50$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '3\log_{10} 2 + 2\log_{10} 5 - \log_{10} 4'}
+    misconceptions: [MIS.FUN.EXPLOG.LAWS.POWER-OUTSIDE, MIS.FUN.EXPLOG.LAWS.LOG-OF-SUM]
     provenance: llm
 
   - id: FUN.EXPLOG.NATURAL.I1
@@ -2646,6 +4311,18 @@ items:
       - '$e^{\ln(4x^3)} = 4x^3$'
     verify: {type: equivalent, expected: 'e^{\ln 4 + 3\ln x}', domain: {x: '(0, \infty)'}}
     misconceptions: [MIS.FUN.EXPLOG.NATURAL.E-LN-PRODUCT]
+    provenance: llm
+  - id: FUN.EXPLOG.NATURAL.I6
+    skill: FUN.EXPLOG.NATURAL
+    kind: numeric
+    difficulty: 1
+    prompt: 'Evaluate $\ln e^{4} + \ln 1$.'
+    answer: '4'
+    solution:
+      - '$\ln e^4 = 4$, because $\ln$ undoes $e$ to a power.'
+      - '$\ln 1 = 0$, because $e^0 = 1$. The total is 4.'
+    verify: {type: evaluate, expression: '\ln e^{4} + \ln 1'}
+    misconceptions: [MIS.FUN.EXPLOG.NATURAL.LN-OF-E-POWERS]
     provenance: llm
 
   - id: FUN.EXPLOG.EQUATIONS.I1
@@ -2711,6 +4388,95 @@ items:
       - '$3^x$ is always positive, so only $3^x = 3$: $x = 1$.'
     verify: {type: solutions, equation: '9^{x} - 2 \cdot 3^{x} - 3 = 0', variable: x, expected_count: 1}
     misconceptions: [MIS.FUN.EXPLOG.EQUATIONS.NEGATIVE-POWER-ROOT]
+    provenance: llm
+  - id: FUN.EXPLOG.EQUATIONS.I6
+    skill: FUN.EXPLOG.EQUATIONS
+    kind: solutions
+    difficulty: 2
+    prompt: 'Solve $\ln x + \ln(x + 3) = \ln 10$.'
+    answer: 'x = 2'
+    solution:
+      - 'Combine: $\ln(x(x + 3)) = \ln 10$, so $x^2 + 3x - 10 = 0$ and $(x + 5)(x - 2) = 0$.'
+      - '$x = -5$ would need $\ln(-5)$, which isn''t defined, so only $x = 2$ is a solution.'
+    verify: {type: solutions, equation: '\ln x + \ln(x + 3) = \ln 10', variable: x, expected_count: 1}
+    misconceptions: [MIS.FUN.EXPLOG.EQUATIONS.EXTRANEOUS-ROOT]
+    provenance: llm
+  - id: FUN.EXPLOG.COMMON.I1
+    skill: FUN.EXPLOG.COMMON
+    kind: numeric
+    difficulty: 1
+    prompt: 'What is the characteristic of $\log_{10} 4528$?'
+    answer: '3'
+    solution:
+      - '$4528 = 4.528 \times 10^3$, so $\log_{10} 4528 = 3 + \log_{10} 4.528$.'
+      - 'The whole-number part, the characteristic, is 3 (one less than the number of digits before the point).'
+    verify: {type: evaluate, expression: '\left\lfloor \log_{10} 4528 \right\rfloor'}
+    misconceptions: [MIS.FUN.EXPLOG.COMMON.DIGITS-CHARACTERISTIC]
+    provenance: llm
+  - id: FUN.EXPLOG.COMMON.I2
+    skill: FUN.EXPLOG.COMMON
+    kind: mcq
+    difficulty: 2
+    prompt: 'What is the characteristic of $\log_{10} 0.00452$?'
+    choices:
+      - {latex: '-3', correct: true}
+      - {latex: '-2', misconception: MIS.FUN.EXPLOG.COMMON.ZEROS-COUNT}
+      - {latex: '2', misconception: MIS.FUN.EXPLOG.COMMON.ZEROS-COUNT}
+    solution:
+      - 'In standard form, $0.00452 = 4.52 \times 10^{-3}$.'
+      - 'So $\log_{10} 0.00452 = -3 + 0.6551$, written $\bar{3}.6551$: the characteristic is $-3$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\left\lfloor \log_{10} 0.00452 \right\rfloor'}
+    misconceptions: [MIS.FUN.EXPLOG.COMMON.ZEROS-COUNT]
+    provenance: llm
+  - id: FUN.EXPLOG.COMMON.I3
+    skill: FUN.EXPLOG.COMMON
+    kind: numeric
+    difficulty: 2
+    prompt: 'A table gives a logarithm as $\bar{2}.3010$. Write it as an ordinary decimal.'
+    answer: '-1.699'
+    solution:
+      - 'The bar belongs to the characteristic only: $\bar{2}.3010 = -2 + 0.3010$.'
+      - '$-2 + 0.3010 = -1.699$, not $-2.3010$.'
+    verify: {type: evaluate, expression: '-2 + 0.3010'}
+    misconceptions: [MIS.FUN.EXPLOG.COMMON.BAR-NOTATION]
+    provenance: llm
+  - id: FUN.EXPLOG.COMMON.I4
+    skill: FUN.EXPLOG.COMMON
+    kind: numeric
+    difficulty: 2
+    prompt: 'Given $\log_{10} 2 = 0.3010$, how many digits does $2^{50}$ have?'
+    answer: '16'
+    solution:
+      - '$\log_{10} 2^{50} = 50 \times 0.3010 = 15.05$, so the characteristic is 15.'
+      - 'A number with characteristic 15 lies between $10^{15}$ and $10^{16}$, so it has $15 + 1 = 16$ digits.'
+    verify: {type: evaluate, expression: '\left\lfloor 50\log_{10} 2 \right\rfloor + 1'}
+    misconceptions: [MIS.FUN.EXPLOG.COMMON.DIGITS-CHARACTERISTIC]
+    provenance: llm
+  - id: FUN.EXPLOG.COMMON.I5
+    skill: FUN.EXPLOG.COMMON
+    kind: numeric
+    difficulty: 2
+    prompt: 'Given $\log_{10} 3 = 0.4771$, find $x$ if $\log_{10} x = 2.4771$.'
+    answer: '300'
+    solution:
+      - 'The mantissa $0.4771$ is $\log_{10} 3$, and the characteristic 2 is the power of 10.'
+      - '$x = 10^{2} \times 3 = 300$'
+    verify: {type: evaluate, expression: '10^{2 + \log_{10} 3}'}
+    misconceptions: []
+    provenance: llm
+  - id: FUN.EXPLOG.COMMON.I6
+    skill: FUN.EXPLOG.COMMON
+    kind: numeric
+    difficulty: 3
+    prompt: 'Use logarithms to find the fifth root of $0.00032$. (Take $\log_{10} 3.2 = 0.5051$ and $\log_{10} 2 = 0.3010$.)'
+    answer: '0.2'
+    solution:
+      - '$\log_{10} 0.00032 = \bar{4}.5051 = -4 + 0.5051$. To divide by 5, write it as $-5 + 1.5051$.'
+      - 'Dividing by 5 gives $-1 + 0.3010 = \bar{1}.3010$, and $0.3010 = \log_{10} 2$, so the root is $2 \times 10^{-1} = 0.2$. Check: $0.2^5 = 0.00032$.'
+    verify: {type: evaluate, expression: '0.00032^{1/5}'}
+    misconceptions: [MIS.FUN.EXPLOG.COMMON.BAR-NOTATION]
     provenance: llm
 
   # ── CMB.COUNT ──────────────────────────────────────────────────────────────
@@ -2779,6 +4545,18 @@ items:
     verify: {type: evaluate, expression: '26^{2} \cdot 10^{4}'}
     misconceptions: [MIS.CMB.COUNT.PRINCIPLE.REPETITION-IGNORED]
     provenance: llm
+  - id: CMB.COUNT.PRINCIPLE.I6
+    skill: CMB.COUNT.PRINCIPLE
+    kind: numeric
+    difficulty: 3
+    prompt: 'A 4-digit PIN may start with 0, must be even, and may not repeat a digit. How many such PINs are there?'
+    answer: '2520'
+    solution:
+      - 'Fill the restricted place first: the last digit is even, 5 choices (0, 2, 4, 6, 8).'
+      - 'The other three places take 9, 8 and 7 of the remaining digits: $5 \times 9 \times 8 \times 7 = 2520$.'
+    verify: {type: evaluate, expression: '\frac{10!}{6!} \cdot \frac{5}{10}'}
+    misconceptions: [MIS.CMB.COUNT.PRINCIPLE.RESTRICTION-LAST, MIS.CMB.COUNT.PRINCIPLE.REPETITION-IGNORED]
+    provenance: llm
 
   - id: CMB.COUNT.FACTORIAL.I1
     skill: CMB.COUNT.FACTORIAL
@@ -2842,6 +4620,18 @@ items:
       - '$\frac{720}{6} = 120$'
     verify: {type: evaluate, expression: '\frac{10!}{3! \cdot 7!}'}
     misconceptions: [MIS.CMB.COUNT.FACTORIAL.CANCEL-NUMBERS]
+    provenance: llm
+  - id: CMB.COUNT.FACTORIAL.I6
+    skill: CMB.COUNT.FACTORIAL
+    kind: numeric
+    difficulty: 2
+    prompt: 'Write $\dfrac{1}{5!} + \dfrac{1}{6!}$ as a single fraction in lowest terms.'
+    answer: '\frac{7}{720}'
+    solution:
+      - '$6! = 6 \cdot 5!$, so $\frac{1}{5!} = \frac{6}{6!}$.'
+      - '$\frac{6}{720} + \frac{1}{720} = \frac{7}{720}$ (not $\frac{1}{11!}$).'
+    verify: {type: evaluate, expression: '\frac{1}{5!} + \frac{1}{6!}'}
+    misconceptions: [MIS.CMB.COUNT.FACTORIAL.SUM-SPLIT]
     provenance: llm
 
   - id: CMB.COUNT.PERMUTATIONS.I1
@@ -2908,6 +4698,95 @@ items:
     verify: {type: evaluate, expression: '5! \cdot \frac{6!}{3!}'}
     misconceptions: [MIS.CMB.COUNT.PERMUTATIONS.NPR-FORMULA]
     provenance: llm
+  - id: CMB.COUNT.PERMUTATIONS.I6
+    skill: CMB.COUNT.PERMUTATIONS
+    kind: numeric
+    difficulty: 1
+    prompt: 'In how many ways can 4 of 7 different books be arranged in a row on a shelf?'
+    answer: '840'
+    solution:
+      - 'Order matters, so this is $^{7}P_{4} = \frac{7!}{(7 - 4)!}$.'
+      - '$7 \times 6 \times 5 \times 4 = 840$'
+    verify: {type: evaluate, expression: '\frac{7!}{(7 - 4)!}'}
+    misconceptions: [MIS.CMB.COUNT.PERMUTATIONS.NPR-FORMULA]
+    provenance: llm
+  - id: CMB.COUNT.CIRCULAR.I1
+    skill: CMB.COUNT.CIRCULAR
+    kind: mcq
+    difficulty: 1
+    prompt: 'In how many different ways can 6 friends sit round a circular table? (Seatings that differ only by everyone moving the same number of places round count as the same.)'
+    choices:
+      - {latex: '120', correct: true}
+      - {latex: '720', misconception: MIS.CMB.COUNT.CIRCULAR.LINEAR-COUNT}
+      - {latex: '60', misconception: MIS.CMB.COUNT.CIRCULAR.HALVE-ALWAYS}
+    solution:
+      - 'Fix one friend''s chair; the other 5 can then be arranged in $5!$ ways.'
+      - '$5! = 120$. (The $6! = 720$ row arrangements fall into groups of 6 rotations of the same seating.)'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\frac{6!}{6}'}
+    misconceptions: [MIS.CMB.COUNT.CIRCULAR.LINEAR-COUNT, MIS.CMB.COUNT.CIRCULAR.HALVE-ALWAYS]
+    provenance: llm
+  - id: CMB.COUNT.CIRCULAR.I2
+    skill: CMB.COUNT.CIRCULAR
+    kind: numeric
+    difficulty: 2
+    prompt: 'How many different garlands can be made from 7 different flowers? (A garland can be turned over.)'
+    answer: '360'
+    solution:
+      - 'Round a circle, 7 flowers can be placed in $(7 - 1)! = 720$ ways.'
+      - 'Turning a garland over gives the same garland, so each is counted twice: $\frac{720}{2} = 360$.'
+    verify: {type: evaluate, expression: '\frac{7!}{7 \cdot 2}'}
+    misconceptions: [MIS.CMB.COUNT.CIRCULAR.HALVE-ALWAYS]
+    provenance: llm
+  - id: CMB.COUNT.CIRCULAR.I3
+    skill: CMB.COUNT.CIRCULAR
+    kind: numeric
+    difficulty: 2
+    prompt: 'Eight people sit round a table, and two of them, Asha and Bhavana, must sit next to each other. In how many ways can they be seated?'
+    answer: '1440'
+    solution:
+      - 'Treat Asha and Bhavana as one block: 7 units round the table, $(7 - 1)! = 720$ ways.'
+      - 'Inside the block they can sit in 2 orders: $720 \times 2 = 1440$.'
+    verify: {type: evaluate, expression: '\frac{7!}{7} \cdot 2'}
+    misconceptions: [MIS.CMB.COUNT.PERMUTATIONS.TOGETHER-INSIDE]
+    provenance: llm
+  - id: CMB.COUNT.CIRCULAR.I4
+    skill: CMB.COUNT.CIRCULAR
+    kind: numeric
+    difficulty: 3
+    prompt: 'Eight people sit round a table, and Asha and Bhavana must not sit next to each other. In how many ways can they be seated?'
+    answer: '3600'
+    solution:
+      - 'All seatings: $(8 - 1)! = 5040$; with the two together: $6! \times 2 = 1440$.'
+      - '$5040 - 1440 = 3600$. (Directly: fix Asha; Bhavana has 5 seats not beside her, and the other 6 people $6!$ orders: $5 \times 720 = 3600$.)'
+    verify: {type: evaluate, expression: '5 \cdot 6!'}
+    misconceptions: [MIS.CMB.COUNT.CIRCULAR.LINEAR-COUNT]
+    provenance: llm
+  - id: CMB.COUNT.CIRCULAR.I5
+    skill: CMB.COUNT.CIRCULAR
+    kind: numeric
+    difficulty: 3
+    prompt: 'Four men and four women sit round a table, with men and women in alternate seats. In how many ways can this be done?'
+    answer: '144'
+    solution:
+      - 'Seat the men first, round the table: $(4 - 1)! = 6$ ways.'
+      - 'That leaves 4 gaps between the men, and the women fill them in $4! = 24$ ways: $6 \times 24 = 144$.'
+    verify: {type: evaluate, expression: '3! \cdot 4!'}
+    misconceptions: [MIS.CMB.COUNT.CIRCULAR.LINEAR-COUNT]
+    provenance: llm
+  - id: CMB.COUNT.CIRCULAR.I6
+    skill: CMB.COUNT.CIRCULAR
+    kind: numeric
+    difficulty: 2
+    prompt: 'Three boys and three girls sit round a table, and the three girls must sit together. In how many ways can they be seated?'
+    answer: '36'
+    solution:
+      - 'The girls form one block, so there are 4 units round the table: $(4 - 1)! = 6$ ways.'
+      - 'The girls can be ordered inside their block in $3! = 6$ ways: $6 \times 6 = 36$.'
+    verify: {type: evaluate, expression: '\frac{4!}{4} \cdot 3!'}
+    misconceptions: [MIS.CMB.COUNT.PERMUTATIONS.TOGETHER-INSIDE, MIS.CMB.COUNT.CIRCULAR.LINEAR-COUNT]
+    provenance: llm
 
   - id: CMB.COUNT.COMBINATIONS.I1
     skill: CMB.COUNT.COMBINATIONS
@@ -2970,6 +4849,18 @@ items:
       - 'Ten of these are sides, so there are $45 - 10 = 35$ diagonals.'
     verify: {type: evaluate, expression: '\binom{10}{2} - 10'}
     misconceptions: [MIS.CMB.COUNT.COMBINATIONS.ORDER-CONFUSION]
+    provenance: llm
+  - id: CMB.COUNT.COMBINATIONS.I6
+    skill: CMB.COUNT.COMBINATIONS
+    kind: numeric
+    difficulty: 3
+    prompt: 'A team of 5 is chosen from 5 boys and 4 girls. How many teams have at least 2 girls?'
+    answer: '105'
+    solution:
+      - 'All teams: $\binom{9}{5} = 126$. Teams with no girl: $\binom{5}{5} = 1$; with exactly one girl: $\binom{4}{1}\binom{5}{4} = 20$.'
+      - '$126 - 1 - 20 = 105$ (adding the cases 2, 3 and 4 girls gives $60 + 40 + 5 = 105$ too).'
+    verify: {type: evaluate, expression: '\binom{4}{2}\binom{5}{3} + \binom{4}{3}\binom{5}{2} + \binom{4}{4}\binom{5}{1}'}
+    misconceptions: [MIS.CMB.COUNT.COMBINATIONS.AT-LEAST-OVERCOUNT]
     provenance: llm
 
   - id: CMB.COUNT.BINOMIAL.I1
@@ -3036,6 +4927,18 @@ items:
     verify: {type: evaluate, expression: '101^{4}'}
     misconceptions: []
     provenance: llm
+  - id: CMB.COUNT.BINOMIAL.I6
+    skill: CMB.COUNT.BINOMIAL
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find the coefficient of $x^3$ in the expansion of $(1 - 2x)^5$.'
+    answer: '-80'
+    solution:
+      - 'The term in $x^3$ is $\binom{5}{3}(1)^2(-2x)^3$.'
+      - '$10 \times (-8)x^3 = -80x^3$: the coefficient $-2$ is cubed too, sign included.'
+    verify: {type: evaluate, expression: '\frac{1}{6}\frac{d^3}{dx^3}((1 - 2x)^5)', at: {x: '0'}}
+    misconceptions: [MIS.CMB.COUNT.BINOMIAL.POWER-OF-COEFFICIENT, MIS.CMB.COUNT.BINOMIAL.SIGN-OF-B]
+    provenance: llm
 
   # ── MAT.BASIC ──────────────────────────────────────────────────────────────
 
@@ -3086,6 +4989,42 @@ items:
       - 'The second is diagonal but not scalar; the third is upper triangular.'
     verify: {type: manual, reason: conceptual}
     misconceptions: [MIS.MAT.BASIC.TYPES.SCALAR-IDENTITY]
+    provenance: llm
+  - id: MAT.BASIC.TYPES.I5
+    skill: MAT.BASIC.TYPES
+    kind: numeric
+    difficulty: 1
+    prompt: 'The matrix $A = [a_{ij}]$ has $a_{ij} = i^2 - j$. Find $a_{32}$.'
+    answer: '7'
+    solution:
+      - '$a_{32}$ is in row $i = 3$ and column $j = 2$.'
+      - '$a_{32} = 3^2 - 2 = 7$'
+    verify: {type: evaluate, expression: '3^2 - 2'}
+    misconceptions: [MIS.MAT.BASIC.TYPES.ORDER-COLUMNS-FIRST]
+    provenance: llm
+  - id: MAT.BASIC.TYPES.I6
+    skill: MAT.BASIC.TYPES
+    kind: matrix
+    difficulty: 2
+    prompt: 'Write down the $3 \times 2$ matrix $A = [a_{ij}]$ with $a_{ij} = i - 2j$.'
+    answer: '\begin{pmatrix} -1 & -3 \\ 0 & -2 \\ 1 & -1 \end{pmatrix}'
+    solution:
+      - '$3 \times 2$ means 3 rows ($i = 1, 2, 3$) and 2 columns ($j = 1, 2$).'
+      - 'Row 1: $1 - 2 = -1$, $1 - 4 = -3$; row 2: $0$, $-2$; row 3: $1$, $-1$.'
+    verify: {type: matrix, operation: value, expected: '\begin{pmatrix} 1 - 2(1) & 1 - 2(2) \\ 2 - 2(1) & 2 - 2(2) \\ 3 - 2(1) & 3 - 2(2) \end{pmatrix}'}
+    misconceptions: [MIS.MAT.BASIC.TYPES.ORDER-COLUMNS-FIRST]
+    provenance: llm
+  - id: MAT.BASIC.TYPES.I7
+    skill: MAT.BASIC.TYPES
+    kind: solutions
+    difficulty: 3
+    prompt: 'Find $x$ and $y$ if $\begin{pmatrix} x^2 & 3 \\ y & 1 \end{pmatrix} = \begin{pmatrix} 4x - 4 & 3 \\ 2x + 1 & 1 \end{pmatrix}$.'
+    answer: 'x = 2, y = 5'
+    solution:
+      - 'Equal matrices have equal entries: $x^2 = 4x - 4$ and $y = 2x + 1$.'
+      - '$x^2 - 4x + 4 = (x - 2)^2 = 0$ gives $x = 2$, and then $y = 5$.'
+    verify: {type: solutions, equations: ['x^2 = 4x - 4', 'y = 2x + 1'], variables: [x, y], expected_count: 1}
+    misconceptions: []
     provenance: llm
 
   - id: MAT.BASIC.ADD-SCALE.I1
@@ -3154,6 +5093,30 @@ items:
     verify: {type: manual, reason: conceptual}
     misconceptions: [MIS.MAT.BASIC.ADD-SCALE.DIFFERENT-ORDERS]
     provenance: llm
+  - id: MAT.BASIC.ADD-SCALE.I6
+    skill: MAT.BASIC.ADD-SCALE
+    kind: matrix
+    difficulty: 1
+    prompt: 'Find $4A$ for $A = \begin{pmatrix} 1 & -2 \\ 0 & 3 \end{pmatrix}$.'
+    answer: '\begin{pmatrix} 4 & -8 \\ 0 & 12 \end{pmatrix}'
+    solution:
+      - 'Multiply every entry by 4.'
+      - '$\begin{pmatrix} 4 & -8 \\ 0 & 12 \end{pmatrix}$'
+    verify: {type: matrix, operation: value, expected: '4\begin{pmatrix} 1 & -2 \\ 0 & 3 \end{pmatrix}'}
+    misconceptions: [MIS.MAT.BASIC.ADD-SCALE.SCALAR-ONE-ENTRY]
+    provenance: llm
+  - id: MAT.BASIC.ADD-SCALE.I7
+    skill: MAT.BASIC.ADD-SCALE
+    kind: matrix
+    difficulty: 3
+    prompt: 'Find the matrix $X$ if $X - 2Y = \begin{pmatrix} 1 & 4 \\ -2 & 0 \end{pmatrix}$ and $X + Y = \begin{pmatrix} 4 & 1 \\ 1 & 3 \end{pmatrix}$.'
+    answer: '\begin{pmatrix} 3 & 2 \\ 0 & 2 \end{pmatrix}'
+    solution:
+      - 'Double the second equation and add the first: $3X = \begin{pmatrix} 8 & 2 \\ 2 & 6 \end{pmatrix} + \begin{pmatrix} 1 & 4 \\ -2 & 0 \end{pmatrix} = \begin{pmatrix} 9 & 6 \\ 0 & 6 \end{pmatrix}$.'
+      - '$X = \begin{pmatrix} 3 & 2 \\ 0 & 2 \end{pmatrix}$; then $Y = \begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}$ checks in both equations.'
+    verify: {type: matrix, operation: sum, operands: ['\frac{2}{3}\begin{pmatrix} 4 & 1 \\ 1 & 3 \end{pmatrix}', '\frac{1}{3}\begin{pmatrix} 1 & 4 \\ -2 & 0 \end{pmatrix}']}
+    misconceptions: [MIS.MAT.BASIC.ADD-SCALE.SUBTRACT-SIGN]
+    provenance: llm
 
   - id: MAT.BASIC.MULTIPLY.I1
     skill: MAT.BASIC.MULTIPLY
@@ -3218,6 +5181,23 @@ items:
     verify: {type: matrix, operation: product, operands: ['\begin{pmatrix} 1 & 2 & -1 \\ 0 & 3 & 2 \\ 4 & -1 & 1 \end{pmatrix}', '\begin{pmatrix} 2 \\ -1 \\ 3 \end{pmatrix}']}
     misconceptions: [MIS.MAT.BASIC.MULTIPLY.ENTRYWISE]
     provenance: llm
+  - id: MAT.BASIC.MULTIPLY.I6
+    skill: MAT.BASIC.MULTIPLY
+    kind: mcq
+    difficulty: 2
+    prompt: 'For $A = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ and $B = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$, which matrix is $BA$?'
+    choices:
+      - {latex: '\begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix}', correct: true}
+      - {latex: '\begin{pmatrix} 3 & 4 \\ 1 & 2 \end{pmatrix}', misconception: MIS.MAT.BASIC.MULTIPLY.COMMUTE}
+      - {latex: '\begin{pmatrix} 0 & 2 \\ 3 & 0 \end{pmatrix}', misconception: MIS.MAT.BASIC.MULTIPLY.ENTRYWISE}
+    solution:
+      - 'Rows of $B$ times columns of $A$: row 1 $(1, 2)$ gives $(0 + 2, 1 + 0) = (2, 1)$; row 2 $(3, 4)$ gives $(4, 3)$.'
+      - 'Multiplying on the right by $A$ swaps the columns of $B$; $AB$ would swap its rows instead, so $AB \ne BA$.'
+    verify:
+      type: mcq
+      check: {type: matrix, operation: product, operands: ['\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}', '\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}']}
+    misconceptions: [MIS.MAT.BASIC.MULTIPLY.COMMUTE, MIS.MAT.BASIC.MULTIPLY.ENTRYWISE]
+    provenance: llm
 
   - id: MAT.BASIC.TRANSPOSE.I1
     skill: MAT.BASIC.TRANSPOSE
@@ -3271,6 +5251,30 @@ items:
     verify: {type: matrix, operation: transpose, of: '\begin{pmatrix} 1 \cdot 3 + 2 \cdot 1 & 1 \cdot 0 + 2 \cdot 2 \\ 0 \cdot 3 + 1 \cdot 1 & 0 \cdot 0 + 1 \cdot 2 \end{pmatrix}'}
     misconceptions: [MIS.MAT.BASIC.TRANSPOSE.PRODUCT-ORDER]
     provenance: llm
+  - id: MAT.BASIC.TRANSPOSE.I5
+    skill: MAT.BASIC.TRANSPOSE
+    kind: matrix
+    difficulty: 1
+    prompt: 'Find the transpose of $\begin{pmatrix} 2 & -1 \\ 0 & 4 \\ 5 & 3 \end{pmatrix}$.'
+    answer: '\begin{pmatrix} 2 & 0 & 5 \\ -1 & 4 & 3 \end{pmatrix}'
+    solution:
+      - 'Each row becomes a column: the $3 \times 2$ matrix becomes $2 \times 3$.'
+      - 'Row 1 of the transpose is column 1, $(2, 0, 5)$; row 2 is column 2, $(-1, 4, 3)$.'
+    verify: {type: matrix, operation: transpose, of: '\begin{pmatrix} 2 & -1 \\ 0 & 4 \\ 5 & 3 \end{pmatrix}'}
+    misconceptions: [MIS.MAT.BASIC.TRANSPOSE.ANTI-DIAGONAL]
+    provenance: llm
+  - id: MAT.BASIC.TRANSPOSE.I6
+    skill: MAT.BASIC.TRANSPOSE
+    kind: solutions
+    difficulty: 3
+    prompt: 'For which $a$, $b$ and $c$ is $\begin{pmatrix} 0 & a & 3 \\ 2 & b & -1 \\ c & 1 & 0 \end{pmatrix}$ skew-symmetric?'
+    answer: 'a = -2, b = 0, c = -3'
+    solution:
+      - 'Skew-symmetric means $a_{ji} = -a_{ij}$, so every diagonal entry is 0: $b = 0$.'
+      - '$a = -2$ (opposite the 2), $c = -3$ (opposite the 3), and the pair $-1$, $1$ already fits.'
+    verify: {type: solutions, equations: ['a = -2', 'b = -b', 'c = -3'], variables: [a, b, c], expected_count: 1}
+    misconceptions: [MIS.MAT.BASIC.TRANSPOSE.SKEW-DIAGONAL]
+    provenance: llm
 
   # ── MAT.DET ────────────────────────────────────────────────────────────────
 
@@ -3323,6 +5327,30 @@ items:
       - '$(x - 4)(x + 3) = 0$'
     verify: {type: solutions, equation: '\begin{vmatrix} x & 2 \\ 3 & x - 1 \end{vmatrix} = 6', variable: x, expected_count: 2}
     misconceptions: [MIS.MAT.DET.ORDER-2.NEGATIVE-PRODUCT]
+    provenance: llm
+  - id: MAT.DET.ORDER-2.I5
+    skill: MAT.DET.ORDER-2
+    kind: numeric
+    difficulty: 2
+    prompt: 'Evaluate $\begin{vmatrix} -3 & 5 \\ -2 & 4 \end{vmatrix}$.'
+    answer: '-2'
+    solution:
+      - '$ad - bc = (-3)(4) - (5)(-2)$.'
+      - '$= -12 + 10 = -2$'
+    verify: {type: matrix, operation: det, of: '\begin{pmatrix} -3 & 5 \\ -2 & 4 \end{pmatrix}'}
+    misconceptions: [MIS.MAT.DET.ORDER-2.NEGATIVE-PRODUCT]
+    provenance: llm
+  - id: MAT.DET.ORDER-2.I6
+    skill: MAT.DET.ORDER-2
+    kind: solutions
+    difficulty: 3
+    prompt: 'Find every $x$ with $\begin{vmatrix} 2x & 3 \\ 5 & x \end{vmatrix} = \begin{vmatrix} 4 & 1 \\ 2 & 3 \end{vmatrix}$.'
+    answer: 'x = \pm\frac{5\sqrt{2}}{2}'
+    solution:
+      - 'Left: $2x^2 - 15$. Right: $12 - 2 = 10$.'
+      - '$2x^2 = 25$, so $x^2 = \frac{25}{2}$ and $x = \pm\frac{5}{\sqrt{2}} = \pm\frac{5\sqrt{2}}{2}$.'
+    verify: {type: solutions, equation: '2x \cdot x - 3 \cdot 5 = 4 \cdot 3 - 1 \cdot 2', variable: x, expected_count: 2}
+    misconceptions: [MIS.MAT.DET.ORDER-2.ADD-DIAGONALS]
     provenance: llm
 
   - id: MAT.DET.COFACTORS.I1
@@ -3378,6 +5406,30 @@ items:
     verify: {type: evaluate, expression: '0 \cdot \begin{vmatrix} 4 & 5 \\ 2 & -2 \end{vmatrix} + 4 \cdot (-1) \begin{vmatrix} 0 & 5 \\ 1 & -2 \end{vmatrix} + 5 \begin{vmatrix} 0 & 4 \\ 1 & 2 \end{vmatrix}'}
     misconceptions: [MIS.MAT.DET.COFACTORS.SIGN-PATTERN]
     provenance: llm
+  - id: MAT.DET.COFACTORS.I5
+    skill: MAT.DET.COFACTORS
+    kind: numeric
+    difficulty: 1
+    prompt: 'For $A = \begin{pmatrix} 3 & -1 & 2 \\ 4 & 0 & 5 \\ -2 & 1 & 6 \end{pmatrix}$, find the cofactor $A_{23}$.'
+    answer: '-1'
+    solution:
+      - 'Delete row 2 and column 3: the minor is $\begin{vmatrix} 3 & -1 \\ -2 & 1 \end{vmatrix} = 3 - 2 = 1$.'
+      - 'The sign is $(-1)^{2 + 3} = -1$, so $A_{23} = -1$.'
+    verify: {type: evaluate, expression: '(-1)^{2 + 3}\begin{vmatrix} 3 & -1 \\ -2 & 1 \end{vmatrix}'}
+    misconceptions: [MIS.MAT.DET.COFACTORS.SIGN-PATTERN, MIS.MAT.DET.COFACTORS.WRONG-DELETION]
+    provenance: llm
+  - id: MAT.DET.COFACTORS.I6
+    skill: MAT.DET.COFACTORS
+    kind: matrix
+    difficulty: 2
+    prompt: 'Write the matrix of cofactors of $\begin{pmatrix} 2 & -3 \\ 1 & 4 \end{pmatrix}$.'
+    answer: '\begin{pmatrix} 4 & -1 \\ 3 & 2 \end{pmatrix}'
+    solution:
+      - 'Each minor of a $2 \times 2$ matrix is the single entry left after deleting a row and a column: $M_{11} = 4$, $M_{12} = 1$, $M_{21} = -3$, $M_{22} = 2$.'
+      - 'Attach the signs $\begin{pmatrix} + & - \\ - & + \end{pmatrix}$: $A_{12} = -1$ and $A_{21} = 3$.'
+    verify: {type: matrix, operation: value, expected: '\begin{pmatrix} (-1)^{2}(4) & (-1)^{3}(1) \\ (-1)^{3}(-3) & (-1)^{4}(2) \end{pmatrix}'}
+    misconceptions: [MIS.MAT.DET.COFACTORS.SIGN-PATTERN]
+    provenance: llm
 
   - id: MAT.DET.ORDER-3.I1
     skill: MAT.DET.ORDER-3
@@ -3429,6 +5481,30 @@ items:
       - '$2(-4 - 4) - 3(2 - 12) + (-1)(1 + 6) = -16 + 30 - 7 = 7$'
     verify: {type: matrix, operation: det, of: '\begin{pmatrix} 2 & 3 & -1 \\ 1 & -2 & 4 \\ 3 & 1 & 2 \end{pmatrix}'}
     misconceptions: [MIS.MAT.DET.ORDER-3.MIDDLE-SIGN, MIS.MAT.DET.ORDER-3.SARRUS-MISUSE]
+    provenance: llm
+  - id: MAT.DET.ORDER-3.I5
+    skill: MAT.DET.ORDER-3
+    kind: numeric
+    difficulty: 1
+    prompt: 'Evaluate $\begin{vmatrix} 2 & 5 & -1 \\ 0 & 3 & 4 \\ 0 & 0 & -2 \end{vmatrix}$ by expanding along the first column.'
+    answer: '-12'
+    solution:
+      - 'Only the top entry of column 1 is non-zero: $2 \cdot \begin{vmatrix} 3 & 4 \\ 0 & -2 \end{vmatrix}$.'
+      - '$2(-6 - 0) = -12$'
+    verify: {type: matrix, operation: det, of: '\begin{pmatrix} 2 & 5 & -1 \\ 0 & 3 & 4 \\ 0 & 0 & -2 \end{pmatrix}'}
+    misconceptions: [MIS.MAT.DET.ORDER-3.ENTRY-NOT-MULTIPLIED]
+    provenance: llm
+  - id: MAT.DET.ORDER-3.I6
+    skill: MAT.DET.ORDER-3
+    kind: solutions
+    difficulty: 3
+    prompt: 'Solve $\begin{vmatrix} x & 2 & 1 \\ 1 & x & 0 \\ 0 & 1 & 1 \end{vmatrix} = 0$.'
+    answer: 'x = \pm 1'
+    solution:
+      - 'Expand along row 1: $x(x - 0) - 2(1 - 0) + 1(1 - 0)$, with the minus on the middle term.'
+      - '$x^2 - 2 + 1 = x^2 - 1 = 0$, so $x = \pm 1$.'
+    verify: {type: solutions, equation: 'x(x \cdot 1 - 0 \cdot 1) - 2(1 \cdot 1 - 0 \cdot 0) + 1(1 \cdot 1 - x \cdot 0) = 0', variable: x, expected_count: 2}
+    misconceptions: [MIS.MAT.DET.ORDER-3.MIDDLE-SIGN]
     provenance: llm
 
   - id: MAT.DET.PROPERTIES.I1
@@ -3494,6 +5570,18 @@ items:
     verify: {type: matrix, operation: det, of: '\begin{pmatrix} 1 + 1 & 2 + 0 \\ 0 + 3 & 1 + 1 \end{pmatrix}'}
     misconceptions: [MIS.MAT.DET.PROPERTIES.SUM-SPLIT]
     provenance: llm
+  - id: MAT.DET.PROPERTIES.I6
+    skill: MAT.DET.PROPERTIES
+    kind: numeric
+    difficulty: 2
+    prompt: '$A$ is a $2 \times 2$ matrix with $|A| = -3$. Find $|A^{T}| + |3A|$.'
+    answer: '-30'
+    solution:
+      - '$|A^T| = |A| = -3$, and for a $2 \times 2$ matrix $|3A| = 3^2|A| = -27$.'
+      - '$-3 + (-27) = -30$. (The check uses $A = \operatorname{diag}(-3, 1)$; every such $A$ gives the same answer.)'
+    verify: {type: evaluate, expression: '\begin{vmatrix} -3 & 0 \\ 0 & 1 \end{vmatrix} + \begin{vmatrix} -9 & 0 \\ 0 & 3 \end{vmatrix}'}
+    misconceptions: [MIS.MAT.DET.PROPERTIES.SCALAR-ONCE]
+    provenance: llm
 
   # ── MAT.INV ────────────────────────────────────────────────────────────────
 
@@ -3550,6 +5638,30 @@ items:
     verify: {type: matrix, operation: adjoint, of: '\begin{pmatrix} 2 & 1 & 0 \\ 0 & 1 & 3 \\ 1 & 0 & 1 \end{pmatrix}'}
     misconceptions: [MIS.MAT.INV.ADJOINT.NO-TRANSPOSE]
     provenance: llm
+  - id: MAT.INV.ADJOINT.I5
+    skill: MAT.INV.ADJOINT
+    kind: matrix
+    difficulty: 1
+    prompt: 'Write $\operatorname{adj} A$ for $A = \begin{pmatrix} 5 & -2 \\ 3 & 1 \end{pmatrix}$.'
+    answer: '\begin{pmatrix} 1 & 2 \\ -3 & 5 \end{pmatrix}'
+    solution:
+      - 'For a $2 \times 2$ matrix, swap the diagonal entries and change the signs of the other two.'
+      - '$\operatorname{adj} A = \begin{pmatrix} 1 & 2 \\ -3 & 5 \end{pmatrix}$'
+    verify: {type: matrix, operation: adjoint, of: '\begin{pmatrix} 5 & -2 \\ 3 & 1 \end{pmatrix}'}
+    misconceptions: [MIS.MAT.INV.ADJOINT.TWO-BY-TWO-SWAP]
+    provenance: llm
+  - id: MAT.INV.ADJOINT.I6
+    skill: MAT.INV.ADJOINT
+    kind: numeric
+    difficulty: 3
+    prompt: '$A$ is a $3 \times 3$ matrix with $|A| = 4$. Find $|\operatorname{adj} A|$.'
+    answer: '16'
+    solution:
+      - 'Take determinants in $A(\operatorname{adj} A) = |A|I$: $|A| \cdot |\operatorname{adj} A| = |A|^3$, so $|\operatorname{adj} A| = |A|^2 = 16$.'
+      - '(The check uses $A = \operatorname{diag}(4, 1, 1)$, whose adjoint is $\operatorname{diag}(1, 4, 4)$; every such $A$ gives the same answer.)'
+    verify: {type: evaluate, expression: '\begin{vmatrix} 1 & 0 & 0 \\ 0 & 4 & 0 \\ 0 & 0 & 4 \end{vmatrix}'}
+    misconceptions: []
+    provenance: llm
 
   - id: MAT.INV.INVERSE.I1
     skill: MAT.INV.INVERSE
@@ -3602,6 +5714,30 @@ items:
       - '(The check finds $A = \begin{pmatrix} 1 & -2 \\ 0 & 1 \end{pmatrix}$ and $B = \begin{pmatrix} \frac{1}{3} & 0 \\ -\frac{1}{3} & 1 \end{pmatrix}$, multiplies them, and inverts $AB$ directly.)'
     verify: {type: matrix, operation: inverse, of: '\begin{pmatrix} 1 \cdot \frac{1}{3} + (-2)(-\frac{1}{3}) & 1 \cdot 0 + (-2) \cdot 1 \\ 0 \cdot \frac{1}{3} + 1 \cdot (-\frac{1}{3}) & 0 \cdot 0 + 1 \cdot 1 \end{pmatrix}'}
     misconceptions: [MIS.MAT.INV.INVERSE.PRODUCT-ORDER]
+    provenance: llm
+  - id: MAT.INV.INVERSE.I5
+    skill: MAT.INV.INVERSE
+    kind: matrix
+    difficulty: 2
+    prompt: 'Find $A^{-1}$ for $A = \begin{pmatrix} 4 & 7 \\ 2 & 3 \end{pmatrix}$.'
+    answer: '\begin{pmatrix} -\frac{3}{2} & \frac{7}{2} \\ 1 & -2 \end{pmatrix}'
+    solution:
+      - '$|A| = 12 - 14 = -2$ and $\operatorname{adj} A = \begin{pmatrix} 3 & -7 \\ -2 & 4 \end{pmatrix}$.'
+      - '$A^{-1} = \frac{1}{-2}\operatorname{adj} A = \begin{pmatrix} -\frac{3}{2} & \frac{7}{2} \\ 1 & -2 \end{pmatrix}$'
+    verify: {type: matrix, operation: inverse, of: '\begin{pmatrix} 4 & 7 \\ 2 & 3 \end{pmatrix}'}
+    misconceptions: [MIS.MAT.INV.INVERSE.FORGET-DETERMINANT, MIS.MAT.INV.INVERSE.ENTRYWISE-RECIPROCAL]
+    provenance: llm
+  - id: MAT.INV.INVERSE.I6
+    skill: MAT.INV.INVERSE
+    kind: solutions
+    difficulty: 3
+    prompt: 'For which values of $k$ does $A = \begin{pmatrix} k & 2 & 0 \\ 1 & k & 1 \\ 0 & 1 & 1 \end{pmatrix}$ have no inverse?'
+    answer: 'k = 2, k = -1'
+    solution:
+      - 'Expand along row 1: $|A| = k(k - 1) - 2(1 - 0) + 0 = k^2 - k - 2$.'
+      - 'No inverse exactly when $|A| = 0$: $(k - 2)(k + 1) = 0$, so $k = 2$ or $k = -1$.'
+    verify: {type: solutions, equation: 'k(k \cdot 1 - 1 \cdot 1) - 2(1 \cdot 1 - 1 \cdot 0) = 0', variable: k, expected_count: 2}
+    misconceptions: []
     provenance: llm
 
   - id: MAT.INV.SOLVE.I1
@@ -3678,6 +5814,18 @@ items:
       check: {type: interval, variable: k, predicate: 'k - 2 \cdot 3 = 0'}
     misconceptions: [MIS.MAT.INV.SOLVE.SINGULAR-NONE, MIS.ALG.LINSYS.CONSISTENCY.PARALLEL-INFINITE]
     provenance: llm
+  - id: MAT.INV.SOLVE.I6
+    skill: MAT.INV.SOLVE
+    kind: solutions
+    difficulty: 2
+    prompt: 'Solve $3x - 2y = 5$, $4x + y = 14$ by the matrix method.'
+    answer: 'x = 3, y = 2'
+    solution:
+      - '$A = \begin{pmatrix} 3 & -2 \\ 4 & 1 \end{pmatrix}$, $|A| = 3 + 8 = 11$, $A^{-1} = \frac{1}{11}\begin{pmatrix} 1 & 2 \\ -4 & 3 \end{pmatrix}$.'
+      - '$X = A^{-1}B = \frac{1}{11}\begin{pmatrix} 5 + 28 \\ -20 + 42 \end{pmatrix} = \begin{pmatrix} 3 \\ 2 \end{pmatrix}$'
+    verify: {type: solutions, equations: ['3x - 2y = 5', '4x + y = 14'], variables: [x, y], expected_count: 1}
+    misconceptions: [MIS.MAT.INV.SOLVE.WRONG-SIDE]
+    provenance: llm
 
   - id: MAT.INV.CRAMER.I1
     skill: MAT.INV.CRAMER
@@ -3724,6 +5872,43 @@ items:
     skill: MAT.INV.CRAMER
     kind: solutions
     difficulty: 3
+    prompt: 'Use Cramer''s rule to solve $2(x + 1) = 3y - 4$ and $4x = y + 3(x - y) + 11$.'
+    answer: 'x = 3, y = 4'
+    solution:
+      - 'Rearrange both into $ax + by = c$ first: $2x - 3y = -6$ and $x + 2y = 11$.'
+      - '$\Delta = \begin{vmatrix} 2 & -3 \\ 1 & 2 \end{vmatrix} = 7$, $\Delta_x = \begin{vmatrix} -6 & -3 \\ 11 & 2 \end{vmatrix} = 21$, $\Delta_y = \begin{vmatrix} 2 & -6 \\ 1 & 11 \end{vmatrix} = 28$.'
+      - '$x = \frac{21}{7} = 3$, $y = \frac{28}{7} = 4$. (Three equations in three unknowns are MAT.INV.CRAMER-3.)'
+    verify: {type: solutions, equations: ['2(x + 1) = 3y - 4', '4x = y + 3(x - y) + 11'], variables: [x, y], expected_count: 1}
+    misconceptions: [MIS.MAT.INV.CRAMER.CONSTANTS-SIGN, MIS.MAT.INV.CRAMER.WRONG-COLUMN]
+    provenance: llm
+  - id: MAT.INV.CRAMER.I5
+    skill: MAT.INV.CRAMER
+    kind: numeric
+    difficulty: 1
+    prompt: 'In Cramer''s rule for $4x - 3y = 2$, $2x + 5y = 14$, what is $\Delta_y$?'
+    answer: '52'
+    solution:
+      - 'Replace the $y$-column $(-3, 5)$ by the constants $(2, 14)$: $\Delta_y = \begin{vmatrix} 4 & 2 \\ 2 & 14 \end{vmatrix} = 56 - 4 = 52$.'
+      - '(With $\Delta = 20 + 6 = 26$, this gives $y = 2$.)'
+    verify: {type: evaluate, expression: '\begin{vmatrix} 4 & 2 \\ 2 & 14 \end{vmatrix}'}
+    misconceptions: [MIS.MAT.INV.CRAMER.WRONG-COLUMN]
+    provenance: llm
+  - id: MAT.INV.CRAMER.I6
+    skill: MAT.INV.CRAMER
+    kind: solutions
+    difficulty: 2
+    prompt: 'Use Cramer''s rule to solve $0.3x - 0.2y = 1.3$ and $0.5x + 0.4y = 0.7$.'
+    answer: 'x = 3, y = -2'
+    solution:
+      - 'Multiply both equations by 10: $3x - 2y = 13$, $5x + 4y = 7$.'
+      - '$\Delta = 12 + 10 = 22$, $\Delta_x = 52 + 14 = 66$, $\Delta_y = 21 - 65 = -44$, so $x = 3$ and $y = -2$.'
+    verify: {type: solutions, equations: ['0.3x - 0.2y = 1.3', '0.5x + 0.4y = 0.7'], variables: [x, y], expected_count: 1}
+    misconceptions: [MIS.MAT.INV.CRAMER.UPSIDE-DOWN]
+    provenance: llm
+  - id: MAT.INV.CRAMER-3.I1
+    skill: MAT.INV.CRAMER-3
+    kind: solutions
+    difficulty: 2
     prompt: 'Use Cramer''s rule to solve $x + 2y - z = -1$, $3x + y + z = 5$, $x - y + 2z = 5$.'
     answer: 'x = 1, y = 0, z = 2'
     solution:
@@ -3731,6 +5916,71 @@ items:
       - '$\Delta_x = -3$, $\Delta_y = 0$, $\Delta_z = -6$, so $x = 1$, $y = 0$, $z = 2$.'
     verify: {type: solutions, equations: ['x + 2y - z = -1', '3x + y + z = 5', 'x - y + 2z = 5'], variables: [x, y, z], expected_count: 1}
     misconceptions: [MIS.MAT.INV.CRAMER.WRONG-COLUMN]
+    provenance: llm
+  - id: MAT.INV.CRAMER-3.I2
+    skill: MAT.INV.CRAMER-3
+    kind: mcq
+    difficulty: 2
+    prompt: 'In Cramer''s rule for $x + y + z = 6$, $2x - y + z = 3$, $x + 2y - z = 2$, what is $\Delta_z$?'
+    choices:
+      - {latex: '21', correct: true}
+      - {latex: '9', misconception: MIS.MAT.INV.CRAMER.WRONG-COLUMN}
+      - {latex: '23', misconception: MIS.MAT.DET.ORDER-3.MIDDLE-SIGN}
+    solution:
+      - 'Replace the $z$-column by the constants: $\Delta_z = \begin{vmatrix} 1 & 1 & 6 \\ 2 & -1 & 3 \\ 1 & 2 & 2 \end{vmatrix}$.'
+      - '$= 1(-2 - 6) - 1(4 - 3) + 6(4 + 1) = -8 - 1 + 30 = 21$. With $\Delta = 7$, $z = 3$.'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\begin{vmatrix} 1 & 1 & 6 \\ 2 & -1 & 3 \\ 1 & 2 & 2 \end{vmatrix}'}
+    misconceptions: [MIS.MAT.INV.CRAMER.WRONG-COLUMN, MIS.MAT.DET.ORDER-3.MIDDLE-SIGN]
+    provenance: llm
+  - id: MAT.INV.CRAMER-3.I3
+    skill: MAT.INV.CRAMER-3
+    kind: solutions
+    difficulty: 2
+    prompt: 'Use Cramer''s rule to solve $x + 2z = 7$, $2x - y = 1$, $y + z = 4$.'
+    answer: 'x = 1, y = 1, z = 3'
+    solution:
+      - 'Write in the missing unknowns with 0: $\Delta = \begin{vmatrix} 1 & 0 & 2 \\ 2 & -1 & 0 \\ 0 & 1 & 1 \end{vmatrix} = -1 + 4 = 3$.'
+      - '$\Delta_x = \begin{vmatrix} 7 & 0 & 2 \\ 1 & -1 & 0 \\ 4 & 1 & 1 \end{vmatrix} = 3$, $\Delta_y = 3$, $\Delta_z = 9$, so $x = 1$, $y = 1$, $z = 3$.'
+    verify: {type: solutions, equations: ['x + 2z = 7', '2x - y = 1', 'y + z = 4'], variables: [x, y, z], expected_count: 1}
+    misconceptions: [MIS.MAT.INV.CRAMER-3.MISSING-ZERO]
+    provenance: llm
+  - id: MAT.INV.CRAMER-3.I4
+    skill: MAT.INV.CRAMER-3
+    kind: numeric
+    difficulty: 1
+    prompt: 'For the system $2x + y - z = 3$, $x - y + z = 0$, $x + 2y + z = 6$, find the determinant $\Delta$ of its coefficients.'
+    answer: '-9'
+    solution:
+      - '$\Delta = \begin{vmatrix} 2 & 1 & -1 \\ 1 & -1 & 1 \\ 1 & 2 & 1 \end{vmatrix} = 2(-1 - 2) - 1(1 - 1) + (-1)(2 + 1)$.'
+      - '$= -6 - 0 - 3 = -9$, which is not 0, so the system has a unique solution.'
+    verify: {type: evaluate, expression: '\begin{vmatrix} 2 & 1 & -1 \\ 1 & -1 & 1 \\ 1 & 2 & 1 \end{vmatrix}'}
+    misconceptions: [MIS.MAT.DET.ORDER-3.MIDDLE-SIGN]
+    provenance: llm
+  - id: MAT.INV.CRAMER-3.I5
+    skill: MAT.INV.CRAMER-3
+    kind: solutions
+    difficulty: 3
+    prompt: 'An art gallery in Mysuru charges ₹$x$ for an adult, ₹$y$ for a child and ₹$z$ for a senior citizen. Two adults, three children and one senior pay ₹250; one adult, two children and two seniors pay ₹200; three adults, one child and one senior pay ₹250. Use Cramer''s rule to find the three prices.'
+    answer: 'x = 60, y = 30, z = 40'
+    solution:
+      - '$2x + 3y + z = 250$, $x + 2y + 2z = 200$, $3x + y + z = 250$; $\Delta = 2(0) - 3(-5) + 1(-5) = 10$.'
+      - '$\Delta_x = 600$, $\Delta_y = 300$, $\Delta_z = 400$, so $x = 60$, $y = 30$, $z = 40$. Check: $120 + 90 + 40 = 250$.'
+    verify: {type: solutions, equations: ['2x + 3y + z = 250', 'x + 2y + 2z = 200', '3x + y + z = 250'], variables: [x, y, z], expected_count: 1}
+    misconceptions: [MIS.MAT.INV.CRAMER.WRONG-COLUMN]
+    provenance: llm
+  - id: MAT.INV.CRAMER-3.I6
+    skill: MAT.INV.CRAMER-3
+    kind: solutions
+    difficulty: 3
+    prompt: 'For which value of $k$ can Cramer''s rule not be used on $x + y + z = 1$, $x + 2y + kz = 2$, $x + 4y + 9z = 3$?'
+    answer: 'k = \frac{11}{3}'
+    solution:
+      - 'The rule needs $\Delta \ne 0$: $\Delta = 1(18 - 4k) - 1(9 - k) + 1(4 - 2) = 11 - 3k$.'
+      - '$\Delta = 0$ at $k = \frac{11}{3}$; then the system has no unique solution, and the rule says nothing about whether it has none or infinitely many.'
+    verify: {type: solutions, equation: '1(2 \cdot 9 - k \cdot 4) - 1(1 \cdot 9 - k \cdot 1) + 1(1 \cdot 4 - 2 \cdot 1) = 0', variable: k, expected_count: 1}
+    misconceptions: [MIS.MAT.INV.CRAMER-3.DELTA-ZERO-NONE]
     provenance: llm
 
   # ── NT.DIV ─────────────────────────────────────────────────────────────────
@@ -3798,6 +6048,30 @@ items:
     verify: {type: evaluate, expression: '\operatorname{mod}(11^2 + 3 \cdot 11, 6)'}
     misconceptions: [MIS.NT.DIV.ALGORITHM.EXAMPLES-AS-PROOF]
     provenance: llm
+  - id: NT.DIV.ALGORITHM.I6
+    skill: NT.DIV.ALGORITHM
+    kind: solutions
+    difficulty: 2
+    prompt: 'Write $-45 = 8q + r$ with integers $q$ and $0 \le r < 8$. Find $q$ and $r$.'
+    answer: 'q = -6, r = 3'
+    solution:
+      - 'The remainder must not be negative, so go down to the multiple of 8 below $-45$: $8 \times (-6) = -48$.'
+      - '$-45 = 8(-6) + 3$, so $q = -6$ and $r = 3$ (not $q = -5$, $r = -5$).'
+    verify: {type: substitute, equations: ['8q + r = -45', 'r = \operatorname{mod}(-45, 8)'], variables: [q, r]}
+    misconceptions: [MIS.NT.DIV.ALGORITHM.NEGATIVE-REMAINDER]
+    provenance: llm
+  - id: NT.DIV.ALGORITHM.I7
+    skill: NT.DIV.ALGORITHM
+    kind: solutions
+    difficulty: 1
+    prompt: 'Write $1000 = 37q + r$ with integers $q$ and $0 \le r < 37$. Find $q$ and $r$.'
+    answer: 'q = 27, r = 1'
+    solution:
+      - '$37 \times 27 = 999$, the largest multiple of 37 not above 1000.'
+      - '$1000 = 37 \times 27 + 1$'
+    verify: {type: substitute, equations: ['37q + r = 1000', 'r = \operatorname{mod}(1000, 37)'], variables: [q, r]}
+    misconceptions: []
+    provenance: llm
 
   - id: NT.DIV.GCD.I1
     skill: NT.DIV.GCD
@@ -3849,6 +6123,30 @@ items:
       - '$\gcd \times \operatorname{lcm} = 72b$, so $b = \frac{12 \times 360}{72} = 60$.'
     verify: {type: substitute, equations: ['\gcd(72, b) = 12', '\operatorname{lcm}(72, b) = 360'], variables: [b]}
     misconceptions: []
+    provenance: llm
+  - id: NT.DIV.GCD.I5
+    skill: NT.DIV.GCD
+    kind: numeric
+    difficulty: 2
+    prompt: 'Use the Euclidean algorithm to find $\gcd(4235, 1617)$.'
+    answer: '77'
+    solution:
+      - '$4235 = 2 \cdot 1617 + 1001$, $1617 = 1001 + 616$, $1001 = 616 + 385$, $616 = 385 + 231$, $385 = 231 + 154$, $231 = 154 + 77$, $154 = 2 \cdot 77$.'
+      - 'The last non-zero remainder is 77.'
+    verify: {type: evaluate, expression: '\gcd(4235, 1617)'}
+    misconceptions: [MIS.NT.DIV.GCD.LAST-QUOTIENT]
+    provenance: llm
+  - id: NT.DIV.GCD.I6
+    skill: NT.DIV.GCD
+    kind: solutions
+    difficulty: 3
+    prompt: 'Work backwards through the Euclidean algorithm to find integers $x$ and $y$ with $56x + 15y = 1$.'
+    answer: 'x = -4, y = 15'
+    solution:
+      - '$56 = 3 \cdot 15 + 11$, $15 = 11 + 4$, $11 = 2 \cdot 4 + 3$, $4 = 3 + 1$.'
+      - 'Back: $1 = 4 - 3 = 3 \cdot 4 - 11 = 3 \cdot 15 - 4 \cdot 11 = 15 \cdot 15 - 4 \cdot 56$, so $x = -4$, $y = 15$.'
+    verify: {type: substitute, equations: ['56x + 15y = 1', '\sin(\pi x) = 0', '\sin(\pi y) = 0'], variables: [x, y]}
+    misconceptions: [MIS.NT.DIV.GCD.BACK-SUBSTITUTION-SIGN]
     provenance: llm
 
   - id: NT.DIV.PRIMES.I1
@@ -3917,6 +6215,30 @@ items:
       check: {type: substitute, equations: ['\sum_{k=1}^{n} \left\lfloor \frac{1}{\gcd(k, n)} \right\rfloor = n - 1'], variables: [n]}
     misconceptions: [MIS.NT.DIV.PRIMES.TRIAL-BEYOND-ROOT, MIS.NT.DIV.PRIMES.ONE-IS-PRIME]
     provenance: llm
+  - id: NT.DIV.PRIMES.I6
+    skill: NT.DIV.PRIMES
+    kind: solutions
+    difficulty: 2
+    prompt: 'Write 391 as a product $pq$ of two primes with $p < q$, testing divisors only up to $\sqrt{391}$.'
+    answer: 'p = 17, q = 23'
+    solution:
+      - '$\sqrt{391} < 20$, so try the primes 2, 3, 5, 7, 11, 13, 17, 19.'
+      - '17 is the first that divides: $391 = 17 \times 23$, and 23 is prime.'
+    verify: {type: substitute, equations: ['pq = 391', '\sum_{k=1}^{p} \left\lfloor \frac{1}{\gcd(k, p)} \right\rfloor = p - 1', '\sum_{k=1}^{q} \left\lfloor \frac{1}{\gcd(k, q)} \right\rfloor = q - 1'], variables: [p, q]}
+    misconceptions: [MIS.NT.DIV.PRIMES.TRIAL-BEYOND-ROOT]
+    provenance: llm
+  - id: NT.DIV.PRIMES.I7
+    skill: NT.DIV.PRIMES
+    kind: numeric
+    difficulty: 3
+    prompt: 'How many prime numbers are there between 100 and 130?'
+    answer: '6'
+    solution:
+      - '$\sqrt{130} < 12$, so test each odd candidate by 3, 5, 7 and 11 only.'
+      - 'The survivors are 101, 103, 107, 109, 113 and 127 (119 = 7 · 17 and 121 = 11 · 11 are not prime).'
+    verify: {type: evaluate, expression: '\sum_{n=101}^{129} \left\lfloor \frac{1}{n - 1}\sum_{k=1}^{n} \left\lfloor \frac{1}{\gcd(k, n)} \right\rfloor \right\rfloor'}
+    misconceptions: [MIS.NT.DIV.PRIMES.TRIAL-BEYOND-ROOT]
+    provenance: llm
 
   # ── NT.CONG ────────────────────────────────────────────────────────────────
 
@@ -3972,6 +6294,30 @@ items:
       - '$2 \cdot 5 \cdot 8 = 80 = 7 \cdot 11 + 3$'
     verify: {type: evaluate, expression: '\operatorname{mod}(123 \cdot 456 \cdot 789, 11)'}
     misconceptions: [MIS.NT.CONG.ARITHMETIC.RESIDUE-RANGE]
+    provenance: llm
+  - id: NT.CONG.ARITHMETIC.I5
+    skill: NT.CONG.ARITHMETIC
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find the remainder when $7 \times 8 \times 9$ is divided by 5, by reducing each factor first.'
+    answer: '4'
+    solution:
+      - '$7 \equiv 2$, $8 \equiv 3$ and $9 \equiv 4 \pmod 5$.'
+      - '$2 \times 3 \times 4 = 24 \equiv 4 \pmod 5$'
+    verify: {type: evaluate, expression: '\operatorname{mod}(7 \cdot 8 \cdot 9, 5)'}
+    misconceptions: [MIS.NT.CONG.ARITHMETIC.RESIDUE-RANGE]
+    provenance: llm
+  - id: NT.CONG.ARITHMETIC.I6
+    skill: NT.CONG.ARITHMETIC
+    kind: numeric
+    difficulty: 2
+    prompt: 'What are the last two digits of $7^{40}$? Give the remainder on division by 100.'
+    answer: '1'
+    solution:
+      - '$7^2 = 49$ and $7^4 = 2401 \equiv 1 \pmod{100}$.'
+      - '$7^{40} = (7^4)^{10} \equiv 1^{10} = 1$, so $7^{40}$ ends in 01.'
+    verify: {type: evaluate, expression: '\operatorname{mod}(7^{40}, 100)'}
+    misconceptions: [MIS.NT.CONG.ARITHMETIC.REDUCE-EXPONENT]
     provenance: llm
 
   - id: NT.CONG.INVERSE.I1
@@ -4044,6 +6390,18 @@ items:
       check: {type: substitute, equations: ['\gcd(a, 15) = 1'], variables: [a]}
     misconceptions: [MIS.NT.CONG.INVERSE.NOT-COPRIME]
     provenance: llm
+  - id: NT.CONG.INVERSE.I6
+    skill: NT.CONG.INVERSE
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find the inverse of 11 modulo 26, as its least positive residue.'
+    answer: '19'
+    solution:
+      - '$26 = 2 \cdot 11 + 4$, $11 = 2 \cdot 4 + 3$, $4 = 3 + 1$; back: $1 = 4 - 3 = 3 \cdot 4 - 11 = 3 \cdot 26 - 7 \cdot 11$.'
+      - '$-7 \equiv 19 \pmod{26}$; check $11 \times 19 = 209 = 8 \cdot 26 + 1$.'
+    verify: {type: evaluate, expression: '\operatorname{mod}(11^{11}, 26)'}
+    misconceptions: [MIS.NT.CONG.INVERSE.NEGATIVE-COEFFICIENT]
+    provenance: llm
 
   - id: NT.CONG.LINEAR.I1
     skill: NT.CONG.LINEAR
@@ -4097,6 +6455,43 @@ items:
       - '$3^{-1} \equiv 2 \pmod 5$, so $x \equiv 8 \equiv 3 \pmod 5$: $x = 3, 8, 13$.'
     verify: {type: solutions, equations: ['\operatorname{mod}(9x, 15) = 12', '\sin(\pi x) = 0'], variables: [x], expected_count: 3, domain: '[0, 15)'}
     misconceptions: [MIS.NT.CONG.LINEAR.ONE-SOLUTION, MIS.NT.CONG.LINEAR.DIVIDE-B-ONLY]
+    provenance: llm
+  - id: NT.CONG.LINEAR.I5
+    skill: NT.CONG.LINEAR
+    kind: numeric
+    difficulty: 1
+    prompt: 'Solve $2x \equiv 5 \pmod 7$ for $0 \le x < 7$.'
+    answer: '6'
+    solution:
+      - '$\gcd(2, 7) = 1$, and $2^{-1} \equiv 4 \pmod 7$ because $2 \times 4 = 8 \equiv 1$.'
+      - '$x \equiv 4 \times 5 = 20 \equiv 6 \pmod 7$; check $2 \times 6 = 12 \equiv 5$.'
+    verify: {type: evaluate, expression: '\operatorname{mod}(5 \cdot 2^{5}, 7)'}
+    misconceptions: [MIS.NT.CONG.INVERSE.RECIPROCAL]
+    provenance: llm
+  - id: NT.CONG.LINEAR.I6
+    skill: NT.CONG.LINEAR
+    kind: solutions
+    difficulty: 3
+    prompt: 'Solve $8x \equiv 12 \pmod{20}$, listing every solution with $0 \le x < 20$.'
+    answer: 'x = 4, x = 9, x = 14, x = 19'
+    solution:
+      - '$\gcd(8, 20) = 4$ divides 12, so there are 4 solutions. Divide everything by 4: $2x \equiv 3 \pmod 5$.'
+      - '$2^{-1} \equiv 3 \pmod 5$, so $x \equiv 9 \equiv 4 \pmod 5$: $x = 4, 9, 14, 19$.'
+      - '(The check also asks $\sin(\pi x) = 0$, which says $x$ is a whole number.)'
+    verify: {type: solutions, equations: ['\operatorname{mod}(8x, 20) = 12', '\sin(\pi x) = 0'], variables: [x], expected_count: 4, domain: '[0, 20)'}
+    misconceptions: [MIS.NT.CONG.LINEAR.ONE-SOLUTION, MIS.NT.CONG.LINEAR.DIVIDE-B-ONLY]
+    provenance: llm
+  - id: NT.CONG.LINEAR.I7
+    skill: NT.CONG.LINEAR
+    kind: solutions
+    difficulty: 2
+    prompt: 'Solve $6x \equiv 7 \pmod 9$ for $0 \le x < 9$, or answer "no solution".'
+    answer: '\text{no solution}'
+    solution:
+      - '$\gcd(6, 9) = 3$, and 3 does not divide 7.'
+      - '$6x$ is always a multiple of 3 modulo 9 (0, 3 or 6), so it can never be 7: there is no solution.'
+    verify: {type: solutions, equations: ['\operatorname{mod}(6x, 9) = 7', '\sin(\pi x) = 0'], variables: [x], expected_count: 0, domain: '[0, 9)'}
+    misconceptions: [MIS.NT.CONG.INVERSE.NOT-COPRIME]
     provenance: llm
 
   - id: NT.CONG.CRT.I1
@@ -4152,6 +6547,30 @@ items:
     verify: {type: substitute, equations: ['\operatorname{mod}(x, 4) = 3', '\operatorname{mod}(x, 5) = 4', '\operatorname{mod}(x, 7) = 6'], variables: [x]}
     misconceptions: [MIS.NT.CONG.CRT.ADD-REMAINDERS]
     provenance: llm
+  - id: NT.CONG.CRT.I5
+    skill: NT.CONG.CRT
+    kind: solutions
+    difficulty: 1
+    prompt: 'Find the least positive $x$ with $x \equiv 1 \pmod 2$ and $x \equiv 2 \pmod 3$.'
+    answer: 'x = 5'
+    solution:
+      - 'Numbers $\equiv 2 \pmod 3$: $2, 5, 8, \dots$; the first odd one is 5.'
+      - '$5$ is unique modulo $2 \times 3 = 6$.'
+    verify: {type: substitute, equations: ['\operatorname{mod}(x, 2) = 1', '\operatorname{mod}(x, 3) = 2'], variables: [x]}
+    misconceptions: [MIS.NT.CONG.CRT.ADD-REMAINDERS]
+    provenance: llm
+  - id: NT.CONG.CRT.I6
+    skill: NT.CONG.CRT
+    kind: solutions
+    difficulty: 3
+    prompt: 'Find the least positive $x$ with $x \equiv 2 \pmod 5$, $x \equiv 3 \pmod 7$ and $x \equiv 1 \pmod 3$.'
+    answer: 'x = 52'
+    solution:
+      - 'Numbers $\equiv 3 \pmod 7$ that are $\equiv 2 \pmod 5$: 17, then every 35, so $17, 52, 87$.'
+      - 'Of these, $52 \equiv 1 \pmod 3$. The answer is unique modulo $5 \cdot 7 \cdot 3 = 105$.'
+    verify: {type: substitute, equations: ['\operatorname{mod}(x, 5) = 2', '\operatorname{mod}(x, 7) = 3', '\operatorname{mod}(x, 3) = 1'], variables: [x]}
+    misconceptions: [MIS.NT.CONG.CRT.NOT-REDUCED]
+    provenance: llm
 
   - id: NT.CONG.TOTIENT.I1
     skill: NT.CONG.TOTIENT
@@ -4201,6 +6620,30 @@ items:
       - '$360 = 2^3 \cdot 3^2 \cdot 5$, so $\varphi(360) = (8 - 4)(9 - 3)(5 - 1) = 4 \cdot 6 \cdot 4 = 96$.'
     verify: {type: evaluate, expression: '\sum_{k=1}^{360} \left\lfloor \frac{1}{\gcd(k, 360)} \right\rfloor'}
     misconceptions: [MIS.NT.CONG.TOTIENT.NOT-COPRIME-PRODUCT, MIS.NT.CONG.TOTIENT.PRIME-POWER]
+    provenance: llm
+  - id: NT.CONG.TOTIENT.I5
+    skill: NT.CONG.TOTIENT
+    kind: numeric
+    difficulty: 1
+    prompt: 'Find $\varphi(13)$.'
+    answer: '12'
+    solution:
+      - '13 is prime, so every number from 1 to 12 is coprime to it.'
+      - '$\varphi(13) = 13 - 1 = 12$'
+    verify: {type: evaluate, expression: '\sum_{k=1}^{13} \left\lfloor \frac{1}{\gcd(k, 13)} \right\rfloor'}
+    misconceptions: []
+    provenance: llm
+  - id: NT.CONG.TOTIENT.I6
+    skill: NT.CONG.TOTIENT
+    kind: numeric
+    difficulty: 2
+    prompt: 'Find $\varphi(1000)$.'
+    answer: '400'
+    solution:
+      - '$1000 = 2^3 \cdot 5^3$, and the prime powers are coprime, so $\varphi(1000) = \varphi(8)\varphi(125)$.'
+      - '$\varphi(8) = 8 - 4 = 4$ and $\varphi(125) = 125 - 25 = 100$, so $\varphi(1000) = 400$.'
+    verify: {type: evaluate, expression: '\sum_{k=1}^{1000} \left\lfloor \frac{1}{\gcd(k, 1000)} \right\rfloor'}
+    misconceptions: [MIS.NT.CONG.TOTIENT.PRIME-POWER, MIS.NT.CONG.TOTIENT.NOT-COPRIME-PRODUCT]
     provenance: llm
 
   - id: NT.CONG.EULER-FERMAT.I1
@@ -4268,6 +6711,18 @@ items:
     verify: {type: evaluate, expression: '\operatorname{mod}(6^{100}, 10)'}
     misconceptions: [MIS.NT.CONG.EULER-FERMAT.COPRIME-IGNORED]
     provenance: llm
+  - id: NT.CONG.EULER-FERMAT.I6
+    skill: NT.CONG.EULER-FERMAT
+    kind: numeric
+    difficulty: 2
+    prompt: 'Use Fermat''s little theorem to find the remainder when $3^{53}$ is divided by 11.'
+    answer: '5'
+    solution:
+      - '11 is prime and does not divide 3, so $3^{10} \equiv 1 \pmod{11}$; reduce the exponent modulo 10: $53 = 5 \cdot 10 + 3$.'
+      - '$3^{53} \equiv 3^3 = 27 \equiv 5 \pmod{11}$'
+    verify: {type: evaluate, expression: '\operatorname{mod}(3^{53}, 11)'}
+    misconceptions: [MIS.NT.CONG.EULER-FERMAT.MOD-P-EXPONENT]
+    provenance: llm
 
   - id: NT.CONG.RSA.I1
     skill: NT.CONG.RSA
@@ -4330,4 +6785,200 @@ items:
       - 'By Euler''s theorem $m^{\varphi(n)} \equiv 1 \pmod n$, so $c^d \equiv m \cdot 1^k = m$.'
     verify: {type: manual, reason: explanation}
     misconceptions: [MIS.NT.CONG.RSA.INVERSE-MOD-N]
+    provenance: llm
+  - id: NT.CONG.RSA.I6
+    skill: NT.CONG.RSA
+    kind: solutions
+    difficulty: 2
+    prompt: 'An RSA key uses $p = 3$, $q = 11$ and public exponent $e = 7$. Find the private exponent $d$ with $0 < d < \varphi(n)$.'
+    answer: 'd = 3'
+    solution:
+      - '$n = 33$ and $\varphi(n) = 2 \times 10 = 20$; $d$ is the inverse of 7 modulo 20, not modulo 33.'
+      - '$7 \times 3 = 21 \equiv 1 \pmod{20}$, so $d = 3$.'
+    verify: {type: substitute, equations: ['\operatorname{mod}(7d, 20) = 1'], variables: [d]}
+    misconceptions: [MIS.NT.CONG.RSA.INVERSE-MOD-N, MIS.NT.CONG.RSA.PHI-AS-N-MINUS-1]
+    provenance: llm
+  - id: NT.CONG.RSA.I7
+    skill: NT.CONG.RSA
+    kind: solutions
+    difficulty: 3
+    prompt: 'With the key $n = 33$, $e = 7$ (so $d = 3$), decrypt the ciphertext $c = 5$: find the message $m$ with $0 \le m < 33$.'
+    answer: 'm = 26'
+    solution:
+      - 'Decrypt with $d$: $m = 5^3 \bmod 33 = 125 \bmod 33 = 26$.'
+      - 'Check by encrypting again: $26 \equiv -7$, and $(-7)^7 \equiv 5 \pmod{33}$.'
+    verify: {type: substitute, equations: ['\operatorname{mod}(m^7, 33) = 5'], variables: [m]}
+    misconceptions: [MIS.NT.CONG.RSA.ENCRYPT-WITH-D]
+    provenance: llm
+
+  # ── LP.GRAPH ──────────────────────────────────────────────────────────────
+
+  - id: LP.GRAPH.FEASIBLE-REGION.I1
+    skill: LP.GRAPH.FEASIBLE-REGION
+    kind: mcq
+    difficulty: 1
+    prompt: 'A Channapatna toy maker makes $x$ wooden horses and $y$ toy carts a week. A horse takes 2 hours of carving and a cart 1 hour, with at most 40 carving hours; a horse takes 1 hour of painting and a cart 2 hours, with at most 50 painting hours. Which weekly plan is possible?'
+    choices:
+      - {latex: 'x = 12, y = 15', correct: true}
+      - {latex: 'x = 20, y = 10', misconception: MIS.LP.GRAPH.FEASIBLE-REGION.CONSTRAINT-DIRECTION}
+      - {latex: 'x = -5, y = 20', misconception: MIS.LP.GRAPH.FEASIBLE-REGION.NON-NEGATIVITY}
+    solution:
+      - 'The constraints are $2x + y \le 40$ (carving), $x + 2y \le 50$ (painting), $x \ge 0$ and $y \ge 0$.'
+      - '$(12, 15)$: $39 \le 40$ and $42 \le 50$. $(20, 10)$ needs 50 carving hours, too many. $(-5, 20)$ fits both hour limits but makes $-5$ horses.'
+    verify:
+      type: mcq
+      check: {type: substitute, equations: ['\max(2x + y - 40, x + 2y - 50, -x, -y, 0) = 0'], variables: [x, y]}
+    misconceptions: [MIS.LP.GRAPH.FEASIBLE-REGION.CONSTRAINT-DIRECTION, MIS.LP.GRAPH.FEASIBLE-REGION.NON-NEGATIVITY]
+    provenance: llm
+  - id: LP.GRAPH.FEASIBLE-REGION.I2
+    skill: LP.GRAPH.FEASIBLE-REGION
+    kind: solutions
+    difficulty: 2
+    prompt: 'For the toy maker, the feasible region is $2x + y \le 40$, $x + 2y \le 50$, $x \ge 0$, $y \ge 0$. List all its corner points.'
+    answer: '(0, 0), (20, 0), (10, 20), (0, 25)'
+    solution:
+      - 'On the axes: $(20, 0)$ from $2x + y = 40$ and $(0, 25)$ from $x + 2y = 50$; the intercepts $(50, 0)$ and $(0, 40)$ break the other constraint.'
+      - 'The two lines cross where $y = 40 - 2x$ and $x + 80 - 4x = 50$: $x = 10$, $y = 20$. With the origin, there are four corners.'
+    verify: {type: solutions, equations: ['\max(-x, -y, 2x + y - 40, x + 2y - 50, 0) = 0', 'xy(40 - 2x - y) + xy(50 - x - 2y) + x(40 - 2x - y)(50 - x - 2y) + y(40 - 2x - y)(50 - x - 2y) = 0'], variables: [x, y], expected_count: 4}
+    misconceptions: [MIS.LP.GRAPH.FEASIBLE-REGION.WRONG-CORNER]
+    provenance: llm
+  - id: LP.GRAPH.FEASIBLE-REGION.I3
+    skill: LP.GRAPH.FEASIBLE-REGION
+    kind: solutions
+    difficulty: 3
+    prompt: 'List all the corner points of the feasible region $x \ge 0$, $y \ge 0$, $x + y \le 6$, $x \le 4$, $y \le 5$.'
+    answer: '(0, 0), (4, 0), (4, 2), (1, 5), (0, 5)'
+    solution:
+      - 'Walk round the boundary from the origin: along the x-axis to $x = 4$, up the line $x = 4$ until it meets $x + y = 6$ at $(4, 2)$.'
+      - 'Along $x + y = 6$ to where it meets $y = 5$, at $(1, 5)$, then along $y = 5$ back to the y-axis at $(0, 5)$: five corners.'
+    verify: {type: solutions, equations: ['\max(-x, -y, x + y - 6, x - 4, y - 5, 0) = 0', 'y(6 - x - y)(4 - x)(5 - y) + x(6 - x - y)(4 - x)(5 - y) + xy(4 - x)(5 - y) + xy(6 - x - y)(5 - y) + xy(6 - x - y)(4 - x) = 0'], variables: [x, y], expected_count: 5}
+    misconceptions: [MIS.LP.GRAPH.FEASIBLE-REGION.WRONG-CORNER]
+    provenance: llm
+  - id: LP.GRAPH.FEASIBLE-REGION.I4
+    skill: LP.GRAPH.FEASIBLE-REGION
+    kind: mcq
+    difficulty: 2
+    prompt: 'A hostel diet must give at least 8 units of iron a day. Each packet of food P gives 2 units and each packet of food Q gives 1 unit. With $x$ packets of P and $y$ of Q, which purchase meets the need?'
+    choices:
+      - {latex: 'x = 3, y = 2', correct: true}
+      - {latex: 'x = 2, y = 3', misconception: MIS.LP.GRAPH.FEASIBLE-REGION.CONSTRAINT-DIRECTION}
+      - {latex: 'x = 1, y = 1', misconception: MIS.LP.GRAPH.FEASIBLE-REGION.CONSTRAINT-DIRECTION}
+    solution:
+      - '"At least 8" gives $2x + y \ge 8$, with $x, y \ge 0$.'
+      - '$(3, 2)$ gives exactly 8, which is allowed. $(2, 3)$ gives only 7 (it fits $x + 2y \ge 8$, the coefficients the wrong way round), and $(1, 1)$ gives 3 (it fits $2x + y \le 8$).'
+    verify:
+      type: mcq
+      check: {type: substitute, equations: ['\max(8 - 2x - y, -x, -y, 0) = 0'], variables: [x, y]}
+    misconceptions: [MIS.LP.GRAPH.FEASIBLE-REGION.CONSTRAINT-DIRECTION]
+    provenance: llm
+  - id: LP.GRAPH.FEASIBLE-REGION.I5
+    skill: LP.GRAPH.FEASIBLE-REGION
+    kind: solutions
+    difficulty: 3
+    prompt: 'The feasible region $x \ge 0$, $y \ge 0$, $x + y \ge 4$, $x + 3y \ge 6$ is unbounded. List all its corner points.'
+    answer: '(0, 4), (3, 1), (6, 0)'
+    solution:
+      - 'The region lies on the far side of both lines from the origin, so $(0, 0)$ is not in it.'
+      - 'Corners: $(0, 4)$ on the y-axis, $(6, 0)$ on the x-axis, and where $x + y = 4$ meets $x + 3y = 6$: $2y = 2$, so $(3, 1)$. The intercepts $(0, 2)$ and $(4, 0)$ break the other constraint.'
+    verify: {type: solutions, equations: ['\max(-x, -y, 4 - x - y, 6 - x - 3y, 0) = 0', 'xy(x + y - 4) + xy(x + 3y - 6) + x(x + y - 4)(x + 3y - 6) + y(x + y - 4)(x + 3y - 6) = 0'], variables: [x, y], expected_count: 3}
+    misconceptions: [MIS.LP.GRAPH.FEASIBLE-REGION.WRONG-CORNER]
+    provenance: llm
+  - id: LP.GRAPH.FEASIBLE-REGION.I6
+    skill: LP.GRAPH.FEASIBLE-REGION
+    kind: mcq
+    difficulty: 2
+    prompt: 'A farmer near Mandya has 10 hectares for wheat ($x$ ha) and ragi ($y$ ha). Wheat needs 3 workers a hectare and ragi 2, and 24 workers are available, so $x + y \le 10$, $3x + 2y \le 24$, $x, y \ge 0$. Which point is a corner of this feasible region?'
+    choices:
+      - {latex: 'x = 4, y = 6', correct: true}
+      - {latex: 'x = 10, y = 0', misconception: MIS.LP.GRAPH.FEASIBLE-REGION.WRONG-CORNER}
+      - {latex: 'x = 0, y = 12', misconception: MIS.LP.GRAPH.FEASIBLE-REGION.WRONG-CORNER}
+    solution:
+      - '$x + y = 10$ and $3x + 2y = 24$ cross at $x = 4$, $y = 6$, which satisfies every constraint.'
+      - '$(10, 0)$ needs 30 workers and $(0, 12)$ uses 12 hectares: both are line crossings outside the region.'
+    verify:
+      type: mcq
+      check: {type: substitute, equations: ['\max(-x, -y, x + y - 10, 3x + 2y - 24, 0) = 0', 'xy(10 - x - y) + xy(24 - 3x - 2y) + x(10 - x - y)(24 - 3x - 2y) + y(10 - x - y)(24 - 3x - 2y) = 0'], variables: [x, y]}
+    misconceptions: [MIS.LP.GRAPH.FEASIBLE-REGION.WRONG-CORNER]
+    provenance: llm
+  - id: LP.GRAPH.OPTIMISE.I1
+    skill: LP.GRAPH.OPTIMISE
+    kind: numeric
+    difficulty: 1
+    prompt: 'A feasible region has corner points $(0, 0)$, $(20, 0)$, $(10, 20)$ and $(0, 25)$. Find the maximum value of $Z = 3x + 2y$ on it.'
+    answer: '70'
+    solution:
+      - 'Evaluate $Z$ at every corner: $0$, $60$, $30 + 40 = 70$ and $50$.'
+      - 'The largest is 70, at $(10, 20)$.'
+    verify: {type: evaluate, expression: '\max(3 \cdot 0 + 2 \cdot 0, 3 \cdot 20 + 2 \cdot 0, 3 \cdot 10 + 2 \cdot 20, 3 \cdot 0 + 2 \cdot 25)'}
+    misconceptions: [MIS.LP.GRAPH.OPTIMISE.MISSING-CORNER]
+    provenance: llm
+  - id: LP.GRAPH.OPTIMISE.I2
+    skill: LP.GRAPH.OPTIMISE
+    kind: mcq
+    difficulty: 2
+    prompt: 'The toy maker (constraints $2x + y \le 40$, $x + 2y \le 50$, $x, y \ge 0$) makes a profit of ₹40 on each horse and ₹50 on each cart. What is the greatest possible weekly profit, in rupees?'
+    choices:
+      - {latex: '1400', correct: true}
+      - {latex: '1250', misconception: MIS.LP.GRAPH.OPTIMISE.MISSING-CORNER}
+      - {latex: '2000', misconception: MIS.LP.GRAPH.FEASIBLE-REGION.WRONG-CORNER}
+    solution:
+      - 'The corners are $(0, 0)$, $(20, 0)$, $(10, 20)$ and $(0, 25)$; $Z = 40x + 50y$ there is $0$, $800$, $1400$ and $1250$.'
+      - 'The greatest is ₹1400, from 10 horses and 20 carts. ($(0, 40)$ would give 2000, but it needs 80 painting hours.)'
+    verify:
+      type: mcq
+      check: {type: evaluate, expression: '\max(0, 40 \cdot 20, 40 \cdot 10 + 50 \cdot 20, 50 \cdot 25)'}
+    misconceptions: [MIS.LP.GRAPH.OPTIMISE.MISSING-CORNER, MIS.LP.GRAPH.FEASIBLE-REGION.WRONG-CORNER]
+    provenance: llm
+  - id: LP.GRAPH.OPTIMISE.I3
+    skill: LP.GRAPH.OPTIMISE
+    kind: numeric
+    difficulty: 2
+    prompt: 'Minimise $Z = 5x + 4y$ subject to $x + y \ge 4$, $x + 3y \ge 6$, $x \ge 0$, $y \ge 0$. Give the minimum value.'
+    answer: '16'
+    solution:
+      - 'The corners are $(0, 4)$, $(3, 1)$ and $(6, 0)$, where $Z$ is $16$, $19$ and $30$.'
+      - 'The region is unbounded, so check: $5x + 4y < 16$ has no point in it, because $x + y \ge 4$ forces $5x + 4y \ge 4(x + y) \ge 16$. The minimum is 16, at $(0, 4)$.'
+    verify: {type: evaluate, expression: '\min(5 \cdot 0 + 4 \cdot 4, 5 \cdot 3 + 4 \cdot 1, 5 \cdot 6 + 4 \cdot 0)'}
+    misconceptions: [MIS.LP.GRAPH.OPTIMISE.MAX-FOR-MIN]
+    provenance: llm
+  - id: LP.GRAPH.OPTIMISE.I4
+    skill: LP.GRAPH.OPTIMISE
+    kind: mcq
+    difficulty: 3
+    prompt: 'On the unbounded region $x + y \ge 4$, $x + 3y \ge 6$, $x \ge 0$, $y \ge 0$, what is the maximum of $Z = x + y$? (Choose $\infty$ if $Z$ can be made as large as you like, so that there is no maximum.)'
+    choices:
+      - {latex: '\infty', correct: true}
+      - {latex: '6', misconception: MIS.LP.GRAPH.OPTIMISE.UNBOUNDED-ASSUMED}
+      - {latex: '4', misconception: MIS.LP.GRAPH.OPTIMISE.MAX-FOR-MIN}
+    solution:
+      - 'The corner values are 4, 4 and 6, but the region runs off to infinity.'
+      - 'Points such as $(t, t)$ with $t \ge 2$ are all in the region and give $Z = 2t$, which grows without limit: there is no maximum.'
+    verify:
+      type: mcq
+      check: {type: limit, expression: 't + t', variable: t, to: '\infty'}
+    misconceptions: [MIS.LP.GRAPH.OPTIMISE.UNBOUNDED-ASSUMED, MIS.LP.GRAPH.OPTIMISE.MAX-FOR-MIN]
+    provenance: llm
+  - id: LP.GRAPH.OPTIMISE.I5
+    skill: LP.GRAPH.OPTIMISE
+    kind: numeric
+    difficulty: 2
+    prompt: 'The Mandya farmer (constraints $x + y \le 10$, $3x + 2y \le 24$, $x, y \ge 0$) expects a profit of ₹4 thousand a hectare from wheat and ₹3 thousand from ragi. What is the greatest profit, in thousands of rupees?'
+    answer: '34'
+    solution:
+      - 'The corners are $(0, 0)$, $(8, 0)$, $(4, 6)$ and $(0, 10)$; $Z = 4x + 3y$ there is $0$, $32$, $34$ and $30$.'
+      - 'The greatest is 34 (₹34,000), from 4 ha of wheat and 6 ha of ragi.'
+    verify: {type: evaluate, expression: '\max(0, 4 \cdot 8, 4 \cdot 4 + 3 \cdot 6, 3 \cdot 10)'}
+    misconceptions: [MIS.LP.GRAPH.OPTIMISE.MISSING-CORNER]
+    provenance: llm
+  - id: LP.GRAPH.OPTIMISE.I6
+    skill: LP.GRAPH.OPTIMISE
+    kind: solutions
+    difficulty: 3
+    prompt: 'On the region $x + y \le 10$, $3x + 2y \le 24$, $x, y \ge 0$, the objective $Z = 6x + 4y$ takes its maximum value at more than one corner. List every corner point where it does.'
+    answer: '(8, 0), (4, 6)'
+    solution:
+      - 'At the corners $(0, 0)$, $(8, 0)$, $(4, 6)$, $(0, 10)$, $Z$ is $0$, $48$, $48$ and $40$.'
+      - 'There is a tie at $(8, 0)$ and $(4, 6)$: $Z = 2(3x + 2y)$ is constant along the edge $3x + 2y = 24$ joining them, so every point of that edge is optimal.'
+    verify: {type: solutions, equations: ['6x + 4y = 48', '\max(-x, -y, x + y - 10, 3x + 2y - 24, 0) = 0', 'xy(10 - x - y) + xy(24 - 3x - 2y) + x(10 - x - y)(24 - 3x - 2y) + y(10 - x - y)(24 - 3x - 2y) = 0'], variables: [x, y], expected_count: 2}
+    misconceptions: [MIS.LP.GRAPH.OPTIMISE.MISSING-CORNER]
     provenance: llm

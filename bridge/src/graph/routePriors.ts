@@ -2,11 +2,17 @@
 // a route already knows each skill, from the difference between the syllabus they studied
 // (origin) and the one they're going to (destination).
 //
-//   destination teaches it at core/extended, origin not at all or only at intro → 0.30 (a gap)
-//   origin teaches it (any depth)                                               → 0.75 (0.60 on catch-up)
-//   otherwise (neither mentions it: a foundation or bridging ancestor)          → 0.50
+//   origin teaches it at core or extended depth                                  → 0.75 (0.60 on catch-up)
+//   else the destination teaches it at core or extended (origin none or intro)   → 0.30 (a gap)
+//   otherwise (only introduced, or a foundation or bridging ancestor neither names) → 0.50
 //
-// The scope is the destination's skills plus all their ancestors (plan §6.2 step 1).
+// The goals are what the destination covers at core or extended depth: an intro isn't
+// teaching to mastery, on either side. The scope is the goals plus all their ancestors
+// (plan §6.2 step 1).
+//
+// These are the learner model's rules (bridge/src/learner/priors.ts and graphAdapter.ts,
+// which the app uses), so graph.json's table is what the app computes;
+// test/graphRoutePriorParity.test.ts compares the two on the fixtures and the real graph.
 //
 // A route's frameworks may carry a class (school) or semester (diploma, BE) bound:
 // "KSEAB-2026-27@9" or "NCERT-2022@6-8". Frameworks are one board-year across several
@@ -25,6 +31,11 @@ export type DepthOrNone = CoverageDepth | "none";
 
 const depthRank: Record<DepthOrNone, number> = { none: 0, intro: 1, core: 2, extended: 3 };
 
+/** Core or extended: taught and examined. An intro is met, not taught to mastery. */
+export function isTaughtDepth(depth: DepthOrNone): boolean {
+  return depthRank[depth] >= depthRank.core;
+}
+
 export interface RoutePrior {
   skill: string;
   prior: number;
@@ -34,9 +45,9 @@ export interface RoutePrior {
 
 export interface RoutePriorTable {
   route: string;
-  /** Skills the destination frameworks cover, at any depth. */
+  /** The goals: skills the destination covers at core or extended depth (as the learner model's goalSkillIds), sorted. */
   destinationSkills: string[];
-  /** Destination skills and all their ancestors, sorted. */
+  /** The goals and all their ancestors, sorted. */
   scope: string[];
   priors: RoutePrior[];
 }
@@ -158,9 +169,10 @@ function deepest(keys: readonly string[], skill: string, coverage: Map<string, M
   return best;
 }
 
+/** The learner model's rule (learner/priors.ts routePriorForSkill): taught beats gap, and an intro counts on neither side. */
 export function priorFor(originDepth: DepthOrNone, destinationDepth: DepthOrNone, route: Pick<Route, "track">): number {
-  if (depthRank[destinationDepth] >= depthRank.core && depthRank[originDepth] <= depthRank.intro) return gapPrior;
-  if (originDepth !== "none") return route.track === "catch-up" ? taughtPriorOnCatchUp : taughtPrior;
+  if (isTaughtDepth(originDepth)) return route.track === "catch-up" ? taughtPriorOnCatchUp : taughtPrior;
+  if (isTaughtDepth(destinationDepth)) return gapPrior;
   return neutralPrior;
 }
 
@@ -177,7 +189,9 @@ export function computeRoutePriors(
   const originKeys = originScopesOf(route).map(scopeKey);
   const destinationKeys = destinationScopesOf(route).map(scopeKey);
   const destinationSkills = new Set<string>();
-  for (const key of destinationKeys) for (const skill of coverage.get(key)?.keys() ?? []) if (knownSkills.has(skill)) destinationSkills.add(skill);
+  for (const key of destinationKeys) {
+    for (const [skill, depth] of coverage.get(key) ?? []) if (knownSkills.has(skill) && isTaughtDepth(depth)) destinationSkills.add(skill);
+  }
   const scope = new Set<string>(destinationSkills);
   for (const skill of destinationSkills) for (const ancestor of ancestorsOf(skill, prerequisites)) if (knownSkills.has(ancestor)) scope.add(ancestor);
   const sortedScope = [...scope].sort();

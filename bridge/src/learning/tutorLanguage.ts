@@ -21,6 +21,7 @@ import {
   defaultLanguageProfile,
   indicLanguageOf,
   nextStageSuggestion,
+  stageSuggestionCountsFrom,
   type EnglishStage,
   type ExplanationLanguage,
   type GlossaryTerm,
@@ -158,13 +159,17 @@ export function recordReplyGlosses(
  * moves until the student accepts (learner_set_language).
  *
  * Sessions at the stage are the student's finished tutor sessions since the
- * profile last changed. The diagnoses are each graded answer's, newest last,
- * from those sessions' summaries (`itemDiagnoses`, saved by tutorSessions.ts).
+ * profile last changed or the student last declined an offer
+ * (`stageOfferDeclinedAt`), whichever is later, so "Not now" waits another
+ * five sessions. The diagnoses are each graded answer's, newest last, from
+ * those sessions' summaries (`itemDiagnoses`, saved by tutorSessions.ts).
+ * The stage offered is one past the stage they're taught at (a mix is at
+ * least 2: nextStageSuggestion).
  */
 export function englishStageSuggestionFor(runtime: LearningRuntime, studentId: string): EnglishStage | null {
   const profile = readLanguageProfile(runtime, studentId);
   if (profile.explanationLanguage === "english") return null;
-  const since = profile.changedAt ? Date.parse(profile.changedAt) : Number.NEGATIVE_INFINITY;
+  const since = stageSuggestionCountsFrom(profile);
   const sessions = runtime.store
     .listSessions(studentId)
     .filter((session) => session.kind === "tutor" && session.endedAt !== null && Date.parse(session.endedAt) >= since);

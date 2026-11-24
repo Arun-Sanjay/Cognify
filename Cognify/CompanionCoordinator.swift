@@ -397,6 +397,13 @@ final class CompanionCoordinator: ObservableObject {
     private var currentPressInterruptedReply = false
     /// The reply in progress answers this step's question.
     private var answeringGuideStepID: String?
+    /// The welcome tour's microphone step is listening (`beginVoiceRehearsal`):
+    /// what the talk key hears goes here instead of to Claude.
+    private var voiceRehearsalTranscriptHandler: ((String) -> Void)?
+    /// The current voice turn is a rehearsal (it armed, or was let go, while
+    /// one was on): its transcript is the tour's, or nobody's once the tour has
+    /// moved on. Never Claude's.
+    private var currentVoiceTurnIsRehearsal = false
     /// The turn that started the current guide: its steps arriving aren't "changes".
     private var guideCreatedDuringTurnID: String?
     private var changedStepHighlightClearTask: Task<Void, Never>?
@@ -450,6 +457,12 @@ final class CompanionCoordinator: ObservableObject {
     /// rather than carrying what was heard of an earlier reply, which the
     /// bridge would take as a position in this unit.
     private var lessonTurnStartedUnheard = false
+
+    /// Tutor cards (practice_item) from the reply being spoken, each waiting
+    /// for its sentence in the voice. The voice's cue for one is dropped if it
+    /// stops first, so whatever is still here then is shown at once
+    /// (`stopSpeakingImmediately`; see `handleLearningEvent`).
+    private var tutorCardsWaitingForVoice = VoiceTimedDeliveries<LearningBridgeEvent>()
 
     private static let selectedModelAliasDefaultsKey = "selectedModelAlias"
     private static let voiceTranscriptionModeDefaultsKey = "voiceTranscriptionMode"
@@ -729,6 +742,8 @@ final class CompanionCoordinator: ObservableObject {
         // A voice turn still being transcribed gives way to this one.
         batchTranscriptionTask?.cancel()
         dropVoiceTurn()
+        // Decided here for the whole hold, problems included (see handlePushToTalkReleased).
+        currentVoiceTurnIsRehearsal = voiceRehearsalTranscriptHandler != nil
         activityStateBeforePushToTalkHold = activityState
         isPushToTalkHoldPausingVoice = true
         speechPlayer?.pauseForPossibleInterrupt()
@@ -755,11 +770,14 @@ final class CompanionCoordinator: ObservableObject {
         let transcriptionMode = voiceTranscriptionMode
         let languageChoice = voiceLanguageChoice
         currentRecordingTranscriptionLanguageCode = languageChoice.transcriptionLanguageCode
-        CognifyDebugLog.write("⌨️ Push-to-talk armed; microphone: \(currentRecordingMicrophoneName); transcription: \(transcriptionMode.rawValue); \(languageChoice.logDescription)")
+        CognifyDebugLog.write("⌨️ Push-to-talk armed\(currentVoiceTurnIsRehearsal ? " (the welcome tour's rehearsal: nothing goes to Claude)" : ""); microphone: \(currentRecordingMicrophoneName); transcription: \(transcriptionMode.rawValue); \(languageChoice.logDescription)")
 
         // Open and warm the voice for the student's language while they're
         // still talking (the switch itself waits if a reply is still speaking).
-        chooseSpeechPlayerForStudentsLanguage(replacingReplyStillSpeaking: false)?.prepareForReply()
+        // A rehearsal gets no reply, so no voice is opened for one.
+        if !currentVoiceTurnIsRehearsal {
+            chooseSpeechPlayerForStudentsLanguage(replacingReplyStillSpeaking: false)?.prepareForReply()
+        }
         liveTranscriptText = ""
 
         // Fast mode streams to realtime Scribe while the key is held.
@@ -825,6 +843,11 @@ final class CompanionCoordinator: ObservableObject {
         isPushToTalkHoldPausingVoice = false
         let holdProblem = pushToTalkHoldProblem
         pushToTalkHoldProblem = nil
+        // The welcome tour's microphone test (beginVoiceRehearsal), or a hold
+        // that armed while it was on: what's heard is the tour's, and the
+        // press stops nothing.
+        let isRehearsal = voiceRehearsalTranscriptHandler != nil || (holdHadArmed && currentVoiceTurnIsRehearsal)
+        if isRehearsal { currentVoiceTurnIsRehearsal = true }
 
         // Push-to-talk for sure now, so what a press stands for happens. A tap
         // too quick to arm still stops a voice turn being transcribed.
@@ -835,9 +858,13 @@ final class CompanionCoordinator: ObservableObject {
         lastErrorMessage = nil
         overlayNoticeText = nil
         clearIslandStatusFlash()
-        // A tap stops the reply, and so does talking over it. (Its voice has
-        // been paused since the hold armed.)
-        if isReplyInProgress || speechPlayer?.isSpeaking == true {
+        if isRehearsal {
+            // A rehearsal cuts nothing off: a voice paused since the hold
+            // armed carries on, and the pointer stays where it is.
+            speechPlayer?.resumeAfterPossibleInterrupt()
+        } else if isReplyInProgress || speechPlayer?.isSpeaking == true {
+            // A tap stops the reply, and so does talking over it. (Its voice
+            // has been paused since the hold armed.)
             commitReplyInterrupt()
         } else {
             clearPointerTarget()
@@ -848,7 +875,7 @@ final class CompanionCoordinator: ObservableObject {
             if isShortPress {
                 if currentPressInterruptedReply {
                     CognifyDebugLog.write("⌨️ Tap stopped the reply")
-                } else if hasMoreGuideStepsToSpeak, guideQuestionStepID == nil {
+                } else if !isRehearsal, hasMoreGuideStepsToSpeak, guideQuestionStepID == nil {
                     CognifyDebugLog.write("⌨️ Push-to-talk tapped: next guide steps")
                     speakNextGuideSteps()
                 }
@@ -868,7 +895,7 @@ final class CompanionCoordinator: ObservableObject {
             return
         }
         // A tap while a spoken guide has more steps: read the next ones.
-        if isShortPress, hasMoreGuideStepsToSpeak, guideQuestionStepID == nil {
+        if isShortPress, !isRehearsal, hasMoreGuideStepsToSpeak, guideQuestionStepID == nil {
             CognifyDebugLog.write("⌨️ Push-to-talk tapped: next guide steps")
             dropVoiceTurn()
             speakNextGuideSteps()
@@ -894,7 +921,8 @@ final class CompanionCoordinator: ObservableObject {
             return
         }
 
-        voiceTurnLatencyRecorder.recordKeyReleased(modelAlias: selectedModelAlias)
+        // A rehearsal gets no reply: nothing to time.
+        if !isRehearsal { voiceTurnLatencyRecorder.recordKeyReleased(modelAlias: selectedModelAlias) }
         activityState = .transcribing
 
         switch voiceTranscriptionMode {
@@ -925,6 +953,39 @@ final class CompanionCoordinator: ObservableObject {
             reportVoiceProblem(failureDescription, islandTitle: "Mic didn't start")
         }
     }
+
+    // MARK: The welcome tour's rehearsal
+
+    /// The welcome tour's microphone step: until `endVoiceRehearsal`, the
+    /// talk key works as always (hold to talk, Scribe in the student's
+    /// language, the island's listening and transcribing), but what's heard
+    /// goes to `onTranscript` instead of Claude, empty when nothing was heard.
+    /// The activity then returns to idle. A rehearsal press stops nothing: it
+    /// doesn't cut a reply off (a voice paused while the key was held carries
+    /// on), clear the pointer, or count as a tap for a spoken guide's next
+    /// steps. What isn't a transcript shows as for any press: a press too
+    /// short to hold a word ends quietly, and a silent or missing microphone,
+    /// a missing key or a failed transcription are the usual problems
+    /// (`lastErrorMessage`, `islandStatusFlash`).
+    func beginVoiceRehearsal(onTranscript: @escaping (String) -> Void) {
+        voiceRehearsalTranscriptHandler = onTranscript
+        CognifyDebugLog.write("⌨️ The welcome tour's voice rehearsal is on: the talk key's words go to the tour")
+    }
+
+    /// The tour has moved on: the talk key talks to Claude again. A rehearsal
+    /// still being transcribed is dropped (it never becomes a message); a hold
+    /// that armed during the rehearsal and is let go later is dropped too.
+    func endVoiceRehearsal() {
+        guard voiceRehearsalTranscriptHandler != nil else { return }
+        voiceRehearsalTranscriptHandler = nil
+        if currentVoiceTurnIsRehearsal, activityState == .transcribing {
+            batchTranscriptionTask?.cancel()
+            dropVoiceTurn()
+        }
+        CognifyDebugLog.write("⌨️ The welcome tour's voice rehearsal is over")
+    }
+
+    var isVoiceRehearsalOn: Bool { voiceRehearsalTranscriptHandler != nil }
 
     // MARK: Interrupting a reply with the hotkey
 
@@ -1021,6 +1082,20 @@ final class CompanionCoordinator: ObservableObject {
         liveTranscriptText = ""
 
         let cleanedTranscriptText = ScribeTranscriptCleanup.removingAudioEventTags(from: finalTranscriptText)
+        // The welcome tour's microphone test: the words are the tour's (empty
+        // ones too: it says it heard nothing), never a message to Claude.
+        if currentVoiceTurnIsRehearsal {
+            currentVoiceTurnIsRehearsal = false
+            voiceTurnLatencyRecorder.discardCurrentTurn()
+            activityState = .idle
+            guard let voiceRehearsalTranscriptHandler else {
+                CognifyDebugLog.write("⌨️ A rehearsal's transcript came after the welcome tour had moved on: dropped")
+                return
+            }
+            CognifyDebugLog.write("⌨️ Rehearsal transcript (\(cleanedTranscriptText.count) characters) went to the welcome tour")
+            voiceRehearsalTranscriptHandler(cleanedTranscriptText)
+            return
+        }
         guard !cleanedTranscriptText.isEmpty else {
             voiceTurnLatencyRecorder.discardCurrentTurn()
             // Pressed without saying anything, mid-guide: the next steps.
@@ -1455,19 +1530,51 @@ final class CompanionCoordinator: ObservableObject {
     /// A tutor card belongs at its place in the reply: in a spoken reply it
     /// waits for the sentence before it, like a point. Everything else goes
     /// straight to the learning controller.
+    ///
+    /// Unlike a point, a card can't be dropped: it's the open problem, and the
+    /// bridge sends it once (the brief said "the card shows it", so Claude
+    /// doesn't read it out). A voice stopped before that sentence (the talk
+    /// key, a new message, an interrupted or failed turn) drops the cue, so
+    /// the card also waits in `tutorCardsWaitingForVoice`, and
+    /// `stopSpeakingImmediately` shows whatever is still there.
     private func handleLearningEvent(_ learningEvent: LearningBridgeEvent) {
         if case .practiceItem(let sessionID, let turnID, _) = learningEvent,
-           sessionID == activeChatSessionID, turnID != nil, turnID == activeTurnID {
-            if lessonSpeechWaitingForPreviousReply != nil {
-                lessonSpeechWaitingForPreviousReply?.append { [weak self] in self?.learning.handle(learningEvent) }
-                return
-            }
-            if let speechPlayer, speechPlayer.isSpeaking {
-                speechPlayer.runWhenSpeechReachesCurrentText { [weak self] in self?.learning.handle(learningEvent) }
-                return
-            }
+           sessionID == activeChatSessionID, turnID != nil, turnID == activeTurnID,
+           lessonSpeechWaitingForPreviousReply != nil || speechPlayer?.isSpeaking == true {
+            showTutorCardInStepWithVoice(tutorCardsWaitingForVoice.add(learningEvent))
+            return
         }
         learning.handle(learningEvent)
+    }
+
+    /// The waiting card `token` shows when the voice reaches its sentence (a
+    /// lesson unit waiting for the reply before it waits first, as a point does).
+    private func showTutorCardInStepWithVoice(_ token: Int) {
+        if lessonSpeechWaitingForPreviousReply != nil {
+            lessonSpeechWaitingForPreviousReply?.append { [weak self] in self?.showTutorCardInStepWithVoice(token) }
+            return
+        }
+        if let speechPlayer, speechPlayer.isSpeaking {
+            speechPlayer.runWhenSpeechReachesCurrentText { [weak self] in self?.showTutorCardsWaitingForVoice(through: token) }
+        } else {
+            showTutorCardsWaitingForVoice(through: token)
+        }
+    }
+
+    /// The voice reached the card `token`: it shows (with any earlier one still waiting).
+    /// Nothing, if a stop already showed it.
+    private func showTutorCardsWaitingForVoice(through token: Int) {
+        tutorCardsWaitingForVoice.take(through: token).forEach(learning.handle)
+    }
+
+    /// The voice stopped: every card it hadn't reached shows now. The chat may
+    /// have changed already; the learning controller then ignores a card for
+    /// another chat, and the bridge gives it back when that chat opens again.
+    private func showAllTutorCardsWaitingForVoice() {
+        guard !tutorCardsWaitingForVoice.isEmpty else { return }
+        let waitingCards = tutorCardsWaitingForVoice.takeAll()
+        CognifyDebugLog.write("🎓 The voice stopped before \(waitingCards.count == 1 ? "a tutor card's sentence: the card shows now" : "\(waitingCards.count) tutor cards' sentences: they show now")")
+        waitingCards.forEach(learning.handle)
     }
 
     /// Sends a tutor action as a turn of the active chat (the tutor session's).
@@ -1760,9 +1867,12 @@ final class CompanionCoordinator: ObservableObject {
     /// goes with it: the end it waits for will never come (its turn was cut
     /// off too, and the bridge hears of that from whoever stopped it), and
     /// everything spoken afterwards would otherwise queue up behind it.
+    /// A tutor card still waiting for its sentence shows now (it's the open
+    /// problem; the voice's own cue for it went with the voice).
     private func stopSpeakingImmediately() {
         speechPlayer?.stopImmediately()
         lessonSpeechWaitingForPreviousReply = nil
+        showAllTutorCardsWaitingForVoice()
     }
 
     /// The active turn's reply starts being spoken (its sentences follow as they stream in).
@@ -1879,15 +1989,34 @@ final class CompanionCoordinator: ObservableObject {
     // does), and at push-to-talk arming when nothing is speaking. A reply
     // paused by a hold that may yet be fn+S keeps its voice and resumes in it.
 
-    /// What the student's explanation language means for the voice right now.
+    /// What the student's explanation language means for the voice right now,
+    /// in the chat on screen: a running tutor session's own language there
+    /// (it keeps the language it started in until it ends, whatever Settings
+    /// says since), the saved choice everywhere else (`VoiceLanguageChoice.forChat`).
     var voiceLanguageChoice: VoiceLanguageChoice {
-        guard let speechChoice = learning.speechChoice else { return .english }
-        return VoiceLanguageChoice(
-            speechToTextLanguageCode: speechChoice.speechToText.languageCode,
-            onDeviceLocale: speechChoice.speechToText.onDeviceLocale,
-            textToSpeechTransport: speechChoice.textToSpeech.transport.rawValue,
-            textToSpeechLanguageCode: speechChoice.textToSpeech.languageCode
+        let savedChoice = learning.speechChoice.map { speechChoice in
+            VoiceLanguageChoice(
+                speechToTextLanguageCode: speechChoice.speechToText.languageCode,
+                onDeviceLocale: speechChoice.speechToText.onDeviceLocale,
+                textToSpeechTransport: speechChoice.textToSpeech.transport.rawValue,
+                textToSpeechLanguageCode: speechChoice.textToSpeech.languageCode
+            )
+        }
+        return VoiceLanguageChoice.forChat(
+            runningTutorSessionLanguage: runningTutorSessionLanguageInActiveChat?.rawValue,
+            savedExplanationLanguage: learning.languageProfile?.explanationLanguage.rawValue,
+            savedChoice: savedChoice
         )
+    }
+
+    /// The language of the tutor session in the chat on screen while it runs;
+    /// nil when the chat has none, or once it has ended (a finished session's
+    /// chat carries on as an ordinary chat, in the saved language).
+    var runningTutorSessionLanguageInActiveChat: ExplanationLanguage? {
+        guard let tutor = learning.tutor, tutor.chatSessionId == activeChatSessionID,
+              tutor.status == .running || tutor.status == .notStarted,
+              tutor.language != .unrecognized else { return nil }
+        return tutor.language
     }
 
     /// The player for `replyVoice`; the Kannada one is made here the first
@@ -1926,8 +2055,11 @@ final class CompanionCoordinator: ObservableObject {
         let languageChoice = voiceLanguageChoice
         let nextReplySpeechPlayer = speechPlayer(for: languageChoice.replyVoice)
         guard nextReplySpeechPlayer !== speechPlayer else { return nextReplySpeechPlayer }
-        if speechPlayer?.isSpeaking == true, !replacingReplyStillSpeaking { return nextReplySpeechPlayer }
-        speechPlayer?.stopImmediately()
+        if speechPlayer?.isSpeaking == true {
+            guard replacingReplyStillSpeaking else { return nextReplySpeechPlayer }
+            // Cut off, as by any stop: a card it hadn't reached shows now.
+            stopSpeakingImmediately()
+        }
         speechPlayer = nextReplySpeechPlayer
         CognifyDebugLog.write("🔈 Voice switched for the student's language: \(languageChoice.logDescription)")
         return nextReplySpeechPlayer
@@ -2368,9 +2500,25 @@ final class CompanionCoordinator: ObservableObject {
     // MARK: - Sending Messages
 
     func sendTypedMessage(_ messageText: String) {
-        let trimmedMessageText = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedMessageText.isEmpty else { return }
-        Task { await sendMessageToClaude(messageText: trimmedMessageText, inputMode: .typed) }
+        sendMessage(messageText, inputMode: .typed)
+    }
+
+    /// Sends `text` to the active chat as typed, or as if it had been spoken:
+    /// a `.voice` message's reply is spoken, with its pointing and drawing in
+    /// step with the voice (the welcome tour's sample lesson sends its request
+    /// that way). Nobody pressed the talk key for it, so the island shows
+    /// "thinking" from now and the voice is opened ahead here. Empty text sends nothing.
+    func sendMessage(_ text: String, inputMode: CompanionTurnInputMode) {
+        let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedText.isEmpty else { return }
+        if inputMode == .voice {
+            // No key release to time it from.
+            voiceTurnLatencyRecorder.discardCurrentTurn()
+            // A voice turn of the student's own still under way keeps its state.
+            if activityState != .listening, activityState != .transcribing { activityState = .thinking }
+            chooseSpeechPlayerForStudentsLanguage(replacingReplyStillSpeaking: false)?.prepareForReply()
+        }
+        Task { await sendMessageToClaude(messageText: trimmedText, inputMode: inputMode) }
     }
 
     /// Sends one message to the active chat (creating a chat if needed).
@@ -2388,6 +2536,8 @@ final class CompanionCoordinator: ObservableObject {
             await createNewChat()
         }
         guard let activeChatSessionID else {
+            // A tutor action that can't go is the card's to say (it stops waiting for a reply).
+            if tutorTurnAction != nil { learning.handleTutorActionFailure(Self.tutorActionNotSentError) }
             if inputMode == .voice { activityState = .idle }
             return
         }
@@ -2411,7 +2561,12 @@ final class CompanionCoordinator: ObservableObject {
         guard activeChatSessionID == self.activeChatSessionID else {
             liveCanvasScreenSet.map(ScreenCaptureService.deleteStagedFiles(of:))
             finishPreparingMessage()
-            if inputMode == .voice {
+            if tutorTurnAction != nil {
+                // A card's button, not typing: nothing goes back in a text
+                // field (it would land in another chat's composer). The card
+                // stops waiting for a reply, so it works again back in its chat.
+                learning.handleTutorActionFailure(Self.tutorActionNotSentError)
+            } else if inputMode == .voice {
                 activityState = .idle
                 reportVoiceProblem("Not sent: the chat changed while it was being sent", islandTitle: "Not sent")
             } else {
@@ -2512,6 +2667,10 @@ final class CompanionCoordinator: ObservableObject {
         }
     }
 
+    /// A tutor action (a card's Check, Hint…) that never went: the chat
+    /// changed while it was getting ready, or there was no chat to send it in.
+    private static let tutorActionNotSentError = ClaudeBridgeError(message: "Not sent: you left the session's chat while it was being sent. Try it again there.")
+
     /// The screen with the user's live drawing on it, for the message; nil
     /// when the capture fails or takes longer than `timeoutSeconds` (the
     /// message then goes without it). A race, not a task group: a group would
@@ -2599,8 +2758,12 @@ final class CompanionCoordinator: ObservableObject {
     /// messages.jsonl), a guide answer keeps what it had, and the turn stops
     /// being active so nothing more from it is shown, spoken or pointed at.
     private func settleReplyInProgressLocally(completionStatus: String = "interrupted") {
-        // A lesson unit waiting to be spoken after the reply before it belongs to the turn ending here.
-        lessonSpeechWaitingForPreviousReply = nil
+        // A lesson unit waiting to be spoken after the reply before it belongs
+        // to the turn ending here (a card that waited with it shows now).
+        if lessonSpeechWaitingForPreviousReply != nil {
+            lessonSpeechWaitingForPreviousReply = nil
+            showAllTutorCardsWaitingForVoice()
+        }
         guard isReplyInProgress || activeTurnID != nil else { return }
         if !streamingReplyText.isEmpty {
             activeChatMessages.append(CompanionChatMessage(

@@ -21,6 +21,11 @@
 // the route) is kept under `beforeEnrolment`, and the student who enrols next
 // takes it (`adoptLanguageChoiceBeforeEnrolment`), at their track's starting
 // stage unless a stage was chosen too.
+//
+// Only students in learner.sqlite are written: a write for anyone else (a
+// tutor reply that ends just after Settings → Erase, say) does nothing, so an
+// erased student's ledger can't come back. Erasure also drops any entry whose
+// student isn't in learner.sqlite.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -42,11 +47,16 @@ import type { LearningRuntime } from "./learningRuntime.js";
 export const languageProfilesFileName = "language-profiles.json";
 export const termExposureFileName = "term-exposure.json";
 
-/** A choice made before anyone enrolled. A null stage means "the starting stage for whichever track they pick". */
+/**
+ * A choice made before anyone enrolled. A null stage means "the starting
+ * stage for whichever track they pick", and a null "Move toward English" that
+ * track's default too.
+ */
 export type LanguageChoiceBeforeEnrolment = {
   explanationLanguage: ExplanationLanguage;
   englishStage: EnglishStage | null;
   changedAt: string;
+  moveTowardEnglish?: boolean | null;
 };
 
 type LanguageProfilesFile = {
@@ -85,7 +95,9 @@ export function storedLanguageProfile(runtime: LearningRuntime, studentId: strin
   return stored ? parseLanguageProfile(stored) : null;
 }
 
+/** Does nothing for a student who isn't in learner.sqlite (erased meanwhile; see the header). */
 export function writeLanguageProfile(runtime: LearningRuntime, studentId: string, profile: LanguageProfile): void {
+  if (!isStoredStudent(runtime, studentId)) return;
   const checked = parseLanguageProfile(profile);
   updateProfilesFile(runtime, (file) => ({ ...file, profilesByStudentId: { ...file.profilesByStudentId, [studentId]: checked } }));
 }
@@ -106,18 +118,89 @@ export function profileWithLanguage(
   else if (input.englishStage !== undefined && input.englishStage !== null) englishStage = input.englishStage;
   else if (input.explanationLanguage === current.explanationLanguage) englishStage = current.englishStage;
   else englishStage = startingProfile.englishStage;
-  return { explanationLanguage: input.explanationLanguage, englishStage, moveTowardEnglish: current.moveTowardEnglish, changedAt: input.changedAt };
+  const profile: LanguageProfile = { explanationLanguage: input.explanationLanguage, englishStage, moveTowardEnglish: current.moveTowardEnglish, changedAt: input.changedAt };
+  // A "Not now" is history the tutor counts from; a change of language or stage counts from its own time anyway.
+  if (current.stageOfferDeclinedAt) profile.stageOfferDeclinedAt = current.stageOfferDeclinedAt;
+  return profile;
 }
 
-/** Checks learner_set_language's fields (invalid-request, in words fit to show). */
-export function checkedLanguageChoice(input: { explanationLanguage: unknown; englishStage?: unknown }): {
-  explanationLanguage: ExplanationLanguage;
+/** learner_set_language's fields, checked. Null: left out (that part stays as it is). */
+export type LanguageChoice = {
+  explanationLanguage: ExplanationLanguage | null;
   englishStage: EnglishStage | null;
-} {
-  if (!isExplanationLanguage(input.explanationLanguage)) throw new LearningCommandError("invalid-request", "Choose English, Kannada, Hindi, Kanglish or Hinglish.");
-  if (input.englishStage === undefined || input.englishStage === null) return { explanationLanguage: input.explanationLanguage, englishStage: null };
-  if (!isEnglishStage(input.englishStage)) throw new LearningCommandError("invalid-request", "The English stage is 0, 1, 2 or 3.");
-  return { explanationLanguage: input.explanationLanguage, englishStage: input.englishStage };
+  moveTowardEnglish: boolean | null;
+  declineStageSuggestion: boolean;
+};
+
+/** Checks learner_set_language's fields (invalid-request, in words fit to show). */
+export function checkedLanguageChoice(input: {
+  explanationLanguage?: unknown;
+  englishStage?: unknown;
+  moveTowardEnglish?: unknown;
+  declineStageSuggestion?: unknown;
+}): LanguageChoice {
+  const isLeftOut = (value: unknown) => value === undefined || value === null;
+  if (!isLeftOut(input.explanationLanguage) && !isExplanationLanguage(input.explanationLanguage)) {
+    throw new LearningCommandError("invalid-request", "Choose English, Kannada, Hindi, Kanglish or Hinglish.");
+  }
+  if (!isLeftOut(input.englishStage) && !isEnglishStage(input.englishStage)) throw new LearningCommandError("invalid-request", "The English stage is 0, 1, 2 or 3.");
+  if (!isLeftOut(input.moveTowardEnglish) && typeof input.moveTowardEnglish !== "boolean") {
+    throw new LearningCommandError("invalid-request", "Move toward English is on or off.");
+  }
+  if (!isLeftOut(input.declineStageSuggestion) && typeof input.declineStageSuggestion !== "boolean") {
+    throw new LearningCommandError("invalid-request", "Say whether the student turned the suggestion down.");
+  }
+  const choice: LanguageChoice = {
+    explanationLanguage: isExplanationLanguage(input.explanationLanguage) ? input.explanationLanguage : null,
+    englishStage: isEnglishStage(input.englishStage) ? input.englishStage : null,
+    moveTowardEnglish: typeof input.moveTowardEnglish === "boolean" ? input.moveTowardEnglish : null,
+    declineStageSuggestion: input.declineStageSuggestion === true,
+  };
+  if (choice.explanationLanguage === null && choice.englishStage === null && choice.moveTowardEnglish === null && !choice.declineStageSuggestion) {
+    throw new LearningCommandError("invalid-request", "Choose English, Kannada, Hindi, Kanglish or Hinglish.");
+  }
+  return choice;
+}
+
+/**
+ * learner_set_language on a profile: the language and stage
+ * (`profileWithLanguage`) when either is given, then "Move toward English"
+ * (a change sets `changedAt`), then a "Not now" (`stageOfferDeclinedAt`,
+ * nothing else).
+ */
+export function profileWithChoice(current: LanguageProfile, choice: LanguageChoice, input: { track: LearningTrack; changedAt: string }): LanguageProfile {
+  let profile: LanguageProfile = { ...current };
+  if (choice.explanationLanguage !== null || choice.englishStage !== null) {
+    profile = profileWithLanguage(profile, {
+      explanationLanguage: choice.explanationLanguage ?? current.explanationLanguage,
+      englishStage: choice.englishStage,
+      track: input.track,
+      changedAt: input.changedAt,
+    });
+  }
+  if (choice.moveTowardEnglish !== null && choice.moveTowardEnglish !== profile.moveTowardEnglish) {
+    profile = { ...profile, moveTowardEnglish: choice.moveTowardEnglish, changedAt: input.changedAt };
+  }
+  if (choice.declineStageSuggestion) profile = { ...profile, stageOfferDeclinedAt: input.changedAt };
+  return profile;
+}
+
+/**
+ * learner_set_language before anyone enrolled: kept for whoever enrolls
+ * next. A "Not now" means nothing yet (no session has offered a stage).
+ */
+export function choiceBeforeEnrolmentWith(current: LanguageChoiceBeforeEnrolment | null, choice: LanguageChoice, changedAt: string): LanguageChoiceBeforeEnrolment | null {
+  const changesLanguage = choice.explanationLanguage !== null || choice.englishStage !== null;
+  if (!changesLanguage && choice.moveTowardEnglish === null) return current;
+  const explanationLanguage = choice.explanationLanguage ?? current?.explanationLanguage ?? "english";
+  // Without a stage: the same language keeps a stage chosen for it, a new one starts at the track's.
+  const englishStage = choice.englishStage ?? (current && current.explanationLanguage === explanationLanguage ? current.englishStage : null);
+  return {
+    explanationLanguage,
+    englishStage,
+    changedAt,
+    moveTowardEnglish: choice.moveTowardEnglish ?? current?.moveTowardEnglish ?? null,
+  };
 }
 
 // MARK: - Before enrolment
@@ -138,8 +221,15 @@ export function writeLanguageChoiceBeforeEnrolment(runtime: LearningRuntime, cho
 export function languageProfileBeforeEnrolment(runtime: LearningRuntime): LanguageProfile {
   const choice = readLanguageChoiceBeforeEnrolment(runtime);
   if (!choice) return defaultLanguageProfile("english", "catch-up");
-  const profile = defaultLanguageProfile(choice.explanationLanguage, "catch-up", choice.changedAt);
-  return choice.englishStage === null || choice.explanationLanguage === "english" ? profile : { ...profile, englishStage: choice.englishStage };
+  return profileFromChoiceBeforeEnrolment(choice, "catch-up");
+}
+
+/** A choice made before enrolment as a profile on `track`: the track's starting stage and switch unless chosen. */
+function profileFromChoiceBeforeEnrolment(choice: LanguageChoiceBeforeEnrolment, track: LanguageTrack): LanguageProfile {
+  const profile = defaultLanguageProfile(choice.explanationLanguage, track, choice.changedAt || undefined);
+  if (choice.englishStage !== null && choice.explanationLanguage !== "english") profile.englishStage = choice.englishStage;
+  if (typeof choice.moveTowardEnglish === "boolean") profile.moveTowardEnglish = choice.moveTowardEnglish;
+  return profile;
 }
 
 /**
@@ -150,8 +240,7 @@ export function languageProfileBeforeEnrolment(runtime: LearningRuntime): Langua
 export function adoptLanguageChoiceBeforeEnrolment(runtime: LearningRuntime, studentId: string): LanguageProfile | null {
   const choice = readLanguageChoiceBeforeEnrolment(runtime);
   if (!choice) return null;
-  const startingProfile = defaultLanguageProfile(choice.explanationLanguage, languageTrackOf(runtime, studentId), choice.changedAt);
-  const profile = choice.englishStage === null || choice.explanationLanguage === "english" ? startingProfile : { ...startingProfile, englishStage: choice.englishStage };
+  const profile = profileFromChoiceBeforeEnrolment(choice, languageTrackOf(runtime, studentId));
   updateProfilesFile(runtime, (file) => ({ ...file, profilesByStudentId: { ...file.profilesByStudentId, [studentId]: profile }, beforeEnrolment: null }));
   return profile;
 }
@@ -164,7 +253,9 @@ export function readTermExposure(runtime: LearningRuntime, studentId: string): T
   return ledger ? parseExposureLedger(ledger) : emptyExposureLedger();
 }
 
+/** Does nothing for a student who isn't in learner.sqlite (erased meanwhile; see the header). */
 export function writeTermExposure(runtime: LearningRuntime, studentId: string, ledger: TermExposureLedger): void {
+  if (!isStoredStudent(runtime, studentId)) return;
   const filePath = languageFilePaths(runtime).termExposure;
   const stored = readJsonFile(filePath) as Partial<TermExposureFile> | null;
   const ledgersByStudentId = { ...(isRecord(stored?.ledgersByStudentId) ? stored.ledgersByStudentId : {}), [studentId]: parseExposureLedger(ledger) };
@@ -179,25 +270,31 @@ export function languageDataForExport(runtime: LearningRuntime, studentId: strin
 }
 
 /**
- * Forgets the student's profile and ledger, and any choice made before
- * enrolment. A file left with nothing in it is deleted.
+ * Forgets the student's profile and ledger, any choice made before
+ * enrolment, and every entry whose student isn't in learner.sqlite any more
+ * (an orphan an earlier erasure missed). A file left with nothing in it is
+ * deleted.
  */
 export function eraseLanguageData(runtime: LearningRuntime, studentId: string | null): void {
   const paths = languageFilePaths(runtime);
+  const kept = (id: string) => id !== studentId && isStoredStudent(runtime, id);
   const profiles = readProfilesFile(runtime);
-  const profilesByStudentId = { ...profiles.profilesByStudentId };
-  if (studentId) delete profilesByStudentId[studentId];
+  const profilesByStudentId = Object.fromEntries(Object.entries(profiles.profilesByStudentId).filter(([id]) => kept(id)));
   if (Object.keys(profilesByStudentId).length === 0) removeFile(paths.profiles);
   else writeJsonFile(paths.profiles, { ...profiles, profilesByStudentId, beforeEnrolment: null } satisfies LanguageProfilesFile);
 
   const exposure = readJsonFile(paths.termExposure) as Partial<TermExposureFile> | null;
-  const ledgersByStudentId = { ...(isRecord(exposure?.ledgersByStudentId) ? exposure.ledgersByStudentId : {}) };
-  if (studentId) delete ledgersByStudentId[studentId];
+  const ledgersByStudentId = Object.fromEntries(Object.entries(isRecord(exposure?.ledgersByStudentId) ? exposure.ledgersByStudentId : {}).filter(([id]) => kept(id)));
   if (Object.keys(ledgersByStudentId).length === 0) removeFile(paths.termExposure);
   else writeJsonFile(paths.termExposure, { formatVersion: 1, ledgersByStudentId } satisfies TermExposureFile);
 }
 
 // MARK: - Files
+
+/** The student is in learner.sqlite (enrolled, not erased). */
+function isStoredStudent(runtime: LearningRuntime, studentId: string): boolean {
+  return runtime.store.getStudent(studentId) !== undefined;
+}
 
 function languageTrackOf(runtime: LearningRuntime, studentId: string): LanguageTrack {
   const student = runtime.store.getStudent(studentId);
@@ -225,6 +322,7 @@ function parsedChoiceBeforeEnrolment(value: unknown): LanguageChoiceBeforeEnrolm
     explanationLanguage: value.explanationLanguage,
     englishStage: isEnglishStage(value.englishStage) ? value.englishStage : null,
     changedAt: typeof value.changedAt === "string" ? value.changedAt : "",
+    moveTowardEnglish: typeof value.moveTowardEnglish === "boolean" ? value.moveTowardEnglish : null,
   };
 }
 

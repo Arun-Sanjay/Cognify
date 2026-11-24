@@ -85,8 +85,14 @@ struct OnboardingView: View {
             microphone: OnboardingMicrophoneStepState(
                 hasPermission: companionCoordinator.hasMicrophonePermission,
                 microphoneName: companionCoordinator.resolvedMicrophone?.displayName,
-                phase: tour.microphoneTester.phase,
-                levelSource: .microphoneTest(tour.microphoneTester)
+                phase: tour.microphoneTestPhase,
+                source: tour.microphoneTestSource,
+                talkKeyUnavailableReason: OnboardingMicrophoneStepState.talkKeyUnavailableReason(
+                    hasAccessibilityPermission: companionCoordinator.hasAccessibilityPermission,
+                    hasVoiceKey: voiceKeyIsSet
+                ),
+                levelSource: .microphoneTest(tour.microphoneTester),
+                talkKeyLevelSource: .talkKeyMicrophone
             ),
             talkKey: OnboardingTalkKeyStepState(
                 practice: tour.talkKeyPractice,
@@ -170,8 +176,35 @@ enum OnboardingLevelSource {
 struct OnboardingMicrophoneStepState {
     var hasPermission = true
     var microphoneName: String?
+    /// The result of the test used last (`source`).
     var phase: OnboardingMicrophoneTestPhase = .ready
+    var source: OnboardingMicrophoneTestSource = .talkKey
+    /// Why the talk key can't test the microphone yet (then the button is
+    /// the test); nil when it can.
+    var talkKeyUnavailableReason: String?
+    /// The hold-to-test button's meter.
     var levelSource: OnboardingLevelSource = .fixed(0)
+    /// The talk key's meter (the coordinator's microphone level).
+    var talkKeyLevelSource: OnboardingLevelSource = .fixed(0)
+
+    var usesTalkKey: Bool { talkKeyUnavailableReason == nil }
+
+    /// What the words tell the student to hold: the talk key, or the button
+    /// when that's the test (the talk key can't be used, or the button was used last).
+    func holdingName(talkKeyName: String) -> String {
+        usesTalkKey && source == .talkKey ? talkKeyName : "the button"
+    }
+
+    /// The talk key needs Accessibility to be noticed, and an ElevenLabs key to record at all.
+    static func talkKeyUnavailableReason(hasAccessibilityPermission: Bool, hasVoiceKey: Bool) -> String? {
+        if !hasAccessibilityPermission {
+            return "The talk key needs Accessibility, so test with the button for now."
+        }
+        if !hasVoiceKey {
+            return "The talk key needs an ElevenLabs key (Settings → Voice), so test with the button for now."
+        }
+        return nil
+    }
 }
 
 struct OnboardingTalkKeyStepState {

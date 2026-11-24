@@ -1,0 +1,58 @@
+# A four-term glossary for the graph tests: entries copied from graph/glossary/maths-terms.yaml,
+# so skills' key_terms have ids to be checked against (graph/README.md, "Key terms").
+kind: glossary
+schema_version: 1
+compiled: '2026-11-13'
+reviewed_by: []
+
+sources:
+  kseab-81k-2023-24: Karnataka School Examination and Assessment Board, SSLC Model Question Paper 2023-24, Mathematics, Kannada medium (81-K), read question by question against the English-medium paper (81-E). Official; terms only, no text copied.
+  cbse-sqp-x-hi-2025-26: CBSE Class X Mathematics (Standard) Sample Question Paper 2025-26, Hindi version (cbseacademic.nic.in). Official; terms only.
+
+terms:
+  - id: TERM.ALG.COEFFICIENT
+    strand: algebra
+    english: coefficient
+    kannada: ಸಹಗುಣಕ
+    kannada_transliteration: sahaguṇaka
+    hindi: गुणांक
+    hindi_transliteration: guṇāṁk
+    gloss: 'The number multiplying a variable in a term: the 5 in 5x.'
+    confidence: {kannada: medium, hindi: high}
+    sources: {kannada: [], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.ALG.QUADRATIC_EQUATION
+    strand: algebra
+    english: quadratic equation
+    kannada: ವರ್ಗಸಮೀಕರಣ
+    kannada_transliteration: vargasamīkaraṇa
+    hindi: द्विघात समीकरण
+    hindi_transliteration: dvighāt samīkaraṇ
+    gloss: An equation of degree 2 in one unknown.
+    notation: ax^{2} + bx + c = 0,\ a \ne 0
+    confidence: {kannada: high, hindi: high}
+    sources: {kannada: [kseab-81k-2023-24], hindi: [cbse-sqp-x-hi-2025-26]}
+    needs_review: true
+  - id: TERM.ALG.STANDARD_FORM
+    strand: algebra
+    english: standard form
+    kannada: ಆದರ್ಶರೂಪ
+    kannada_transliteration: ādarśarūpa
+    hindi: मानक रूप
+    hindi_transliteration: mānak rūp
+    gloss: The agreed layout of an equation, with everything on one side in a fixed order.
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true
+  - id: TERM.ALG.QUADRATIC_FORMULA
+    strand: algebra
+    english: quadratic formula
+    kannada: ವರ್ಗಸಮೀಕರಣ ಸೂತ್ರ
+    kannada_transliteration: vargasamīkaraṇa sūtra
+    hindi: द्विघाती सूत्र
+    hindi_transliteration: dvighātī sūtra
+    gloss: The formula that gives both roots of a quadratic equation.
+    notation: x = \frac{-b \pm \sqrt{b^{2} - 4ac}}{2a}
+    confidence: {kannada: high, hindi: medium}
+    sources: {kannada: [kseab-81k-2023-24], hindi: []}
+    needs_review: true

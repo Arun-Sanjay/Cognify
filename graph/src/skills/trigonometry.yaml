@@ -52,6 +52,27 @@
 #   Two were dropped by choice instead: TRIG.CIRCLE.GRAPHS -> FUN.REL.DOMAIN-RANGE (a weak link that made
 #   TRIG.INV.EQUATIONS -> ALG.QUAD.FACTOR look redundant through the sign-chart chain) and
 #   CPX.ALGEBRA.DEFINE -> ALG.LINSYS.SOLVE-PAIR (it subsumed the like-terms and roots edges that matter more).
+#
+# Authoring notes (2026-11-13, graph v1.1 board switch; graph/sources/board-switch/missing-skills.md):
+# - New skills: TRIG.RATIO.COMPLEMENTARY (ICSE IX section 7; grade 10 like the rest of TRIG.RATIO, which
+#   ICSE also teaches in class IX), CPX.ALGEBRA.SQUARE-ROOT and CPX.FORM.CUBE-ROOTS-OF-UNITY (ISC XI unit II).
+#   TRIG.CIRCLE.ALLIED gains a helpful edge to TRIG.RATIO.COMPLEMENTARY: its 90° ± θ rule extends it.
+# - Grades: CPX.FORM.EXPONENTIAL 12 -> 11 with the tag diploma-only. Only DTE C-25 (25SC11I unit 4,
+#   diploma semester 1) teaches it; no school board does, and BE assumes it, so it takes the diploma's
+#   school-equivalent grade, as the README asks. CPX.FORM.MULTIPLY-POLAR 12 -> 11: no syllabus we read
+#   names it and no class 12 course teaches it; it continues the class 11 polar form directly, and both
+#   its prerequisites are class 11.
+# - Not split: TRIG.ID.HYPERBOLIC (definitions and identities with the two derivatives). No syllabus names
+#   it, every skill that needs it is BE-level (Laplace tables, periodic transforms, the catenary, PDEs),
+#   where the derivatives are already known, and a split would have to move item ids. Reviewers may still
+#   split it later by adding a new id.
+# - Descriptions: TRIG.CIRCLE.GRAPHS now includes the reciprocal graphs (ISC XI asks for all six), and
+#   TRIG.ID.TRIPLE the one-third-angle use (ISC XI); missing-skills.md's first table counts both as covered.
+# - key_terms: every skill has 2-5 glossary ids. Words the glossary lacks are left out (the languages
+#   team adds terms): imaginary unit, real and imaginary part, conjugate, argument, Argand plane, cube root,
+#   period, asymptote, allied angle, double angle, hyperbolic function, general solution of a trigonometric
+#   equation, one-one function, pole, radius vector, pedal equation, cardioid, parametric equations,
+#   Laplace transform, improper integral, unit step, impulse, convolution, shifting theorem, linearity.
 
 file: trigonometry
 
@@ -110,6 +131,7 @@ skills:
         rationale: 'The ratios belong to the angle only because all right triangles with that angle are similar.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.TRIG.RATIO, TERM.GEO.HYPOTENUSE, TERM.TRIG.OPPOSITE_SIDE, TERM.TRIG.ADJACENT_SIDE, TERM.GEO.RIGHT_TRIANGLE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -146,6 +168,7 @@ skills:
         rationale: 'The values are surds such as √3/2 and 1/√2, and combining them needs simplifying and rationalising.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.TRIG.SINE, TERM.TRIG.COSINE, TERM.TRIG.TANGENT, TERM.GEO.EQUILATERAL, TERM.NUM.SURD]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -187,6 +210,39 @@ skills:
         rationale: 'Expressions such as (sin θ + cos θ)/(sin θ − cos θ) are fractions of fractions.'
         passes: [a]
     relates_to: [TRIG.ID.PYTHAGOREAN]
+    key_terms: [TERM.TRIG.RATIO, TERM.GEO.PYTHAGORAS, TERM.GEO.HYPOTENUSE, TERM.TRIG.COSECANT, TERM.TRIG.SECANT]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: TRIG.RATIO.COMPLEMENTARY
+    name: 'Use the complementary-angle relations'
+    cluster: TRIG.RATIO
+    grade: 10
+    kind: procedure
+    description: 'The two acute angles of a right triangle add up to 90°, and the side opposite one of them is next to the other, so each ratio of θ is the co-ratio of 90° − θ: sin(90° − θ) = cos θ, cos(90° − θ) = sin θ, tan(90° − θ) = cot θ, and the same for sec and cosec. Use this to rewrite a ratio as the co-ratio of the complementary angle, to evaluate expressions without tables, and to solve equations in which a ratio of one acute angle equals the co-ratio of another.'
+    gateway: false
+    tags: []
+    mastery_check: 'Evaluates two expressions by pairing complementary angles (one quotient, one product), rewrites an expression in 90° − θ in terms of θ, and finds an acute angle from an equation in which a ratio of one angle equals the co-ratio of another.'
+    misconceptions:
+      - id: MIS.TRIG.RATIO.COMPLEMENTARY.SAME-RATIO
+        text: 'Keeps the same ratio for the complement, writing sin(90° − θ) = sin θ or cos B = cos A when A and B are the acute angles of a right triangle.'
+        remediation: 'Draw the right triangle and mark both acute angles. The side opposite θ is next to 90° − θ, so the sine of one is the cosine of the other. Check with θ = 30°: sin 60° = √3/2, which is cos 30°, not sin 30°.'
+      - id: MIS.TRIG.RATIO.COMPLEMENTARY.SUPPLEMENT
+        text: 'Confuses complementary with supplementary angles, pairing θ with 180° − θ, so sin 50° is matched with cos 130° or the second acute angle of a right triangle is taken as 180° − A.'
+        remediation: 'Complementary angles add up to 90°, like the two acute angles of a set square; supplementary angles add up to 180°. Work out 90° − θ first, then switch to the co-ratio.'
+      - id: MIS.TRIG.RATIO.COMPLEMENTARY.EQUATE-ANGLES
+        text: 'In an equation such as sin(2x + 10°) = cos(3x − 20°), sets the two angles equal instead of making them add up to 90°.'
+        remediation: 'A sine can equal a cosine of a different angle. Rewrite one side first, cos(3x − 20°) = sin(110° − 3x), so both sides are sines of acute angles; only then set the angles equal.'
+    requires:
+      - skill: TRIG.RATIO.DEFINE
+        strength: essential
+        weight: 0.9
+        rationale: 'The relations come from reading the same right triangle from its other acute angle, where opposite and adjacent swap.'
+        passes: [a]
+    relates_to: []
+    key_terms: [TERM.GEO.COMPLEMENTARY, TERM.TRIG.SINE, TERM.TRIG.COSINE, TERM.TRIG.COTANGENT, TERM.GEO.SUPPLEMENTARY]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -223,6 +279,7 @@ skills:
         rationale: 'Answers are usually asked to one or two decimal places, with √3 ≈ 1.732.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.TRIG.ELEVATION, TERM.TRIG.DEPRESSION, TERM.TRIG.TANGENT, TERM.MENS.HEIGHT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -255,6 +312,7 @@ skills:
         rationale: 'A radian is defined by arc length, so the arc as a fraction of the circumference is the starting idea.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.TRIG.RADIAN, TERM.TRIG.DEGREE, TERM.GEO.ARC, TERM.GEO.SECTOR, TERM.GEO.RADIUS]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -296,6 +354,7 @@ skills:
         rationale: 'sin θ and cos θ are read as the coordinates of a point, with their signs set by its quadrant.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.TRIG.UNIT_CIRCLE, TERM.COORD.COORDINATES, TERM.COORD.ORIGIN, TERM.TRIG.SINE, TERM.TRIG.COSINE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -324,6 +383,7 @@ skills:
         rationale: 'The signs are the signs of the point''s coordinates on the unit circle.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.COORD.QUADRANT, TERM.TRIG.UNIT_CIRCLE, TERM.TRIG.RATIO]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -354,7 +414,13 @@ skills:
         weight: 0.9
         rationale: 'The sign of each reduced ratio is the sign of the original ratio in the allied angle''s quadrant.'
         passes: [a]
+      - skill: TRIG.RATIO.COMPLEMENTARY
+        strength: helpful
+        weight: 0.4
+        rationale: 'The co-function switch at 90° ± θ and 270° ± θ extends the complementary-angle relations already known for acute angles.'
+        passes: [a]
     relates_to: []
+    key_terms: [TERM.COORD.QUADRANT, TERM.TRIG.RATIO, TERM.GEO.COMPLEMENTARY, TERM.GEO.SUPPLEMENTARY]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -365,7 +431,7 @@ skills:
     cluster: TRIG.CIRCLE
     grade: 11
     kind: representation
-    description: 'Sketch y = sin x, cos x and tan x from the unit circle, and read off their domain, range, period, zeros and asymptotes; know that sin bx and cos bx have period 2π/b and tan bx has period π/b.'
+    description: 'Sketch y = sin x, cos x and tan x from the unit circle, and read off their domain, range, period, zeros and asymptotes; know that sin bx and cos bx have period 2π/b and tan bx has period π/b. Draw cosec x, sec x and cot x as their reciprocals, with asymptotes where sin x, cos x or tan x is 0.'
     gateway: false
     tags: [sketch]
     mastery_check: 'Sketches sin x and tan x on [−π, 2π] with zeros and asymptotes marked, and states the period and range of a function such as 3 cos 2x.'
@@ -386,6 +452,7 @@ skills:
         rationale: 'Plotting the graph needs values in all four quadrants, and its symmetries are the allied-angle rules.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.FUNC.GRAPH, TERM.FUNC.DOMAIN, TERM.FUNC.RANGE, TERM.TRIG.SINE, TERM.TRIG.TANGENT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -423,6 +490,7 @@ skills:
         rationale: 'Most identities combine fractions such as 1/(1 − sin θ) + 1/(1 + sin θ) before the identity applies.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.TRIG.IDENTITY, TERM.GEO.PYTHAGORAS, TERM.TRIG.SECANT, TERM.GEN.PROVE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -464,6 +532,7 @@ skills:
         rationale: 'Finding the other ratios of A and B from the given ones is the first step of most problems.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.TRIG.COMPOUND_ANGLE, TERM.TRIG.IDENTITY, TERM.COORD.QUADRANT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -495,6 +564,7 @@ skills:
         rationale: 'Each double-angle formula is a compound-angle formula with B = A.'
         passes: [a]
     relates_to: [TRIG.ID.SUM-PRODUCT]
+    key_terms: [TERM.TRIG.IDENTITY, TERM.TRIG.COMPOUND_ANGLE, TERM.GEN.FORMULA]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -505,7 +575,7 @@ skills:
     cluster: TRIG.ID
     grade: 11
     kind: procedure
-    description: 'Use sin 3A = 3 sin A − 4 sin³ A, cos 3A = 4 cos³ A − 3 cos A and tan 3A = (3 tan A − tan³ A)/(1 − 3 tan² A), and read them backwards to write sin³ A and cos³ A in terms of sin 3A and cos 3A.'
+    description: 'Use sin 3A = 3 sin A − 4 sin³ A, cos 3A = 4 cos³ A − 3 cos A and tan 3A = (3 tan A − tan³ A)/(1 − 3 tan² A), read them backwards to write sin³ A and cos³ A in terms of sin 3A and cos 3A, and use them with one-third angles (cos A = 4 cos³(A/3) − 3 cos(A/3)).'
     gateway: false
     tags: []
     mastery_check: 'Evaluates sin 3A or cos 3A from one ratio of A, and rewrites sin³ x or cos³ x as a combination of first powers.'
@@ -531,6 +601,7 @@ skills:
         rationale: 'Rearranging cube terms and spotting 4cos³ A − 3cos A inside an expression is cube-identity algebra.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.TRIG.IDENTITY, TERM.TRIG.COMPOUND_ANGLE, TERM.GEN.FORMULA]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -562,6 +633,7 @@ skills:
         rationale: 'The product-to-sum formulas come from adding and subtracting two compound-angle expansions.'
         passes: [a]
     relates_to: [TRIG.ID.DOUBLE]
+    key_terms: [TERM.TRIG.IDENTITY, TERM.NUM.SUM, TERM.NUM.PRODUCT, TERM.TRIG.COMPOUND_ANGLE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -603,6 +675,7 @@ skills:
         rationale: 'The hyperbolic identities are learnt by comparing them with the trigonometric ones, sign changes included.'
         passes: [a]
     relates_to: [CPX.FORM.EXPONENTIAL]
+    key_terms: [TERM.FUNC.EXPONENTIAL, TERM.ALG.IDENTITY, TERM.CALC.DERIVATIVE]
     provenance: llm
     confidence: 0.5
     reviewed_by: null
@@ -645,6 +718,7 @@ skills:
         rationale: 'Equations such as sin 2x = sin x or cos 2x + cos x = 0 need a double-angle identity first.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.EQUATION, TERM.ALG.SOLUTION, TERM.TRIG.PRINCIPAL_VALUE, TERM.SET.INTERVAL, TERM.NUM.INTEGER]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -681,6 +755,7 @@ skills:
         rationale: 'The principal branches are the pieces of the graphs on which each function is one-one.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.TRIG.INVERSE, TERM.TRIG.PRINCIPAL_VALUE, TERM.FUNC.INVERSE, TERM.FUNC.DOMAIN, TERM.FUNC.RANGE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -712,6 +787,7 @@ skills:
         rationale: 'The graphs are the principal branches reflected in y = x.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.TRIG.INVERSE, TERM.FUNC.DOMAIN, TERM.FUNC.RANGE, TERM.FUNC.GRAPH, TERM.TRIG.PRINCIPAL_VALUE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -749,6 +825,7 @@ skills:
         rationale: '√−25 = 5i needs the real square root 5 first.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.COMPLEX, TERM.NUM.SQUARE_ROOT, TERM.NUM.REAL]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -785,6 +862,7 @@ skills:
         rationale: 'Multiplying complex numbers is expanding two binomials.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.COMPLEX, TERM.NUM.PRODUCT, TERM.NUM.EXPONENT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -821,6 +899,7 @@ skills:
         rationale: 'Multiplying by the conjugate is the same move as rationalising a surd denominator.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.COMPLEX, TERM.NUM.QUOTIENT, TERM.NUM.DENOMINATOR]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -857,6 +936,44 @@ skills:
         rationale: 'The square root of the negative discriminant is written with i and the roots simplified to p ± iq.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.QUADRATIC_EQUATION, TERM.ALG.DISCRIMINANT, TERM.ALG.QUADRATIC_FORMULA, TERM.NUM.COMPLEX, TERM.ALG.ROOT]
+    provenance: llm
+    confidence: 0.7
+    reviewed_by: null
+    version: 1
+
+  - id: CPX.ALGEBRA.SQUARE-ROOT
+    name: 'Find the square roots of a complex number'
+    cluster: CPX.ALGEBRA
+    grade: 11
+    kind: procedure
+    description: 'Find both square roots of a + ib by writing (x + iy)² = a + ib and equating parts, x² − y² = a and 2xy = b; the modulus gives x² + y² = √(a² + b²), so adding and subtracting gives x² and y². Pair the signs of x and y so that xy has the sign of b: the two roots are negatives of each other.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds both square roots of two complex numbers (one with a negative imaginary part, one purely imaginary), checks one root by squaring it, and uses a complex square root to solve a quadratic with a complex discriminant.'
+    misconceptions:
+      - id: MIS.CPX.ALGEBRA.SQUARE-ROOT.SIGN-PAIRING
+        text: 'Pairs the signs of x and y wrongly, giving ±(3 + 2i) as the square roots of 5 − 12i, or lists all four sign combinations as roots.'
+        remediation: '2xy = b fixes the relative sign: when b > 0, x and y have the same sign, and when b < 0 they have opposite signs. There are exactly two roots, and squaring one of them shows at once whether the signs are right.'
+      - id: MIS.CPX.ALGEBRA.SQUARE-ROOT.ROOT-EACH-PART
+        text: 'Takes the square root of each part separately, writing √(a + ib) = √a + i√b.'
+        remediation: 'Square the claim: (√a + i√b)² = a − b + 2i√(ab), which is not a + ib. A square root doesn''t split over a sum; set up (x + iy)² = a + ib and equate parts instead.'
+      - id: MIS.CPX.ALGEBRA.SQUARE-ROOT.MODULUS-SQUARED
+        text: 'Uses x² + y² = a² + b² instead of x² + y² = √(a² + b²).'
+        remediation: 'x² + y² is |x + iy|², and squaring a number squares its modulus, so |x + iy|² = |a + ib| = √(a² + b²). For 3 + 4i that is 5, not 25.'
+    requires:
+      - skill: CPX.ALGEBRA.ARITHMETIC
+        strength: essential
+        weight: 0.8
+        rationale: 'The method squares x + iy and equates its real and imaginary parts with those of a + ib.'
+        passes: [a]
+      - skill: ALG.QUAD.FACTOR
+        strength: helpful
+        weight: 0.3
+        rationale: 'Eliminating y from x² − y² = a and 2xy = b without the modulus shortcut leaves a quadratic in x², solved by factorising.'
+        passes: [a]
+    relates_to: []
+    key_terms: [TERM.NUM.SQUARE_ROOT, TERM.NUM.COMPLEX, TERM.NUM.ABSOLUTE_VALUE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -894,6 +1011,7 @@ skills:
         rationale: 'The Argand plane is the coordinate plane with the axes renamed real and imaginary.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.COMPLEX, TERM.COORD.COORDINATES, TERM.COORD.AXIS, TERM.COORD.ORIGIN]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -935,6 +1053,7 @@ skills:
         rationale: '|z| is the distance of the point from the origin, and |z₁ − z₂| the distance between two points.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.ABSOLUTE_VALUE, TERM.NUM.COMPLEX, TERM.COORD.QUADRANT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -963,6 +1082,7 @@ skills:
         rationale: 'The polar form is just the modulus and argument written into r(cos θ + i sin θ).'
         passes: [a]
     relates_to: [POL.COORD.CONVERT]
+    key_terms: [TERM.NUM.COMPLEX, TERM.COORD.POLAR, TERM.NUM.ABSOLUTE_VALUE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -971,11 +1091,11 @@ skills:
   - id: CPX.FORM.EXPONENTIAL
     name: 'Use Euler''s formula and the exponential form'
     cluster: CPX.FORM
-    grade: 12
+    grade: 11
     kind: representation
     description: 'Use e^(iθ) = cos θ + i sin θ to write z = re^(iθ), convert between the exponential, polar and Cartesian forms, and read the conjugate as re^(−iθ).'
     gateway: false
-    tags: []
+    tags: [diploma-only]
     mastery_check: 'Writes two numbers in exponential form, expands an exponential form such as 4e^(−iπ/6) into a + ib, and evaluates e^(iπ) and |e^(iθ)|.'
     misconceptions:
       - id: MIS.CPX.FORM.EXPONENTIAL.MODULUS-IN-EXPONENT
@@ -999,6 +1119,7 @@ skills:
         rationale: 'The base e and the rule eᵃeᵇ = eᵃ⁺ᵇ carry over to complex exponents.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.NUM.COMPLEX, TERM.FUNC.EXPONENTIAL, TERM.COORD.POLAR]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1007,7 +1128,7 @@ skills:
   - id: CPX.FORM.MULTIPLY-POLAR
     name: 'Multiply and divide in polar or exponential form'
     cluster: CPX.FORM
-    grade: 12
+    grade: 11
     kind: procedure
     description: 'Multiply two complex numbers by multiplying their moduli and adding their arguments, divide by dividing and subtracting, and raise one to a whole-number power the same way, bringing the argument back into (−π, π].'
     gateway: false
@@ -1035,8 +1156,51 @@ skills:
         rationale: 'The arguments add because cos(α + β) and sin(α + β) appear when two polar forms are multiplied out.'
         passes: [a]
     relates_to: [CPX.FORM.EXPONENTIAL]
+    key_terms: [TERM.NUM.COMPLEX, TERM.COORD.POLAR, TERM.NUM.PRODUCT, TERM.NUM.ABSOLUTE_VALUE]
     provenance: llm
     confidence: 0.6
+    reviewed_by: null
+    version: 1
+
+  - id: CPX.FORM.CUBE-ROOTS-OF-UNITY
+    name: 'Use the cube roots of unity'
+    cluster: CPX.FORM
+    grade: 11
+    kind: procedure
+    description: 'Solve z³ = 1 by factorising z³ − 1 = (z − 1)(z² + z + 1), giving 1, ω and ω² with ω = (−1 + i√3)/2; use ω³ = 1, 1 + ω + ω² = 0 and ω² = ω̄ to reduce powers of ω and simplify expressions in it, and multiply by 1, ω and ω² to get all three cube roots of another number. On the Argand plane the three roots lie on the unit circle a third of a turn apart.'
+    gateway: false
+    tags: []
+    mastery_check: 'Finds the three cube roots of unity and the three cube roots of another real number, reduces a high power of ω, and simplifies two expressions in ω, one of which needs 1 + ω + ω² = 0.'
+    misconceptions:
+      - id: MIS.CPX.FORM.CUBE-ROOTS-OF-UNITY.ONLY-ONE
+        text: 'Gives 1 as the only cube root of unity (or 2 as the only cube root of 8), because it is the only real one.'
+        remediation: 'z³ − 1 = (z − 1)(z² + z + 1), and the quadratic factor has discriminant −3, so it gives two more roots, ω and ω². A cubic equation has three roots.'
+      - id: MIS.CPX.FORM.CUBE-ROOTS-OF-UNITY.POWER-CYCLE
+        text: 'Reduces a power of ω with the cycle of i, dividing the exponent by 4 (or by 2) instead of by 3.'
+        remediation: 'The powers of ω repeat every 3: ω, ω², 1, ω, ω², 1, … because ω³ = 1. Divide the exponent by 3 and keep the remainder.'
+      - id: MIS.CPX.FORM.CUBE-ROOTS-OF-UNITY.SUM-SIGN
+        text: 'Drops the minus sign when using 1 + ω + ω² = 0, writing 1 + ω² = ω or ω + ω² = 1.'
+        remediation: 'Move the other term across: 1 + ω + ω² = 0 gives 1 + ω² = −ω and ω + ω² = −1. Check with the values: ω + ω² = (−1 + i√3)/2 + (−1 − i√3)/2 = −1.'
+    requires:
+      - skill: CPX.ALGEBRA.QUADRATIC
+        strength: essential
+        weight: 0.8
+        rationale: 'ω and ω² are the complex roots of z² + z + 1 = 0, found with the quadratic formula.'
+        passes: [a]
+      - skill: EALG.FACTOR.CUBE-IDENTITIES
+        strength: essential
+        weight: 0.6
+        rationale: 'z³ − 1 is split by the difference of cubes into (z − 1)(z² + z + 1).'
+        passes: [a]
+      - skill: CPX.FORM.POLAR
+        strength: helpful
+        weight: 0.3
+        rationale: 'In polar form ω = cos(2π/3) + i sin(2π/3), which shows the three roots spaced a third of a turn apart on the unit circle.'
+        passes: [a]
+    relates_to: []
+    key_terms: [TERM.NUM.COMPLEX, TERM.ALG.ROOT, TERM.ALG.FACTORISATION, TERM.ALG.QUADRATIC_EQUATION]
+    provenance: llm
+    confidence: 0.7
     reviewed_by: null
     version: 1
 
@@ -1077,6 +1241,7 @@ skills:
         rationale: 'Converting equations collects (r cos θ)² + (r sin θ)² into r² with cos² θ + sin² θ = 1.'
         passes: [a]
     relates_to: [CPX.FORM.POLAR]
+    key_terms: [TERM.COORD.POLAR, TERM.COORD.COORDINATES, TERM.COORD.QUADRANT, TERM.COORD.ORIGIN]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1113,6 +1278,7 @@ skills:
         rationale: 'How r rises, falls, changes sign and repeats is read from the graphs of sin and cos.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.COORD.POLAR, TERM.CALC.CURVE, TERM.FUNC.GRAPH]
     provenance: llm
     confidence: 0.6
     reviewed_by: null
@@ -1152,6 +1318,7 @@ skills:
         rationale: 'Results such as φ = θ/2 for a cardioid come from simplifying with half-angle forms.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.CALC.TANGENT, TERM.COORD.POLAR, TERM.CALC.DERIVATIVE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1188,6 +1355,7 @@ skills:
         rationale: 'The curves meet where r₁(θ) = r₂(θ), which is a trigonometric equation.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.CALC.TANGENT, TERM.COORD.POLAR, TERM.GEO.PERPENDICULAR]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1219,6 +1387,7 @@ skills:
         rationale: 'p = r sin φ needs φ at the point, or cot φ in terms of θ.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.GEO.PERPENDICULAR, TERM.CALC.TANGENT, TERM.COORD.POLAR]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1261,6 +1430,7 @@ skills:
         rationale: 'The catenary y = c cosh(x/c), the standard engineering example of a hanging cable, needs hyperbolic derivatives.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.CALC.CURVATURE, TERM.CALC.SECOND_DERIVATIVE, TERM.GEO.RADIUS]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1294,6 +1464,7 @@ skills:
         rationale: 'The method needs ẋ, ẏ, ẍ and ÿ and the parametric form of dy/dx.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.CALC.CURVATURE, TERM.CALC.SECOND_DERIVATIVE, TERM.CALC.CURVE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1332,6 +1503,7 @@ skills:
         rationale: 'Results like ρ = (4a/3) cos(θ/2) come from simplifying with 1 + cos θ = 2cos²(θ/2).'
         passes: [a]
     relates_to: [POL.CURVATURE.PEDAL]
+    key_terms: [TERM.CALC.CURVATURE, TERM.COORD.POLAR, TERM.CALC.SECOND_DERIVATIVE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1365,6 +1537,7 @@ skills:
         rationale: 'The meaning of the radius of curvature, and differentiating to get dp/dr, carry over.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.CALC.CURVATURE, TERM.GEO.PERPENDICULAR, TERM.CALC.DERIVATIVE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1401,6 +1574,7 @@ skills:
         rationale: 'The circle of curvature is written in centre-radius form.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.CALC.CURVATURE, TERM.GEO.CENTRE, TERM.GEO.CIRCLE, TERM.CALC.NORMAL]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1443,6 +1617,7 @@ skills:
         rationale: 'The improper integral is the limit of the integral as the upper bound goes to infinity.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.CALC.DEFINITE_INTEGRAL, TERM.NUM.INFINITY, TERM.CALC.LIMIT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1479,6 +1654,7 @@ skills:
         rationale: 'The sinh and cosh entries come from writing them as exponentials.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.FUNC.EXPONENTIAL, TERM.ALG.FACTORIAL, TERM.TRIG.SINE, TERM.TRIG.COSINE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1517,6 +1693,7 @@ skills:
         rationale: 'Products such as sin 3t cos t are split into sums before transforming.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.CONSTANT, TERM.NUM.SUM, TERM.TRIG.IDENTITY]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1546,6 +1723,7 @@ skills:
         rationale: 'F(s) of the non-exponential factor is found first, often from a combination of table entries.'
         passes: [a]
     relates_to: [LAP.SPECIAL.UNIT-STEP]
+    key_terms: [TERM.FUNC.EXPONENTIAL, TERM.NUM.PRODUCT]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1584,6 +1762,7 @@ skills:
         rationale: 'Derivatives such as d/ds (s² + 9)⁻¹ are quicker with the chain rule.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.CALC.DERIVATIVE, TERM.CALC.QUOTIENT_RULE, TERM.CALC.DEFINITE_INTEGRAL]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1622,6 +1801,7 @@ skills:
         rationale: 'F(u) such as 1/(u(u + 1)) is split before it is integrated.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.CALC.INTEGRAL, TERM.NUM.INFINITY, TERM.NUM.LOGARITHM, TERM.TRIG.INVERSE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1658,6 +1838,7 @@ skills:
         rationale: 'f(0) and f′(0) of a given function must be computed for the higher-order form.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.CALC.DERIVATIVE, TERM.DE.INITIAL_CONDITION, TERM.CALC.INTEGRAL]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1695,6 +1876,7 @@ skills:
         rationale: 'The method rewrites a piecewise-defined input with steps.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.FUNC.FUNCTION, TERM.SET.INTERVAL, TERM.FUNC.EXPONENTIAL]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1723,6 +1905,7 @@ skills:
         rationale: 'The impulse is built from steps (a narrow pulse between two steps) and shifts the same way.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.CALC.LIMIT, TERM.MENS.AREA, TERM.CALC.INTEGRAL]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1774,6 +1957,7 @@ skills:
         rationale: 'Answers are usually simplified to tanh(as/2) or coth(πs/2ω).'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.ALG.GP, TERM.ALG.SERIES, TERM.CALC.DEFINITE_INTEGRAL]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1811,6 +1995,7 @@ skills:
         rationale: 'Denominators such as s² + 4s + 13 are completed to (s + 2)² + 9 to match a table entry.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.FUNC.INVERSE, TERM.ALG.COMPLETING_SQUARE, TERM.FUNC.EXPONENTIAL]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1852,6 +2037,7 @@ skills:
         rationale: 'Repeated factors give terms like t eᵃᵗ.'
         passes: [a]
     relates_to: [LAP.INVERSE.CONVOLUTION]
+    key_terms: [TERM.ALG.PARTIAL_FRACTIONS, TERM.FUNC.INVERSE, TERM.ALG.QUADRATIC_POLYNOMIAL]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1888,6 +2074,7 @@ skills:
         rationale: 'Convolution integrals such as ∫₀ᵗ u sin(t − u) du are done by parts.'
         passes: [a]
     relates_to: []
+    key_terms: [TERM.CALC.DEFINITE_INTEGRAL, TERM.NUM.PRODUCT, TERM.FUNC.INVERSE]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
@@ -1926,6 +2113,7 @@ skills:
         rationale: 'Differentiating tan⁻¹(a/s) needs the inverse-tangent derivative and the chain rule.'
         passes: [a]
     relates_to: [LAP.PROP.DIVIDE-T]
+    key_terms: [TERM.NUM.LOGARITHM, TERM.TRIG.INVERSE, TERM.CALC.DERIVATIVE]
     provenance: llm
     confidence: 0.6
     reviewed_by: null
@@ -1964,6 +2152,7 @@ skills:
         rationale: 'Knowing what an initial-value problem and its solution are frames the method.'
         passes: [a]
     relates_to: [ODE.CONST.INITIAL-VALUES]
+    key_terms: [TERM.DE.DIFFERENTIAL_EQUATION, TERM.DE.INITIAL_CONDITION, TERM.DE.PARTICULAR_SOLUTION, TERM.ALG.PARTIAL_FRACTIONS]
     provenance: llm
     confidence: 0.7
     reviewed_by: null
