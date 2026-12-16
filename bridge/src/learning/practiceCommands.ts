@@ -25,6 +25,10 @@
 // that skill itself comes up is a question like it, nearest its difficulty,
 // even when the set has ended. A probe or a detour due first still comes
 // first, and a your-turn question that ends unsolved doesn't bring another.
+//
+// Mix-ups (misconceptionPatterns.ts): while the skill has a misconception
+// still showing, its questions that check for that misconception come first,
+// each once a session.
 
 import type { LearnerModel } from "../learner/learnerModel.js";
 import type { LearnerSnapshot } from "../learner/learnerTypes.js";
@@ -53,6 +57,7 @@ import type {
 } from "./learningProtocol.js";
 import { isMasteredStatus, syncStudentReviewCards } from "./learnerViews.js";
 import type { LearningGraph, LearningRuntime } from "./learningRuntime.js";
+import { contrastItemIds, misconceptionPatterns } from "./misconceptionPatterns.js";
 
 const practiceWords = {
   unknownSkill: "That skill isn't in the maths map.",
@@ -214,6 +219,8 @@ export function handlePracticeNext(command: PracticeNextCommand, context: Learni
     // A your-turn question is like the one before it: nearest its difficulty.
     targetDifficulty: target.phase === "probe" ? 1 : target.isYourTurn && yourTurn ? yourTurn.difficulty : practiceDifficultyFor(snapshot.get(target.skillId)?.probability),
     excludedItemIds: excludedItemIds.size > 0 ? excludedItemIds : undefined,
+    // A prerequisite check asks what the student can do, not about a mix-up.
+    preferredItemIds: target.phase === "probe" ? undefined : contrastItemIds(graph, misconceptionPatterns(graph, runtime.store.listEvidence(student.studentId)), target.skillId),
   });
   if (!item) return emptyReply("no-items", practiceWords.noItemsFor(skillName(graph, target.skillId)));
   if (target.countsInSet && memory.focus) memory.focus.served += 1;

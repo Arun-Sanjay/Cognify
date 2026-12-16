@@ -56,7 +56,7 @@ const feedback: AnswerFeedback = {
   verdict: "incorrect",
   feedbackMarkdown: "Not quite. Check your method on this one.",
   chosenChoiceId: "choice-2",
-  misconception: { misconceptionId: "MIS.ALG.LIN.SOLVE.SIGN-CHANGE", text: "Moves a term without changing its sign.", remediation: "Do the same to both sides." },
+  misconception: { misconceptionId: "MIS.ALG.LIN.SOLVE.SIGN-CHANGE", text: "Moves a term without changing its sign.", remediation: "Do the same to both sides.", evidenceCount: 2 },
   solution: { answerLatex: "4", correctChoiceId: "choice-1", stepsMarkdown: ["$5x = 20$", "$x = 4$"] },
   recorded: true,
 };
@@ -309,11 +309,12 @@ export const learningProtocolSamples = {
         progress: {
           strands: [{ strandId: "ALG", name: "Algebra", skillCount: 4, masteredCount: 1, knownCount: 1, share: 0.5 }],
           weeklyMinutes: [{ weekStart: "2026-11-09", minutes: 96 }],
-          activeMisconceptions: [{ misconceptionId: "MIS.ALG.LIN.SOLVE.SIGN-CHANGE", text: "Moves a term without changing its sign.", skillId: "ALG.LIN.SOLVE", skillName: "Solve a linear equation", lastSeenAt: "2026-11-12T18:20:00.000Z" }],
+          activeMisconceptions: [{ misconceptionId: "MIS.ALG.LIN.SOLVE.SIGN-CHANGE", text: "Moves a term without changing its sign.", skillId: "ALG.LIN.SOLVE", skillName: "Solve a linear equation", lastSeenAt: "2026-11-12T18:20:00.000Z", evidenceCount: 2, isRecurring: true }],
           placementComparison: { knownShareAtPlacement: 0.42, knownShareNow: 0.55 },
         },
       },
     },
+    skill_forecast_get: { forecast: { skillId: "ALG.LIN.SOLVE", probability: 0.72, isConfident: true, answersUsed: 34, trainedOn: "simulated students" }, gap: null },
     set_exam_date: { exam: { date: "2026-12-08", label: "Maths 1 end-sem", daysLeft: 25 } },
     learner_export: { folderPath: "/tmp/export", files: ["/tmp/export/cognify-learner-data.json", "/tmp/export/evidence.jsonl"], exportedAt: "2026-11-13T09:00:00.000Z" },
     learner_erase: { erased: true, evidenceRowsRemoved: 42 },

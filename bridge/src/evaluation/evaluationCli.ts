@@ -17,6 +17,8 @@ import { fileURLToPath } from "node:url";
 import { allocateSequences, allocationCsv, participantCodes } from "./allocation.js";
 import { analyzePilot } from "./analyzePilot.js";
 import { evaluateLearnerModel, parseLearnerEvidence } from "./learnerEvidence.js";
+import { AktModel, type AktModelFile } from "../knowledgeTracing/aktModel.js";
+import { compareKnowledgeTracing, renderKnowledgeTracingComparison } from "./knowledgeTracingComparison.js";
 import { renderLearnerModelReport } from "./learnerModelReport.js";
 import { formatNumber, markdownTable } from "./markdownFormatting.js";
 import { parsePilotSheet } from "./pilotData.js";
@@ -36,6 +38,7 @@ export interface CliEnvironment {
 export const USAGE = `Usage:
   evaluationCli pilot <marks.csv> [--out <results.md>]
   evaluationCli learner-model <evidence.jsonl|.json|.csv> [--out <results.md>] [--resamples 2000] [--seed 20261113]
+                [--knowledge-tracing <kt_model/models/cognify-maths-akt.json>]
   evaluationCli power [--pairs 10,15,20,25,30,40] [--power 0.8] [--alpha 0.05]
   evaluationCli allocate (--count 20 [--prefix P] | --ids P01,P02,…) --track <name> --seed <whole number> [--block 4] [--out <allocation.csv>]`;
 
@@ -105,9 +108,13 @@ export async function runEvaluationCli(argumentsList: readonly string[], environ
       return 1;
     }
     const evaluation = evaluateLearnerModel(evidence.answers, { resamples, seed });
-    await emit(
-      renderLearnerModelReport(evaluation, { sourceName: path.basename(inputPath), generatedOn: environment.today(), problemCount: evidence.problems.length }),
-    );
+    let report = renderLearnerModelReport(evaluation, { sourceName: path.basename(inputPath), generatedOn: environment.today(), problemCount: evidence.problems.length });
+    const modelPath = options.get("knowledge-tracing");
+    if (modelPath) {
+      const model = new AktModel(JSON.parse(await environment.readTextFile(modelPath)) as AktModelFile);
+      report += `\n${renderKnowledgeTracingComparison(compareKnowledgeTracing(model, evidence.answers, { resamples, seed }), model.file.trainedOn)}`;
+    }
+    await emit(report);
     return 0;
   }
 

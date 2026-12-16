@@ -563,6 +563,8 @@ struct MisconceptionNote: Codable, Equatable {
     var misconceptionId: String
     var text: String
     var remediation: String
+    /// Different questions it has shown on since it was last put right, this one included (practice and reviews).
+    var evidenceCount: Int?
 }
 
 struct ItemSolution: Codable, Equatable {
@@ -928,6 +930,10 @@ struct ActiveMisconception: Codable, Equatable, Identifiable {
     var skillId: String
     var skillName: String
     var lastSeenAt: String
+    /// Different questions it has shown on since it was last put right.
+    var evidenceCount: Int = 1
+    /// On two or more questions: a pattern, not a one-off.
+    var isRecurring: Bool = false
     var id: String { misconceptionId }
 }
 
@@ -956,6 +962,33 @@ struct TodaySummary: Codable, Equatable {
 
 struct TodayGetReply: Codable, Equatable {
     var today: TodaySummary
+}
+
+// MARK: - Skill forecast
+
+/// The knowledge tracing model's second opinion on a skill. Shown beside the learner model's view; it never changes it.
+struct SkillForecast: Codable, Equatable {
+    var skillId: String
+    /// P(the student gets a question on this skill right now).
+    var probability: Double
+    /// false: one of the predictions the model is least certain of, so the app says it isn't sure.
+    var isConfident: Bool
+    var answersUsed: Int
+    /// "simulated students".
+    var trainedOn: String
+}
+
+/// Why there's no forecast.
+enum SkillForecastGap: String, LearningWireEnum {
+    case noModel = "no-model"
+    case notCovered = "not-covered"
+    case tooFewAnswers = "too-few-answers"
+    case unrecognized
+}
+
+struct SkillForecastGetReply: Codable, Equatable {
+    var forecast: SkillForecast?
+    var gap: SkillForecastGap?
 }
 
 struct SetExamDateReply: Codable, Equatable {

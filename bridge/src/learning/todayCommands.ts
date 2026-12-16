@@ -40,6 +40,7 @@ import {
 } from "./learningProtocol.js";
 import { isMasteredStatus, placementFacts, syncStudentReviewCards } from "./learnerViews.js";
 import { graphStatusMessages, type LearningGraph, type LearningRuntime } from "./learningRuntime.js";
+import { misconceptionPatterns } from "./misconceptionPatterns.js";
 import { planPreviewItem } from "./planPreview.js";
 
 /** Today's session length, as the tutor plans it by default (tutorSessions.ts defaultTutorSessionMinutes). */
@@ -152,27 +153,17 @@ function strandProgress(graph: LearningGraph, model: LearnerModel, studentId: st
   return strands;
 }
 
-/** Misconceptions still showing in recent attempts, most recently seen first. */
-function activeMisconceptions(runtime: LearningRuntime, graph: LearningGraph, studentId: string, snapshot: LearnerSnapshot): ActiveMisconception[] {
-  const active = [...snapshot.values()].filter((row) => row.activeMisconceptionIds.length > 0);
-  if (active.length === 0) return [];
-  const lastSeen = new Map<string, string>();
-  for (const evidence of runtime.store.listEvidence(studentId)) {
-    for (const misconceptionId of evidence.misconceptionIds) lastSeen.set(`${evidence.skillId}\u0000${misconceptionId}`, evidence.recordedAt);
-  }
-  const notes: ActiveMisconception[] = [];
-  for (const row of active) {
-    for (const misconceptionId of row.activeMisconceptionIds) {
-      notes.push({
-        misconceptionId,
-        text: graph.misconception(misconceptionId)?.text ?? "",
-        skillId: row.skillId,
-        skillName: graph.skill(row.skillId)?.name ?? row.skillId,
-        lastSeenAt: lastSeen.get(`${row.skillId}\u0000${misconceptionId}`) ?? row.lastDirectAttemptAt ?? "",
-      });
-    }
-  }
-  return notes.sort((first, second) => second.lastSeenAt.localeCompare(first.lastSeenAt) || (first.misconceptionId < second.misconceptionId ? -1 : 1));
+/** Misconceptions still showing, most recently seen first (misconceptionPatterns.ts). */
+function activeMisconceptions(runtime: LearningRuntime, graph: LearningGraph, studentId: string): ActiveMisconception[] {
+  return misconceptionPatterns(graph, runtime.store.listEvidence(studentId)).map((pattern) => ({
+    misconceptionId: pattern.misconceptionId,
+    text: graph.misconception(pattern.misconceptionId)?.text ?? "",
+    skillId: pattern.skillId,
+    skillName: graph.skill(pattern.skillId)?.name ?? pattern.skillId,
+    lastSeenAt: pattern.lastSeenAt,
+    evidenceCount: pattern.evidenceCount,
+    isRecurring: pattern.isRecurring,
+  }));
 }
 
 /** The known share of the latest placement's scope, then and now. */
@@ -221,7 +212,7 @@ export function todaySummary(runtime: LearningRuntime, options: { sessionMinutes
   const progress: ProgressSummary = {
     ...summary.progress,
     strands: strandProgress(graph, model, student.studentId, snapshot),
-    activeMisconceptions: activeMisconceptions(runtime, graph, student.studentId, snapshot),
+    activeMisconceptions: activeMisconceptions(runtime, graph, student.studentId),
     placementComparison: placementComparison(runtime, student.studentId, snapshot),
   };
   const placements = runtime.store.listPlacements(student.studentId);

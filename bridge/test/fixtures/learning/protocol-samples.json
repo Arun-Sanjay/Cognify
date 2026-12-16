@@ -651,7 +651,8 @@
         "misconception": {
           "misconceptionId": "MIS.ALG.LIN.SOLVE.SIGN-CHANGE",
           "text": "Moves a term without changing its sign.",
-          "remediation": "Do the same to both sides."
+          "remediation": "Do the same to both sides.",
+          "evidenceCount": 2
         },
         "solution": {
           "answerLatex": "4",
@@ -864,7 +865,8 @@
         "misconception": {
           "misconceptionId": "MIS.ALG.LIN.SOLVE.SIGN-CHANGE",
           "text": "Moves a term without changing its sign.",
-          "remediation": "Do the same to both sides."
+          "remediation": "Do the same to both sides.",
+          "evidenceCount": 2
         },
         "solution": {
           "answerLatex": "4",
@@ -986,7 +988,9 @@
               "text": "Moves a term without changing its sign.",
               "skillId": "ALG.LIN.SOLVE",
               "skillName": "Solve a linear equation",
-              "lastSeenAt": "2026-11-12T18:20:00.000Z"
+              "lastSeenAt": "2026-11-12T18:20:00.000Z",
+              "evidenceCount": 2,
+              "isRecurring": true
             }
           ],
           "placementComparison": {
@@ -995,6 +999,16 @@
           }
         }
       }
+    },
+    "skill_forecast_get": {
+      "forecast": {
+        "skillId": "ALG.LIN.SOLVE",
+        "probability": 0.72,
+        "isConfident": true,
+        "answersUsed": 34,
+        "trainedOn": "simulated students"
+      },
+      "gap": null
     },
     "set_exam_date": {
       "exam": {
@@ -1125,7 +1139,8 @@
         "misconception": {
           "misconceptionId": "MIS.ALG.LIN.SOLVE.SIGN-CHANGE",
           "text": "Moves a term without changing its sign.",
-          "remediation": "Do the same to both sides."
+          "remediation": "Do the same to both sides.",
+          "evidenceCount": 2
         },
         "solution": {
           "answerLatex": "4",
@@ -1404,7 +1419,8 @@
         "misconception": {
           "misconceptionId": "MIS.ALG.LIN.SOLVE.SIGN-CHANGE",
           "text": "Moves a term without changing its sign.",
-          "remediation": "Do the same to both sides."
+          "remediation": "Do the same to both sides.",
+          "evidenceCount": 2
         },
         "solution": {
           "answerLatex": "4",

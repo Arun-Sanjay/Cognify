@@ -4,7 +4,8 @@
 //
 //  One skill, in full: its name and cluster, its class, whether it's a goal
 //  or a gateway, its state in words (and where a gap comes from), how sure
-//  Cognify is in words before the number, its description, the student's
+//  Cognify is in words before the number, the knowledge tracing model's
+//  second opinion (Preview), its description, the student's
 //  practice record, what it builds on and what it unlocks (each a button to
 //  that skill), and Learn this / Practise this.
 //
@@ -24,6 +25,8 @@ struct KnowledgeMapSkillDetailPanel: View {
     let map: KnowledgeMapContent
     let skillID: String
     let actions: KnowledgeMapSkillActions
+    /// The knowledge tracing model's second opinion, when it has one.
+    var forecast: SkillForecast?
     /// Side by side with the diagram: one column. Below it: the two lists side by side.
     var isNarrow = false
     let onPractise: () -> Void
@@ -67,6 +70,7 @@ struct KnowledgeMapSkillDetailPanel: View {
                     .accessibilityAddTraits(.isHeader)
                 tags(skill: skill)
                 stateBlock(state: state)
+                forecastBlock
                 if let description = skill?.description, !description.isEmpty {
                     Text(description)
                         .font(CognifyDesign.Typography.body)
@@ -145,6 +149,37 @@ struct KnowledgeMapSkillDetailPanel: View {
         .frame(height: 4)
         .frame(maxWidth: 220)
         .accessibilityHidden(true)
+    }
+
+    // MARK: Second Opinion
+
+    /// Only once the panel shows the learner model's own number: never during a placement test, where it would give answers away.
+    @ViewBuilder
+    private var forecastBlock: some View {
+        if let forecast, map.probabilityDescription(ofSkillID: skillID) != nil {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    OverlineLabel("Second opinion")
+                    KnowledgeMapTag(title: "Preview", systemImageName: "flask")
+                }
+                Text(Self.forecastText(forecast))
+                    .font(CognifyDesign.Typography.body)
+                    .foregroundStyle(Palette.primaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("From a model trained on \(forecast.trainedOn). It doesn't change your map or your plan.")
+                    .font(CognifyDesign.Typography.meta.weight(.regular))
+                    .foregroundStyle(Palette.tertiaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Nearest 5%: the model isn't more exact than that.
+    static func forecastText(_ forecast: SkillForecast) -> String {
+        guard forecast.isConfident else { return "Too close to call: it could go either way on a question here." }
+        let percent = min(95, max(5, Int((forecast.probability * 20).rounded()) * 5))
+        return "About a \(percent)% chance you'd get a question here right."
     }
 
     // MARK: Practice Record

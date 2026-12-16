@@ -69,6 +69,8 @@ enum LearningActivity: Hashable {
     case learner
     case routes
     case today
+    /// skill_forecast_get.
+    case skillForecast
     case enrolment
     case placement
     case placementResult
@@ -126,6 +128,7 @@ protocol LearningBridgeCommanding: AnyObject {
     func submitReview(attemptID: String, answer: LearnerAnswer, timeTakenMilliseconds: Int?) async throws -> ReviewSubmitReply
     func reviewHint(attemptID: String) async throws -> AttemptHintReply
     func getToday(sessionMinutes: Int?) async throws -> TodaySummary
+    func getSkillForecast(skillID: String) async throws -> SkillForecast?
     func setExamDate(_ date: String?, label: String?) async throws -> ExamCountdown?
     func exportLearnerData(folderPath: String) async throws -> LearnerExportReply
     func eraseLearnerData() async throws -> LearnerEraseReply
@@ -146,6 +149,10 @@ final class LearningController {
     private(set) var learner: LearnerState?
     private(set) var routes: LearningRoutes?
     private(set) var today: TodaySummary?
+    /// The knowledge tracing model's view of the skill the Map has open; nil when it has none.
+    private(set) var skillForecast: SkillForecast?
+    /// The skill the forecast is for, so a new answer refreshes it.
+    @ObservationIgnored private var forecastSkillID: String?
 
     /// The language explanations are in (English at the track's default until the student chooses); nil until learner_get answers.
     private(set) var languageProfile: LearnerLanguageProfile?
@@ -345,6 +352,16 @@ final class LearningController {
         today = summary
     }
 
+    /// Asks for the forecast of a skill now on screen. No forecast is normal (too few answers, a skill off every route).
+    func loadSkillForecast(skillID: String) async {
+        if forecastSkillID != skillID { skillForecast = nil }
+        forecastSkillID = skillID
+        let forecast = await perform(.skillForecast, reportsErrors: false, { try await $0.getSkillForecast(skillID: skillID) })
+        // Another skill may have opened while this one was being asked about.
+        guard forecastSkillID == skillID else { return }
+        skillForecast = forecast ?? nil
+    }
+
     /// learner_updated and graph_updated refresh what they change; the tutor's events update the session.
     func handle(_ event: LearningBridgeEvent) {
         switch event {
@@ -352,6 +369,7 @@ final class LearningController {
             Task {
                 await refreshLearner()
                 await refreshToday()
+                if let forecastSkillID { await loadSkillForecast(skillID: forecastSkillID) }
             }
         case .graphUpdated(let status):
             graphStatus = status

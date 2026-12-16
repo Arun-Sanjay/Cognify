@@ -1,3 +1,6 @@
 # The repo's .gitignore ignores build/ (Xcode's). graph/build/ is the compiled knowledge
 # graph and is committed, so a test can check it matches graph/src.
 !build/
+
+# The generated misconception explorer (npm run graph:explorer)
+/explorer/output/

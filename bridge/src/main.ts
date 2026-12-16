@@ -61,6 +61,7 @@ import {
   chatsRootDirectory,
   claudeSessionWorkingDirectory,
   compiledGraphFilePath,
+  knowledgeTracingModelFilePath,
   latencyLogFilePath,
   learnerDatabaseFilePath,
   pdfHelperPath,
@@ -381,7 +382,7 @@ class BridgeController {
       throw new LearningCommandError("learner-data-unavailable", `Cognify couldn't open its learning data: ${failure.message}`);
     }
     try {
-      this.learningRuntimeInstance = LearningRuntime.open({ databasePath: learnerDatabaseFilePath, graphFilePath: compiledGraphFilePath });
+      this.learningRuntimeInstance = LearningRuntime.open({ databasePath: learnerDatabaseFilePath, graphFilePath: compiledGraphFilePath, knowledgeTracingModelPath: knowledgeTracingModelFilePath });
       this.learningRuntimeFailure = null;
       console.error(`[learning] opened ${learnerDatabaseFilePath}; graph ${this.learningRuntimeInstance.graphStatus.status}`);
       return this.learningRuntimeInstance;

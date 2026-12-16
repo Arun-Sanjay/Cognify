@@ -479,6 +479,12 @@ export type MisconceptionNote = {
   text: string;
   /** How to put it right. */
   remediation: string;
+  /**
+   * After a recorded answer in practice or a review: how many different
+   * questions it has shown on since it was last put right, this one
+   * included (misconceptionPatterns.ts). Left out elsewhere.
+   */
+  evidenceCount?: number | null;
 };
 
 /** The worked solution, shown once an attempt is over (never before). */
@@ -839,6 +845,10 @@ export type ActiveMisconception = {
   skillId: string;
   skillName: string;
   lastSeenAt: string;
+  /** Different questions it has shown on since it was last put right. */
+  evidenceCount: number;
+  /** On two or more: a pattern, not a one-off. */
+  isRecurring: boolean;
 };
 
 export type PlacementComparison = {
@@ -876,6 +886,30 @@ export type TodayGetReply = { today: TodaySummary };
 /** null date clears it. Stored by the bridge with the student. */
 export type SetExamDateCommand = { type: "set_exam_date"; requestId: string; date: string | null; label?: string | null };
 export type SetExamDateReply = { exam: ExamCountdown | null };
+
+// MARK: - Skill forecast (knowledge tracing)
+
+export const skillForecastGaps = ["no-model", "not-covered", "too-few-answers"] as const;
+/** Why there's no forecast: no model file, a skill it wasn't trained on, or too little history to say anything. */
+export type SkillForecastGap = (typeof skillForecastGaps)[number];
+
+/**
+ * The knowledge tracing model's second opinion on a skill (knowledgeTracing/).
+ * It's shown beside the learner model's view and never changes it.
+ */
+export type SkillForecast = {
+  skillId: string;
+  /** P(the student gets a question on this skill right now), averaged over its questions. */
+  probability: number;
+  /** false: among the fifth of predictions the model is least certain of, so the app says it isn't sure. */
+  isConfident: boolean;
+  answersUsed: number;
+  /** "simulated students": always shown with the forecast. */
+  trainedOn: string;
+};
+
+export type SkillForecastGetCommand = { type: "skill_forecast_get"; requestId: string; skillId: string };
+export type SkillForecastGetReply = { forecast: SkillForecast | null; gap: SkillForecastGap | null };
 
 // MARK: - The student's data (decision 11)
 
@@ -1059,6 +1093,7 @@ export type LearningCommand =
   | ReviewSubmitCommand
   | ReviewHintCommand
   | TodayGetCommand
+  | SkillForecastGetCommand
   | SetExamDateCommand
   | LearnerExportCommand
   | LearnerEraseCommand
@@ -1094,6 +1129,7 @@ export type LearningReplyByCommand = {
   review_submit: ReviewSubmitReply;
   review_hint: AttemptHintReply;
   today_get: TodayGetReply;
+  skill_forecast_get: SkillForecastGetReply;
   set_exam_date: SetExamDateReply;
   learner_export: LearnerExportReply;
   learner_erase: LearnerEraseReply;
@@ -1133,6 +1169,7 @@ export const learningCommandTypes = [
   "review_submit",
   "review_hint",
   "today_get",
+  "skill_forecast_get",
   "set_exam_date",
   "learner_export",
   "learner_erase",

@@ -38,14 +38,14 @@
 </style>
 <header>
   <h1>Cognify misconception graph</h1>
-  <p>Explore how quiz responses can suggest a misconception and lead to targeted practice.</p>
+  <p>Explore how a wrong answer can suggest a misconception and lead to targeted practice. For authors and reviewers: it shows answers.</p>
 </header>
 <main>
   <section class="diagram-panel" aria-labelledby="diagram-heading">
-    <h2 id="diagram-heading">Deadlock example</h2>
+    <h2 id="diagram-heading">Worked example</h2>
     <p id="diagram-description">Follow the arrows from the quiz question to a practice question. Select a node to read its full details.</p>
     <div class="diagram-controls">
-      <button type="button" id="example" aria-pressed="true">Deadlock example</button>
+      <button type="button" id="example" aria-pressed="true">Worked example</button>
       <button type="button" id="explore" aria-pressed="false">Explore selected node</button>
       <button type="button" id="more" hidden>Next connections</button>
     </div>
@@ -57,7 +57,7 @@
     <label for="scope">Subject or topic</label>
     <select id="scope"><option value="">All content</option></select>
     <label for="search">Find a topic, question, or misconception</label>
-    <input id="search" type="search" placeholder="Try deadlock or t06-013">
+    <input id="search" type="search" placeholder="Try slope or ALG.QUAD">
     <p id="count" aria-live="polite"></p>
     <ul id="search-results"></ul>
   </aside>
@@ -75,7 +75,7 @@
   const graph = JSON.parse(byId('data').textContent);
   const nodes = new Map(graph.nodes.map(node => [node.id, node]));
   const adjacent = id => (graph.adjacency[id] || []).map(index => graph.edges[index]);
-  const exampleId = 'learn:cs:os:misconception:cycle-proves-deadlock';
+  const exampleId = graph.exampleId;
   const firstEdge = (id, kind, incoming = false) => adjacent(id).find(edge =>
     edge.kind === kind && edge[incoming ? 'target' : 'source'] === id);
   function examplePath(mistake) {
@@ -83,7 +83,8 @@
     const signal = firstEdge(mistake, 'suggests', true);
     const question = signal && firstEdge(signal.source, 'has_response', true);
     const explanation = firstEdge(mistake, 'remediated_by');
-    const practice = explanation && firstEdge(explanation.target, 'practice_question');
+    const practice = explanation && adjacent(explanation.target).find(edge =>
+      edge.kind === 'practice_question' && edge.target !== question?.source);
     return [question, signal, explanation, practice].filter(Boolean);
   }
   const example = examplePath(exampleId);
@@ -134,7 +135,7 @@
     byId('explore').setAttribute('aria-pressed', String(!isExample));
     const links = adjacent(selected);
     byId('more').hidden = isExample || links.length <= pageSize;
-    byId('diagram-heading').textContent = isExample ? 'Deadlock example' : 'Connections around the selected node';
+    byId('diagram-heading').textContent = isExample ? 'Worked example' : 'Connections around the selected node';
     byId('diagram-description').textContent = isExample
       ? 'Follow the arrows from the quiz question to a practice question. Select a node to read its full details.'
       : links.length
@@ -170,11 +171,8 @@
     }
     if (isExample) {
       const ids = [example[0].source, ...example.map(edge => edge.target)];
-      const roles = ['Quiz question', 'Observed answer', 'Possible misconception', 'Explanation', 'Practice question'];
-      const previews = ['Cycle with multiple resource instances', 'Selected option A',
-        'A cycle always proves deadlock', 'Another process may free an instance',
-        'Compare with the single-instance case'];
-      ids.forEach((id, i) => graphButton(id, 15 + i * 216, 42, 150, 92, roles[i], previews[i]));
+      const roles = ['Question', 'Observed answer', 'Possible misconception', 'Explanation', 'Practice question'];
+      ids.forEach((id, i) => graphButton(id, 15 + i * 216, 42, 150, 92, roles[i]));
       example.forEach((edge, i) => arrow(166 + i * 216, 88, 228 + i * 216, 88, edgeNames[edge.kind], 197 + i * 216, 74));
     } else {
       graphButton(selected, 430, 118, 200, 94, 'Selected node');
@@ -233,7 +231,7 @@
       visited.add(id);
       for (const edge of adjacent(id)) {
         if (edge.kind === 'tests' && edge.target === id) remaining.push(edge.source);
-        if (edge.kind !== 'tests' && edge.source === id) remaining.push(edge.target);
+        if (!['tests', 'prerequisite_of'].includes(edge.kind) && edge.source === id) remaining.push(edge.target);
       }
     }
     scopes.set(root.id, visited);

@@ -52,7 +52,8 @@ struct KnowledgeMapView: View {
             practise: { skillID in learning.requestWindowScreen(.practice(skillID: skillID)) },
             // A session that starts on this skill, at Learn's length, in the saved language.
             learn: { skillID in learning.startLearnSession(focusSkillID: skillID) },
-            takePlacementTest: { takePlacementTest() }
+            takePlacementTest: { takePlacementTest() },
+            skillShown: { skillID in Task { await learning.loadSkillForecast(skillID: skillID) } }
         )
     }
 
@@ -92,6 +93,8 @@ struct KnowledgeMapScreenState {
     var isStartingTutorSession = false
     /// False when the bridge said graph_get isn't built yet.
     var isGraphCommandBuilt = true
+    /// The knowledge tracing model's view of the open skill, when it has one.
+    var skillForecast: SkillForecast?
 }
 
 extension KnowledgeMapScreenState {
@@ -103,7 +106,8 @@ extension KnowledgeMapScreenState {
             learner: learning.learner,
             isShowingSampleData: learning.isShowingSampleData,
             isStartingTutorSession: learning.isStartingTutorSession,
-            isGraphCommandBuilt: learning.isBuilt(.graph)
+            isGraphCommandBuilt: learning.isBuilt(.graph),
+            skillForecast: learning.skillForecast
         )
     }
 
@@ -118,6 +122,8 @@ struct KnowledgeMapActions {
     var practise: (String) -> Void = { _ in }
     var learn: (String) -> Void = { _ in }
     var takePlacementTest: () -> Void = {}
+    /// A skill's panel opened.
+    var skillShown: (String) -> Void = { _ in }
 }
 
 /// Where the student is on the Map: the scope, map or list, the search,
@@ -426,6 +432,7 @@ struct KnowledgeMapScreenContent: View {
             map: map,
             skillID: skillID,
             actions: skillActions(for: skillID, map: map),
+            forecast: screen.skillForecast?.skillId == skillID ? screen.skillForecast : nil,
             isNarrow: isNarrow,
             onPractise: { actions.practise(skillID) },
             onLearn: { actions.learn(skillID) },
@@ -433,6 +440,7 @@ struct KnowledgeMapScreenContent: View {
             onClose: { viewState.selectedSkillID = nil }
         )
         .id(skillID)
+        .onAppear { actions.skillShown(skillID) }
     }
 
     /// Learning and practice need a ready graph and a student; practice needs questions.

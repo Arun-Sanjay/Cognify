@@ -74,6 +74,7 @@ struct LearningProtocolChecks {
             ("review_next", replies["review_next"], roundTrip(ReviewNextReply.self)),
             ("review_submit", replies["review_submit"], roundTrip(ReviewSubmitReply.self)),
             ("today_get", replies["today_get"], roundTrip(TodayGetReply.self)),
+            ("skill_forecast_get", replies["skill_forecast_get"], roundTrip(SkillForecastGetReply.self)),
             ("set_exam_date", replies["set_exam_date"], roundTrip(SetExamDateReply.self)),
             ("learner_export", replies["learner_export"], roundTrip(LearnerExportReply.self)),
             ("learner_erase", replies["learner_erase"], roundTrip(LearnerEraseReply.self)),

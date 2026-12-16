@@ -1,6 +1,6 @@
 {
   "synthetic_diploma": {
-    "dpath": "C:\\Users\\vigne\\OneDrive\\Documents\\VS Projects\\Cognify\\kt_model\\data\\synthetic",
+    "dpath": "data/synthetic",
     "num_q": 288,
     "num_c": 24,
     "input_type": [

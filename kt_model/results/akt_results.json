@@ -118,7 +118,7 @@
             "duration_sec": 33.9
         }
     ],
-    "checkpoint_path": "C:\\Users\\vigne\\OneDrive\\Documents\\VS Projects\\Cognify\\kt_model\\models\\akt_flagship_best.pt",
+    "checkpoint_path": "models/akt_flagship_best.pt",
     "applied_optimizations": [
         "Gated Residual Unit (GLU) on dual-attention context outputs",
         "Cosine Annealing learning rate schedule",

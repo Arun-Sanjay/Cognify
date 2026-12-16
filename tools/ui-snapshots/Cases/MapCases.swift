@@ -24,6 +24,11 @@ func mapSnapshotCases() -> [UISnapshotCase] {
     let defaultWidth: CGFloat = 740
     let wideWidth: CGFloat = 1240
     let placed = KnowledgeMapScreenState.sample(.placed)
+    func forecast(probability: Double, isConfident: Bool) -> KnowledgeMapScreenState {
+        var screen = placed
+        screen.skillForecast = SkillForecast(skillId: "CALC.DIFF.POWER-RULE", probability: probability, isConfident: isConfident, answersUsed: 34, trainedOn: "simulated students")
+        return screen
+    }
     return [
         UISnapshotCase("map-overview", size: CGSize(width: defaultWidth, height: 1020)) {
             MapScreenPage { KnowledgeMapScreenContent(screen: placed, fixedTime: 0.8, drawsSearchFieldAsStandIn: true) }
@@ -65,6 +70,26 @@ func mapSnapshotCases() -> [UISnapshotCase] {
             MapScreenPage {
                 KnowledgeMapScreenContent(
                     screen: placed,
+                    initialViewState: KnowledgeMapViewState(zoomedClusterID: "CALC.DIFF", selectedSkillID: "CALC.DIFF.POWER-RULE"),
+                    fixedTime: 0.8,
+                    drawsSearchFieldAsStandIn: true
+                )
+            }
+        },
+        UISnapshotCase("map-skill-forecast", size: CGSize(width: wideWidth, height: 1240)) {
+            MapScreenPage {
+                KnowledgeMapScreenContent(
+                    screen: forecast(probability: 0.71, isConfident: true),
+                    initialViewState: KnowledgeMapViewState(zoomedClusterID: "CALC.DIFF", selectedSkillID: "CALC.DIFF.POWER-RULE"),
+                    fixedTime: 0.8,
+                    drawsSearchFieldAsStandIn: true
+                )
+            }
+        },
+        UISnapshotCase("map-skill-forecast-unsure", size: CGSize(width: wideWidth, height: 1240)) {
+            MapScreenPage {
+                KnowledgeMapScreenContent(
+                    screen: forecast(probability: 0.52, isConfident: false),
                     initialViewState: KnowledgeMapViewState(zoomedClusterID: "CALC.DIFF", selectedSkillID: "CALC.DIFF.POWER-RULE"),
                     fixedTime: 0.8,
                     drawsSearchFieldAsStandIn: true

@@ -263,7 +263,7 @@ struct ProgressMisconceptionsCard: View {
                     .font(CognifyDesign.Typography.body)
                     .foregroundStyle(Palette.primaryText)
                     .fixedSize(horizontal: false, vertical: true)
-                Text([misconception.skillName, TodayDates.seenText(misconception.lastSeenAt, now: now)].compactMap { $0 }.joined(separator: " · "))
+                Text([misconception.skillName, misconception.isRecurring ? "On \(misconception.evidenceCount) questions" : nil, TodayDates.seenText(misconception.lastSeenAt, now: now)].compactMap { $0 }.joined(separator: " · "))
                     .font(CognifyDesign.Typography.meta)
                     .foregroundStyle(Palette.tertiaryText)
             }

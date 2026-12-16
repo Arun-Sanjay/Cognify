@@ -1625,6 +1625,10 @@ extension ClaudeBridgeClient: LearningBridgeCommanding {
         try await sendCommand(["type": "today_get", "sessionMinutes": Self.jsonValue(sessionMinutes)], replyType: TodayGetReply.self).today
     }
 
+    func getSkillForecast(skillID: String) async throws -> SkillForecast? {
+        try await sendCommand(["type": "skill_forecast_get", "skillId": skillID], replyType: SkillForecastGetReply.self).forecast
+    }
+
     /// `date` is YYYY-MM-DD; nil clears it.
     func setExamDate(_ date: String?, label: String?) async throws -> ExamCountdown? {
         try await sendCommand(["type": "set_exam_date", "date": Self.jsonValue(date), "label": Self.jsonValue(label)], replyType: SetExamDateReply.self).exam

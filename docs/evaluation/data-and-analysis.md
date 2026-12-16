@@ -84,6 +84,7 @@ An answer counts as right when `c ≥ 0.5`. Records with no `pPredBefore` are co
 
 ```bash
 node .build-evaluation/src/evaluation/evaluationCli.js learner-model [pilot folder]/evidence.jsonl --out [pilot folder]/model-results.md
+# add --knowledge-tracing kt_model/models/cognify-maths-akt.json to score the knowledge tracing model on the same answers
 # --resamples 2000 and --seed 20261113 are the defaults; the report states both
 ```
 

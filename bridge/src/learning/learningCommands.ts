@@ -17,6 +17,7 @@
 // about; main.ts turns it into ok: false with the message and the code.
 
 import { handleGraphGet } from "./graphCommands.js";
+import { handleSkillForecastGet } from "./forecastCommands.js";
 import {
   handleLearnerChangeRoute,
   handleLearnerEnrol,
@@ -81,6 +82,7 @@ export const learningCommandHandlers: LearningCommandHandlers = {
   review_submit: handleReviewSubmit,
   review_hint: handleReviewHint,
   today_get: handleTodayGet,
+  skill_forecast_get: handleSkillForecastGet,
   set_exam_date: handleSetExamDate,
   learner_export: handleLearnerExport,
   learner_erase: handleLearnerErase,

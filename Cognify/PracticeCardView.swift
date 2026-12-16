@@ -618,13 +618,19 @@ struct PracticeMeaningPanel: View {
 private struct PracticeMisconceptionPanel: View {
     let misconception: MisconceptionNote
 
+    /// The second question it shows on makes it the student's pattern, not just a common one.
+    private var title: String {
+        guard let count = misconception.evidenceCount, count >= 2 else { return "A common mix-up" }
+        return "A mix-up that keeps coming back · \(count) questions"
+    }
+
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: CognifyMeaning.info.symbolName)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(CognifyDesign.Palette.info)
             VStack(alignment: .leading, spacing: 4) {
-                Text("A common mix-up")
+                Text(title)
                     .font(CognifyDesign.Typography.meta.weight(.semibold))
                     .foregroundStyle(CognifyDesign.Palette.secondaryText)
                 MathPromptView(markdown: misconception.text, style: .body)

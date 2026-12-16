@@ -32,6 +32,7 @@ import type { LearnerGraphView } from "../learner/graphView.js";
 import { LearnerModel } from "../learner/learnerModel.js";
 import { learnerModelParameters, type LearnerModelParameters } from "../learner/learnerParameters.js";
 import { LearnerStore, type StudentRecord } from "../learner/learnerStore.js";
+import { AktModel } from "../knowledgeTracing/aktModel.js";
 import type { LearnerTrack } from "../learner/learnerTypes.js";
 import { createPlacementItemBank, placementItemsFromCompiledItems, tunedPlacementModelOverrides, type PlacementItemBank } from "../learner/placement.js";
 import { isGradedByCode } from "./itemPresentation.js";
@@ -49,6 +50,8 @@ import {
 export type LearningRuntimeOptions = {
   databasePath: string;
   graphFilePath: string;
+  /** The knowledge tracing model's JSON; without one there are no forecasts. */
+  knowledgeTracingModelPath?: string;
   /** Exam date and the local student's id; beside the database by default. */
   profileFilePath?: string;
   now?: () => Date;
@@ -292,6 +295,9 @@ export class LearningRuntime {
   readonly now: () => Date;
   /** Goes up by one each time the graph (and with it the learner model) is rebuilt. */
   generation = 0;
+  private readonly knowledgeTracingModelPath: string | null;
+  /** undefined until first asked for; null when there's none to use. */
+  private loadedKnowledgeTracingModel: AktModel | null | undefined;
   private loadedGraph: LearningGraph | null = null;
   private model: LearnerModel | null = null;
   private loadedFileStamp: string | null = null;
@@ -301,6 +307,7 @@ export class LearningRuntime {
   private constructor(options: LearningRuntimeOptions, store: LearnerStore) {
     this.store = store;
     this.graphFilePath = options.graphFilePath;
+    this.knowledgeTracingModelPath = options.knowledgeTracingModelPath ?? null;
     this.dataDirectoryPath = path.dirname(options.databasePath);
     this.profileFilePath = options.profileFilePath ?? path.join(this.dataDirectoryPath, learnerProfileFileName);
     this.now = options.now ?? (() => new Date());
@@ -416,6 +423,20 @@ export class LearningRuntime {
     } catch {
       return null;
     }
+  }
+
+  // MARK: Knowledge tracing
+
+  /** The knowledge tracing model, read on first use (about 1 MB); null when it's missing or unreadable, which only costs the forecasts. */
+  knowledgeTracingModel(): AktModel | null {
+    if (this.loadedKnowledgeTracingModel !== undefined) return this.loadedKnowledgeTracingModel;
+    try {
+      this.loadedKnowledgeTracingModel = this.knowledgeTracingModelPath ? AktModel.read(this.knowledgeTracingModelPath) : null;
+    } catch (error) {
+      this.log(`[learning] no knowledge tracing forecasts: ${(error as Error).message}`);
+      this.loadedKnowledgeTracingModel = null;
+    }
+    return this.loadedKnowledgeTracingModel;
   }
 
   // MARK: The local student

@@ -328,7 +328,7 @@ with open(os.path.join(DATA_DIR, "concept_map.json"), "w", encoding="utf-8") as 
 
 data_config = {
     "synthetic_diploma": {
-        "dpath": os.path.abspath(DATA_DIR),
+        "dpath": "data/synthetic",
         "num_q": NUM_QUESTIONS,
         "num_c": NUM_CONCEPTS,
         "input_type": ["questions", "concepts"],

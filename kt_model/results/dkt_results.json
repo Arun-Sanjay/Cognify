@@ -94,5 +94,5 @@
             "duration_sec": 10.8
         }
     ],
-    "checkpoint_path": "C:\\Users\\vigne\\OneDrive\\Documents\\VS Projects\\Cognify\\kt_model\\models\\dkt_baseline_best.pt"
+    "checkpoint_path": "models/dkt_baseline_best.pt"
 }

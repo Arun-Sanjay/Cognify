@@ -666,7 +666,9 @@ enum LearningSampleData {
                         text: "Takes the roots' signs straight from the factors.",
                         skillId: "ALG.QUAD.FACTOR",
                         skillName: "Solve a quadratic by factorising",
-                        lastSeenAt: "2026-11-12T18:20:00.000Z"
+                        lastSeenAt: "2026-11-12T18:20:00.000Z",
+                        evidenceCount: 3,
+                        isRecurring: true
                     ),
                     ActiveMisconception(
                         misconceptionId: "MIS.CALC.DIFF.POWER-RULE.CONSTANT",

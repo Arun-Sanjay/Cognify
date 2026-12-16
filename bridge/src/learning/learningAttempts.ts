@@ -56,6 +56,7 @@ import {
 } from "./learningProtocol.js";
 import type { LearningGraph, LearningRuntime } from "./learningRuntime.js";
 import { isMasteredStatus } from "./learnerViews.js";
+import { misconceptionPatterns } from "./misconceptionPatterns.js";
 import { validTime } from "./placementCommands.js";
 
 export const attemptWords = {
@@ -84,14 +85,18 @@ export function chooseFreshItem(input: {
   lastAnsweredAt: ReadonlyMap<string, number>;
   shownThisSession: ReadonlySet<string>;
   targetDifficulty: number;
+  /** Asked before the rest while one hasn't been shown this session (questions that check a mix-up). */
+  preferredItemIds?: ReadonlySet<string>;
   /** Never these (the item just shown). */
   excludedItemIds?: ReadonlySet<string>;
 }): CompiledItem | undefined {
   const candidates = input.items.filter((item) => !input.excludedItemIds?.has(item.id));
   const pool = candidates.length > 0 ? candidates : [...input.items];
   const freshness = (item: CompiledItem) => (input.shownThisSession.has(item.id) ? 2 : input.lastAnsweredAt.has(item.id) ? 1 : 0);
+  const isPreferred = (item: CompiledItem) => Number(input.preferredItemIds?.has(item.id) === true && !input.shownThisSession.has(item.id));
   return [...pool].sort(
     (first, second) =>
+      isPreferred(second) - isPreferred(first) ||
       freshness(first) - freshness(second) ||
       (input.lastAnsweredAt.get(first.id) ?? 0) - (input.lastAnsweredAt.get(second.id) ?? 0) ||
       Math.abs(first.difficulty - input.targetDifficulty) - Math.abs(second.difficulty - input.targetDifficulty) ||
@@ -303,7 +308,13 @@ export function submitAnswer(
   } else {
     attempt.hadWrongTry = true;
   }
-  return { graded, feedback: answerFeedbackFrom(attempt.item.id, graded, { includeSolution: over, recorded: true }), recorded, hintsUsed, before };
+  const feedback = answerFeedbackFrom(attempt.item.id, graded, { includeSolution: over, recorded: true });
+  if (feedback.misconception) {
+    const { misconceptionId } = feedback.misconception;
+    const pattern = misconceptionPatterns(graph, runtime.store.listEvidence(attempt.studentId)).find((candidate) => candidate.misconceptionId === misconceptionId);
+    feedback.misconception = { ...feedback.misconception, evidenceCount: pattern?.evidenceCount ?? null };
+  }
+  return { graded, feedback, recorded, hintsUsed, before };
 }
 
 /** How the skill moved, read after anything that follows the answer (review cards). */

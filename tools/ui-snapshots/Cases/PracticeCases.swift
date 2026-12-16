@@ -675,7 +675,8 @@ private enum PracticeScreenSamples {
             misconception: MisconceptionNote(
                 misconceptionId: "MIS.CALC.DIFF.POWER-RULE.CONSTANT",
                 text: "Keeps the constant term when differentiating, so $+2$ stays as $+2$.",
-                remediation: "A constant doesn't change as $x$ changes, so its derivative is $0$."
+                remediation: "A constant doesn't change as $x$ changes, so its derivative is $0$.",
+                evidenceCount: 2
             ),
             solution: nil,
             recorded: true

@@ -12,6 +12,7 @@ import { readReviewCards, syncReviewCards, type ReviewSyncResult } from "../revi
 import { languageProfileBeforeEnrolment, readLanguageProfile } from "./languageProfileStore.js";
 import type { LanguageProfile, LearnerSkillState, LearnerStateReply, LearningStudent, PlacementOverview, SpeechChoice } from "./learningProtocol.js";
 import { protocolTrackFor, type LearningRuntime } from "./learningRuntime.js";
+import { misconceptionPatterns } from "./misconceptionPatterns.js";
 
 /** At most this many next skills (the contract's "at most 5"). */
 export const nextSkillCount = 5;
@@ -120,6 +121,11 @@ function modelState(
   const snapshot = model.snapshot(studentId, { at: runtime.now() });
   const scope = model.scopeSkillIds(studentId);
   const cards = readReviewCards(runtime.store, studentId);
+  const graph = runtime.graph;
+  const misconceptionIds = new Map<string, string[]>();
+  for (const pattern of graph ? misconceptionPatterns(graph, runtime.store.listEvidence(studentId)) : []) {
+    misconceptionIds.set(pattern.skillId, [...(misconceptionIds.get(pattern.skillId) ?? []), pattern.misconceptionId]);
+  }
   const statusCounts = emptyStatusCounts();
   const skills: LearnerSkillState[] = [];
   for (const row of snapshot.values()) {
@@ -134,7 +140,8 @@ function modelState(
       isDue: row.status === "due",
       directAttempts: row.directAttempts,
       unaidedAttempts: row.unaidedAttempts,
-      activeMisconceptionIds: [...row.activeMisconceptionIds],
+      // The same list as Today's "Misconceptions to fix", not the mastery rule's last three attempts.
+      activeMisconceptionIds: misconceptionIds.get(row.skillId) ?? [],
       lastPractisedAt: row.lastDirectAttemptAt,
       inScope: scope.has(row.skillId),
     });

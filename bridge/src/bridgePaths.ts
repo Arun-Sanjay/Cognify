@@ -44,6 +44,11 @@ export const learnerDatabaseFilePath = process.env.COGNIFY_LEARNER_DATABASE ?? p
 export const compiledGraphFilePath =
   process.env.COGNIFY_GRAPH_FILE ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "graph", "build", "graph.json");
 
+/** The knowledge tracing model behind skill_forecast_get (kt_model/src/export_app_model.py writes it). */
+export const knowledgeTracingModelFilePath =
+  process.env.COGNIFY_KNOWLEDGE_TRACING_MODEL ??
+  path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "kt_model", "models", "cognify-maths-akt.json");
+
 // MARK: - Projects (Phase 6)
 
 /**
