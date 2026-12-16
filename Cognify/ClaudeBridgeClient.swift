@@ -1484,8 +1484,10 @@ final class ClaudeBridgeClient: ObservableObject {
     }
 
     /// The bridge inherits our environment minus any Anthropic API
-    /// credentials: Claude Code always prefers an API key over the
-    /// subscription login, and this app must only ever use the subscription.
+    /// credentials, so a key exported somewhere else can never sneak in. The
+    /// bridge itself signs Claude Code in from the repo-root `.env`
+    /// (bridge/src/claudeAuthentication.ts): an API key by default, or the
+    /// subscription login with COGNIFY_CLAUDE_AUTH=subscription.
     private static func makeBridgeEnvironment(nodeExecutablePath: String) -> [String: String] {
         var bridgeEnvironment = ProcessInfo.processInfo.environment
         bridgeEnvironment.removeValue(forKey: "ANTHROPIC_API_KEY")

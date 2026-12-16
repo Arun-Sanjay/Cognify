@@ -330,6 +330,10 @@ test("a session within its time moves on as planned", async () => {
 test("ephemeral Claude sessions (the real-Claude audit): no transcript written, nothing resumed, and only when asked for", () => {
   assert.equal(claudeSessionsAreEphemeral({}), false, "the app's default: transcripts as today");
   assert.equal(claudeSessionsAreEphemeral({ COGNIFY_EPHEMERAL_CLAUDE_SESSIONS: "1" }), true);
+  // Building the options needs a sign-in (claudeAuthentication.ts): a fake key, and never the repo's real .env.
+  process.env.COGNIFY_ENV_FILE = "/nonexistent/cognify-test.env";
+  process.env.COGNIFY_CLAUDE_AUTH = "api_key";
+  process.env.ANTHROPIC_API_KEY = "sk-ant-test-not-a-real-key";
   const optionsOf = (session: ClaudeChatSession) => (session as unknown as { buildQueryOptions(): Record<string, unknown> }).buildQueryOptions();
   const sessionId = "00000000-0000-4000-8000-000000000001";
   const ephemeral = new ClaudeChatSession({ sessionId, modelAlias: "sonnet", startMode: "resume_existing", mcpServers: {}, ephemeral: true });

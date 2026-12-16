@@ -10,7 +10,8 @@
 
 import { query, type SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import { claudeSessionWorkingDirectory } from "../bridgePaths.js";
-import { isolatedSessionFlagSettings, makeSubscriptionOnlyEnvironment } from "../claudeChatSession.js";
+import { isolatedSessionFlagSettings } from "../claudeChatSession.js";
+import { makeClaudeCodeEnvironment } from "../claudeAuthentication.js";
 import { MaterialExtractionError } from "./extractText.js";
 import { readImageForClaude } from "./imageFiles.js";
 
@@ -48,7 +49,7 @@ export async function describeMaterialImageWithHaiku(imagePath: string): Promise
       options: {
         cwd: claudeSessionWorkingDirectory,
         model: "haiku",
-        env: makeSubscriptionOnlyEnvironment(),
+        env: makeClaudeCodeEnvironment(),
         systemPrompt: { type: "custom", prompt: describingSystemPrompt },
         settingSources: [],
         settings: isolatedSessionFlagSettings,

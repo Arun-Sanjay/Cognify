@@ -9,7 +9,8 @@
 
 import { query, type SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import { claudeSessionWorkingDirectory } from "./bridgePaths.js";
-import { isolatedSessionFlagSettings, makeSubscriptionOnlyEnvironment } from "./claudeChatSession.js";
+import { isolatedSessionFlagSettings } from "./claudeChatSession.js";
+import { makeClaudeCodeEnvironment } from "./claudeAuthentication.js";
 import { sanitizeScreenshotDescription } from "./screenshotStore.js";
 
 const namingSystemPrompt = `
@@ -42,7 +43,7 @@ export async function describeScreenshotForFileName(base64JpegData: string): Pro
       options: {
         cwd: claudeSessionWorkingDirectory,
         model: "haiku",
-        env: makeSubscriptionOnlyEnvironment(),
+        env: makeClaudeCodeEnvironment(),
         systemPrompt: { type: "custom", prompt: namingSystemPrompt },
         settingSources: [],
         settings: isolatedSessionFlagSettings,

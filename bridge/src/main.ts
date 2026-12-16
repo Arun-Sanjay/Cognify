@@ -69,6 +69,7 @@ import {
 } from "./bridgePaths.js";
 import { ChatStore } from "./chatStore.js";
 import { ClaudeChatSession, claudeSessionsAreEphemeral, type UserMessageContent } from "./claudeChatSession.js";
+import { describeClaudeAuthentication } from "./claudeAuthentication.js";
 import { backUpTranscript, ensureTranscriptAvailableForResume } from "./claudeTranscriptFiles.js";
 import { buildCompanionSystemPrompt, formatUserMessageWithInputMode, type CompanionProjectContext } from "./companionPersona.js";
 import { createCompanionToolServer, makeScreenshotContent, type ClaudePrepRequest, type CompanionToolContext } from "./companionToolServer.js";
@@ -269,6 +270,14 @@ type PendingScreenCapture = {
 const scriptedClaudeSettings = scriptedClaudeSettingsFromEnvironment();
 /** The real-Claude audit only (COGNIFY_EPHEMERAL_CLAUDE_SESSIONS=1): no transcripts written, looked for or restored. */
 const ephemeralClaudeSessions = claudeSessionsAreEphemeral();
+
+// Which way Claude Code signs in (claudeAuthentication.ts: an API key from the repo's .env, or the
+// terminal subscription login). Logged once at launch; a problem here also fails each session with the same message.
+try {
+  console.error(`[bridge] Claude sign-in: ${describeClaudeAuthentication()}`);
+} catch (error) {
+  console.error(`[bridge] Claude sign-in: ${String(error)}`);
+}
 
 function writeOutgoingLine(outgoingLine: BridgeOutgoingLine): void {
   process.stdout.write(JSON.stringify(outgoingLine) + "\n");

@@ -35,6 +35,7 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { layoutCanvas, rectsOverlap } from "../src/canvasLayout.js";
+import { currentClaudeAuthentication, expectedApiKeySource } from "../src/claudeAuthentication.js";
 import { transcriptFolderForWorkingDirectory } from "../src/claudeTranscriptFiles.js";
 import { validateLesson } from "../src/prep/lessonSchema.js";
 import { readLearningGraphFile } from "../src/learning/learningRuntime.js";
@@ -235,7 +236,11 @@ async function runFunctionalChecks(environment: NodeJS.ProcessEnv, chatsRootDire
     JSON.stringify([...diagnostics.toolNames].sort()) === JSON.stringify(expectedCompanionToolNames),
     `[${[...diagnostics.toolNames].sort().join(", ")}]`,
   );
-  recordCheck("subscription login (no API key)", diagnostics.apiKeySource === "none", `apiKeySource=${diagnostics.apiKeySource}`);
+  recordCheck(
+    `signs in as COGNIFY_CLAUDE_AUTH=${currentClaudeAuthentication().mode} says`,
+    diagnostics.apiKeySource === expectedApiKeySource(),
+    `apiKeySource=${diagnostics.apiKeySource}, expected ${expectedApiKeySource()}`,
+  );
   recordCheck("headless permission mode", diagnostics.permissionMode === "dontAsk", `permissionMode=${diagnostics.permissionMode}`);
   recordCheck("session uses our pre-assigned ID", diagnostics.sessionId === sessionId, diagnostics.sessionId);
 

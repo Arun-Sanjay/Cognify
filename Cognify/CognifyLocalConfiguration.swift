@@ -70,6 +70,51 @@ struct CognifyLocalConfiguration: Decodable {
         try configurationData.write(to: configurationFileURL, options: .atomic)
     }
 
+    // MARK: - Claude sign-in (read by the bridge; shown in Settings)
+
+    /// The repo-root `.env` (gitignored; `.env.example` shows the shape). The
+    /// bridge reads it (bridge/src/claudeAuthentication.ts): COGNIFY_CLAUDE_AUTH
+    /// is `api_key` (default, ANTHROPIC_API_KEY) or `subscription` (the Claude
+    /// Code terminal login). The app only reads it, to describe it in Settings.
+    static let claudeEnvironmentFileURL = repositoryRootDirectoryURL.appendingPathComponent(".env")
+
+    /// KEY=VALUE lines from `.env`; comments, blank lines and quotes are ignored.
+    private static func readClaudeEnvironmentFileVariables() -> [String: String] {
+        guard let fileContents = try? String(contentsOf: claudeEnvironmentFileURL, encoding: .utf8) else { return [:] }
+        var variables: [String: String] = [:]
+        for rawLine in fileContents.split(whereSeparator: \.isNewline) {
+            var line = rawLine.trimmingCharacters(in: .whitespaces)
+            if line.isEmpty || line.hasPrefix("#") { continue }
+            if line.hasPrefix("export ") { line = String(line.dropFirst("export ".count)) }
+            guard let equalsIndex = line.firstIndex(of: "=") else { continue }
+            let name = line[..<equalsIndex].trimmingCharacters(in: .whitespaces)
+            var value = line[line.index(after: equalsIndex)...].trimmingCharacters(in: .whitespaces)
+            if value.count >= 2, let first = value.first, first == value.last, first == "\"" || first == "'" {
+                value = String(value.dropFirst().dropLast())
+            }
+            variables[name] = value
+        }
+        return variables
+    }
+
+    /// How Claude signs in, as Settings shows it. Read when Settings opens; the
+    /// bridge reads `.env` at launch, so a change applies after a restart.
+    static func claudeSignInDescription() -> String {
+        let variables = readClaudeEnvironmentFileVariables()
+        let mode = variables["COGNIFY_CLAUDE_AUTH"].flatMap { $0.isEmpty ? nil : $0 } ?? "api_key"
+        switch mode {
+        case "subscription":
+            return "Your Claude Code login (terminal /login)"
+        case "api_key":
+            guard let apiKey = variables["ANTHROPIC_API_KEY"], !apiKey.isEmpty else {
+                return "API key not set: add ANTHROPIC_API_KEY to .env"
+            }
+            return "Anthropic API key \(masked(apiKey))"
+        default:
+            return "Unknown COGNIFY_CLAUDE_AUTH \"\(mode)\" in .env"
+        }
+    }
+
     /// The configured Node path if it exists, otherwise the first Node found
     /// in the common install locations (GUI apps don't inherit the shell PATH).
     func resolveNodeExecutablePath() -> String? {

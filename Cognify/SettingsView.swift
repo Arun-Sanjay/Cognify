@@ -441,7 +441,7 @@ struct SettingsView: View {
                 }
             }
             LabeledContent("Account") {
-                Text("Your Claude Code login (no API key)")
+                Text(CognifyLocalConfiguration.claudeSignInDescription())
                     .foregroundStyle(.secondary)
             }
         } header: {

@@ -1,6 +1,9 @@
 # Machine-local config with API keys (see cognify.local.example.json)
 cognify.local.json
 
+# Claude sign-in: the Anthropic API key and the auth mode (see .env.example)
+.env
+
 # Xcode
 xcuserdata/
 *.xcuserstate

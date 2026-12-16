@@ -16,6 +16,7 @@ import {
   type WarmQuery,
 } from "@anthropic-ai/claude-agent-sdk";
 import { claudeSessionWorkingDirectory } from "./bridgePaths.js";
+import { currentClaudeAuthentication, expectedApiKeySource, makeClaudeCodeEnvironment } from "./claudeAuthentication.js";
 import { findLiveTranscriptPath } from "./claudeTranscriptFiles.js";
 import { buildCompanionSystemPrompt } from "./companionPersona.js";
 import type { CompanionModelAlias, TurnInputMode, TurnLatencyMeasurement } from "./protocol.js";
@@ -67,23 +68,6 @@ export function claudeSessionsAreEphemeral(environment: NodeJS.ProcessEnv = proc
  */
 function claudeUsageIsLogged(environment: NodeJS.ProcessEnv = process.env): boolean {
   return environment.COGNIFY_LOG_CLAUDE_USAGE === "1";
-}
-
-/**
- * The Claude Code subprocess environment: ours, minus Anthropic API
- * credentials. The SDK replaces (not merges) the environment when `env` is
- * set, so start from our own. ANTHROPIC_API_KEY is removed because Claude
- * Code always prefers it over the subscription login.
- */
-export function makeSubscriptionOnlyEnvironment(): Record<string, string | undefined> {
-  const subprocessEnvironment: Record<string, string | undefined> = { ...process.env };
-  delete subprocessEnvironment.ANTHROPIC_API_KEY;
-  delete subprocessEnvironment.ANTHROPIC_AUTH_TOKEN;
-  subprocessEnvironment.CLAUDE_AGENT_SDK_CLIENT_APP = "cognify/0.1";
-  // Keep the persona clean: no auto-memory notes or CLAUDE.md files leaking in.
-  subprocessEnvironment.CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1";
-  subprocessEnvironment.CLAUDE_CODE_DISABLE_CLAUDE_MDS = "1";
-  return subprocessEnvironment;
 }
 
 /**
@@ -276,7 +260,7 @@ export class ClaudeChatSession {
       ...sessionIdentityOptions,
       cwd: claudeSessionWorkingDirectory,
       model: this.modelAlias,
-      env: makeSubscriptionOnlyEnvironment(),
+      env: makeClaudeCodeEnvironment(),
       systemPrompt: { type: "custom", prompt: this.systemPrompt, snapshot: false },
       // Load no user/project/local settings, so nothing from the user's own
       // Claude Code setup (hooks, permissions, CLAUDE.md, plugins) applies here.
@@ -608,9 +592,10 @@ export class ClaudeChatSession {
     if (unexpectedToolNames.length > 0) {
       console.error(`[session] WARNING built-in tools present: ${unexpectedToolNames.join(", ")}`);
     }
-    if (diagnostics.apiKeySource !== "none") {
+    const expectedSource = expectedApiKeySource(currentClaudeAuthentication());
+    if (diagnostics.apiKeySource !== expectedSource) {
       console.error(
-        `[session] WARNING using credential source "${diagnostics.apiKeySource}" instead of the Claude subscription login`,
+        `[session] WARNING using credential source "${diagnostics.apiKeySource}", expected "${expectedSource}" (COGNIFY_CLAUDE_AUTH=${currentClaudeAuthentication().mode})`,
       );
     }
   }

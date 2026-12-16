@@ -16,7 +16,8 @@
 import fs from "node:fs/promises";
 import { createSdkMcpServer, query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import { claudeSessionWorkingDirectory } from "../bridgePaths.js";
-import { companionMcpServerName, companionToolNamePrefix, isolatedSessionFlagSettings, makeSubscriptionOnlyEnvironment } from "../claudeChatSession.js";
+import { companionMcpServerName, companionToolNamePrefix, isolatedSessionFlagSettings } from "../claudeChatSession.js";
+import { makeClaudeCodeEnvironment } from "../claudeAuthentication.js";
 import type { MaterialIndex } from "../materials/materialIndex.js";
 import { createMaterialTools } from "../materials/materialTools.js";
 import type { PrepStageQuery } from "./prepRunner.js";
@@ -52,7 +53,7 @@ export function createOpusPrepStageQuery(materialIndex: MaterialIndex): PrepStag
         options: {
           cwd: claudeSessionWorkingDirectory,
           model: "opus",
-          env: makeSubscriptionOnlyEnvironment(),
+          env: makeClaudeCodeEnvironment(),
           systemPrompt: { type: "custom", prompt: systemPrompt },
           settingSources: [],
           settings: isolatedSessionFlagSettings,

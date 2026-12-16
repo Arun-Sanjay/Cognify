@@ -10,7 +10,8 @@
 import { query, type SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import fs from "node:fs/promises";
 import { claudeSessionWorkingDirectory } from "./bridgePaths.js";
-import { isolatedSessionFlagSettings, makeSubscriptionOnlyEnvironment } from "./claudeChatSession.js";
+import { isolatedSessionFlagSettings } from "./claudeChatSession.js";
+import { makeClaudeCodeEnvironment } from "./claudeAuthentication.js";
 import type { CapturedDisplayImage } from "./protocol.js";
 
 const locatingSystemPrompt = `
@@ -56,7 +57,7 @@ export async function locateTargetOnScreen(
       options: {
         cwd: claudeSessionWorkingDirectory,
         model: "haiku",
-        env: makeSubscriptionOnlyEnvironment(),
+        env: makeClaudeCodeEnvironment(),
         systemPrompt: { type: "custom", prompt: locatingSystemPrompt },
         settingSources: [],
         settings: isolatedSessionFlagSettings,
