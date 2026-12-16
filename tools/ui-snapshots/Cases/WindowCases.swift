@@ -53,6 +53,7 @@ func windowSnapshotCases() -> [UISnapshotCase] {
                 .padding(.top, 12)
                 .frame(maxHeight: .infinity, alignment: .top)
         },
+        UISnapshotCase("window-conversation-maths", size: CGSize(width: 1160, height: 620)) { WindowConversationMathsSample() },
         UISnapshotCase("window-conversation-island-vs-window", size: CGSize(width: 1160, height: 640)) {
             WindowProseComparisonSample()
         },
@@ -426,4 +427,50 @@ private enum WindowSampleData {
             inputMode: "typed", completionStatus: "complete", timestamp: "2026-11-13T13:06:10.000Z"
         ),
     ]
+}
+
+// MARK: - Maths in Replies
+
+/// A reply with maths in it, in both prose styles. Its formulas are drawn
+/// with COGNIFY_SNAPSHOT_RENDERS_MATH=1 (as practice-card-real-maths), and
+/// read as plain text without.
+private struct WindowConversationMathsSample: View {
+    private static let reply = """
+    Complete the square. Half of $-6$ is $-3$, and $(-3)^2 = 9$, so add and take away 9:
+
+    $$x^2 - 6x + 5 = (x - 3)^2 - 4$$
+
+    1. Set it to zero: $(x - 3)^2 = 4$.
+    2. Take **both** roots: $x - 3 = \\pm 2$.
+    3. So $x = 5$ or $x = 1$.
+
+    In general that gives $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$. The book is still $20, and `$x$` in code stays as it is.
+    """
+
+    private let drawsPictures: Bool
+
+    init() {
+        drawsPictures = ProcessInfo.processInfo.environment["COGNIFY_SNAPSHOT_RENDERS_MATH"] == "1"
+        guard drawsPictures else { return }
+        let formulas = [MarkdownProseStyle.interface, .tutorProse].flatMap { MarkdownMaths(markdown: Self.reply, fontSize: $0.mathsFontSize).formulas }
+        _ = MathFormulaRenderer.shared.drawSynchronouslyForTools(Array(Set(formulas)), timeout: 30)
+        MathFormulaRenderer.shared.isEnabled = false
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 40) {
+            SnapshotLabeled("The window (New York)") { sample(.tutorProse) }
+            SnapshotLabeled("The island (SF Pro)") { sample(.interface) }
+        }
+        .padding(28)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(CognifyDesign.Palette.windowBackground)
+    }
+
+    private func sample(_ style: MarkdownProseStyle) -> some View {
+        AssistantMessageText(text: Self.reply)
+            .environment(\.markdownProseStyle, style)
+            .environment(\.mathPromptDrawing, drawsPictures ? .pictures : .readableText)
+            .frame(width: 520)
+    }
 }

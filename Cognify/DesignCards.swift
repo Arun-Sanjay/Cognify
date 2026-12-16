@@ -60,8 +60,19 @@ private struct CardSurfaceModifier: ViewModifier {
     func body(content: Content) -> some View {
         let cardShape = CognifyCard<EmptyView>.cardShape
         content
-            .background(cardShape.fill(CognifyDesign.Palette.surface2))
-            .overlay(cardShape.strokeBorder(CognifyDesign.Palette.hairline, lineWidth: 1 / max(displayScale, 1)))
+            // Lit from above, like everything on ink: a step lighter at the top,
+            // a bright top edge, and a soft shadow that lifts it off the window.
+            .background {
+                cardShape
+                    .fill(LinearGradient(colors: [CognifyDesign.Palette.surface2Lit, CognifyDesign.Palette.surface2], startPoint: .top, endPoint: .bottom))
+                    .shadow(color: .black.opacity(0.28), radius: 14, y: 6)
+            }
+            .overlay {
+                cardShape.strokeBorder(
+                    LinearGradient(colors: [.white.opacity(0.17), CognifyDesign.Palette.hairline, .white.opacity(0.05)], startPoint: .top, endPoint: .bottom),
+                    lineWidth: 1 / max(displayScale, 1)
+                )
+            }
     }
 }
 

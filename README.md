@@ -29,7 +29,8 @@ It's built first for **diploma holders joining engineering by lateral entry**, w
 |---|---|
 | **Placement test** | About 30 questions. Each answer also says something about the skills around it, so a short test covers a lot of the map. |
 | **Knowledge map** | 486 skills from class 5 to second-semester engineering, showing what's mastered, what's ready to learn and where the gaps start. |
-| **Tutor sessions** | Claude teaches by voice or text, draws on a board and points at the screen. The lesson plan and the grading are done by code, not by Claude. |
+| **The board** | Graphs, geometry, number lines, fraction bars, typeset working, charts and more, drawn as the tutor talks. |
+| **Tutor sessions** | Claude teaches by voice or text, draws on the board and points at the screen. The lesson plan and the grading are done by code, not by Claude. |
 | **Practice** | Questions with step-by-step hints. Two misses in a row trigger a check on the skill underneath. |
 | **Mix-up tracking** | Spots when a wrong answer matches a known misconception, says when it keeps coming back, and asks another question that tests the same idea. |
 | **Reviews** | Spaced repetition (FSRS), so mastered skills stay mastered. |
@@ -46,6 +47,12 @@ It's built first for **diploma holders joining engineering by lateral entry**, w
 <td width="50%" valign="top"><img src="docs/images/skill-forecast.png" alt="One skill's panel with a second opinion from the knowledge tracing model"><br><b>Second opinion.</b> The knowledge tracing model's view of one skill.</td>
 </tr>
 </table>
+
+### The board
+
+Claude says what to draw in the maths' own terms ("plot x² − 4x + 3, mark the turning point") and code works out the rest, so graphs are exact and nothing overlaps. Figures build up as the tutor speaks, and students can draw on them too.
+
+<img src="docs/images/board.png" alt="Four boards: a parabola with its working, adding fractions, the unit circle, and slope and area in calculus" width="100%">
 
 ## How it works
 
@@ -132,7 +139,7 @@ The first launch opens a welcome tour that asks for the permissions and helps yo
 | Bridge: learning logic, tutor, graph, grading | `cd bridge && npm test` |
 | Mac app logic | `tools/swift-checks/run.sh` |
 | Pictures of the app's screens, without running it | `tools/ui-snapshots/run.sh <output folder> [name]` |
-| Board and maths field | `cd canvas-web && npm test` |
+| Board and maths field | `cd canvas-web && npm test && npm run check` |
 | Knowledge graph | `cd bridge && npm run graph:check` |
 | Knowledge tracing | `cd kt_model && PYTHONPATH=src python -m pytest tests` |
 
@@ -195,7 +202,6 @@ cd bridge && npm run graph:explorer    # writes graph/explorer/output/misconcept
 **Known limits**
 
 - The placement test misses its own target. In simulation, 30 questions placed 53% of the skills in scope (92% of those correctly) against a goal of 75%. That was measured on an earlier, 404-skill version of the graph. [Details](docs/simulation/placement-real-graph.md).
-- Two bridge tests in `tutorSessionFlow.test.ts`, both about the explanation language, currently fail.
 - The tutor's persona is a draft.
 
 ## Contributing

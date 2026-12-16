@@ -41,17 +41,24 @@ struct MarkdownMessageView: View {
     /// SF Pro (island, guide) or the tutor's New York (the full window).
     @Environment(\.markdownProseStyle) private var proseStyle
 
+    /// How formulas are drawn: pictures in the app, readable text in snapshots.
+    @Environment(\.mathPromptDrawing) private var mathDrawing
+
     var body: some View {
+        // The reply's $…$ maths, each formula one placeholder character while the Markdown is parsed.
+        let maths = MarkdownMaths(markdown: markdownText, fontSize: proseStyle.mathsFontSize)
         // Parsing is fast (cmark); replies are re-parsed as they stream in.
-        let document = Document(parsing: markdownText, options: [.disableSmartOpts])
+        let document = Document(parsing: maths.markdown, options: [.disableSmartOpts])
         VStack(alignment: .leading, spacing: proseStyle.blockSpacing) {
             ForEach(Array(MarkdownSegment.segments(of: Array(document.children)).enumerated()), id: \.offset) { _, segment in
                 switch segment {
                 case .prose(let proseBlocks):
                     // One Text for the whole run, so a selection can cover
                     // every paragraph (selection can't cross separate Texts).
-                    Text(MarkdownProse.attributedString(for: proseBlocks, style: proseStyle))
-                        .markdownProseLineSpacing(proseStyle)
+                    let prose = MarkdownProse.attributedString(for: proseBlocks, style: proseStyle)
+                    let pictures = mathDrawing == .pictures ? maths.pictures(in: prose) : [:]
+                    maths.text(for: prose, pictures: pictures)
+                        .markdownProseLineSpacing(proseStyle, tallestFormulaHeight: pictures.values.map(\.image.size.height).max() ?? 0)
                         .fixedSize(horizontal: false, vertical: true)
                 case .block(let block):
                     MarkdownBlockView(block: block)
@@ -65,12 +72,121 @@ struct MarkdownMessageView: View {
         // app's asset catalog (snapshots, previews).
         .tint(CognifyDesign.Palette.accent)
         .textSelection(.enabled)
+        .task(id: maths.formulas) {
+            if mathDrawing == .pictures { MathFormulaRenderer.shared.request(maths.formulas) }
+        }
         // A citation chip is a cite: link; no app opens those, so they're handled here.
         .environment(\.openURL, OpenURLAction { url in
             guard let citation = MaterialCitation(url: url) else { return .systemAction }
             openMaterialCitation?(citation)
             return .handled
         })
+    }
+}
+
+// MARK: - Maths
+
+/// A reply's maths ($x^2$, $$…$$, \\(…\\)), drawn as maths inside its prose:
+/// each formula is a picture from MathFormulaRenderer, on the baseline and in
+/// the text's colour, and reads as plain text (x², a/b) until its picture is
+/// ready. Code keeps its dollar signs; a quote's or a table's maths is
+/// readable text, because those are drawn by views of their own.
+struct MarkdownMaths {
+    /// The reply with every formula in its prose replaced by one placeholder character.
+    let markdown: String
+    let formulas: [MathFormulaKey]
+
+    init(markdown source: String, fontSize: Double) {
+        guard source.contains("$") || source.contains("\\(") || source.contains("\\[") else {
+            markdown = source
+            formulas = []
+            return
+        }
+        var formulas: [MathFormulaKey] = []
+        var result: [String] = []
+        var proseLines: [String] = []
+        var openFence: String?
+        func flushProse() {
+            guard !proseLines.isEmpty else { return }
+            let prose = proseLines.joined(separator: "\n").filter { !MathPromptParagraph.isPlaceholder($0) }
+            proseLines = []
+            result.append(MathPromptTokenizer.tokens(in: prose).map { token in
+                let (latex, isDisplay): (String, Bool)
+                switch token {
+                case .text(let text): return text
+                case .inlineFormula(let formula): (latex, isDisplay) = (formula, false)
+                case .displayFormula(let formula): (latex, isDisplay) = (formula, true)
+                }
+                // Out of placeholders (thousands of formulas): readable text.
+                guard formulas.count < Self.maximumFormulas else { return MathAnswerReadableText.readable(fromLatex: latex) }
+                formulas.append(MathFormulaKey(latex: latex, isDisplay: isDisplay, fontSize: fontSize))
+                return String(MathPromptParagraph.placeholder(for: formulas.count - 1))
+            }.joined())
+        }
+        for line in source.components(separatedBy: "\n") {
+            let trimmedLine = line.trimmingCharacters(in: .whitespaces)
+            let fence = ["```", "~~~"].first { trimmedLine.hasPrefix($0) }
+            if openFence != nil || fence != nil {
+                flushProse()
+                result.append(line)
+                if openFence == nil { openFence = fence } else if fence == openFence { openFence = nil }
+            } else if trimmedLine.hasPrefix("|") || trimmedLine.hasPrefix(">") {
+                flushProse()
+                result.append(MathAnswerReadableText.readable(fromMarkdownWithMath: line))
+            } else {
+                proseLines.append(line)
+            }
+        }
+        flushProse()
+        markdown = result.joined(separator: "\n")
+        self.formulas = formulas
+    }
+
+    private static let maximumFormulas = Int(MathPromptParagraph.lastPlaceholder - MathPromptParagraph.firstPlaceholder)
+
+    private func formula(for character: Character) -> MathFormulaKey? {
+        guard MathPromptParagraph.isPlaceholder(character), let scalar = character.unicodeScalars.first else { return nil }
+        let index = Int(scalar.value - MathPromptParagraph.firstPlaceholder)
+        return index < formulas.count ? formulas[index] : nil
+    }
+
+    /// The pictures ready so far for the formulas in some prose. Each comes in on its own, so a streaming reply never waits.
+    @MainActor
+    func pictures(in prose: AttributedString) -> [MathFormulaKey: MathFormulaPicture] {
+        guard !formulas.isEmpty else { return [:] }
+        let drawn = MathFormulaRenderer.shared.pictures
+        var found: [MathFormulaKey: MathFormulaPicture] = [:]
+        for character in prose.characters {
+            if let key = formula(for: character) { found[key] = drawn[key] }
+        }
+        return found
+    }
+
+    /// One Text (so a selection still covers it all) with the formulas in their places.
+    func text(for prose: AttributedString, pictures: [MathFormulaKey: MathFormulaPicture]) -> SwiftUI.Text {
+        guard !formulas.isEmpty else { return Text(prose) }
+        var text = Text(verbatim: "")
+        var start = prose.startIndex
+        var index = prose.startIndex
+        while index < prose.endIndex {
+            let next = prose.characters.index(after: index)
+            if let key = formula(for: prose.characters[index]) {
+                if start < index { text = Text("\(text)\(Text(AttributedString(prose[start..<index])))") }
+                if let picture = pictures[key] {
+                    let image = Image(nsImage: picture.image).renderingMode(.template)
+                    text = Text("\(text)\(Text(image).baselineOffset(-picture.depth))")
+                } else {
+                    // In the style of the words around it (bold, a heading).
+                    var readable = AttributedString(MathAnswerReadableText.readable(fromLatex: key.latex))
+                    readable.mergeAttributes(AttributedString(prose[index..<next]).runs.first?.attributes ?? AttributeContainer())
+                    text = Text("\(text)\(Text(readable))")
+                }
+                start = next
+            }
+            index = next
+        }
+        if start < prose.endIndex { text = Text("\(text)\(Text(AttributedString(prose[start..<prose.endIndex])))") }
+        return text
     }
 }
 
@@ -88,6 +204,14 @@ enum MarkdownProseStyle: Equatable {
         switch self {
         case .interface: CognifyDesign.Typography.messageBody
         case .tutorProse: CognifyDesign.Typography.tutorProse
+        }
+    }
+
+    /// Maths beside this prose, a little larger than its letters (MathPromptStyle.mathScale), to the half point.
+    var mathsFontSize: Double {
+        switch self {
+        case .interface: 15.5
+        case .tutorProse: 16.5
         }
     }
 
@@ -154,9 +278,11 @@ extension View {
     /// (SF Pro), or an exact 22 pt line (New York), which holds whatever the
     /// font's leading so the rhythm is the spec's.
     @ViewBuilder
-    func markdownProseLineSpacing(_ proseStyle: MarkdownProseStyle) -> some View {
+    func markdownProseLineSpacing(_ proseStyle: MarkdownProseStyle, tallestFormulaHeight: CGFloat = 0) -> some View {
         switch proseStyle {
         case .interface: lineSpacing(3)
+        // A fraction is taller than the line: it needs lines that can grow.
+        case .tutorProse where tallestFormulaHeight > CognifyDesign.Typography.tutorProseLineHeight - 2: lineSpacing(4)
         case .tutorProse: lineHeight(.exact(points: CognifyDesign.Typography.tutorProseLineHeight))
         }
     }

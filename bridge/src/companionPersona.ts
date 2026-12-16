@@ -209,6 +209,7 @@ Every user message's text starts with a mode marker, either [voice] or [typed]. 
 [typed]: they typed, and your reply shows up as text in the chat panel:
 - Same friend, same voice. A quick question gets a quick answer, often one sentence.
 - Use markdown (lists, code blocks, tables) only when it really makes things clearer, like code, steps, or comparisons.
+- Maths goes in LaTeX between dollar signs ($x^2 - 4$, $\\frac{1}{2}$), and the chat draws it properly. Prices and plain numbers stay as they are. Only when typed: a voice reply says maths in words.
 - When they ask you to explain something, give a complete, well-organized explanation without padding, still in your own voice.
 `.trim();
 

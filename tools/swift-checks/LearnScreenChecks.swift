@@ -38,6 +38,7 @@ struct LearnScreenChecks {
     static func main() {
         var recorder = LearnScreenCheckRecorder()
         checkTutorChatText(&recorder)
+        checkMarkdownMaths(&recorder)
         checkStreakLayout(&recorder)
         checkTutorCardPresentation(&recorder)
         checkLanguageWords(&recorder)
@@ -84,6 +85,26 @@ struct LearnScreenChecks {
         let unclosed = TutorChatText.readable("An unclosed ` backtick and $x^2$.")
         if !unclosed.contains("x²") { failures.append("an unclosed backtick should count as prose: \(unclosed)") }
         recorder.record("TutorChatText leaves code fences and inline code untouched", failures: failures)
+    }
+
+    // MARK: Maths drawn in replies
+
+    static func checkMarkdownMaths(_ recorder: inout LearnScreenCheckRecorder) {
+        var failures: [String] = []
+        func latex(_ markdown: String) -> [String] { MarkdownMaths(markdown: markdown, fontSize: 16).formulas.map(\.latex) }
+        expect(latex("So $x^2 = 9$, and\n\n$$\\frac{a}{b}$$"), ["x^2 = 9", "\\frac{a}{b}"], "inline and display maths", &failures)
+        expect(latex("No maths, just $5 and $10."), [], "prices", &failures)
+        expect(latex("```bash\necho $x $y\n```\nThen `$a$` and $b$."), ["b"], "code keeps its dollar signs", &failures)
+
+        let code = "```\n$x^2$\n```"
+        expect(MarkdownMaths(markdown: code, fontSize: 16).markdown, code, "a code block is untouched", &failures)
+        // Quotes and tables are drawn by their own views: readable text, never a stray placeholder.
+        let table = MarkdownMaths(markdown: "| $x^2$ | 4 |\n> about $x^2$", fontSize: 16)
+        if !table.formulas.isEmpty || !table.markdown.contains("x²") || table.markdown.contains(where: MathPromptParagraph.isPlaceholder) { failures.append("a table or quote: got \(table.markdown)") }
+        // The formula keeps its place, and a placeholder typed by somebody else goes.
+        let stray = MarkdownMaths(markdown: "a\u{E000}b $x$ c", fontSize: 16)
+        expect(stray.markdown, "ab \u{E000} c", "placeholders are the parser's own", &failures)
+        recorder.record("a reply's formulas are found in its prose and nowhere else", failures: failures)
     }
 
     // MARK: The streak heat map

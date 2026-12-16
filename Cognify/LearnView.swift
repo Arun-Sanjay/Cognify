@@ -463,7 +463,7 @@ struct LearnScreenContent: View {
                     Label(resumes ? "Carry On" : "Start", systemImage: "play.fill")
                 }
             }
-            .buttonStyle(CognifyProminentCapsuleButtonStyle())
+            .buttonStyle(CognifyProminentCapsuleButtonStyle(isLarge: true))
             .disabled(state.isStartingSession || !state.tutorSessionsAvailable)
             .accessibilityHint(resumes ? "Picks up today's session where you stopped" : "Plans a \(state.sessionMinutes)-minute session in \(LearnLanguageWords.title(state.explanationLanguage)) and opens it here")
             statusLine
@@ -676,12 +676,16 @@ struct LearnPlanPreviewList: View {
     let items: [PlanPreviewItem]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: 8) {
+            if items.count > 1 {
+                LearnPlanTimeline(items: items)
+                    .padding(.bottom, 4)
+            }
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 HStack(alignment: .firstTextBaseline, spacing: 9) {
                     Image(systemName: LearnSessionWords.segmentKindSymbol(item.kind))
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(CognifyDesign.Palette.tertiaryText)
+                        .foregroundStyle(LearnSessionWords.segmentKindColor(item.kind))
                         .frame(width: 16)
                         .accessibilityHidden(true)
                     Text(item.title)
@@ -704,6 +708,32 @@ struct LearnPlanPreviewList: View {
     static func minutesText(_ minutes: Double) -> String {
         let halves = (minutes * 2).rounded() / 2
         return halves == halves.rounded() ? "\(Int(halves))" : halves.formatted(.number.precision(.fractionLength(1)))
+    }
+}
+
+/// The session at a glance: a bar for each part, as long as its minutes, in
+/// the colour of its icon below. The list says the same in words, so
+/// VoiceOver skips it.
+struct LearnPlanTimeline: View {
+    let items: [PlanPreviewItem]
+
+    private static let spacing: CGFloat = 4
+    private static let shortestBar: CGFloat = 10
+
+    var body: some View {
+        GeometryReader { proxy in
+            let room = max(0, proxy.size.width - Self.spacing * CGFloat(items.count - 1) - Self.shortestBar * CGFloat(items.count))
+            let total = max(items.reduce(0) { $0 + max(0, $1.estimatedMinutes) }, 0.1)
+            HStack(spacing: Self.spacing) {
+                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                    Capsule()
+                        .fill(LearnSessionWords.segmentKindColor(item.kind))
+                        .frame(width: Self.shortestBar + room * max(0, item.estimatedMinutes) / total)
+                }
+            }
+        }
+        .frame(height: 6)
+        .accessibilityHidden(true)
     }
 }
 

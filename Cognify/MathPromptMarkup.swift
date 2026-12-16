@@ -262,12 +262,16 @@ enum MathPromptTokenizer {
                 continue
             }
             if character == "\n", index + 1 < characters.count, characters[index + 1] == "\n" { return nil }
+            // LaTeX has no backticks: code starts here, so the $ before it was a price.
+            if character == "`" { return nil }
             if character == "$" {
                 let before = characters[index - 1]
                 let after = index + 1 < characters.count ? characters[index + 1] : nil
                 if !before.isWhitespace, !(after?.isNumber ?? false) {
                     return index > openingIndex + 1 ? index : nil
                 }
+                // " $x": this one opens, so the one before it was a price ("it's $20, and $x$ is…").
+                if before.isWhitespace, let after, !after.isWhitespace { return nil }
             }
             index += 1
         }

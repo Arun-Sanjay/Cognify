@@ -15,6 +15,7 @@
 // we find. A chat's project is simply the project folder it sits in; this
 // file never reads projects itself (the bridge injects `projectIdForChatFolder`).
 
+import { readableLabel } from "./canvasTypesetting.js";
 import { randomUUID } from "node:crypto";
 import type { Dirent } from "node:fs";
 import fs from "node:fs/promises";
@@ -517,6 +518,8 @@ function makeLastMessagePreview(messageRecord: ChatMessageRecord): LastMessagePr
 function makePreviewText(messageText: string): string | null {
   const plainText = messageText
     .replace(/```[\s\S]*?```/g, " code ")
+    // Maths reads as words in a one-line preview ("$x^2$" → "x²").
+    .replace(/\$\$?([^$\n]+?)\$\$?/g, (written, latex: string) => (/[\\^_=a-z]/i.test(latex) && !/^\s|\s$/.test(latex) ? readableLabel(`$${latex}$`) : written))
     .replace(/[`*_#>]/g, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/\s+/g, " ")

@@ -30,8 +30,20 @@ struct FullWindowScreenScroll<Content: View>: View {
                 .padding(.bottom, 36)
                 .frame(maxWidth: .infinity)
         }
-        .background(CognifyDesign.Palette.windowBackground)
+        .background(FullWindowPageBackground())
         .environment(\.colorScheme, .dark)
+    }
+}
+
+/// A page's ink: a little light at the top, gone a few hundred points down.
+struct FullWindowPageBackground: View {
+    var body: some View {
+        CognifyDesign.Palette.windowBackground
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [CognifyDesign.Palette.windowBackgroundLit, CognifyDesign.Palette.windowBackground], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 420)
+            }
+            .ignoresSafeArea()
     }
 }
 
@@ -176,26 +188,37 @@ extension View {
 /// Disabled, it drops the Violet and reads as not available yet.
 struct CognifyProminentCapsuleButtonStyle: ButtonStyle {
     var isSmall = false
+    /// A screen's one big action (Start today's session).
+    var isLarge = false
 
     func makeBody(configuration: Configuration) -> some View {
-        CognifyProminentCapsule(configuration: configuration, isSmall: isSmall)
+        CognifyProminentCapsule(configuration: configuration, isSmall: isSmall, isLarge: isLarge)
     }
 
     private struct CognifyProminentCapsule: View {
         let configuration: ButtonStyleConfiguration
         let isSmall: Bool
+        let isLarge: Bool
 
         @Environment(\.isEnabled) private var isEnabled
         @State private var isHovered = false
 
         var body: some View {
             configuration.label
-                .font(.system(size: isSmall ? 11.5 : 12.5, weight: .semibold))
+                .font(.system(size: isSmall ? 11.5 : isLarge ? 14 : 12.5, weight: .semibold))
                 .labelStyle(.titleAndIcon)
                 .foregroundStyle(isEnabled ? CognifyDesign.Palette.textOnAccent : CognifyDesign.Palette.tertiaryText)
-                .padding(.horizontal, isSmall ? 11 : 15)
-                .frame(height: isSmall ? 26 : CognifyDesign.Metrics.controlHeight)
-                .background(Capsule().fill(fillColor))
+                .padding(.horizontal, isSmall ? 11 : isLarge ? 24 : 15)
+                .frame(height: isSmall ? 26 : isLarge ? 40 : CognifyDesign.Metrics.controlHeight)
+                .background {
+                    Capsule()
+                        .fill(fillColor)
+                        .overlay {
+                            // Rounded, not flat: light on its upper half.
+                            Capsule().fill(LinearGradient(colors: [.white.opacity(isEnabled ? 0.22 : 0), .white.opacity(0)], startPoint: .top, endPoint: .center))
+                        }
+                        .shadow(color: isEnabled ? .black.opacity(0.35) : .clear, radius: isLarge ? 8 : 3, y: isLarge ? 3 : 1)
+                }
                 .overlay(Capsule().strokeBorder(rimColor, lineWidth: 1))
                 .scaleEffect(configuration.isPressed ? 0.97 : 1)
                 .contentShape(Capsule())

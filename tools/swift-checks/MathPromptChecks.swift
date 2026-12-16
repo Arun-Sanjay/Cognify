@@ -45,6 +45,8 @@ struct MathPromptChecks {
             ("\\[\n  a^2 + b^2 = c^2\n\\]", [.displayFormula("a^2 + b^2 = c^2")]),
             // Money stays text (Pandoc's rule), and \$ is a dollar sign.
             ("A pen costs $5 and a book $10.", [.text("A pen costs $5 and a book $10.")]),
+            ("It's $20, and $x$ is free.", [.text("It's $20, and "), .inlineFormula("x"), .text(" is free.")]),
+            ("Still $20, and `$x$` is code.", [.text("Still $20, and `$x$` is code.")]),
             ("\\$5 off $x$", [.text("\\$5 off "), .inlineFormula("x")]),
             ("$ x$ and $x $", [.text("$ x$ and $x $")]),
             // Code is left alone, $ and all.

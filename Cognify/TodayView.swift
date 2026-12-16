@@ -454,7 +454,7 @@ private struct TodayHeroButtonStyle: ViewModifier {
         if isSecondary {
             content.buttonStyle(CognifySecondaryCapsuleButtonStyle())
         } else {
-            content.buttonStyle(CognifyProminentCapsuleButtonStyle())
+            content.buttonStyle(CognifyProminentCapsuleButtonStyle(isLarge: true))
         }
     }
 }

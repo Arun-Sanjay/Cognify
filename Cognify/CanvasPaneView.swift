@@ -72,8 +72,18 @@ struct CanvasColorChoice: Identifiable {
     var id: String { hexColor }
 
     static func choices(forDarkBoard isDarkBoard: Bool) -> [CanvasColorChoice] {
-        [
-            CanvasColorChoice(hexColor: "#1e1e1e", swatchColor: isDarkBoard ? Color(hex: 0xE6E6E6) : Color(hex: 0x1E1E1E), helpText: isDarkBoard ? "White" : "Black"),
+        // On a board, the colours Claude draws in (bridge/src/canvasStyle.ts), so a student's marks belong to the drawing.
+        if isDarkBoard {
+            return [
+                CanvasColorChoice(hexColor: "#1e1e1e", swatchColor: Color(hex: 0xE6E6E6), helpText: "White"),
+                CanvasColorChoice(hexColor: "#a062ff", swatchColor: CognifyDesign.Palette.spectrumViolet, helpText: "Violet"),
+                CanvasColorChoice(hexColor: "#3367d4", swatchColor: Color(hex: 0x6C9CFF), helpText: "Blue"),
+                CanvasColorChoice(hexColor: "#9f3c00", swatchColor: Color(hex: 0xFA9F68), helpText: "Orange"),
+                CanvasColorChoice(hexColor: "#fe5656", swatchColor: CognifyDesign.Palette.wrong, helpText: "Red"),
+            ]
+        }
+        return [
+            CanvasColorChoice(hexColor: "#1e1e1e", swatchColor: Color(hex: 0x1E1E1E), helpText: "Black"),
             CanvasColorChoice(hexColor: "#e03131", swatchColor: Color(hex: 0xE03131), helpText: "Red"),
             CanvasColorChoice(hexColor: "#1971c2", swatchColor: Color(hex: 0x4DABF7), helpText: "Blue"),
             CanvasColorChoice(hexColor: "#2f9e44", swatchColor: Color(hex: 0x51CF66), helpText: "Green"),

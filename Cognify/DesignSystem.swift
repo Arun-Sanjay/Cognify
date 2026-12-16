@@ -70,6 +70,10 @@ enum CognifyDesign {
         static let surface1 = Color(hex: 0x141419)
         /// Cards (`CognifyCard`).
         static let surface2 = Color(hex: 0x1B1B22)
+        /// The top of a card, where the light falls.
+        static let surface2Lit = Color(hex: 0x22222B)
+        /// The top of a page, fading to the window colour: ink with some depth, not a flat sheet.
+        static let windowBackgroundLit = Color(hex: 0x14141C)
         /// A 1 px edge between ink surfaces; the strong one for hover and focus.
         static let hairline = Color.white.opacity(0.08)
         static let strongHairline = Color.white.opacity(0.14)

@@ -1021,7 +1021,9 @@ function drawSteps(sketch: Sketch, parts: NamedPart[], top: number, partIdOf: (n
   const numberWidth = 34;
   const measured = steps.map(({ step }) => {
     const source = step.latex.trim().replace(/^\$+|\$+$/g, "");
-    const label = latexForLabel(source) === null && !/\\/.test(source) ? measureLabel(source, size - 3, 360) : mathsLabel(source, size);
+    // A step is maths unless it's a sentence.
+    const isSentence = latexForLabel(source) === null && /[a-z]{3,}|[^\x00-\x7f]{3,}/i.test(source) && !/\\/.test(source);
+    const label = isSentence ? measureLabel(source, size - 3, 360) : mathsLabel(source, size);
     const sides = label.kind === "maths" ? splitAtRelation(label.latex) : null;
     const left = sides && sides[0].trim() ? typesetMaths(sides[0], size * 1.12, boardColors.text) : null;
     return { label, leftWidth: sides ? (left?.width ?? 0) : null };

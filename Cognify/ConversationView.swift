@@ -127,9 +127,7 @@ struct ConversationMessageList: View {
                                 ReplyThinkingIndicator()
                                     .padding(.vertical, 4)
                             } else {
-                                AssistantMessageText(text: showsMathAsText
-                                    ? TutorChatText.readable(companionCoordinator.streamingReplyText)
-                                    : companionCoordinator.streamingReplyText)
+                                AssistantMessageText(text: companionCoordinator.streamingReplyText)
                             }
                         }
                         .id(Self.streamingReplyAnchorID)
@@ -242,7 +240,7 @@ struct ConversationMessageRow: View {
     var openCanvas: (Int) -> Void = { _ in }
     /// A lesson's narration: which unit it presented.
     var lessonUnitLabel: String? = nil
-    /// A tutor chat's message: its maths as readable text (TutorChatText); copying keeps the original.
+    /// A tutor chat: the student's own message shows its maths as readable text (TutorChatText). Replies draw theirs (MarkdownMaths). Copying keeps the original.
     var showsMathAsText = false
 
     @State private var isHovered = false
@@ -267,7 +265,7 @@ struct ConversationMessageRow: View {
                         .lineLimit(1)
                 }
                 if !chatMessage.text.isEmpty {
-                    AssistantMessageText(text: shownText)
+                    AssistantMessageText(text: chatMessage.text)
                 }
                 screenshotStrip
                 if !canvases.isEmpty {

@@ -442,6 +442,18 @@ enum LearnSessionWords {
         }
     }
 
+    /// Each kind of part has its colour: the plan's bars and icons.
+    static func segmentKindColor(_ kind: PlannedSegmentKind) -> Color {
+        switch kind {
+        case .quickWin: CognifyDesign.Palette.spectrumAmber
+        case .review: CognifyDesign.Palette.spectrumIndigo
+        case .newSkill: CognifyDesign.Palette.spectrumViolet
+        case .noHelpCheck: CognifyDesign.Palette.spectrumRose
+        case .retrieval: CognifyDesign.Palette.spectrumMint
+        case .unrecognized: CognifyDesign.Palette.secondaryText
+        }
+    }
+
     /// A part's result as a meaning and a word or two.
     static func result(_ result: TutorSegmentResult) -> (meaning: CognifyMeaning, text: String) {
         switch result {
@@ -575,7 +587,7 @@ struct LearnSessionSummaryContent: View {
         return HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: LearnSessionWords.segmentKindSymbol(segment.kind))
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Palette.tertiaryText)
+                .foregroundStyle(LearnSessionWords.segmentKindColor(segment.kind))
                 .frame(width: 16)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
@@ -601,13 +613,17 @@ struct LearnSessionSummaryContent: View {
         CognifyCard {
             VStack(alignment: .leading, spacing: 12) {
                 CardTitleLine(title: "Mastered", isSample: isSample, systemImageName: "checkmark.seal")
-                HeroMetric(masteredNames.count, unit: masteredNames.count == 1 ? "skill" : "skills", valueColor: masteredNames.isEmpty ? Palette.primaryText : Palette.correct)
                 if masteredNames.isEmpty {
-                    Text("None this time. A skill counts as mastered after several right answers on your own, on different problems.")
+                    // No big zero after an honest session: what they did is on its way to counting.
+                    Text("On its way")
+                        .font(CognifyDesign.Typography.title)
+                        .foregroundStyle(Palette.primaryText)
+                    Text("What you got right today counts. A skill is mastered after several right answers on your own, on different problems.")
                         .font(CognifyDesign.Typography.body)
                         .foregroundStyle(Palette.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
+                    HeroMetric(masteredNames.count, unit: masteredNames.count == 1 ? "skill" : "skills", valueColor: Palette.correct)
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(masteredNames, id: \.self) { name in
                             Label(name, systemImage: CognifyMeaning.correct.symbolName)
