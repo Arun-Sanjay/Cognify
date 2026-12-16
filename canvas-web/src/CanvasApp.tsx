@@ -71,6 +71,8 @@ type ClaudeElementBaseline = {
   containerId: string | null;
   /** Arrows and lines follow the boxes they connect: their own moves aren't the user's. */
   isLinear: boolean;
+  /** In a figure (its panel's ID): it moves, scales and goes with the figure. */
+  partOf: string | null;
 };
 
 /** The user's change records folded into what a rebuild must respect. */
@@ -144,6 +146,55 @@ function isErasedInOverlay(overlay: UserOverlay, elementId: string): boolean {
 
 function isClaudeElement(element: { id: string }): boolean {
   return element.id.startsWith(claudeElementIdPrefix) && element.id !== backgroundElementId;
+}
+
+/** The figure an element is drawn in (bridge/src/canvasFigures.ts), by its panel's ID. */
+function figureOf(element: { customData?: Record<string, unknown> | undefined }): string | null {
+  const partOf = element.customData?.cognifyPartOf;
+  return typeof partOf === "string" ? partOf : null;
+}
+
+/** A figure moved or resized as a whole: everything in it keeps its place in the picture. */
+function moveWithFigure(skeleton: Record<string, unknown>, boxChanges: Map<string, { from: Rect; to: Rect }>): Record<string, unknown> {
+  const change = boxChanges.get(figureOf(skeleton as { customData?: Record<string, unknown> }) ?? "");
+  if (!change) return skeleton;
+  const scale = change.from.width > 0 ? change.to.width / change.from.width : 1;
+  const moved: Record<string, unknown> = { ...skeleton, x: change.to.x + (Number(skeleton.x) - change.from.x) * scale, y: change.to.y + (Number(skeleton.y) - change.from.y) * scale };
+  if (scale === 1) return moved;
+  for (const key of ["width", "height", "fontSize", "strokeWidth"]) if (typeof moved[key] === "number") moved[key] = (moved[key] as number) * scale;
+  if (Array.isArray(moved.points)) moved.points = (moved.points as number[][]).map((point) => point.map((value) => value * scale));
+  return moved;
+}
+
+/** The first part of a path, for a curve being drawn (by length, so the pen keeps an even pace). */
+function partialPath(points: readonly (readonly [number, number])[], fraction: number): [number, number][] {
+  const lengths = points.slice(1).map((point, index) => Math.hypot(point[0] - points[index][0], point[1] - points[index][1]));
+  let remaining = lengths.reduce((sum, length) => sum + length, 0) * fraction;
+  const drawn: [number, number][] = [[points[0][0], points[0][1]]];
+  for (let index = 0; index < lengths.length; index++) {
+    const share = lengths[index] > remaining ? remaining / lengths[index] : 1;
+    drawn.push([points[index][0] + (points[index + 1][0] - points[index][0]) * share, points[index][1] + (points[index + 1][1] - points[index][1]) * share]);
+    if (share < 1) break;
+    remaining -= lengths[index];
+  }
+  return drawn;
+}
+
+/**
+ * A new element partway through appearing: a curve draws itself, the rest
+ * fades in. A figure's pieces can wait their turn (cognifyDelay), so axes
+ * come before the curve and the curve before its label.
+ */
+function appearing(element: ExcalidrawElement, progress: number): ExcalidrawElement {
+  const { cognifyDraws, cognifyDelay } = (element.customData ?? {}) as { cognifyDraws?: boolean; cognifyDelay?: number };
+  const delay = cognifyDelay ?? 0;
+  const eased = easeOutCubic(Math.min(1, Math.max(0, (progress - delay) / (1 - delay))));
+  if (eased >= 1) return element;
+  const points = (element as { points?: readonly (readonly [number, number])[] }).points;
+  if (cognifyDraws && points && element.backgroundColor === "transparent") {
+    return { ...element, opacity: eased === 0 ? 0 : element.opacity, points: partialPath(points, Math.max(0.01, eased)) } as unknown as ExcalidrawElement;
+  }
+  return { ...element, opacity: Math.round(element.opacity * eased) } as ExcalidrawElement;
 }
 
 /** Changes when any live element is added, removed or edited (not on selection or scrolling). */
@@ -379,10 +430,24 @@ class CanvasController {
     const revealIds = new Set(update.revealIds);
     const isRevealed = (element: ExcalidrawElement) =>
       revealIds.has(element.id) ||
+      revealIds.has(figureOf(element) ?? "") ||
+      [...revealIds].some((revealId) => element.id.startsWith(`${revealId}/`)) ||
       ("containerId" in element && element.containerId !== null && revealIds.has(element.containerId)) ||
       (!currentClaudeElements.has(element.id) && revealIds.size === 0);
     const token = ++this.animationToken;
-    const durationMilliseconds = update.animate === false ? 0 : 420;
+    // A curve takes a moment longer to draw than a box to appear.
+    const draws = finalClaudeElements.some((element) => !currentClaudeElements.has(element.id) && element.customData?.cognifyDraws === true && isRevealed(element));
+    const durationMilliseconds = update.animate === false ? 0 : draws ? 900 : 420;
+    // Once an element has arrived it's the same object every frame, so Excalidraw redraws only what moves.
+    const arrived = new Map<string, ExcalidrawElement>();
+    const arrivedElement = (finalElement: ExcalidrawElement): ExcalidrawElement => {
+      let element = arrived.get(finalElement.id);
+      if (!element) {
+        element = { ...finalElement, version: Math.max(currentClaudeElements.get(finalElement.id)?.version ?? 1, finalElement.version) + 1 } as ExcalidrawElement;
+        arrived.set(finalElement.id, element);
+      }
+      return element;
+    };
     const startedAt = performance.now();
     let frameNumber = 0;
     this.isAnimating = true;
@@ -418,8 +483,11 @@ class CanvasController {
           }
           return glided as unknown as ExcalidrawElement;
         }
-        if (!previousElement && isRevealed(finalElement)) return { ...finalElement, version, opacity: Math.round(finalElement.opacity * eased) } as ExcalidrawElement;
-        return { ...finalElement, version } as ExcalidrawElement;
+        if (!previousElement && isRevealed(finalElement)) {
+          const frame = appearing(finalElement, progress);
+          if (frame !== finalElement) return { ...frame, version } as ExcalidrawElement;
+        }
+        return arrivedElement(finalElement);
       });
       // The user's elements are read fresh every frame: what they draw meanwhile stays.
       const otherElements = this.api.getSceneElementsIncludingDeleted().filter((element) => !isClaudeElement(element));
@@ -721,6 +789,8 @@ class CanvasController {
           const height = Number(withOverlay.height ?? 0);
           const newWidth = droppedAt.resized ? droppedAt.width : width;
           const newHeight = droppedAt.resized ? droppedAt.height : height;
+          // A figure keeps its shape however its corner was pulled.
+          if (droppedAt.resized && (withOverlay.customData as { cognifyFigure?: boolean } | undefined)?.cognifyFigure && width > 0) droppedAt.height = height * (droppedAt.width / width);
           boxChanges.set(id, {
             from: { x: Number(withOverlay.x), y: Number(withOverlay.y), width, height },
             to: { x: droppedAt.x, y: droppedAt.y, width: newWidth, height: newHeight },
@@ -737,7 +807,8 @@ class CanvasController {
         if (label && label.text === "") delete withOverlay.label;
         return withOverlay;
       })
-      .map((skeleton) => shiftBoundEnds(skeleton, boxChanges) as unknown as ExcalidrawElementSkeleton);
+      .map((skeleton) => shiftBoundEnds(moveWithFigure(skeleton, boxChanges), boxChanges))
+      .map((skeleton) => this.withImageFile(skeleton) as unknown as ExcalidrawElementSkeleton);
     const userElementIds = new Set(userElements.map((element) => element.id));
     const converted = convertToExcalidrawElements(overlaidSkeletons, { regenerateIds: false });
     const built = converted.map((element) => {
@@ -753,10 +824,21 @@ class CanvasController {
     // the bridge heard: it stays as the undo left it (with its label).
     const builtIds = new Set(built.map((element) => element.id));
     const keptRestored = [...previousById.values()].filter((element) => {
-      const ownerId = "containerId" in element && typeof element.containerId === "string" ? element.containerId : element.id;
+      const ownerId = "containerId" in element && typeof element.containerId === "string" ? element.containerId : figureOf(element) ?? element.id;
       return overlay.restoredIds.has(ownerId) && !builtIds.has(ownerId) && !builtIds.has(element.id) && !element.isDeleted;
     });
     return [...built, ...keptRestored];
+  }
+
+  /** Typeset maths comes with its picture (bridge/src/canvasTypesetting.ts): Excalidraw keeps pictures apart from elements. */
+  private withImageFile(skeleton: Record<string, unknown>): Record<string, unknown> {
+    const { cognifyImageDataURL: dataURL, ...element } = skeleton;
+    if (typeof dataURL !== "string") return skeleton;
+    const fileId = String(element.fileId);
+    if (!this.api.getFiles()[fileId]) {
+      this.api.addFiles([{ id: fileId as BinaryFileData["id"], dataURL: dataURL as BinaryFileData["dataURL"], mimeType: "image/svg+xml" as BinaryFileData["mimeType"], created: Date.now() }]);
+    }
+    return element;
   }
 
   private resetClaudeBaseline(claudeElements: readonly ExcalidrawElement[]): void {
@@ -775,6 +857,7 @@ class CanvasController {
             text: textOf(element),
             containerId: "containerId" in element ? (element.containerId as string | null) : null,
             isLinear: isLinearElement(element),
+            partOf: figureOf(element),
           },
         ]),
     );
@@ -790,6 +873,12 @@ class CanvasController {
     const liveById = new Map(elements.filter((element) => !element.isDeleted).map((element) => [element.id, element]));
     for (const [elementId, baseline] of this.claudeBaseline) {
       const element = liveById.get(elementId);
+      if (baseline.partOf) {
+        // Its place, size and colours are the figure's. Erased on its own, it
+        // counts when it's something Claude added (a curve, a point), not furniture.
+        if (!element && liveById.has(baseline.partOf) && !elementId.includes("/")) this.recordUserChange({ kind: "erased", id: elementId });
+        continue;
+      }
       if (!element) {
         if (!baseline.containerId) {
           // The element itself was erased (its label goes with it).
@@ -819,6 +908,7 @@ class CanvasController {
     // erase, or a clear); a label that came back is its box's text again.
     for (const element of liveById.values()) {
       if (!isClaudeElement(element) || this.claudeBaseline.has(element.id)) continue;
+      if (figureOf(element) && element.id.includes("/")) continue;
       const containerId = "containerId" in element && typeof element.containerId === "string" ? element.containerId : null;
       if (!containerId) this.recordUserChange({ kind: "restored", id: element.id });
       else if (liveById.has(containerId) && this.claudeBaseline.has(containerId)) this.recordUserChange({ kind: "relabeled", id: containerId, text: textOf(element) ?? "" });
@@ -919,6 +1009,19 @@ class CanvasController {
   }
 }
 
+/** Excalidraw registers its fonts a moment after it starts, and they load from this page's own folder. */
+async function boardFontsReady(): Promise<void> {
+  const deadline = performance.now() + 2000;
+  for (const family of ["Nunito", "Excalifont"]) {
+    // load() on a family nobody has registered yet resolves with nothing, so wait until it gives faces back.
+    while (performance.now() < deadline) {
+      const faces = await document.fonts.load(`20px ${family}`, "Roots 123").catch(() => []);
+      if (faces.length > 0) break;
+      await new Promise((resolve) => window.setTimeout(resolve, 30));
+    }
+  }
+}
+
 declare global {
   interface Window {
     cognifyCanvas?: CanvasController;
@@ -937,7 +1040,8 @@ export function CanvasApp() {
     const controller = new CanvasController(excalidrawAPI, setTheme, setMode);
     controllerRef.current = controller;
     window.cognifyCanvas = controller;
-    postToHost({ kind: "ready" });
+    // Claude's labels are measured as they're made: the font has to be there first (with a limit, so a board always opens).
+    void boardFontsReady().then(() => postToHost({ kind: "ready" }));
   }, [excalidrawAPI]);
 
   useEffect(() => {

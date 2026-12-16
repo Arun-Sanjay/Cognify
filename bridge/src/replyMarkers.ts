@@ -94,7 +94,7 @@ const markerOpenings: MarkerOpening[] = [
   { name: "step", opening: "[[step:", maximumLength: 800 },
   // Canvas markers (canvasMarkers.ts): a title, or a label and a few numbers.
   { name: "canvas", opening: "[[canvas:", maximumLength: 300 },
-  { name: "draw", opening: "[[draw:", maximumLength: 600 },
+  { name: "draw", opening: "[[draw:", maximumLength: 900 },
   // Lesson markers (Phase 6): a struggle carries a concept and a sentence or two.
   { name: "lesson", opening: "[[lesson:", maximumLength: 600 },
   // Tutor markers (Phase 5): an item ID, or a hint level.
@@ -166,6 +166,17 @@ function findBrokenMarkerEnd(candidate: string, markerName: ReplyMarkerName, clo
     }
   }
   return null;
+}
+
+/**
+ * "[[draw:step s|2^3 = 8|three 2s]|result]": one of the two closing brackets
+ * ended up before a field. Put back at the end, if that makes a marker.
+ */
+function mendStrayBracket(line: string): string | null {
+  const written = line.trimEnd();
+  if (!/\](?=\|)/.test(written) || !/[^\]]\]$/.test(written)) return null;
+  const mended = `${written.replace(/\](?=\|)/, "")}]`;
+  return parseDrawMarker(mended) ? mended : null;
 }
 
 /**
@@ -255,6 +266,13 @@ export class ReplyMarkerStreamParser {
       if (matchedOpening) {
         const brokenMarkerEndIndex = findBrokenMarkerEnd(markerCandidate, matchedOpening.name, closingIndex);
         if (brokenMarkerEndIndex !== null) {
+          const mendedMarker = matchedOpening.name === "draw" ? mendStrayBracket(markerCandidate.slice(0, brokenMarkerEndIndex)) : null;
+          if (mendedMarker) {
+            console.error(`[marker] mended a drawing marker with a stray bracket: ${mendedMarker.slice(0, 120)}`);
+            pieces.push({ kind: "marker", name: "draw", raw: mendedMarker });
+            this.pendingText = markerCandidate.slice(brokenMarkerEndIndex);
+            continue;
+          }
           console.error(`[marker] dropped a broken marker: ${markerCandidate.slice(0, brokenMarkerEndIndex).slice(0, 120)}`);
           this.pendingText = markerCandidate.slice(brokenMarkerEndIndex);
           continue;

@@ -25,7 +25,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isFileNotFoundError, writeJsonFileAtomically } from "./chatStore.js";
-import type { CanvasBackgroundRequest, CanvasDirection, CanvasLayoutKind, CanvasMarker, DrawMarker } from "./canvasMarkers.js";
+import { describeFigure, describePart, figureTakes, type FigurePart } from "./canvasFigures.js";
+import type { CanvasBackgroundRequest, CanvasColorName, CanvasDirection, CanvasLayoutKind, CanvasMarker, DrawMarker } from "./canvasMarkers.js";
 import {
   claudeElementId,
   claudeElementIdPrefix,
@@ -331,6 +332,16 @@ export class CanvasStore {
         reveal(name);
       };
 
+      /** Something in a figure. Written again, it's the one already there. */
+      const addPart = (target: string, content: FigurePart, color: CanvasColorName | null) => {
+        const written = JSON.stringify(content);
+        const existing = diagram.extras.find((extra) => extra.kind === "part" && extra.target === target && JSON.stringify(extra.content) === written);
+        if (existing) return bringBack(existing, existing.name);
+        const name = `_f${canvas.nextExtraNumber++}`;
+        diagram.extras.push({ kind: "part", name, target, content, color, generation });
+        reveal(name);
+      };
+
       switch (marker.action) {
         case "node":
         case "column": {
@@ -339,6 +350,7 @@ export class CanvasStore {
           if (existingNode) {
             // Written again: a relabel, and (after an interrupt) the moment it's finally drawn.
             existingNode.label = label;
+            existingNode.figure = undefined;
             if (marker.action === "node") {
               if (marker.shape) existingNode.shape = marker.shape;
               if (marker.color) existingNode.color = marker.color;
@@ -359,6 +371,31 @@ export class CanvasStore {
             });
             reveal(marker.name);
           }
+          break;
+        }
+        case "figure": {
+          // Figures need the board's own space; over a screenshot there's nowhere to put one.
+          if (canvas.background.kind !== "board") return { kind: "ignored", reason: "figures are drawn on a board ([[canvas:new board lesson|…]])" };
+          const label = marker.figure.title ?? describeFigure(marker.figure);
+          const color = marker.figure.kind === "maths" ? marker.color : null;
+          const existingNode = diagram.nodes.find((node) => node.name === marker.name);
+          if (existingNode) {
+            existingNode.label = label;
+            existingNode.figure = marker.figure;
+            if (color) existingNode.color = color;
+            bringBack(existingNode, marker.name);
+          } else {
+            diagram.nodes.push({ name: marker.name, label, shape: "rectangle", color, parent: null, isColumn: false, addedOrder: canvas.nextNodeOrder++, pinnedCenter: null, generation, figure: marker.figure });
+            reveal(marker.name);
+          }
+          for (const part of marker.parts) addPart(marker.name, part, marker.color);
+          break;
+        }
+        case "part": {
+          const figure = diagram.nodes.find((node) => node.name === marker.target)?.figure;
+          if (!figure) return { kind: "ignored", reason: `no figure named ${marker.target}` };
+          if (!figureTakes(figure, marker.part)) return { kind: "ignored", reason: `a ${marker.part.kind} doesn't go in ${marker.target} (${describeFigure(figure)})` };
+          addPart(marker.target, marker.part, marker.color);
           break;
         }
         case "arrow": {
@@ -450,8 +487,10 @@ export class CanvasStore {
           const node = diagram.nodes.find((candidate) => candidate.name === marker.name);
           const extra = diagram.extras.find((candidate) => candidate.name === marker.name);
           const edge = diagram.edges.find((candidate) => edgeName(candidate) === marker.name);
-          if (node) node.label = marker.label;
-          else if (edge) edge.label = marker.label;
+          if (node) {
+            node.label = marker.label;
+            if (node.figure) node.figure = { ...node.figure, title: marker.label };
+          } else if (edge) edge.label = marker.label;
           else if (extra?.kind === "note") extra.text = marker.label;
           else if (extra?.kind === "item") extra.text = marker.label;
           else if (extra?.kind === "group") extra.title = marker.label;
@@ -710,7 +749,7 @@ export class CanvasStore {
     const drawnIds = new Set(this.skeletonsFor(canvas, scene).map((skeleton) => skeleton.id));
     const visibleNodes = canvas.diagram.nodes.filter((node) => drawnIds.has(claudeElementId(node.name)));
     if (visibleNodes.length > 0) {
-      lines.push(`Your elements: ${visibleNodes.map((node) => `${node.name} "${node.label}"${node.shape !== "rectangle" ? ` (${node.shape})` : ""}`).join(", ")}.`);
+      lines.push(`Your elements: ${visibleNodes.map((node) => node.figure ? `${node.name} (${describeFigure(node.figure)}${node.figure.title ? `, titled "${node.figure.title}"` : ""})` : `${node.name} "${node.label}"${node.shape !== "rectangle" ? ` (${node.shape})` : ""}`).join(", ")}.`);
     }
     // By name: a second message between the same two in a sequence is a>b~2.
     const visibleEdges = canvas.diagram.edges.filter((edge) => drawnIds.has(claudeElementId(edgeName(edge))));
@@ -787,7 +826,7 @@ export class CanvasStore {
     for (const [fileId, file] of Object.entries(files)) {
       const dataMatch = /^data:([^;]+);base64,(.*)$/.exec(file.dataURL ?? "");
       if (!dataMatch) continue;
-      const extension = dataMatch[1] === "image/png" ? "png" : "jpg";
+      const extension = dataMatch[1] === "image/png" ? "png" : dataMatch[1] === "image/svg+xml" ? "svg" : "jpg";
       // File IDs are the image's SHA-1 (the app makes them so; the plugin's
       // "Embedded Files" lines expect that). The name carries it, so two
       // drawings with the same title never overwrite each other's images.
@@ -1183,7 +1222,8 @@ function applyUserChangesToClaudeElements(canvas: StoredCanvas, changes: CanvasU
         canvas.erasedDecorationIds = (canvas.erasedDecorationIds ?? []).filter((decorationId) => decorationId !== change.id);
         break;
       case "relabeled": {
-        const text = change.text;
+        // The layout breaks long labels into lines; the label itself is one.
+        const text = change.text.replace(/[ \t]*\n[ \t]*/g, " ");
         if (resolved.kind === "title") {
           canvas.title = text.trim() || canvas.title;
           break;
@@ -1245,6 +1285,8 @@ function describeExtra(extra: CanvasExtra): string {
       return `group ${extra.name} "${extra.title}" around ${extra.members.join(", ")}`;
     case "item":
       return `item ${extra.name} under ${extra.column}: "${extra.text}"`;
+    case "part":
+      return `in ${extra.target}: ${describePart(extra.content)} (${extra.name})`;
     case "mark":
       return `${extra.shape} ${extra.name}${extra.label ? ` "${extra.label}"` : ""}`;
   }

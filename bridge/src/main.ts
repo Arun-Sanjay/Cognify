@@ -47,6 +47,7 @@
 // English students' messages are unchanged.
 
 import { parseCanvasMarker, parseDrawMarker } from "./canvasMarkers.js";
+import { latexOfCosine, latexOfSine } from "./canvasFigures.js";
 import { CanvasStore, type AppCanvasState, type CanvasMarkerOutcome, type CanvasReconcileResult, type CanvasTurnContext } from "./canvasStore.js";
 import { parseGuideMarker } from "./guideMarkers.js";
 import { describeGuideForClaude, GuideStore, type GuideChange } from "./guideStore.js";
@@ -2053,8 +2054,12 @@ function visibleTextOfMarker(piece: ReplyStreamPiece): string | undefined {
   const fields = piece.raw.replace(/^\[\[/, "").replace(/\]\]$/, "").split("|").slice(1);
   const shown = fields
     .map((field) => field.trim())
-    .filter((field) => field.length > 0 && !/^(?:shape|color|under)=/i.test(field))
-    .map((field) => field.replace(/^target=/i, ""));
+    // A figure's window ("x=-1..5") and its flags put no words on the board.
+    .filter((field) => field.length > 0 && !/^(?:shape|color|under|style)\s*=|^[xy]\s*=.*\.\.|^(?:dashed|guides|result|shaded|open)$/i.test(field))
+    .map((field) => field.replace(/^(?:target|title|labels|sides)\s*=\s*/i, ""));
+  // The unit circle writes its values itself, so they're judged too.
+  const drawMarker = piece.name === "draw" ? parseDrawMarker(piece.raw) : null;
+  if (drawMarker?.action === "figure" && drawMarker.figure.kind === "unitcircle") shown.push(latexOfCosine(drawMarker.figure.degrees), latexOfSine(drawMarker.figure.degrees));
   return shown.length > 0 ? shown.join(". ") : undefined;
 }
 

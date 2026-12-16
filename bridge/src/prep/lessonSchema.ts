@@ -23,6 +23,7 @@
 // turned into guide markers, and everything spoken must be plain speech.
 
 import { z } from "zod";
+import { describeFigure, figureTakes, type FigureSpec } from "../canvasFigures.js";
 import { parseCanvasMarker, parseDrawMarker, type DrawMarker } from "../canvasMarkers.js";
 import { countSpokenWords, scanNarrationMarkers } from "../lessons/lessonNarration.js";
 import type {
@@ -406,6 +407,7 @@ export function validateConceptNarration(narration: string): string[] {
   }
   const knownNames = new Set<string>();
   const knownColumns = new Set<string>();
+  const figureByName = new Map<string, FigureSpec>();
   let nodeCount = 0;
   markers.forEach((marker, markerIndex) => {
     const isFirst = markerIndex === 0;
@@ -440,8 +442,14 @@ export function validateConceptNarration(narration: string): string[] {
     }
     const referenceProblem = drawMarkerReferenceProblem(drawMarker, knownNames, knownColumns);
     if (referenceProblem) problems.push(`${marker.raw}: ${referenceProblem}`);
-    if (drawMarker.action === "node") nodeCount += 1;
-    if (drawMarker.action === "node" || drawMarker.action === "group") knownNames.add(drawMarker.name);
+    if (drawMarker.action === "node" || drawMarker.action === "figure") nodeCount += 1;
+    if (drawMarker.action === "figure") figureByName.set(drawMarker.name, drawMarker.figure);
+    if (drawMarker.action === "part") {
+      const figure = figureByName.get(drawMarker.target);
+      if (!figure) problems.push(`${marker.raw}: no figure named "${drawMarker.target}" is drawn before it.`);
+      else if (!figureTakes(figure, drawMarker.part)) problems.push(`${marker.raw}: a ${drawMarker.part.kind} doesn't go in ${describeFigure(figure)}.`);
+    }
+    if (drawMarker.action === "node" || drawMarker.action === "figure" || drawMarker.action === "group") knownNames.add(drawMarker.name);
     if (drawMarker.action === "column") {
       knownNames.add(drawMarker.name);
       knownColumns.add(drawMarker.name);
@@ -473,6 +481,8 @@ function drawMarkerReferenceProblem(marker: DrawMarker, knownNames: Set<string>,
     case "item":
       return knownColumns.has(marker.column) ? null : `there's no column "${marker.column}" before it ([[draw:column ${marker.column}|Title]] first).`;
     case "column":
+    case "figure":
+    case "part": // checked with its figure, above
       return null;
     case "edit":
     case "remove": {

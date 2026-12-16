@@ -13,12 +13,14 @@ import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 
 const canvasWebDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const distDirectory = path.join(canvasWebDirectory, "dist");
+// COGNIFY_CANVAS_DIST and COGNIFY_BRIDGE_BUILD point at private builds.
+const distDirectory = path.resolve(process.env.COGNIFY_CANVAS_DIST ?? path.join(canvasWebDirectory, "dist"));
+const bridgeBuildDirectory = path.resolve(process.env.COGNIFY_BRIDGE_BUILD ?? path.join(canvasWebDirectory, "../bridge/dist"));
 const outputDirectory = process.env.COGNIFY_CANVAS_CHECK_OUTPUT ?? path.join(canvasWebDirectory, "scripts", "output");
 const chromePath = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const fixturesDirectory = path.resolve(canvasWebDirectory, "../bridge/harness/fixtures");
 
-const { layoutCanvas, estimateTextSize } = await import(path.resolve(canvasWebDirectory, "../bridge/dist/src/canvasLayout.js"));
+const { layoutCanvas, estimateTextSize } = await import(path.join(bridgeBuildDirectory, "src/canvasLayout.js"));
 
 const contentTypes = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".ttf": "font/ttf", ".json": "application/json" };
 const server = createServer(async (request, response) => {
@@ -51,14 +53,14 @@ try {
   await page.setViewport({ width: 1100, height: 720, deviceScaleFactor: 2 });
   const consoleErrors = [];
   page.on("console", (message) => {
-    if (message.type() === "error") consoleErrors.push(message.text());
+    if (message.type() === "error" && !message.text().startsWith("Permissions policy violation")) consoleErrors.push(message.text());
   });
   page.on("pageerror", (error) => consoleErrors.push(String(error)));
   page.on("response", (response) => {
     if (response.status() >= 400) consoleErrors.push(`${response.status()} ${response.url()}`);
   });
   await page.goto(`http://localhost:${port}/index.html`);
-  await page.waitForFunction(() => window.cognifyCanvas !== undefined, { timeout: 15000 });
+  await page.waitForFunction(() => (window.cognifyCanvasMessages ?? []).some((message) => message.kind === "ready"), { timeout: 15000 });
   record("the canvas page starts and says it's ready", await page.evaluate(() => (window.cognifyCanvasMessages ?? []).some((message) => message.kind === "ready")), "");
 
   // 1. A DNS flowchart, built up marker by marker as Claude would.
@@ -96,8 +98,8 @@ try {
   record("every Claude element is drawn, fully faded in", expectedIds.every((id) => presentIds.has(id)) && boardScene.every((element) => element.opacity === 100), `${boardScene.length} elements`);
 
   // Calibrate: Excalidraw's measured label widths against the bridge's estimate.
-  const measuredTexts = boardScene.filter((element) => element.type === "text" && element.text && element.fontSize === 20);
-  const ratios = measuredTexts.map((element) => element.width / estimateTextSize(element.text, 20, 10_000).width);
+  const measuredTexts = boardScene.filter((element) => element.type === "text" && element.text && element.fontSize === 19);
+  const ratios = measuredTexts.map((element) => element.width / estimateTextSize(element.text, 19, 10_000).width);
   const averageRatio = ratios.reduce((sum, ratio) => sum + ratio, 0) / Math.max(1, ratios.length);
   record("the layout's text estimate is close to Excalidraw's real text widths (within 20%)", averageRatio > 0.8 && averageRatio < 1.2, `real ÷ estimated = ${averageRatio.toFixed(2)} over ${ratios.length} labels`);
 

@@ -12,7 +12,10 @@
 // Every Claude element ID starts with "cognify:", which is how the web app
 // tells Claude's elements from the user's.
 
+import { buildFigure, wrapText, type BuiltFigure, type FigurePart, type FigureSpec, type NamedPart } from "./canvasFigures.js";
 import type { CanvasColorName, CanvasDirection, CanvasEdgeStyle, CanvasLayoutKind, CanvasNodeShape } from "./canvasMarkers.js";
+import { averageCharacterWidthRatio, boardColors, boardFontFamily, lineHeightRatio, toneColors, toneOrder } from "./canvasStyle.js";
+import { readableLabel } from "./canvasTypesetting.js";
 
 // MARK: - The model
 
@@ -36,6 +39,8 @@ export type CanvasNode = {
   sizeOverride?: { width: number; height: number } | null;
   /** Which of the user's messages it was drawn after (canvasStore counts them): older nodes stay put when a new part joins the user's shape. */
   generation?: number;
+  /** A figure (a graph, worked steps, a number line…) drawn in this box instead of a label. */
+  figure?: FigureSpec;
 };
 
 export type CanvasEdge = {
@@ -64,6 +69,8 @@ export type CanvasExtra =
   | { kind: "highlight"; name: string; target: string }
   | { kind: "group"; name: string; title: string; members: string[] }
   | { kind: "item"; name: string; column: string; text: string }
+  /** Something in a figure: a curve, a point, a step. */
+  | { kind: "part"; name: string; target: string; content: FigurePart; color: CanvasColorName | null }
   /** An annotation at fixed canvas coordinates (over a screenshot or the live screen). */
   | {
       kind: "mark";
@@ -115,17 +122,9 @@ export function claudeElementId(name: string): string {
 
 // MARK: - Look
 
-const fontFamilyExcalifont = 5;
-const nodeFontSize = 20;
-const smallFontSize = 16;
+const nodeFontSize = 19;
+const smallFontSize = 15;
 const titleFontSize = 28;
-/**
- * Excalifont's average character width as a fraction of the font size.
- * Measured in the canvas app (canvas-web/scripts/checkCanvasRendering.mjs):
- * real labels are about 0.48; a little over that keeps spacing safe.
- */
-const averageCharacterWidthRatio = 0.52;
-const lineHeightRatio = 1.25;
 
 const nodeMinimumWidth = 150;
 const nodeMaximumTextWidth = 220;
@@ -135,36 +134,17 @@ const rankGap = 110;
 const siblingGap = 50;
 const noteMaximumTextWidth = 200;
 
-/** Fill colors per name. Stored as Excalidraw's light palette; the dark board theme inverts them into deep tones. */
-const fillColors: Record<CanvasColorName, string> = {
-  blue: "#a5d8ff",
-  green: "#b2f2bb",
-  orange: "#ffd8a8",
-  red: "#ffc9c9",
-  purple: "#d0bfff",
-  gray: "#e9ecef",
-};
-const defaultNodeFill = "#e7f5ff";
-const strokeColor = "#1e1e1e";
+const strokeColor = boardColors.text;
+/** Arrows and lines: quieter than the boxes they join. */
+const connectorColor = boardColors.mutedText;
+/** Marks over a screenshot or the live screen (never inverted). */
 const annotationColor = "#e03131";
 
 // MARK: - Text measuring (an estimate; the web app measures exactly)
 
 export function estimateTextSize(text: string, fontSize: number, maximumWidth: number): { width: number; height: number; lineCount: number } {
   const characterWidth = fontSize * averageCharacterWidthRatio;
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let currentLine = "";
-  for (const word of words) {
-    const candidateLine = currentLine ? `${currentLine} ${word}` : word;
-    if (candidateLine.length * characterWidth > maximumWidth && currentLine) {
-      lines.push(currentLine);
-      currentLine = word;
-    } else {
-      currentLine = candidateLine;
-    }
-  }
-  if (currentLine) lines.push(currentLine);
+  const lines = text.split("\n").flatMap((line) => wrapText(line, fontSize, maximumWidth));
   const lineCount = Math.max(1, lines.length);
   const widestLineLength = Math.max(0, ...lines.map((line) => line.length));
   return {
@@ -174,18 +154,38 @@ export function estimateTextSize(text: string, fontSize: number, maximumWidth: n
   };
 }
 
-function nodeSize(node: CanvasNode): { width: number; height: number } {
+/**
+ * Broken into lines of about the same length (no word left alone on the
+ * last one), at most as many as it takes.
+ */
+function balancedLines(text: string, fontSize: number, maximumWidth: number): string {
+  const lineCount = wrapText(text, fontSize, maximumWidth).length;
+  if (lineCount === 1) return text;
+  let width = maximumWidth;
+  while (width > 40 && wrapText(text, fontSize, width - 8).length === lineCount) width -= 8;
+  return wrapText(text, fontSize, width).join("\n");
+}
+
+function wrappedNodeLabel(node: CanvasNode): string {
+  return balancedLines(readableLabel(node.label), nodeFontSize, node.shape === "diamond" ? 130 : node.shape === "ellipse" ? 170 : nodeMaximumTextWidth);
+}
+
+/** A box as the layout sees it: a figure's size is known from drawing it. */
+type MeasuredNode = CanvasNode & { figureSize?: { width: number; height: number } };
+
+function nodeSize(node: MeasuredNode): { width: number; height: number } {
+  if (node.figureSize) return { ...node.figureSize };
   if (node.sizeOverride && node.sizeOverride.width > 0 && node.sizeOverride.height > 0) return { ...node.sizeOverride };
-  const textSize = estimateTextSize(node.label, nodeFontSize, nodeMaximumTextWidth);
+  const textSize = estimateTextSize(wrappedNodeLabel(node), nodeFontSize, 10_000);
   let width = Math.max(nodeMinimumWidth, Math.ceil(textSize.width + 2 * nodePaddingX));
   let height = Math.ceil(textSize.height + 2 * nodePaddingY);
-  // Ellipses and diamonds hold less text in the same box.
+  // Excalidraw writes inside the largest box that fits an ellipse (1/√2 of it) or a diamond (half of it).
   if (node.shape === "ellipse") {
-    width = Math.ceil(width * 1.25);
-    height = Math.ceil(height * 1.3);
+    width = Math.max(nodeMinimumWidth, Math.ceil(textSize.width * Math.SQRT2 + 36));
+    height = Math.ceil(textSize.height * Math.SQRT2 + 32);
   } else if (node.shape === "diamond") {
-    width = Math.ceil(width * 1.45);
-    height = Math.ceil(height * 1.6);
+    width = Math.max(nodeMinimumWidth + 30, Math.ceil(textSize.width * 2 + 48));
+    height = Math.ceil(textSize.height * 2 + 36);
   }
   return { width, height };
 }
@@ -513,6 +513,84 @@ function layoutCompare(nodes: CanvasNode[], items: Extract<CanvasExtra, { kind: 
   return { placedNodes, itemRects };
 }
 
+/**
+ * Figures in reading order, like a page of notes: down a column, then on to
+ * the next one. What's already drawn stays where it is as more is added.
+ */
+function layoutLesson(nodes: CanvasNode[]): PlacedNode[] {
+  const tallestColumn = 880;
+  const gap = 36;
+  const placedNodes: PlacedNode[] = [];
+  let x = 0;
+  let y = 0;
+  let columnWidth = 0;
+  for (const node of [...nodes].sort((first, second) => first.addedOrder - second.addedOrder)) {
+    const size = nodeSize(node);
+    if (y > 0 && y + size.height > tallestColumn) {
+      x += columnWidth + gap;
+      y = 0;
+      columnWidth = 0;
+    }
+    placedNodes.push({ node, rect: { x, y, ...size } });
+    y += size.height + gap;
+    columnWidth = Math.max(columnWidth, size.width);
+  }
+  return placedNodes;
+}
+
+/** Figures with no arrows between them aren't a flow: they're read in order, whatever layout the board was opened with. */
+function effectiveLayout(diagram: CanvasDiagram): CanvasLayoutKind {
+  if (diagram.layout !== "flowchart" || !diagram.nodes.some((node) => node.figure)) return diagram.layout;
+  const names = new Set(diagram.nodes.map((node) => node.name));
+  return diagram.edges.some((edge) => names.has(edge.from) && names.has(edge.to)) ? "flowchart" : "lesson";
+}
+
+/** Draws every figure (at the size the user gave it), so the layout knows how much room each takes. */
+function measureFigures(diagram: CanvasDiagram): { diagram: CanvasDiagram; figures: Map<string, BuiltFigure & { scale: number }> } {
+  const figures = new Map<string, BuiltFigure & { scale: number }>();
+  if (!diagram.nodes.some((node) => node.figure)) return { diagram, figures };
+  const nodes = diagram.nodes.map((node): MeasuredNode => {
+    if (!node.figure) return node;
+    const parts = diagram.extras.flatMap((extra): NamedPart[] => (extra.kind === "part" && extra.target === node.name ? [{ name: extra.name, content: extra.content, color: extra.color }] : []));
+    const built = buildFigure(claudeElementId(node.name), node.figure, parts, claudeElementId);
+    // It keeps its shape: resized, it's the same picture bigger or smaller.
+    const scale = node.sizeOverride ? Math.min(3, Math.max(0.4, node.sizeOverride.width / built.width)) : 1;
+    figures.set(node.name, { ...built, scale });
+    return { ...node, figureSize: { width: built.width * scale, height: built.height * scale } };
+  });
+  return { diagram: { ...diagram, nodes }, figures };
+}
+
+/** A figure's panel and everything in it, at its place on the board. */
+function makeFigureSkeletons(placed: PlacedNode, figure: BuiltFigure & { scale: number }): ElementSkeleton[] {
+  const { node, rect } = placed;
+  const { scale } = figure;
+  const id = claudeElementId(node.name);
+  // A formula on its own needs no box around it.
+  const isBare = node.figure?.kind === "maths" && !node.figure.title && !node.color;
+  const panel: ElementSkeleton = {
+    id,
+    type: "rectangle",
+    ...rect,
+    strokeColor: node.styleOverride?.strokeColor ?? (isBare ? "transparent" : node.color ? toneColors[node.color].strong : boardColors.hairline),
+    backgroundColor: node.styleOverride?.backgroundColor ?? (isBare ? "transparent" : node.color ? toneColors[node.color].fill : boardColors.panel),
+    fillStyle: "solid",
+    strokeWidth: 1,
+    roughness: 0,
+    roundness: { type: 3, value: 14 },
+    groupIds: [`${id}/group`],
+    customData: { cognifyFigure: true },
+  };
+  const contents = figure.elements.map((element): ElementSkeleton => {
+    const scaled: ElementSkeleton = { ...element, x: rect.x + element.x * scale, y: rect.y + element.y * scale, groupIds: [`${id}/group`] };
+    if (scale === 1) return scaled;
+    for (const key of ["width", "height", "fontSize", "strokeWidth"]) if (typeof scaled[key] === "number") scaled[key] = (scaled[key] as number) * scale;
+    if (Array.isArray(scaled.points)) scaled.points = (scaled.points as number[][]).map((point) => point.map((value) => value * scale));
+    return scaled;
+  });
+  return [panel, ...contents];
+}
+
 // MARK: - Geometry helpers
 
 export function rectsOverlap(first: Rect, second: Rect, margin = 0): boolean {
@@ -571,7 +649,9 @@ export const titleElementId = `${claudeElementIdPrefix}_title`;
  * Lays out the whole diagram. `userShapes` are the user's own shapes: Claude's
  * arrows may connect to them, and Claude's nodes keep clear of them.
  */
-export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = []): LaidOutCanvas {
+export function layoutCanvas(requestedDiagram: CanvasDiagram, userShapes: UserShape[] = []): LaidOutCanvas {
+  const { diagram: measuredDiagram, figures } = measureFigures(requestedDiagram);
+  const diagram: CanvasDiagram = { ...measuredDiagram, layout: effectiveLayout(measuredDiagram) };
   const skeletons: ElementSkeleton[] = [];
   const boxesByName = new Map<string, Rect>();
   const isAnnotationCanvas = diagram.layout === "free";
@@ -608,6 +688,9 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
       break;
     case "compare":
       ({ placedNodes, itemRects } = layoutCompare(mainNodes, items));
+      break;
+    case "lesson":
+      placedNodes = layoutLesson(mainNodes);
       break;
     case "free":
     case "flowchart":
@@ -647,7 +730,7 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
   //    a sequence, a cycle) move as one piece, so they're never torn apart.
   const freeNodes = placedNodes.filter((placed) => !placed.node.pinnedCenter);
   const anchorRects = new Map<string, Rect>([...pinnedNodes.map((placed): [string, Rect] => [placed.node.name, placed.rect]), ...userShapeRects]);
-  const keepsItsShape = ["stack", "compare", "timeline", "sequence", "cycle"].includes(diagram.layout);
+  const keepsItsShape = ["stack", "compare", "timeline", "sequence", "cycle", "lesson"].includes(diagram.layout);
   const pieces = [
     ...splitIntoConnectedPieces(freeNodes.filter((placed) => !detachedNames.has(placed.node.name)), diagram.edges, itemRects, items, keepsItsShape),
     ...detachedParts.flatMap((part) => splitIntoConnectedPieces(freeNodes.filter((placed) => part.has(placed.node.name)), diagram.edges, itemRects, items, true)),
@@ -701,7 +784,9 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
   const placedByName = new Map(placedNodes.map((placed) => [placed.node.name, placed]));
   for (const placed of placedNodes) {
     boxesByName.set(placed.node.name, placed.rect);
-    skeletons.push(makeNodeSkeleton(placed, diagram));
+    const figure = figures.get(placed.node.name);
+    if (figure) skeletons.push(...makeFigureSkeletons(placed, figure));
+    else skeletons.push(makeNodeSkeleton(placed, diagram));
   }
   for (const [itemName, rect] of itemRects) {
     const item = items.find((candidate) => candidate.name === itemName)!;
@@ -710,13 +795,14 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
       id: claudeElementId(itemName),
       type: "rectangle",
       ...rect,
-      strokeColor: "#ced4da",
-      backgroundColor: "#f1f3f5",
+      strokeColor: boardColors.hairline,
+      backgroundColor: boardColors.panel,
+      strokeWidth: 1,
       fillStyle: "solid",
       roughness: 0,
-      roundness: { type: 3 },
+      roundness: { type: 3, value: 14 },
       // The label's color is set: it would otherwise take the box's light outline.
-      label: { id: claudeElementId(`${itemName}/label`), text: item.text, fontSize: smallFontSize, fontFamily: fontFamilyExcalifont, textAlign: "left", strokeColor },
+      label: { id: claudeElementId(`${itemName}/label`), text: readableLabel(item.text), fontSize: smallFontSize, fontFamily: boardFontFamily, strokeColor },
       customData: { cognifyOwnerIds: [claudeElementId(item.column)] },
     });
   }
@@ -760,7 +846,9 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
       else if (edgeNames.has(`${edge.to}>${edge.from}`)) bow = 0.12;
       const isSelfLoop = edge.from === edge.to;
       const obstacles = bow >= 0.3 || isSelfLoop ? boxRects.filter(([name]) => name !== edge.from && name !== edge.to).map(([, rect]) => rect) : [];
+      const arc = diagram.layout === "cycle" && !isSelfLoop ? cycleArc(fromRect, toRect, placedNodes.map((placed) => placed.rect)) : null;
       const arrowSkeleton = makeArrowSkeleton(edge, fromRect, fromShape, toRect, toShape, bow, placedByName.has(edge.from), placedByName.has(edge.to), obstacles, diagram.direction);
+      if (arc) Object.assign(arrowSkeleton, { x: arc[0].x, y: arc[0].y, points: arc.map((point) => [point.x - arc[0].x, point.y - arc[0].y]) });
       // Which of Claude's boxes it hangs on: the page drops it with them when the user erases one.
       const ownerIds = [edge.from, edge.to].filter((name) => placedByName.has(name)).map(claudeElementId);
       arrowSkeleton.customData = { ...(arrowSkeleton.customData as Record<string, unknown> | undefined), cognifyOwnerIds: ownerIds };
@@ -784,7 +872,7 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
     const padding = 22;
     const frame = { x: memberBounds.x - padding, y: memberBounds.y - padding - 22, width: memberBounds.width + 2 * padding, height: memberBounds.height + 2 * padding + 22 };
     const memberNames = new Set(members.map((entry) => entry.member));
-    const frameStyle = { strokeColor: "#868e96", backgroundColor: "transparent", strokeStyle: "dashed", roughness: 1, roundness: { type: 3 } };
+    const frameStyle = { strokeColor: boardColors.faint, backgroundColor: "transparent", strokeStyle: "dashed", strokeWidth: 1, roughness: 0, roundness: { type: 3, value: 14 } };
     let titleTopLeft: { x: number; y: number };
     if (!otherBoxRects(memberNames).some((rect) => rectsOverlap(frame, rect))) {
       groupFrameIds.add(claudeElementId(group.name));
@@ -822,27 +910,28 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
       ...(pinnedTopLefts[claudeElementId(`${group.name}/title`)] ?? titleTopLeft),
       text: group.title,
       fontSize: smallFontSize,
-      fontFamily: fontFamilyExcalifont,
-      strokeColor: "#868e96",
+      fontFamily: boardFontFamily,
+      strokeColor: boardColors.mutedText,
     });
   }
   for (const extra of diagram.extras) {
     if (extra.kind !== "highlight") continue;
     const targetRect = boxesByName.get(extra.target) ?? userShapeRects.get(extra.target);
     if (!targetRect) continue;
-    const padding = 16;
+    const padding = 8;
     const pinned = pinnedTopLefts[claudeElementId(extra.name)];
     skeletons.push({
       id: claudeElementId(extra.name),
-      type: "ellipse",
-      x: pinned?.x ?? targetRect.x - padding * 1.6,
+      type: "rectangle",
+      x: pinned?.x ?? targetRect.x - padding,
       y: pinned?.y ?? targetRect.y - padding,
-      width: targetRect.width + padding * 3.2,
+      width: targetRect.width + padding * 2,
       height: targetRect.height + padding * 2,
-      strokeColor: annotationColor,
+      strokeColor: toneColors.orange.strong,
       backgroundColor: "transparent",
       strokeWidth: 3,
-      roughness: 1.5,
+      roughness: 0,
+      roundness: { type: 3, value: 14 },
       customData: { cognifyOwnerIds: placedByName.has(extra.target) ? [claudeElementId(extra.target)] : [] },
     });
   }
@@ -858,7 +947,7 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
       y: pinned?.y ?? contentBounds.y - titleFontSize * 1.9,
       text: diagram.title,
       fontSize: titleFontSize,
-      fontFamily: fontFamilyExcalifont,
+      fontFamily: boardFontFamily,
       strokeColor,
     });
   }
@@ -868,7 +957,7 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
     if (extra.kind === "note") {
       const targetRect = boxesByName.get(extra.target) ?? userShapeRects.get(extra.target);
       if (!targetRect) continue;
-      const textSize = estimateTextSize(extra.text, smallFontSize, noteMaximumTextWidth);
+      const textSize = estimateTextSize(balancedLines(readableLabel(extra.text), smallFontSize, noteMaximumTextWidth), smallFontSize, 10_000);
       const noteSize = { width: Math.ceil(textSize.width + 28), height: Math.ceil(textSize.height + 22) };
       const pinned = pinnedTopLefts[claudeElementId(extra.name)];
       const noteRect = pinned ? { x: pinned.x, y: pinned.y, ...noteSize } : findFreeSpotBeside(targetRect, noteSize, occupiedRects, diagram.direction);
@@ -878,13 +967,13 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
         id: claudeElementId(extra.name),
         type: "rectangle",
         ...noteRect,
-        strokeColor: extra.styleOverride?.strokeColor ?? "#f08c00",
-        backgroundColor: extra.styleOverride?.backgroundColor ?? "#fff9db",
+        strokeColor: extra.styleOverride?.strokeColor ?? "transparent",
+        backgroundColor: extra.styleOverride?.backgroundColor ?? toneColors.orange.fill,
         fillStyle: "solid",
-        strokeStyle: "dashed",
-        roughness: 1,
-        roundness: { type: 3 },
-        label: { id: claudeElementId(`${extra.name}/label`), text: extra.text, fontSize: smallFontSize, fontFamily: fontFamilyExcalifont },
+        strokeWidth: 1,
+        roughness: 0,
+        roundness: { type: 3, value: 14 },
+        label: { id: claudeElementId(`${extra.name}/label`), text: balancedLines(readableLabel(extra.text), smallFontSize, noteMaximumTextWidth), fontSize: smallFontSize, fontFamily: boardFontFamily, strokeColor },
         customData: { cognifyOwnerIds: placedByName.has(extra.target) ? [claudeElementId(extra.target)] : [] },
       });
       const fromPoint = borderPoint(noteRect, "rectangle", center(targetRect));
@@ -895,10 +984,10 @@ export function layoutCanvas(diagram: CanvasDiagram, userShapes: UserShape[] = [
         x: fromPoint.x,
         y: fromPoint.y,
         points: [[0, 0], [toPoint.x - fromPoint.x, toPoint.y - fromPoint.y]],
-        strokeColor: extra.styleOverride?.strokeColor ?? "#f08c00",
-        strokeStyle: "dotted",
-        endArrowhead: "dot",
-        roughness: 1,
+        strokeColor: extra.styleOverride?.strokeColor ?? toneColors.orange.strong,
+        strokeWidth: 1.5,
+        endArrowhead: null,
+        roughness: 0,
         // Unbound, so the page moves its ends itself: the start with the note, the end with its target.
         customData: {
           cognifyOwnerIds: [claudeElementId(extra.name), ...(placedByName.has(extra.target) ? [claudeElementId(extra.target)] : [])],
@@ -1066,6 +1155,8 @@ function findAnchorOffsets(diagram: CanvasDiagram, pieceNodes: PlacedNode[], fix
 function obstacleRectsFromSkeletons(skeletons: ElementSkeleton[], groupFrameIds: Set<string>, asWhole: boolean): Rect[] {
   const rects: Rect[] = [];
   for (const skeleton of skeletons) {
+    // What's inside a figure is behind its panel, which counts.
+    if ((skeleton.customData as { cognifyPartOf?: string } | undefined)?.cognifyPartOf) continue;
     const x = Number(skeleton.x);
     const y = Number(skeleton.y);
     if (skeleton.type === "arrow" || skeleton.type === "line") {
@@ -1114,20 +1205,64 @@ function findFreeSpotBeside(targetRect: Rect, size: { width: number; height: num
   return candidates(gap + 830)[0];
 }
 
+/**
+ * The colour a box gets when Claude names none: the steps of a cycle, the
+ * events of a timeline, the columns of a comparison each their own, a tree's
+ * branches each theirs. A flowchart stays plain, so the colour Claude does
+ * give one box means something; once any box has one, the rest stay plain.
+ */
+function colorByPlace(node: CanvasNode, diagram: CanvasDiagram): CanvasColorName | null {
+  if (diagram.nodes.some((candidate) => candidate.color)) return null;
+  const tones = toneOrder.slice(0, 5);
+  const ordered = [...diagram.nodes].sort((first, second) => first.addedOrder - second.addedOrder);
+  if (["compare", "cycle", "timeline", "stack", "sequence"].includes(diagram.layout)) return tones[ordered.indexOf(node) % tones.length];
+  if (diagram.layout !== "tree") return null;
+  const parentOf = (candidate: CanvasNode) =>
+    ordered.find((other) => other !== candidate && (other.name === candidate.parent || (!candidate.parent && diagram.edges.some((edge) => edge.from === other.name && edge.to === candidate.name))));
+  // Up to the branch just under the root; the root itself comes first.
+  let branch = node;
+  for (let step = 0; step < ordered.length; step++) {
+    const parent = parentOf(branch);
+    if (!parent) return tones[0];
+    if (!parentOf(parent)) return tones[1 + (ordered.filter((other) => parentOf(other) === parent).indexOf(branch) % (tones.length - 1))];
+    branch = parent;
+  }
+  return null;
+}
+
+/** Around the circle a cycle's boxes sit on, from the edge of one to the edge of the next; null when the user moved one off it. */
+function cycleArc(fromRect: Rect, toRect: Rect, boxes: Rect[]): { x: number; y: number }[] | null {
+  const centers = boxes.map(center);
+  const middle = { x: centers.reduce((sum, point) => sum + point.x, 0) / centers.length, y: centers.reduce((sum, point) => sum + point.y, 0) / centers.length };
+  const [from, to] = [center(fromRect), center(toRect)];
+  const radius = Math.hypot(from.x - middle.x, from.y - middle.y);
+  if (boxes.length < 3 || centers.some((point) => Math.abs(Math.hypot(point.x - middle.x, point.y - middle.y) - radius) > 2)) return null;
+  const start = Math.atan2(from.y - middle.y, from.x - middle.x);
+  let sweep = Math.atan2(to.y - middle.y, to.x - middle.x) - start;
+  while (sweep <= -Math.PI) sweep += 2 * Math.PI;
+  while (sweep > Math.PI) sweep -= 2 * Math.PI;
+  const points = Array.from({ length: 121 }, (_, index) => ({ x: middle.x + radius * Math.cos(start + (sweep * index) / 120), y: middle.y + radius * Math.sin(start + (sweep * index) / 120) }));
+  const gap = 5;
+  const isIn = (point: { x: number; y: number }, rect: Rect) => point.x > rect.x - gap && point.x < rect.x + rect.width + gap && point.y > rect.y - gap && point.y < rect.y + rect.height + gap;
+  const visible = points.filter((point) => !isIn(point, fromRect) && !isIn(point, toRect));
+  return visible.length >= 8 ? Array.from({ length: 5 }, (_, index) => visible[Math.round((index * (visible.length - 1)) / 4)]) : null;
+}
+
 function makeNodeSkeleton(placed: PlacedNode, diagram: CanvasDiagram): ElementSkeleton {
   const { node, rect } = placed;
-  const isColumnHeader = diagram.layout === "compare";
+  const color = node.color ?? colorByPlace(node, diagram);
+  const tone = color ? toneColors[color] : null;
   return {
     id: claudeElementId(node.name),
     type: node.shape,
     ...rect,
-    strokeColor: node.styleOverride?.strokeColor ?? strokeColor,
-    backgroundColor: node.styleOverride?.backgroundColor ?? (node.color ? fillColors[node.color] : isColumnHeader ? fillColors.blue : defaultNodeFill),
+    strokeColor: node.styleOverride?.strokeColor ?? (tone ? tone.strong : boardColors.faint),
+    backgroundColor: node.styleOverride?.backgroundColor ?? (tone ? tone.fill : boardColors.card),
     fillStyle: "solid",
-    strokeWidth: 2,
-    roughness: 1,
-    ...(node.shape === "rectangle" ? { roundness: { type: 3 } } : { roundness: { type: 2 } }),
-    label: { id: claudeElementId(`${node.name}/label`), text: node.label, fontSize: nodeFontSize, fontFamily: fontFamilyExcalifont },
+    strokeWidth: 1.5,
+    roughness: 0,
+    ...(node.shape === "rectangle" ? { roundness: { type: 3, value: 14 } } : { roundness: { type: 2 } }),
+    label: { id: claudeElementId(`${node.name}/label`), text: wrappedNodeLabel(node), fontSize: nodeFontSize, fontFamily: boardFontFamily, strokeColor },
   };
 }
 
@@ -1149,8 +1284,8 @@ function makeArrowSkeleton(
   direction: CanvasDirection = "right",
 ): ElementSkeleton {
   const name = edgeName(edge);
-  const arrowheads = edge.style === "both" ? { startArrowhead: "arrow", endArrowhead: "arrow" } : edge.style === "arrow" ? { endArrowhead: "arrow" } : {};
-  const label = edge.label ? { label: { id: claudeElementId(`${name}/label`), text: edge.label, fontSize: smallFontSize, fontFamily: fontFamilyExcalifont } } : {};
+  const arrowheads = edge.style === "both" ? { startArrowhead: "triangle", endArrowhead: "triangle" } : edge.style === "arrow" ? { endArrowhead: "triangle" } : {};
+  const label = edge.label ? { label: { id: claudeElementId(`${name}/label`), text: readableLabel(edge.label), fontSize: smallFontSize, fontFamily: boardFontFamily, strokeColor } } : {};
   if (edge.from === edge.to) {
     // A loop on one box ("retry"): out of one side and back in, on the
     // first side with room (away from the flow first), its label outside.
@@ -1179,9 +1314,9 @@ function makeArrowSkeleton(
       type: edge.style === "line" ? "line" : "arrow",
       ...origin,
       points: isHorizontalSide ? [[0, 0], [span / 2, outward], [span, 0]] : [[0, 0], [outward, span / 2], [0, span]],
-      strokeColor: edge.styleOverride?.strokeColor ?? strokeColor,
+      strokeColor: edge.styleOverride?.strokeColor ?? connectorColor,
       strokeWidth: 2,
-      roughness: 1,
+      roughness: 0,
       roundness: { type: 2 },
       ...arrowheads,
       ...label,
@@ -1211,9 +1346,9 @@ function makeArrowSkeleton(
     x: start.x,
     y: start.y,
     points,
-    strokeColor: edge.styleOverride?.strokeColor ?? strokeColor,
+    strokeColor: edge.styleOverride?.strokeColor ?? connectorColor,
     strokeWidth: 2,
-    roughness: 1,
+    roughness: 0,
     ...(bow !== 0 ? { roundness: { type: 2 } } : {}),
     ...arrowheads,
     ...(bindsStart ? { start: { id: claudeElementId(edge.from) } } : {}),
@@ -1338,7 +1473,7 @@ function makeSequenceElements(diagram: CanvasDiagram, placedByName: Map<string, 
       x: lifelineX,
       y: placed.rect.y + placed.rect.height,
       points: [[0, 0], [0, lifelineBottom - (placed.rect.y + placed.rect.height)]],
-      strokeColor: "#868e96",
+      strokeColor: boardColors.faint,
       strokeStyle: "dashed",
       roughness: 0,
     });
@@ -1360,12 +1495,12 @@ function makeSequenceElements(diagram: CanvasDiagram, placedByName: Map<string, 
       x: fromX,
       y,
       points: isSelfMessage ? [[0, 0], [60, 0], [60, 28], [4, 28]] : [[0, 0], [toX - fromX, 0]],
-      strokeColor: edge.styleOverride?.strokeColor ?? strokeColor,
+      strokeColor: edge.styleOverride?.strokeColor ?? connectorColor,
       strokeWidth: 2,
-      roughness: 1,
-      endArrowhead: edge.style === "line" ? null : "arrow",
-      ...(edge.style === "both" ? { startArrowhead: "arrow" } : {}),
-      ...(edge.label ? { label: { id: claudeElementId(`${name}/label`), text: edge.label, fontSize: smallFontSize, fontFamily: fontFamilyExcalifont } } : {}),
+      roughness: 0,
+      endArrowhead: edge.style === "line" ? null : "triangle",
+      ...(edge.style === "both" ? { startArrowhead: "triangle" } : {}),
+      ...(edge.label ? { label: { id: claudeElementId(`${name}/label`), text: readableLabel(edge.label), fontSize: smallFontSize, fontFamily: boardFontFamily, strokeColor } } : {}),
     });
   });
   return skeletons;
@@ -1382,7 +1517,7 @@ function makeTimelineAxis(placedNodes: PlacedNode[]): ElementSkeleton[] {
   const minX = Math.min(...centers) - 80;
   const maxX = Math.max(...centers) + 80;
   const skeletons: ElementSkeleton[] = [
-    { id: claudeElementId("_timeline/axis"), type: "arrow", x: minX, y: axisY, points: [[0, 0], [maxX - minX, 0]], strokeColor, strokeWidth: 2, roughness: 1, endArrowhead: "arrow" },
+    { id: claudeElementId("_timeline/axis"), type: "arrow", x: minX, y: axisY, points: [[0, 0], [maxX - minX, 0]], strokeColor: connectorColor, strokeWidth: 2, roughness: 0, endArrowhead: "triangle" },
   ];
   for (const placed of placedNodes) {
     const isAboveAxis = placed.rect.y + placed.rect.height <= axisY;
@@ -1394,7 +1529,7 @@ function makeTimelineAxis(placedNodes: PlacedNode[]): ElementSkeleton[] {
       x: center(placed.rect).x,
       y: tickStartY,
       points: [[0, 0], [0, tickEndY - tickStartY]],
-      strokeColor: "#868e96",
+      strokeColor: boardColors.faint,
       roughness: 0,
     });
   }
@@ -1432,8 +1567,8 @@ function makeMarkSkeletons(mark: Extract<CanvasExtra, { kind: "mark" }>, scale: 
       fillStyle: "solid",
       strokeWidth: Math.max(2, strokeWidth / 2),
       roughness: 0,
-      roundness: { type: 3 },
-      label: { id: `${id}/label-text`, text, fontSize, fontFamily: fontFamilyExcalifont, strokeColor: annotationColor },
+      roundness: { type: 3, value: 14 },
+      label: { id: `${id}/label-text`, text, fontSize, fontFamily: boardFontFamily, strokeColor: annotationColor },
     };
   };
   /** Moves a label back inside the mark's image or display. */
@@ -1461,7 +1596,7 @@ function makeMarkSkeletons(mark: Extract<CanvasExtra, { kind: "mark" }>, scale: 
         strokeColor: annotationColor,
         backgroundColor: "transparent",
         strokeWidth,
-        roughness: 1,
+        roughness: 0,
       };
       if (!mark.label) return [keepPinned(outline)];
       const label = labelBox(mark.label, rect.x - padding, rect.y - padding);
@@ -1505,8 +1640,8 @@ function makeMarkSkeletons(mark: Extract<CanvasExtra, { kind: "mark" }>, scale: 
           points: [[0, 0], [first - fromPoint.x, second - fromPoint.y]],
           strokeColor: annotationColor,
           strokeWidth,
-          roughness: 1,
-          endArrowhead: "arrow",
+          roughness: 0,
+          endArrowhead: "triangle",
           // Its start follows the label box when the user drags it.
           customData: { cognifyEnds: { start: `${id}/label` } },
         },
@@ -1515,6 +1650,6 @@ function makeMarkSkeletons(mark: Extract<CanvasExtra, { kind: "mark" }>, scale: 
     case "label":
       return [keepPinned(keepInside({ ...labelBox(mark.label ?? "", first, second), id }))];
     case "line":
-      return [{ id, type: "line", x: first, y: second, points: [[0, 0], [third - first, fourth - second]], strokeColor: annotationColor, strokeWidth, roughness: 1 }];
+      return [{ id, type: "line", x: first, y: second, points: [[0, 0], [third - first, fourth - second]], strokeColor: annotationColor, strokeWidth, roughness: 0 }];
   }
 }

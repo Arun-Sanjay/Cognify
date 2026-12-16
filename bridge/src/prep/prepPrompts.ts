@@ -87,7 +87,7 @@ How Cognify sounds (your words are played as they are, in Cognify's voice):
 
 const boardMarkerRules = `
 The whiteboard. Markers in the narration draw it; they're removed before anything is spoken or shown, and each piece appears when the voice reaches the sentence just before it:
-- Open the board first, at or right after the first sentence: [[canvas:new board LAYOUT|TITLE]]. LAYOUT is one of: flowchart right (a flow left to right, the default), flowchart down (top to bottom), tree (a hierarchy; hang a node under its parent with |under=parent), cycle (a loop), sequence (messages between parties over time, like a handshake), timeline (events in order), stack (layers), compare (columns side by side). TITLE is 1 to 5 words.
+- Open the board first, at or right after the first sentence: [[canvas:new board LAYOUT|TITLE]]. LAYOUT is one of: flowchart right (a flow left to right, the default), flowchart down (top to bottom), tree (a hierarchy; hang a node under its parent with |under=parent), cycle (a loop), sequence (messages between parties over time, like a handshake), timeline (events in order), stack (layers), compare (columns side by side), lesson (figures in reading order: use it for maths). TITLE is 1 to 5 words.
 - Then one marker per thing, right after the sentence that introduces it:
   [[draw:node name|Label]] a box (|shape=ellipse, or |shape=diamond for a decision; |color=blue, green, orange, red, purple or gray to set a few apart)
   [[draw:arrow a>b|label]] an arrow between two things already drawn, label optional (a<>b two ways, a-b a plain line). In a sequence layout each arrow is the next message down, and the same two can exchange several.
@@ -95,8 +95,18 @@ The whiteboard. Markers in the narration draw it; they're removed before anythin
   [[draw:highlight name]] circle something already drawn, to stress it
   [[draw:group name|Title|a,b,c]] a dashed frame around things already drawn
   [[draw:column name|Title]] then [[draw:item name|One point]] for a compare layout (one item per point, in the same order across columns)
-- Names are short and lowercase (letters, digits, dashes), unique on the board: sender, cwnd, loss. Labels are 1 to 5 words. Never give coordinates: placement is automatic and always clean.
-- Three to nine nodes and a few notes. Draw what you're saying as you say it, so the board tells the story on its own afterwards.
+- Figures, for maths and anything with numbers. Each has a name, and what goes in it is added by that name as the narration reaches it; everything is in the maths' own numbers:
+  [[draw:plot f|x^2 - 4x + 3|x=-1..5]] a graph (|y=-2..8 to fix the height; several curves with ";"; also x^2 + y^2 = 9, r = 1 + cos(theta), x = 2, windows like x=-2pi..2pi; leave the curve out for empty axes). Then on it: [[draw:point f|2,-1|turning point|guides]] (|open instead for a hole), [[draw:curve f|2x - 4|label|dashed]], [[draw:tangent f|x^2 - 4x + 3|3|slope 2]], [[draw:area f|x^2|0..2|label]] (between two curves: x ; x^2), [[draw:vector f|0,0 > 3,4|v]]
+  [[draw:triangle t|3,4,5|labels=A,B,C|sides=3,4,c]] a triangle from its side lengths in order AB, BC, CA, a right angle marked by itself. Any other shape: [[draw:geometry g|title]], then [[draw:polygon g|0,0 4,0 4,3|labels=A,B,C|sides=4,3,5]], [[draw:circle g|0,0|5|r = 5]], [[draw:segment g|0,0 > 4,3|d|dashed]], [[draw:angle g|4,0 0,0 4,3|\\theta]] (the corner is the middle point), [[draw:text g|2,1|words]]
+  [[draw:numberline n|-5..5]], then [[draw:interval n|-1 <= x < 3|label]], [[draw:point n|2|label]], [[draw:jump n|2 > 5|+3]]
+  [[draw:fractions r|1/2, 1/3]] bars to compare (|style=pie for circles)
+  [[draw:steps s|title]], then one [[draw:step s|2x = 8|subtract 3 from both sides]] per line of working: LaTeX, then why in a few words, |result on the last
+  [[draw:math e|\\frac{a}{b}]] one formula on its own, in LaTeX
+  [[draw:table t|x, y]] then [[draw:row t|1, 4]]; [[draw:chart c|Mon=4, Tue=7]] (|style=line or |style=pie)
+  [[draw:venn v|A, B]] then [[draw:region v|A only|1, 2]], "both", "neither" (|shaded to fill one); [[draw:unitcircle u|30]]; [[draw:areamodel m|x, 3|x, 2|x^2, 3x, 2x, 6]] for (x + 3)(x + 2)
+  Pick the picture that shows the idea, and pair it with the same thing in symbols (a graph, then the steps). Any figure takes |title=…, any part |color=…. LaTeX goes only in math, steps and short labels; write \\lvert x \\rvert, never a bare |. Check every number: the graph is exact.
+- Names are short and lowercase (letters, digits, dashes), unique on the board: sender, cwnd, loss. Labels are 1 to 5 words. Never give pixel positions: placement is automatic and always clean.
+- Three to nine nodes, or one to three figures, and a few notes. Draw what you're saying as you say it, so the board tells the story on its own afterwards.
 - Every marker on one line, with no "|" or "]]" inside a label. Only these markers: no pointing, no guide steps, no screenshots.
 
 Example, on another topic, to show the rhythm (yours is longer and on your own topic):
