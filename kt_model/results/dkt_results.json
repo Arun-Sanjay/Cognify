@@ -1,0 +1,98 @@
+{
+    "model_name": "DKT (Deep Knowledge Tracing - LSTM Baseline)",
+    "trainable_parameters": 140064,
+    "best_epoch": 12,
+    "best_val_auc": 0.8367,
+    "test_auc": 0.836,
+    "test_acc": 0.7854,
+    "test_ece": 0.0158,
+    "test_brier": 0.1479,
+    "total_training_time_sec": 122.4,
+    "history": [
+        {
+            "epoch": 1,
+            "train_loss": 0.5889,
+            "val_auc": 0.7687,
+            "val_acc": 0.735,
+            "duration_sec": 9.5
+        },
+        {
+            "epoch": 2,
+            "train_loss": 0.5115,
+            "val_auc": 0.8001,
+            "val_acc": 0.7641,
+            "duration_sec": 9.7
+        },
+        {
+            "epoch": 3,
+            "train_loss": 0.4913,
+            "val_auc": 0.812,
+            "val_acc": 0.7716,
+            "duration_sec": 9.8
+        },
+        {
+            "epoch": 4,
+            "train_loss": 0.4821,
+            "val_auc": 0.8185,
+            "val_acc": 0.7761,
+            "duration_sec": 9.9
+        },
+        {
+            "epoch": 5,
+            "train_loss": 0.4755,
+            "val_auc": 0.8236,
+            "val_acc": 0.779,
+            "duration_sec": 10.0
+        },
+        {
+            "epoch": 6,
+            "train_loss": 0.4703,
+            "val_auc": 0.8269,
+            "val_acc": 0.7812,
+            "duration_sec": 10.7
+        },
+        {
+            "epoch": 7,
+            "train_loss": 0.4661,
+            "val_auc": 0.8294,
+            "val_acc": 0.7828,
+            "duration_sec": 10.5
+        },
+        {
+            "epoch": 8,
+            "train_loss": 0.463,
+            "val_auc": 0.8311,
+            "val_acc": 0.7849,
+            "duration_sec": 10.2
+        },
+        {
+            "epoch": 9,
+            "train_loss": 0.4603,
+            "val_auc": 0.8333,
+            "val_acc": 0.7862,
+            "duration_sec": 10.3
+        },
+        {
+            "epoch": 10,
+            "train_loss": 0.4581,
+            "val_auc": 0.8347,
+            "val_acc": 0.7875,
+            "duration_sec": 10.3
+        },
+        {
+            "epoch": 11,
+            "train_loss": 0.4558,
+            "val_auc": 0.8351,
+            "val_acc": 0.7876,
+            "duration_sec": 10.7
+        },
+        {
+            "epoch": 12,
+            "train_loss": 0.4537,
+            "val_auc": 0.8367,
+            "val_acc": 0.7883,
+            "duration_sec": 10.8
+        }
+    ],
+    "checkpoint_path": "C:\\Users\\vigne\\OneDrive\\Documents\\VS Projects\\Cognify\\kt_model\\models\\dkt_baseline_best.pt"
+}

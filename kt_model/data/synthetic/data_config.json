@@ -1,0 +1,26 @@
+{
+  "synthetic_diploma": {
+    "dpath": "C:\\Users\\vigne\\OneDrive\\Documents\\VS Projects\\Cognify\\kt_model\\data\\synthetic",
+    "num_q": 288,
+    "num_c": 24,
+    "input_type": [
+      "questions",
+      "concepts"
+    ],
+    "max_concepts": 1,
+    "min_seq_len": 3,
+    "maxlen": 200,
+    "emb_path": "",
+    "train_valid_original_file": "train_valid.csv",
+    "train_valid_file": "train_valid_sequences.csv",
+    "folds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "test_original_file": "test.csv",
+    "test_file": "test_sequences.csv"
+  }
+}

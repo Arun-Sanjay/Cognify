@@ -1,0 +1,202 @@
+{
+  "0": {
+    "id": "math_limits",
+    "display_name": "Calculus: Limits & Continuity",
+    "subject": "Engineering Mathematics",
+    "base_difficulty": 0.5,
+    "prerequisites": []
+  },
+  "1": {
+    "id": "math_derivatives",
+    "display_name": "Calculus: Derivatives & Differentiation",
+    "subject": "Engineering Mathematics",
+    "base_difficulty": 0.55,
+    "prerequisites": [
+      "math_limits"
+    ]
+  },
+  "2": {
+    "id": "math_integration",
+    "display_name": "Calculus: Integration & Applications",
+    "subject": "Engineering Mathematics",
+    "base_difficulty": 0.62,
+    "prerequisites": [
+      "math_derivatives"
+    ]
+  },
+  "3": {
+    "id": "math_linear_algebra",
+    "display_name": "Linear Algebra: Matrices & Systems",
+    "subject": "Engineering Mathematics",
+    "base_difficulty": 0.58,
+    "prerequisites": []
+  },
+  "4": {
+    "id": "math_diff_eq",
+    "display_name": "Differential Equations",
+    "subject": "Engineering Mathematics",
+    "base_difficulty": 0.7,
+    "prerequisites": [
+      "math_derivatives",
+      "math_linear_algebra"
+    ]
+  },
+  "5": {
+    "id": "math_prob_stats",
+    "display_name": "Probability & Statistics",
+    "subject": "Engineering Mathematics",
+    "base_difficulty": 0.54,
+    "prerequisites": []
+  },
+  "6": {
+    "id": "phys_mechanics",
+    "display_name": "Mechanics & Dynamics",
+    "subject": "Applied Physics",
+    "base_difficulty": 0.55,
+    "prerequisites": [
+      "math_derivatives"
+    ]
+  },
+  "7": {
+    "id": "phys_thermo",
+    "display_name": "Engineering Thermodynamics",
+    "subject": "Applied Physics",
+    "base_difficulty": 0.62,
+    "prerequisites": [
+      "phys_mechanics"
+    ]
+  },
+  "8": {
+    "id": "phys_electromagnet",
+    "display_name": "Electromagnetism & AC Circuits",
+    "subject": "Applied Physics",
+    "base_difficulty": 0.65,
+    "prerequisites": [
+      "math_integration",
+      "phys_mechanics"
+    ]
+  },
+  "9": {
+    "id": "phys_modern",
+    "display_name": "Modern Physics & Semiconductor Basics",
+    "subject": "Applied Physics",
+    "base_difficulty": 0.68,
+    "prerequisites": []
+  },
+  "10": {
+    "id": "prog_c_syntax",
+    "display_name": "C Syntax & Control Structures",
+    "subject": "Programming & CS",
+    "base_difficulty": 0.42,
+    "prerequisites": []
+  },
+  "11": {
+    "id": "prog_pointers",
+    "display_name": "Pointers & Dynamic Memory",
+    "subject": "Programming & CS",
+    "base_difficulty": 0.7,
+    "prerequisites": [
+      "prog_c_syntax"
+    ]
+  },
+  "12": {
+    "id": "prog_data_structs",
+    "display_name": "Data Structures: Stacks, Queues, Trees",
+    "subject": "Programming & CS",
+    "base_difficulty": 0.62,
+    "prerequisites": [
+      "prog_c_syntax",
+      "prog_pointers"
+    ]
+  },
+  "13": {
+    "id": "prog_algorithms",
+    "display_name": "Algorithms: Sorting & Searching",
+    "subject": "Programming & CS",
+    "base_difficulty": 0.64,
+    "prerequisites": [
+      "prog_data_structs"
+    ]
+  },
+  "14": {
+    "id": "prog_oop",
+    "display_name": "Object-Oriented Programming (OOP)",
+    "subject": "Programming & CS",
+    "base_difficulty": 0.55,
+    "prerequisites": [
+      "prog_c_syntax"
+    ]
+  },
+  "15": {
+    "id": "prog_sql",
+    "display_name": "Relational Databases & SQL Queries",
+    "subject": "Programming & CS",
+    "base_difficulty": 0.48,
+    "prerequisites": []
+  },
+  "16": {
+    "id": "eng_electrical",
+    "display_name": "Basic Electrical (Ohm's, KCL, KVL)",
+    "subject": "Basic Engineering",
+    "base_difficulty": 0.52,
+    "prerequisites": [
+      "phys_electromagnet"
+    ]
+  },
+  "17": {
+    "id": "eng_electronics",
+    "display_name": "Analog Electronics: Diodes & Transistors",
+    "subject": "Basic Engineering",
+    "base_difficulty": 0.65,
+    "prerequisites": [
+      "eng_electrical",
+      "phys_modern"
+    ]
+  },
+  "18": {
+    "id": "eng_strength_mat",
+    "display_name": "Strength of Materials & Stresses",
+    "subject": "Basic Engineering",
+    "base_difficulty": 0.68,
+    "prerequisites": [
+      "phys_mechanics"
+    ]
+  },
+  "19": {
+    "id": "eng_fluid_mech",
+    "display_name": "Fluid Mechanics & Hydraulics",
+    "subject": "Basic Engineering",
+    "base_difficulty": 0.66,
+    "prerequisites": [
+      "phys_mechanics"
+    ]
+  },
+  "20": {
+    "id": "eng_drawing",
+    "display_name": "Engineering Graphics & Projections",
+    "subject": "Basic Engineering",
+    "base_difficulty": 0.48,
+    "prerequisites": []
+  },
+  "21": {
+    "id": "eng_tech_writing",
+    "display_name": "Technical Report Writing",
+    "subject": "Academic Skills",
+    "base_difficulty": 0.4,
+    "prerequisites": []
+  },
+  "22": {
+    "id": "eng_reading_comp",
+    "display_name": "Scientific Reading Comprehension",
+    "subject": "Academic Skills",
+    "base_difficulty": 0.38,
+    "prerequisites": []
+  },
+  "23": {
+    "id": "eng_time_mgmt",
+    "display_name": "Study Strategy & Problem-Solving Speed",
+    "subject": "Academic Skills",
+    "base_difficulty": 0.36,
+    "prerequisites": []
+  }
+}
