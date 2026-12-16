@@ -111,7 +111,17 @@ class SubtopicResult(BaseModel):
     skill: SkillView
 
 
+class MisconceptionFeedback(BaseModel):
+    label: str
+    explanation: str
+    evidence_count: int
+    recurring: bool
+    preview: bool
+    practice_id: str | None = None
+
+
 class AttemptResults(BaseModel):
+    misconceptions: list[MisconceptionFeedback] = Field(default_factory=list)
     subtopics: list[SubtopicResult]
     by_difficulty: dict[str, dict[str, int]]
     unanswered: int
@@ -158,6 +168,7 @@ class AnswerResult(BaseModel):
     skill: SkillView | None = None
     next_question: Question | None = None
     next_is_review: bool = False
+    misconceptions: list[MisconceptionFeedback] | None = None
 
 
 class QuestionHelpRequest(BaseModel):

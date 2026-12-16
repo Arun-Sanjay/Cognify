@@ -117,7 +117,17 @@ export interface SubtopicResult {
   skill: SkillView
 }
 
+export interface MisconceptionFeedback {
+  label: string
+  explanation: string
+  evidence_count: number
+  recurring: boolean
+  preview: boolean
+  practice_id?: string | null
+}
+
 export interface QuizResults {
+  misconceptions?: MisconceptionFeedback[]
   subtopics: SubtopicResult[]
   by_difficulty: Record<string, { answered: number; correct: number }>
   unanswered: number
@@ -154,4 +164,5 @@ export interface QuizAnswerResult {
   skill?: SkillView | null
   next_question?: QuizQuestion | null
   next_is_review: boolean
+  misconceptions?: MisconceptionFeedback[] | null
 }

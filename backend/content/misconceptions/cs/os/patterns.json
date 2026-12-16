@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "misconceptions": [
+    {
+      "id": "cycle-proves-deadlock",
+      "label": "A resource-allocation cycle always proves deadlock",
+      "explanation": "With multiple resource instances, a process outside the cycle may finish and free an instance that breaks the wait. Check which requests can be satisfied before deciding.",
+      "status": "preview",
+      "patterns": [
+        {
+          "question": "t06-013",
+          "kind": "selected",
+          "value": "A"
+        },
+        {
+          "question": "t06-003",
+          "kind": "selected",
+          "value": "A"
+        }
+      ],
+      "checks": [
+        "t06-013",
+        "t06-003"
+      ],
+      "practice": [
+        "t06-012"
+      ]
+    },
+    {
+      "id": "single-instance-cycle-insufficient",
+      "label": "A cycle may be harmless even when every resource type has one instance",
+      "explanation": "With exactly one instance of each resource type, every process on a cycle needs the only instance held by the next process. The cycle proves deadlock.",
+      "status": "preview",
+      "patterns": [
+        {
+          "question": "t06-012",
+          "kind": "selected",
+          "value": "A"
+        }
+      ],
+      "checks": [
+        "t06-012"
+      ],
+      "practice": [
+        "t06-013"
+      ]
+    },
+    {
+      "id": "only-cycle-members-deadlock",
+      "label": "Only processes on a wait cycle can stay blocked",
+      "explanation": "A process outside the cycle can stay blocked if it needs a resource held by a process that can never complete.",
+      "status": "preview",
+      "patterns": [
+        {
+          "question": "t06-015",
+          "kind": "missing",
+          "value": "A",
+          "requires": [
+            "B",
+            "C"
+          ]
+        }
+      ],
+      "checks": [
+        "t06-015"
+      ],
+      "practice": [
+        "t06-020"
+      ]
+    },
+    {
+      "id": "sector-index-offset",
+      "label": "Sector numbering uses the same starting index in every address conversion",
+      "explanation": "Check how the question numbers sectors. Subtract one when converting a one-based sector number to a zero-based offset. A zero-based sector number already is the offset.",
+      "status": "preview",
+      "patterns": [
+        {
+          "question": "t08-006",
+          "kind": "numeric",
+          "min": 5239,
+          "max": 5239
+        },
+        {
+          "question": "t08-007",
+          "kind": "selected",
+          "value": "D"
+        }
+      ],
+      "checks": [
+        "t08-006",
+        "t08-007"
+      ],
+      "practice": [
+        "t08-006",
+        "t08-007"
+      ]
+    }
+  ]
+}

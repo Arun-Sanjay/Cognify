@@ -330,3 +330,31 @@ def test_ai_help_requires_an_answer_and_streams(client, headers, bank, monkeypat
     assert r.status_code == 200
     assert r.text == "Here is why."
     assert "Correct answer: B" in captured["system"] and "The student's answer: A (incorrect)" in captured["system"]
+
+
+def test_misconception_feedback_reveals_only_graded_attempts(client, headers, bank, monkeypatch):
+    question_ids = [q["id"] for q in quiz_service.load_bank("cs", "os")["questions"].values()
+                    if q["type"] == "mcq"]
+    pattern = {
+        "label": "Example error",
+        "explanation": "Check the distinction in the prompt.",
+        "status": "reviewed",
+        "patterns": [{"question": qid, "kind": "selected", "value": "A"} for qid in question_ids],
+        "checks": question_ids,
+        "practice": [],
+    }
+    monkeypatch.setattr(quiz_service.misconceptions, "load_patterns", lambda *args: [pattern])
+    exam = _start(client, headers, mode="exam", types=["mcq"], count=3)
+    wrong = {"question_id": exam["questions"][0]["id"], "response": "A"}
+    submit = client.post(f"{BASE}/attempts/{exam['id']}/answer", json=wrong, headers=headers)
+    assert submit.status_code == 200
+    assert submit.json().get("misconceptions") is None
+
+    practice = _start(client, headers, types=["mcq"], count=3)
+    for index, q in enumerate(practice["questions"][:2], start=1):
+        submit = client.post(f"{BASE}/attempts/{practice['id']}/answer",
+                             json={"question_id": q["id"], "response": "A"}, headers=headers)
+        assert submit.status_code == 200
+        diagnostic = submit.json()["misconceptions"][0]
+        assert diagnostic["evidence_count"] == index
+        assert diagnostic["recurring"] == (index == 2)

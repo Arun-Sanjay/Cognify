@@ -4,6 +4,7 @@ import { ArrowRight, Brain, Flag, Sparkles, TrendingDown, TrendingUp } from 'luc
 import { quizApi } from '../../api/client'
 import Button from '../ui/Button'
 import QuestionCard from './QuestionCard'
+import MisconceptionFeedback from './MisconceptionFeedback'
 import QuestionTutor from './QuestionTutor'
 import { MasteryBadge, ReadinessBar } from './ReadinessBar'
 import { LETTERS, parseNat } from './quizFormat'
@@ -186,6 +187,8 @@ export default function PracticeRunner({ attempt, subtopicName, onFinished }: Pr
             : null
         }
       />
+
+      <MisconceptionFeedback items={feedback?.misconceptions} />
 
       {error && <p className="text-sm text-danger">{error}</p>}
 

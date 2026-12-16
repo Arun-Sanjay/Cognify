@@ -37,7 +37,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.models.quiz import TOPIC_SKILL_PREFIX, LearnerSkill, QuizAttempt, QuizItemStat, QuizResponse
 from app.models.user import User
-from app.services import adaptive, claude_client
+from app.services import adaptive, claude_client, misconceptions
 from app.services import learn as learn_service
 
 LETTERS = "ABCD"
@@ -432,7 +432,10 @@ def _retry_gap(question_id: str) -> int:
     return lo + sum(map(ord, question_id)) % (hi - lo + 1)
 
 
-def _next_adaptive(db: Session, user: User, attempt: QuizAttempt, bank: dict, rng: random.Random | None = None) -> tuple[dict, float, bool] | None:
+def _next_adaptive(
+    db: Session, user: User, attempt: QuizAttempt, bank: dict,
+    rng: random.Random | None = None, *, preferred_id: str | None = None,
+) -> tuple[dict, float, bool] | None:
     cfg = attempt.config or {}
     now = _now()
     pool = _filtered_pool(bank, cfg["subtopics"], None, cfg.get("types"))
@@ -491,8 +494,10 @@ def _next_adaptive(db: Session, user: User, attempt: QuizAttempt, bank: dict, rn
         reviews_served=sum(1 for r in session_responses if r.is_review),
         length=int(cfg.get("count", 10)),
     )
+    preferred = [candidate for candidate in candidates
+                 if candidate.id == preferred_id and not served[candidate.id] and not candidate.correct_recently]
     choice = adaptive.choose_next(
-        candidates,
+        preferred or candidates,
         topic_theta={k[len(TOPIC_SKILL_PREFIX):]: v.rating for k, v in skills.items() if k.startswith(TOPIC_SKILL_PREFIX)},
         sub_skill={k: _state(v) for k, v in skills.items() if not k.startswith(TOPIC_SKILL_PREFIX)},
         topic_of=topic_of,
@@ -604,6 +609,29 @@ def attempt_detail(db: Session, user: User, attempt_id: uuid.UUID) -> dict:
     }
 
 
+def _misconception_feedback(db: Session, user: User, attempt: QuizAttempt, *, trigger=None) -> list[dict]:
+    content = learn_service.content_dir().parent / "misconceptions"
+    patterns = misconceptions.load_patterns(content, attempt.subject_id, attempt.unit_id)
+    preview = get_settings().misconception_preview
+    if not preview and not any(pattern["status"] == "reviewed" for pattern in patterns):
+        return []
+    question_ids = {qid for item in patterns for qid in item["checks"]}
+    question_ids.update(pattern["question"] for item in patterns for pattern in item["patterns"])
+    answers = db.scalars(
+        select(QuizResponse)
+        .join(QuizAttempt, QuizResponse.attempt_id == QuizAttempt.id)
+        .where(
+            QuizResponse.question_id.in_(question_ids),
+            QuizResponse.user_id == user.id,
+            QuizAttempt.subject_id == attempt.subject_id,
+            QuizAttempt.unit_id == attempt.unit_id,
+            (QuizAttempt.mode != "exam") | (QuizAttempt.status == "completed"),
+        )
+        .order_by(QuizResponse.created_at, QuizResponse.id)
+    ).all()
+    return misconceptions.feedback(patterns, answers, preview=preview, trigger=trigger)
+
+
 def submit_answer(
     db: Session, user: User, attempt_id: uuid.UUID, question_id: str, response, time_ms: int | None
 ) -> dict:
@@ -676,10 +704,13 @@ def submit_answer(
             "readiness_before": round(adaptive.readiness(learned.skill_before), 1),
         },
     })
+    diagnostic = _misconception_feedback(db, user, attempt, trigger=(question_id, response)) if not correct else []
+    result["misconceptions"] = diagnostic
+    recommendation = next((item["practice_id"] for item in diagnostic if item["practice_id"]), None)
     next_question = None
     next_is_review = False
     if attempt.mode == "adaptive" and attempt.answered < int(attempt.config.get("count", 0)):
-        nxt = _next_adaptive(db, user, attempt, bank)
+        nxt = _next_adaptive(db, user, attempt, bank, preferred_id=recommendation)
         if nxt is not None:
             attempt.question_ids = [*attempt.question_ids, nxt[0]["id"]]
             next_question = public_question(nxt[0])
@@ -727,6 +758,7 @@ def _results(db: Session, user: User, attempt: QuizAttempt, bank: dict) -> dict:
     answered_ids = {r.question_id for r in attempt.responses}
     return {
         "subtopics": subtopics,
+        "misconceptions": _misconception_feedback(db, user, attempt),
         "by_difficulty": by_difficulty,
         "unanswered": sum(1 for qid in dict.fromkeys(attempt.question_ids or []) if qid not in answered_ids),
         "reviews": sum(1 for r in attempt.responses if r.is_review),

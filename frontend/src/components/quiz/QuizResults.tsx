@@ -5,6 +5,7 @@ import { ArrowRight, Brain, CheckCircle2, Clock, PlayCircle, RotateCcw, Sparkles
 import { quizApi } from '../../api/client'
 import Button from '../ui/Button'
 import QuestionCard from './QuestionCard'
+import MisconceptionFeedback from './MisconceptionFeedback'
 import QuestionTutor from './QuestionTutor'
 import { MasteryBadge, SkillMeter } from './ReadinessBar'
 import { DIFFICULTY_LABEL, formatClock } from './quizFormat'
@@ -114,6 +115,8 @@ export default function QuizResults({ attempt, subtopicName, unitPath }: QuizRes
           })}
         </div>
       </div>
+
+      <MisconceptionFeedback items={summary.misconceptions} />
 
       <div className="card p-4">
         <h2 className="font-semibold text-[var(--text-primary)] mb-3">Readiness by subtopic</h2>

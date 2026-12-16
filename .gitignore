@@ -36,3 +36,6 @@ Thumbs.db
 .idea/
 .vscode/
 
+
+# Knowledge tracing experiments
+kt_model/runs/

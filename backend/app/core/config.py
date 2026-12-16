@@ -67,6 +67,7 @@ class Settings(BaseSettings):
     # Directory holding catalog.json + per-unit content. Empty = the repo's
     # `backend/content/learn` (resolved from this file, so cwd doesn't matter).
     learn_content_dir: str = ""
+    misconception_preview: bool = False
     # GATE exam start — paces the spaced-review schedule for quiz mistakes.
     gate_exam_date: date = date(2027, 2, 6)
 

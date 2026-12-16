@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cognify misconception graph</title>
+<style>
+  body { background: #f3f6f9; color: #19253b; font: 16px system-ui; margin: 0 auto; max-width: 72rem; padding: 2rem 1rem; }
+  main { display: grid; grid-template-columns: minmax(16rem, 1fr) minmax(18rem, 2fr); gap: 1rem; }
+  section, aside { background: white; border: 1px solid #d7e0ea; border-radius: 12px; padding: 1rem; }
+  input, select, button { font: inherit; }
+  input, select { box-sizing: border-box; width: 100%; margin: .5rem 0; padding: .5rem; }
+  button { cursor: pointer; text-align: left; color: #22375e; background: #edf3fc; border: 1px solid #d7e0ea; border-radius: 6px; padding: .45rem .6rem; }
+  li { margin: .5rem 0; }
+  ul { padding-inline-start: 1.2rem; }
+  #search-results { max-height: 65vh; overflow: auto; }
+  #node-label { white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (max-width: 680px) { main { display: block; } section { margin-top: 1rem; } }
+</style>
+<h1>Cognify misconception graph</h1>
+<main>
+  <aside>
+    <label for="scope">Subject or topic</label>
+    <select id="scope"><option value="">All content</option></select>
+    <label for="search">Find a topic, question, or misconception</label>
+    <input id="search" type="search" placeholder="Try deadlock or t06-013">
+    <p id="count" aria-live="polite"></p>
+    <ul id="search-results"></ul>
+  </aside>
+  <section>
+    <p id="node-kind"></p>
+    <h2 id="node-label"></h2>
+    <p id="node-source"></p>
+    <h3>Connections</h3>
+    <ul id="connections"></ul>
+  </section>
+</main>
+<script id="data" type="application/json">__GRAPH__</script>
+<script>
+  const byId = id => document.getElementById(id);
+  const graph = JSON.parse(byId('data').textContent);
+  const nodes = new Map(graph.nodes.map(node => [node.id, node]));
+  const adjacent = id => (graph.adjacency[id] || []).map(index => graph.edges[index]);
+  const link = (label, id) => {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.onclick = () => show(id);
+    const item = document.createElement('li');
+    item.append(button);
+    return item;
+  };
+  function show(id) {
+    const node = nodes.get(id);
+    byId('node-kind').textContent = [node.kind, node.status].filter(Boolean).join(' · ');
+    byId('node-label').textContent = node.label;
+    byId('node-source').textContent = node.source || node.id;
+    byId('connections').replaceChildren(...adjacent(id).map(edge => {
+      const neighbor = nodes.get(edge.source === id ? edge.target : edge.source);
+      const direction = edge.source === id ? '→' : '←';
+      return link(direction + ' ' + edge.kind.replaceAll('_', ' ') + ' · ' + neighbor.label.slice(0, 150), neighbor.id);
+    }));
+  }
+  const scopes = new Map();
+  for (const root of graph.nodes.filter(node => ['subject', 'unit', 'topic'].includes(node.kind))) {
+    const visited = new Set();
+    const remaining = [root.id];
+    while (remaining.length) {
+      const id = remaining.pop();
+      if (visited.has(id)) continue;
+      visited.add(id);
+      for (const edge of adjacent(id)) {
+        if (edge.kind === 'tests' && edge.target === id) remaining.push(edge.source);
+        if (edge.kind !== 'tests' && edge.source === id) remaining.push(edge.target);
+      }
+    }
+    scopes.set(root.id, visited);
+    byId('scope').add(new Option(root.label, root.id));
+  }
+  function filter() {
+    const query = byId('search').value.trim().toLowerCase();
+    const scope = scopes.get(byId('scope').value);
+    const items = graph.nodes.filter(node => (!scope || scope.has(node.id)) &&
+      (node.id + ' ' + node.label).toLowerCase().includes(query));
+    byId('count').textContent = items.length + ' matches' + (items.length > 80 ? ' · showing first 80' : '');
+    byId('search-results').replaceChildren(...items.slice(0, 80).map(node =>
+      link(node.label.slice(0, 125), node.id)));
+  }
+  byId('scope').onchange = filter;
+  byId('search').oninput = filter;
+  filter();
+  show(nodes.has('learn:cs:os:misconception:cycle-proves-deadlock')
+    ? 'learn:cs:os:misconception:cycle-proves-deadlock' : graph.nodes[0].id);
+</script>
+</html>
