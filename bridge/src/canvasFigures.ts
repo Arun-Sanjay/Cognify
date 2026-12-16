@@ -834,7 +834,7 @@ function drawAxes(sketch: Sketch, area: Box, xRange: Range, yRange: Range, toX: 
   }
   for (const tick of yTicks) {
     const y = toY(tick);
-    if (Math.abs(tick) < yStep * 1e-6 || y < area.y + 27 || y > area.y + area.height - 8) continue;
+    if (Math.abs(tick) < yStep * 1e-6 || y < area.y + 30 || y > area.y + area.height - 8) continue;
     const label = wordsLabel(formatNumber(tick), numberSize);
     const [left, right] = [axisX - 7 - label.width / 2, axisX + 7 + label.width / 2];
     const [near, far] = numbersGoRight ? [right, left] : [left, right];

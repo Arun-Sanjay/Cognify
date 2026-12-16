@@ -224,8 +224,8 @@ test("a board-switch student on a mix is offered stage 3, never the 2 a mix alre
   const clock = tickingClock();
   const { runtime } = openFixtureRuntime("fixture", clock.now);
   try {
-    const { student } = runtime.enrolLocalStudent({ track: "board-switch", routeId: fixtureRouteId });
-    const studentId = student.studentId;
+    // The fixture graph has only a lateral route; the track is what decides here.
+    const { studentId } = runtime.requireModel().enrollStudent({ track: "board-switch", routeId: null });
     const finishSession = (day: number) => {
       const session = runtime.store.startSession({ studentId, kind: "tutor", startedAt: new Date(`2026-11-${String(day).padStart(2, "0")}T09:00:00.000Z`) });
       runtime.store.endSession(session.sessionId, { endedAt: new Date(`2026-11-${String(day).padStart(2, "0")}T09:30:00.000Z`), summary: { itemDiagnoses: [null, null] } });

@@ -162,6 +162,8 @@ export type TutorSessionFile = {
   /** The subject the chat was started in (prepared teach units come from its lessons). */
   projectId: string | null;
   createdAt: string;
+  /** When the student last picked this session's language on Learn: a choice in Settings wins only if it's newer. */
+  languagePickedAt?: string;
   state: TutorSessionState;
   /** Each item as the student first saw it, so cards survive a changed graph. */
   presentedItemsById: Record<string, PresentedItem>;
@@ -689,6 +691,7 @@ export class TutorSessions {
         const before = file.state.language;
         if (language && isExplanationLanguage(language) && language !== before) {
           file.state = { ...file.state, language };
+          file.languagePickedAt = this.now().toISOString();
           this.log(`[tutor] ${chatSessionId.slice(0, 8)}: picked up in ${language} (it was in ${before})`);
         } else {
           this.followLanguageChosenInSettings(this.options.runtime(), file);
@@ -715,7 +718,7 @@ export class TutorSessions {
     this.safely(() => {
       const saved = readLanguageProfile(runtime, file.state.studentId);
       if (!saved.changedAt || saved.explanationLanguage === file.state.language) return;
-      if (!(Date.parse(saved.changedAt) > Date.parse(file.createdAt))) return;
+      if (!(Date.parse(saved.changedAt) > Date.parse(file.languagePickedAt ?? file.createdAt))) return;
       this.log(`[tutor] ${file.chatSessionId.slice(0, 8)}: the student chose ${saved.explanationLanguage} since the session began (it was in ${file.state.language}); explaining in ${saved.explanationLanguage} from now`);
       file.state = { ...file.state, language: saved.explanationLanguage };
     }, undefined);
