@@ -14,16 +14,17 @@ import sys
 import json
 import csv
 import time
+import argparse
 import numpy as np
-import torch
-from torch.utils.data import Dataset, DataLoader
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import PercentFormatter, MultipleLocator, FuncFormatter
+from matplotlib.gridspec import GridSpec
 
 # -----------------------------------------------------------------------------
-# Paths & Imports
+# Paths & Setup
 # -----------------------------------------------------------------------------
 HERE = os.path.dirname(os.path.abspath(__file__))
 KT_MODEL_DIR = os.path.dirname(HERE)
@@ -33,13 +34,7 @@ RESULTS_DIR = os.path.join(KT_MODEL_DIR, "results")
 PLOTS_DIR = os.path.join(RESULTS_DIR, "presentation_plots")
 os.makedirs(PLOTS_DIR, exist_ok=True)
 
-sys.path.insert(0, HERE)
-from train_akt import AKT, compute_roc_auc, compute_accuracy, compute_ece, compute_brier
-from train_dkt import DKT
-
-torch.manual_seed(42)
 np.random.seed(42)
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 # -----------------------------------------------------------------------------
 # Paper Reference Numbers (Mitton et al., 2026 - Eedi Dataset, Table 6 & Sec 4.3)
@@ -59,14 +54,15 @@ PAPER_REF = {
 plt.rcParams.update({
     "font.family": "DejaVu Sans",
     "font.size": 11,
-    "axes.titlesize": 13,
+    "axes.titlesize": 12.5,
     "axes.titleweight": "bold",
     "axes.labelsize": 11,
-    "legend.fontsize": 10,
+    "axes.labelweight": "medium",
+    "legend.fontsize": 9.8,
     "xtick.labelsize": 10,
     "ytick.labelsize": 10,
     "axes.grid": True,
-    "grid.alpha": 0.3,
+    "grid.alpha": 0.35,
     "grid.linestyle": "--",
     "figure.facecolor": "white",
     "axes.facecolor": "white",
@@ -82,6 +78,21 @@ COLORS = {
     "CORRECT": "#4c78a8",
     "WRONG": "#e45756",
 }
+
+
+def style_bar_axis(ax, y_major, y_minor=None):
+    """Apply clean publication styling to bar axes so values are easy to read off gridlines."""
+    ax.set_axisbelow(True)
+    ax.grid(False)
+    ax.yaxis.set_major_locator(MultipleLocator(y_major))
+    ax.yaxis.grid(True, which="major", linestyle="--", alpha=0.45, color="#999999", linewidth=0.8)
+    if y_minor is not None:
+        ax.yaxis.set_minor_locator(MultipleLocator(y_minor))
+        ax.yaxis.grid(True, which="minor", linestyle=":", alpha=0.25, color="#bbbbbb", linewidth=0.6)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color("#444444")
+    ax.spines["bottom"].set_color("#444444")
 
 # -----------------------------------------------------------------------------
 # 1. Load Test Dataset & Metadata
@@ -109,42 +120,66 @@ def load_test_sequences(csv_path, maxlen=120):
     return sequences
 
 
-class EvalDataset(Dataset):
-    def __init__(self, sequences):
-        self.sequences = sequences
+def load_eval_helpers():
+    import torch
+    from torch.utils.data import Dataset, DataLoader
 
-    def __len__(self):
-        return len(self.sequences)
+    sys.path.insert(0, HERE)
+    from train_akt import AKT, compute_roc_auc, compute_accuracy, compute_ece, compute_brier
+    from train_dkt import DKT
 
-    def __getitem__(self, idx):
-        item = self.sequences[idx]
-        return {
-            "uid_idx": item["uid_idx"],
-            "q": torch.tensor(item["q"], dtype=torch.long),
-            "c": torch.tensor(item["c"], dtype=torch.long),
-            "r": torch.tensor(item["r"], dtype=torch.long),
-            "len": len(item["q"]),
-        }
+    torch.manual_seed(42)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+    class EvalDataset(Dataset):
+        def __init__(self, sequences):
+            self.sequences = sequences
 
-def collate_eval(batch):
-    max_len = max(item["len"] for item in batch)
-    bsz = len(batch)
-    q = torch.zeros(bsz, max_len, dtype=torch.long)
-    c = torch.zeros(bsz, max_len, dtype=torch.long)
-    r = torch.zeros(bsz, max_len, dtype=torch.long)
-    mask = torch.zeros(bsz, max_len - 1, dtype=torch.bool)
-    uid_idx = torch.zeros(bsz, dtype=torch.long)
+        def __len__(self):
+            return len(self.sequences)
 
-    for i, item in enumerate(batch):
-        l = item["len"]
-        q[i, :l] = item["q"]
-        c[i, :l] = item["c"]
-        r[i, :l] = item["r"]
-        mask[i, :l - 1] = True
-        uid_idx[i] = item["uid_idx"]
+        def __getitem__(self, idx):
+            item = self.sequences[idx]
+            return {
+                "uid_idx": item["uid_idx"],
+                "q": torch.tensor(item["q"], dtype=torch.long),
+                "c": torch.tensor(item["c"], dtype=torch.long),
+                "r": torch.tensor(item["r"], dtype=torch.long),
+                "len": len(item["q"]),
+            }
 
-    return {"uid_idx": uid_idx, "q": q, "c": c, "r": r, "mask": mask}
+    def collate_eval(batch):
+        max_len = max(item["len"] for item in batch)
+        bsz = len(batch)
+        q = torch.zeros(bsz, max_len, dtype=torch.long)
+        c = torch.zeros(bsz, max_len, dtype=torch.long)
+        r = torch.zeros(bsz, max_len, dtype=torch.long)
+        mask = torch.zeros(bsz, max_len - 1, dtype=torch.bool)
+        uid_idx = torch.zeros(bsz, dtype=torch.long)
+
+        for i, item in enumerate(batch):
+            l = item["len"]
+            q[i, :l] = item["q"]
+            c[i, :l] = item["c"]
+            r[i, :l] = item["r"]
+            mask[i, :l - 1] = True
+            uid_idx[i] = item["uid_idx"]
+
+        return {"uid_idx": uid_idx, "q": q, "c": c, "r": r, "mask": mask}
+
+    return {
+        "torch": torch,
+        "DataLoader": DataLoader,
+        "device": device,
+        "AKT": AKT,
+        "DKT": DKT,
+        "EvalDataset": EvalDataset,
+        "collate_eval": collate_eval,
+        "compute_roc_auc": compute_roc_auc,
+        "compute_accuracy": compute_accuracy,
+        "compute_ece": compute_ece,
+        "compute_brier": compute_brier,
+    }
 
 
 # -----------------------------------------------------------------------------
@@ -165,7 +200,7 @@ def compute_f1(y_true, y_score, threshold=0.5):
     return float(2 * tp / denom) if denom > 0 else 0.0
 
 
-def selective_curve(y_true, p_mean, uncertainty, coverages):
+def selective_curve(y_true, p_mean, uncertainty, coverages, compute_accuracy_fn, compute_roc_auc_fn):
     order = np.argsort(uncertainty, kind="mergesort")  # ascending uncertainty = most confident first
     y_s = y_true[order]
     p_s = p_mean[order]
@@ -176,8 +211,8 @@ def selective_curve(y_true, p_mean, uncertainty, coverages):
         k = max(1, int(round(cov * n)))
         yk = y_s[:k]
         pk = p_s[:k]
-        accs.append(compute_accuracy(yk, pk, threshold=0.5))
-        aucs.append(compute_roc_auc(yk, pk))
+        accs.append(compute_accuracy_fn(yk, pk, threshold=0.5))
+        aucs.append(compute_roc_auc_fn(yk, pk))
         f1s.append(compute_f1(yk, pk, threshold=0.5))
     return np.array(accs), np.array(aucs), np.array(f1s)
 
@@ -185,7 +220,7 @@ def selective_curve(y_true, p_mean, uncertainty, coverages):
 # -----------------------------------------------------------------------------
 # 3. MC-Dropout Inference Engine
 # -----------------------------------------------------------------------------
-def run_mc_dropout(model, loader, n_passes=30, name="Model"):
+def run_mc_dropout(model, loader, torch_mod, device, n_passes=30, name="Model"):
     t0 = time.time()
     print(f"Running MC-Dropout ({n_passes} stochastic passes) for {name}...")
     model.train()  # keep dropout active!
@@ -200,7 +235,7 @@ def run_mc_dropout(model, loader, n_passes=30, name="Model"):
     all_uid = []
     all_pos = []
 
-    with torch.no_grad():
+    with torch_mod.no_grad():
         for b_idx, batch in enumerate(loader):
             q = batch["q"].to(device)
             c = batch["c"].to(device)
@@ -210,28 +245,28 @@ def run_mc_dropout(model, loader, n_passes=30, name="Model"):
 
             bsz, pred_len = mask.shape
             # Accumulate online mean, M2 (variance), and mean sample entropy
-            p_sum = torch.zeros(bsz, pred_len, device=device)
-            p_sq_sum = torch.zeros(bsz, pred_len, device=device)
-            ent_sum = torch.zeros(bsz, pred_len, device=device)
+            p_sum = torch_mod.zeros(bsz, pred_len, device=device)
+            p_sq_sum = torch_mod.zeros(bsz, pred_len, device=device)
+            ent_sum = torch_mod.zeros(bsz, pred_len, device=device)
 
             for _ in range(n_passes):
                 p = model(q, c, r).clamp(1e-7, 1.0 - 1e-7)
                 p_sum += p
                 p_sq_sum += p * p
-                ent_sum += -(p * torch.log(p) + (1.0 - p) * torch.log(1.0 - p))
+                ent_sum += -(p * torch_mod.log(p) + (1.0 - p) * torch_mod.log(1.0 - p))
 
             p_mean = p_sum / n_passes
             p_var = (p_sq_sum / n_passes - p_mean * p_mean).clamp(min=0.0)
-            p_std = torch.sqrt(p_var)
+            p_std = torch_mod.sqrt(p_var)
 
             p_m_clamped = p_mean.clamp(1e-7, 1.0 - 1e-7)
-            total_ent = -(p_m_clamped * torch.log(p_m_clamped) + (1.0 - p_m_clamped) * torch.log(1.0 - p_m_clamped))
+            total_ent = -(p_m_clamped * torch_mod.log(p_m_clamped) + (1.0 - p_m_clamped) * torch_mod.log(1.0 - p_m_clamped))
             aleatoric_ent = ent_sum / n_passes
             bald = (total_ent - aleatoric_ent).clamp(min=0.0)
 
             targets = r[:, 1:]
             target_q = q[:, 1:]
-            pos_grid = torch.arange(2, pred_len + 2, device=device).unsqueeze(0).expand(bsz, pred_len)
+            pos_grid = torch_mod.arange(2, pred_len + 2, device=device).unsqueeze(0).expand(bsz, pred_len)
             uid_grid = uid.to(device).unsqueeze(1).expand(bsz, pred_len)
 
             m_cpu = mask.cpu().numpy()
@@ -277,96 +312,139 @@ def plot_fig1_selective_prediction(results_by_model, coverages, out_path):
         for m_name in ["AKT", "DKT"]:
             vals = results_by_model[m_name]["curves_var"][m_key]
             ax.plot(
-                coverages, vals, marker="o", markersize=4.5, linewidth=2.2,
+                coverages, vals, marker="o", markersize=4.8, linewidth=2.2,
                 color=COLORS[m_name], label=f"Cognify {m_name} (Synthetic 1.49M)"
-            )
-            # Highlight 80% coverage point
-            idx80 = int(np.argmin(np.abs(coverages - 0.80)))
-            lift = (vals[idx80] - vals[-1]) * 100.0
-            dy = 0.008 if m_name == "AKT" else -0.014
-            ax.annotate(
-                f"+{lift:.2f}pp",
-                xy=(0.80, vals[idx80]),
-                xytext=(0.815, vals[idx80] + dy),
-                fontsize=8.5, fontweight="bold", color=COLORS[m_name],
-                bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.75),
             )
 
         # Paper baseline reference lines at c=1.0
         p_akt = PAPER_REF["AKT"][m_key]
-        ax.axhline(p_akt, color=COLORS["PAPER_AKT"], linestyle=":", linewidth=1.6,
+        ax.axhline(p_akt, color=COLORS["PAPER_AKT"], linestyle=":", linewidth=1.8,
                    label=f"Mitton et al. AKT @100% ({p_akt:.3f})")
 
-        ax.axvline(0.80, color="gray", linestyle="--", linewidth=1.1, alpha=0.7)
+        ax.axvline(0.80, color="#666666", linestyle="--", linewidth=1.2, alpha=0.8,
+                   label="Operating Point (80% Coverage)")
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
         ax.set_title(title)
         ax.set_xlabel("Coverage (fraction kept)")
         ax.set_ylabel(ylabel)
         ax.set_xlim(0.48, 1.02)
         ax.set_xticks([0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
 
-    handles, labels = axes[0].get_legend_handles_labels()
-    # Deduplicate legend using generic paper label
+    handles, _ = axes[0].get_legend_handles_labels()
     clean_labels = [
         "Cognify AKT (MC-Dropout Var)",
         "Cognify DKT (MC-Dropout Var)",
         "Mitton et al. (2026) AKT Baseline @100%",
+        "Operating Point (80% Coverage)",
     ]
-    fig.legend(handles, clean_labels, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.06), frameon=True)
+    fig.legend(handles, clean_labels, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.06), frameon=True)
     fig.suptitle("Figure 1: Selective Prediction with MC-Dropout Variance (Cognify vs. Mitton et al., 2026)",
-                 fontsize=14, fontweight="bold", y=1.02)
+                 fontsize=13.5, fontweight="bold", y=1.02)
     plt.tight_layout()
+    plt.savefig(out_path)
+    plt.close()
+
+
+def render_fig2_from_stats(fairness_stats, targeting_stats, out_path):
+    """Render Figure 2 cleanly with no bar-top text and high-legibility gridlines & units."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.8, 5.2))
+    width = 0.34
+    gap = 0.03
+    x = np.arange(4)
+
+    for i, m_name in enumerate(["AKT", "DKT"]):
+        offset = -(width / 2 + gap / 2) if i == 0 else (width / 2 + gap / 2)
+        ax1.bar(
+            x + offset,
+            fairness_stats[m_name],
+            width,
+            color=COLORS[m_name],
+            edgecolor="white",
+            linewidth=0.9,
+            label=f"Cognify {m_name}",
+            alpha=0.93,
+            zorder=3,
+        )
+        ax2.bar(
+            x + offset,
+            targeting_stats[m_name],
+            width,
+            color=COLORS[m_name],
+            edgecolor="white",
+            linewidth=0.9,
+            label=f"Cognify {m_name}",
+            alpha=0.93,
+            zorder=3,
+        )
+
+    # Panel (a): Fairness
+    style_bar_axis(ax1, y_major=0.05, y_minor=0.025)
+    ax1.axhline(0.20, color="#444444", linestyle="--", linewidth=1.4, label="Uniform abstention (20%)", zorder=4)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(["Q1\n(Weakest)", "Q2\n(Below Avg)", "Q3\n(Above Avg)", "Q4\n(Strongest)"])
+    ax1.set_xlabel("Student-Ability Quartile")
+    ax1.set_ylabel("Abstention Rate (%)")
+    ax1.yaxis.set_major_formatter(PercentFormatter(xmax=1.0, decimals=0))
+    ax1.set_ylim(0.0, 0.35)
+    ax1.set_title("(a) Fairness: Abstention Rate by Student Ability", pad=10)
+    ax1.legend(loc="upper right", frameon=True, framealpha=0.95, edgecolor="#cccccc")
+
+    # Panel (b): Difficulty-Stratified Targeting
+    style_bar_axis(ax2, y_major=0.5, y_minor=0.25)
+    ax2.axhline(1.0, color="#444444", linestyle="--", linewidth=1.4, label="No-targeting baseline (1.0×)", zorder=4)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(["Q1\n(Hardest)", "Q2\n(Hard)", "Q3\n(Moderate)", "Q4\n(Easiest)"])
+    ax2.set_xlabel("Question-Difficulty Quartile")
+    ax2.set_ylabel("Error Ratio (Abstained Error / Kept Error)")
+    ax2.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.1f}×"))
+    ax2.set_ylim(0.0, 3.6)
+    ax2.set_title("(b) Targeting: Error Ratio by Question Difficulty", pad=10)
+    ax2.legend(loc="upper left", frameon=True, framealpha=0.95, edgecolor="#cccccc")
+
+    fig.suptitle(
+        "Figure 2: Selective Prediction at 80% Coverage — Fairness & Difficulty-Stratified Targeting",
+        fontsize=13.5,
+        fontweight="bold",
+        y=1.01,
+    )
+    plt.tight_layout(w_pad=3.0)
     plt.savefig(out_path)
     plt.close()
 
 
 def plot_fig2_fairness_and_targeting(mc_data, out_path):
     """Paper Figure 2 equivalent: (a) Abstention by Student-Ability Quartile, (b) Error Ratio by Question-Difficulty Quartile."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.0))
-    width = 0.34
-    x = np.arange(4)
-
     # Compute student ability (per-student empirical accuracy) and question difficulty (per-question error rate)
     ref = mc_data["AKT"]
-    # Per-student empirical accuracy
     student_ids = ref["uid"]
     max_uid = int(student_ids.max()) + 1
     s_sum = np.bincount(student_ids, weights=ref["y"], minlength=max_uid)
     s_cnt = np.maximum(np.bincount(student_ids, minlength=max_uid), 1)
     s_acc = s_sum / s_cnt
-    # Assign quartiles across unique students
     uniq_uids = np.unique(student_ids)
     s_q_edges = np.quantile(s_acc[uniq_uids], [0.25, 0.50, 0.75])
     student_quartile_map = np.digitize(s_acc, s_q_edges)  # 0=Q1 weakest .. 3=Q4 strongest
 
-    # Per-question empirical difficulty (1 - correct rate; higher = harder)
     q_ids = ref["q"]
     q_sum = np.bincount(q_ids, weights=ref["y"], minlength=NUM_Q)
     q_cnt = np.maximum(np.bincount(q_ids, minlength=NUM_Q), 1)
     q_err_rate = 1.0 - (q_sum / q_cnt)
     q_edges = np.quantile(q_err_rate, [0.25, 0.50, 0.75])
-    # Reverse so 0=Q1 hardest .. 3=Q4 easiest (matching Paper Fig 2b!)
-    q_quartile_map = 3 - np.digitize(q_err_rate, q_edges)
+    q_quartile_map = 3 - np.digitize(q_err_rate, q_edges)  # 0=Q1 hardest .. 3=Q4 easiest
 
     fairness_stats = {}
     targeting_stats = {}
 
-    for i, m_name in enumerate(["AKT", "DKT"]):
+    for m_name in ["AKT", "DKT"]:
         d = mc_data[m_name]
         thresh = np.quantile(d["mc_var"], 0.80)
         abstained = d["mc_var"] > thresh
         wrong = ((d["p_mean"] >= 0.5).astype(int) != d["y"])
 
-        # (a) Abstention rate per student-ability quartile
         s_q = student_quartile_map[d["uid"]]
-        ab_rates = [float(abstained[s_q == qk].mean()) for qk in range(4)]
-        fairness_stats[m_name] = ab_rates
+        fairness_stats[m_name] = [float(abstained[s_q == qk].mean()) for qk in range(4)]
 
-        bars1 = ax1.bar(x + (i - 0.5) * width, ab_rates, width, color=COLORS[m_name], label=m_name, alpha=0.92)
-        for b, val in zip(bars1, ab_rates):
-            ax1.text(b.get_x() + b.get_width() / 2, val + 0.005, f"{val*100:.0f}%",
-                     ha="center", va="bottom", fontsize=9, fontweight="bold")
-
-        # (b) Error ratio (abstained / kept) per question-difficulty quartile
         q_q = q_quartile_map[d["q"]]
         err_ratios = []
         for qk in range(4):
@@ -376,36 +454,11 @@ def plot_fig2_fairness_and_targeting(mc_data, out_path):
             err_ratios.append(float(err_ab / max(err_kp, 1e-6)))
         targeting_stats[m_name] = err_ratios
 
-        bars2 = ax2.bar(x + (i - 0.5) * width, err_ratios, width, color=COLORS[m_name], label=m_name, alpha=0.92)
-        for b, val in zip(bars2, err_ratios):
-            ax2.text(b.get_x() + b.get_width() / 2, val + 0.04, f"{val:.2f}x",
-                     ha="center", va="bottom", fontsize=9, fontweight="bold")
-
-    ax1.axhline(0.20, color="gray", linestyle="--", linewidth=1.3, label="Uniform abstention (20%)")
-    ax1.set_xticks(x)
-    ax1.set_xticklabels(["Q1\n(Weakest)", "Q2", "Q3", "Q4\n(Strongest)"])
-    ax1.set_ylabel("Abstention Rate")
-    ax1.set_ylim(0, max(0.32, max(max(v) for v in fairness_stats.values()) + 0.06))
-    ax1.set_title("(a) Fairness: Abstention Rate by Student-Ability Quartile")
-    ax1.legend(loc="upper right")
-
-    ax2.axhline(1.0, color="gray", linestyle="--", linewidth=1.3, label="Ratio = 1.0 (no targeting)")
-    ax2.set_xticks(x)
-    ax2.set_xticklabels(["Q1\n(Hardest)", "Q2", "Q3", "Q4\n(Easiest)"])
-    ax2.set_ylabel("Error Ratio (Abstained / Kept)")
-    ax2.set_ylim(0, max(3.2, max(max(v) for v in targeting_stats.values()) + 0.45))
-    ax2.set_title("(b) Targeting: Error Ratio by Question-Difficulty Quartile")
-    ax2.legend(loc="upper left")
-
-    fig.suptitle("Figure 2: Selective Prediction at 80% Coverage — Fairness & Difficulty-Stratified Targeting",
-                 fontsize=13.5, fontweight="bold", y=1.02)
-    plt.tight_layout()
-    plt.savefig(out_path)
-    plt.close()
+    render_fig2_from_stats(fairness_stats, targeting_stats, out_path)
     return fairness_stats, targeting_stats
 
 
-def plot_fig3_signal_comparison(mc_data, coverages, out_path):
+def plot_fig3_signal_comparison(mc_data, coverages, out_path, compute_accuracy_fn, compute_roc_auc_fn):
     """Paper Figure 3 equivalent: MC-Dropout Variance vs Entropy vs BALD vs Margin Ambiguity (AUC vs Coverage)."""
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.8))
     signals = [
@@ -420,7 +473,7 @@ def plot_fig3_signal_comparison(mc_data, coverages, out_path):
         d = mc_data[m_name]
         signal_summary[m_name] = {}
         for s_key, s_label, s_col, s_mark, s_ls in signals:
-            _, aucs, _ = selective_curve(d["y"], d["p_mean"], d[s_key], coverages)
+            _, aucs, _ = selective_curve(d["y"], d["p_mean"], d[s_key], coverages, compute_accuracy_fn, compute_roc_auc_fn)
             idx80 = int(np.argmin(np.abs(coverages - 0.80)))
             lift80 = (aucs[idx80] - aucs[-1]) * 100.0
             signal_summary[m_name][s_key] = round(float(lift80), 3)
@@ -510,84 +563,162 @@ def plot_fig5_trajectory(mc_data, out_path):
 
 
 def plot_fig6_paper_comparison_summary(summary, out_path):
-    """Hero comparison slide: Cognify (1.49M Synthetic) vs Mitton et al. (2026, Eedi 1.35M)."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.2))
+    """Hero comparison slide: Cognify (1.49M Synthetic) vs Mitton et al. (2026, Eedi 1.35M).
+    Clean 3-panel layout with separate unambiguous units and zero text on top of bars.
+    """
+    fig = plt.figure(figsize=(16.5, 5.6))
+    gs = GridSpec(1, 3, width_ratios=[1.35, 1.15, 0.65], wspace=0.28, figure=fig)
+    ax1 = fig.add_subplot(gs[0, 0])
+    ax2 = fig.add_subplot(gs[0, 1])
+    ax3 = fig.add_subplot(gs[0, 2])
 
-    # Panel A: Full-coverage baseline metrics (100% coverage)
+    # ------------------------------------------------------------------
+    # Panel (a): Full-coverage baseline metrics (100% coverage)
+    # ------------------------------------------------------------------
     metrics_labels = ["Accuracy", "ROC AUC", "F1 Score"]
-    x = np.arange(len(metrics_labels))
-    w = 0.20
+    x1 = np.arange(len(metrics_labels))
+    w1 = 0.18
+    step1 = 0.195
 
     c_akt = [summary["AKT"]["full"]["acc"] * 100, summary["AKT"]["full"]["auc"] * 100, summary["AKT"]["full"]["f1"] * 100]
     c_dkt = [summary["DKT"]["full"]["acc"] * 100, summary["DKT"]["full"]["auc"] * 100, summary["DKT"]["full"]["f1"] * 100]
     p_akt = [PAPER_REF["AKT"]["acc"] * 100, PAPER_REF["AKT"]["auc"] * 100, PAPER_REF["AKT"]["f1"] * 100]
     p_dkt = [PAPER_REF["DKT"]["acc"] * 100, PAPER_REF["DKT"]["auc"] * 100, PAPER_REF["DKT"]["f1"] * 100]
 
-    series = [
-        (c_akt, "Cognify AKT (Ours)", COLORS["AKT"]),
-        (c_dkt, "Cognify DKT (Ours)", COLORS["DKT"]),
-        (p_akt, "Mitton et al. AKT (Eedi)", COLORS["PAPER_AKT"]),
-        (p_dkt, "Mitton et al. DKT (Eedi)", COLORS["PAPER_DKT"]),
+    series_a = [
+        (c_akt, "Cognify AKT (Ours)", COLORS["AKT"], None),
+        (c_dkt, "Cognify DKT (Ours)", COLORS["DKT"], None),
+        (p_akt, "Mitton et al. AKT (Eedi)", COLORS["PAPER_AKT"], "//"),
+        (p_dkt, "Mitton et al. DKT (Eedi)", COLORS["PAPER_DKT"], "//"),
     ]
-    for i, (vals, lbl, col) in enumerate(series):
-        bars = ax1.bar(x + (i - 1.5) * w, vals, w, label=lbl, color=col, alpha=0.92)
-        for b, v in zip(bars, vals):
-            ax1.text(b.get_x() + b.get_width() / 2, v + 0.8, f"{v:.1f}",
-                     ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    for i, (vals, lbl, col, hatch) in enumerate(series_a):
+        ax1.bar(
+            x1 + (i - 1.5) * step1,
+            vals,
+            w1,
+            label=lbl,
+            color=col,
+            edgecolor="white",
+            linewidth=0.8,
+            hatch=hatch,
+            alpha=0.92,
+            zorder=3,
+        )
 
-    ax1.set_xticks(x)
+    style_bar_axis(ax1, y_major=5.0, y_minor=2.5)
+    ax1.set_xticks(x1)
     ax1.set_xticklabels(metrics_labels)
+    ax1.set_xlabel("Evaluation Metric")
     ax1.set_ylabel("Score (%)")
-    ax1.set_ylim(45, 102)
-    ax1.set_title("(a) Baseline Predictive Performance (100% Coverage)")
-    ax1.legend(loc="upper right", ncol=2, fontsize=8.3)
+    ax1.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    ax1.set_ylim(45, 95)
+    ax1.set_title("(a) Baseline Performance (100% Coverage)", pad=10)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=True, edgecolor="#cccccc", fontsize=9.0)
 
-    # Panel B: Selective Prediction Gains at 80% Coverage (20% deferred)
-    lift_labels = ["Accuracy Lift\n(pp)", "AUC Lift\n(pp)", "F1 Lift\n(pp)", "Error Ratio\n(Def / Kept)"]
+    # ------------------------------------------------------------------
+    # Panel (b): Selective Prediction Metric Lifts at 80% Coverage (pp)
+    # ------------------------------------------------------------------
+    lift_labels = ["Accuracy\nLift", "ROC AUC\nLift", "F1 Score\nLift"]
     x2 = np.arange(len(lift_labels))
-    w2 = 0.25
+    w2 = 0.24
+    step2 = 0.26
 
     l_c_akt = [
         summary["AKT"]["lift80"]["acc_pp"],
         summary["AKT"]["lift80"]["auc_pp"],
         summary["AKT"]["lift80"]["f1_pp"],
-        summary["AKT"]["lift80"]["error_ratio"],
     ]
     l_c_dkt = [
         summary["DKT"]["lift80"]["acc_pp"],
         summary["DKT"]["lift80"]["auc_pp"],
         summary["DKT"]["lift80"]["f1_pp"],
-        summary["DKT"]["lift80"]["error_ratio"],
     ]
-    # Paper midpoints of reported ranges across architectures
-    l_paper_mid = [
-        np.mean(PAPER_REF["lift80_acc_pp"]),
-        np.mean(PAPER_REF["lift80_auc_pp"]),
-        np.mean(PAPER_REF["lift80_f1_pp"]),
-        np.mean(PAPER_REF["error_ratio_80"]),
+    paper_ranges = [
+        PAPER_REF["lift80_acc_pp"],
+        PAPER_REF["lift80_auc_pp"],
+        PAPER_REF["lift80_f1_pp"],
     ]
+    l_paper_mid = [float(np.mean(r)) for r in paper_ranges]
+    l_paper_err = [float((r[1] - r[0]) / 2.0) for r in paper_ranges]
 
-    for i, (vals, lbl, col) in enumerate([
-        (l_c_akt, "Cognify AKT @80%", COLORS["AKT"]),
-        (l_c_dkt, "Cognify DKT @80%", COLORS["DKT"]),
-        (l_paper_mid, "Mitton et al. Range Midpoint @80%", COLORS["PAPER_AKT"]),
-    ]):
-        bars = ax2.bar(x2 + (i - 1.0) * w2, vals, w2, label=lbl, color=col, alpha=0.92)
-        for j, (b, v) in enumerate(zip(bars, vals)):
-            fmt = f"{v:.2f}x" if j == 3 else f"+{v:.2f}"
-            ax2.text(b.get_x() + b.get_width() / 2, v + 0.08, fmt,
-                     ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax2.bar(x2 - step2, l_c_akt, w2, label="Cognify AKT @80%", color=COLORS["AKT"],
+            edgecolor="white", linewidth=0.8, alpha=0.92, zorder=3)
+    ax2.bar(x2, l_c_dkt, w2, label="Cognify DKT @80%", color=COLORS["DKT"],
+            edgecolor="white", linewidth=0.8, alpha=0.92, zorder=3)
+    ax2.bar(
+        x2 + step2,
+        l_paper_mid,
+        w2,
+        yerr=l_paper_err,
+        capsize=4,
+        error_kw={"ecolor": "#444444", "elinewidth": 1.3, "capthick": 1.3, "zorder": 5},
+        label="Mitton et al. @80% (Midpoint ± Range)",
+        color=COLORS["PAPER_AKT"],
+        edgecolor="white",
+        linewidth=0.8,
+        hatch="//",
+        alpha=0.92,
+        zorder=3,
+    )
 
+    style_bar_axis(ax2, y_major=0.5, y_minor=0.25)
     ax2.set_xticks(x2)
     ax2.set_xticklabels(lift_labels)
-    ax2.set_ylabel("Percentage Points (pp) / Ratio (x)")
-    ax2.set_ylim(0, max(5.2, max(max(l_c_akt), max(l_c_dkt), max(l_paper_mid)) + 0.9))
-    ax2.set_title("(b) Selective Prediction Gains at 80% Coverage (20% Deferred)")
-    ax2.legend(loc="upper right", fontsize=8.8)
+    ax2.set_xlabel("Performance Metric")
+    ax2.set_ylabel("Improvement over 100% Coverage (pp)")
+    ax2.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"+{v:.1f}"))
+    ax2.set_ylim(0.0, 4.75)
+    ax2.set_title("(b) Selective Lift at 80% Coverage", pad=10)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1, frameon=True, edgecolor="#cccccc", fontsize=9.0)
 
-    fig.suptitle("Figure 6: Cognify KT vs. Mitton et al. (2026) — Benchmark & Selective Prediction Summary",
-                 fontsize=13.5, fontweight="bold", y=1.02)
-    plt.tight_layout()
+    # ------------------------------------------------------------------
+    # Panel (c): Error Targeting Ratio at 80% Coverage (×)
+    # ------------------------------------------------------------------
+    er_labels = ["Cognify\nAKT", "Cognify\nDKT", "Mitton et al.\n(Range)"]
+    x3 = np.arange(3)
+    er_vals = [
+        summary["AKT"]["lift80"]["error_ratio"],
+        summary["DKT"]["lift80"]["error_ratio"],
+        float(np.mean(PAPER_REF["error_ratio_80"])),
+    ]
+    er_cols = [COLORS["AKT"], COLORS["DKT"], COLORS["PAPER_AKT"]]
+    er_hatches = [None, None, "//"]
+    er_yerr = [0.0, 0.0, float((PAPER_REF["error_ratio_80"][1] - PAPER_REF["error_ratio_80"][0]) / 2.0)]
+
+    for i in range(3):
+        ax3.bar(
+            x3[i],
+            er_vals[i],
+            width=0.56,
+            yerr=er_yerr[i] if er_yerr[i] > 0 else None,
+            capsize=4 if er_yerr[i] > 0 else 0,
+            error_kw={"ecolor": "#444444", "elinewidth": 1.3, "capthick": 1.3, "zorder": 5},
+            color=er_cols[i],
+            edgecolor="white",
+            linewidth=0.8,
+            hatch=er_hatches[i],
+            alpha=0.92,
+            zorder=3,
+        )
+
+    style_bar_axis(ax3, y_major=0.5, y_minor=0.25)
+    ax3.axhline(1.0, color="#444444", linestyle="--", linewidth=1.3, label="No targeting (1.0×)", zorder=4)
+    ax3.set_xticks(x3)
+    ax3.set_xticklabels(er_labels)
+    ax3.set_xlabel("Model / Benchmark")
+    ax3.set_ylabel("Error Ratio (Deferred / Kept)")
+    ax3.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.1f}×"))
+    ax3.set_ylim(0.0, 2.65)
+    ax3.set_title("(c) Error Targeting @80%", pad=10)
+    ax3.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1, frameon=True, edgecolor="#cccccc", fontsize=9.0)
+
+    fig.suptitle(
+        "Figure 6: Cognify KT vs. Mitton et al. (2026) — Baseline & Selective Prediction Summary",
+        fontsize=14,
+        fontweight="bold",
+        y=1.01,
+    )
+    plt.subplots_adjust(bottom=0.26, top=0.88)
     plt.savefig(out_path)
     plt.close()
 
@@ -596,28 +727,61 @@ def plot_fig6_paper_comparison_summary(summary, out_path):
 # 5. Main Execution
 # -----------------------------------------------------------------------------
 def main():
+    parser = argparse.ArgumentParser(description="Selective prediction evaluation and presentation plot generator.")
+    parser.add_argument(
+        "--from-summary",
+        action="store_true",
+        help="Regenerate bar comparison figures (Fig 2 & Fig 6) directly from paper_comparison_summary.json without PyTorch.",
+    )
+    args = parser.parse_args()
+
+    summary_path = os.path.join(RESULTS_DIR, "paper_comparison_summary.json")
+    if args.from_summary:
+        with open(summary_path, "r", encoding="utf-8") as f:
+            summary = json.load(f)
+        render_fig2_from_stats(
+            summary["fairness_abstention_by_ability_quartile"],
+            summary["targeting_error_ratio_by_difficulty_quartile"],
+            os.path.join(PLOTS_DIR, "fig2_fairness_and_targeting.png"),
+        )
+        plot_fig6_paper_comparison_summary(
+            summary,
+            os.path.join(PLOTS_DIR, "fig6_paper_vs_cognify_summary.png"),
+        )
+        print(f"Regenerated Fig 2 and Fig 6 cleanly from {summary_path}")
+        return
+
+    env = load_eval_helpers()
+    torch_mod = env["torch"]
+    device = env["device"]
+
     print("=" * 70)
     print("Cognify vs. Mitton et al. (2026) — Selective Prediction Evaluation")
     print("=" * 70)
 
     test_seqs = load_test_sequences(os.path.join(DATA_DIR, "test.csv"), maxlen=120)
-    test_loader = DataLoader(EvalDataset(test_seqs), batch_size=256, shuffle=False, collate_fn=collate_eval)
+    test_loader = env["DataLoader"](
+        env["EvalDataset"](test_seqs),
+        batch_size=256,
+        shuffle=False,
+        collate_fn=env["collate_eval"],
+    )
     print(f"Loaded {len(test_seqs):,} test students | Device: {device}")
 
     # Load AKT
-    akt_ckpt = torch.load(os.path.join(MODELS_DIR, "akt_flagship_best.pt"), map_location=device)
-    akt_model = AKT(num_q=NUM_Q, num_c=NUM_C, d_model=128, num_heads=4, dropout=0.2).to(device)
+    akt_ckpt = torch_mod.load(os.path.join(MODELS_DIR, "akt_flagship_best.pt"), map_location=device)
+    akt_model = env["AKT"](num_q=NUM_Q, num_c=NUM_C, d_model=128, num_heads=4, dropout=0.2).to(device)
     akt_model.load_state_dict(akt_ckpt["model_state_dict"])
 
     # Load DKT
-    dkt_ckpt = torch.load(os.path.join(MODELS_DIR, "dkt_baseline_best.pt"), map_location=device)
-    dkt_model = DKT(num_q=NUM_Q, num_c=NUM_C, d_model=64, hidden_dim=64, num_layers=2, dropout=0.2).to(device)
+    dkt_ckpt = torch_mod.load(os.path.join(MODELS_DIR, "dkt_baseline_best.pt"), map_location=device)
+    dkt_model = env["DKT"](num_q=NUM_Q, num_c=NUM_C, d_model=64, hidden_dim=64, num_layers=2, dropout=0.2).to(device)
     dkt_model.load_state_dict(dkt_ckpt["model_state_dict"])
 
     M_PASSES = 30
     mc_data = {
-        "AKT": run_mc_dropout(akt_model, test_loader, n_passes=M_PASSES, name="AKT"),
-        "DKT": run_mc_dropout(dkt_model, test_loader, n_passes=M_PASSES, name="DKT"),
+        "AKT": run_mc_dropout(akt_model, test_loader, torch_mod, device, n_passes=M_PASSES, name="AKT"),
+        "DKT": run_mc_dropout(dkt_model, test_loader, torch_mod, device, n_passes=M_PASSES, name="DKT"),
     }
 
     coverages = np.linspace(0.50, 1.00, 11)
@@ -628,7 +792,9 @@ def main():
 
     for m_name in ["AKT", "DKT"]:
         d = mc_data[m_name]
-        accs, aucs, f1s = selective_curve(d["y"], d["p_mean"], d["mc_var"], coverages)
+        accs, aucs, f1s = selective_curve(
+            d["y"], d["p_mean"], d["mc_var"], coverages, env["compute_accuracy"], env["compute_roc_auc"]
+        )
         results_by_model[m_name] = {"curves_var": {"acc": accs, "auc": aucs, "f1": f1s}}
 
         # Error ratio at c=0.80
@@ -645,8 +811,8 @@ def main():
                 "acc": round(float(accs[-1]), 4),
                 "auc": round(float(aucs[-1]), 4),
                 "f1": round(float(f1s[-1]), 4),
-                "ece": round(float(compute_ece(d["y"], d["p_mean"])), 4),
-                "brier": round(float(compute_brier(d["y"], d["p_mean"])), 4),
+                "ece": round(float(env["compute_ece"](d["y"], d["p_mean"])), 4),
+                "brier": round(float(env["compute_brier"](d["y"], d["p_mean"])), 4),
             },
             "at_80_coverage": {
                 "acc": round(float(accs[idx80]), 4),
@@ -667,7 +833,10 @@ def main():
     print("\nGenerating presentation plots...")
     plot_fig1_selective_prediction(results_by_model, coverages, os.path.join(PLOTS_DIR, "fig1_selective_prediction_coverage.png"))
     fairness, targeting = plot_fig2_fairness_and_targeting(mc_data, os.path.join(PLOTS_DIR, "fig2_fairness_and_targeting.png"))
-    signal_lifts = plot_fig3_signal_comparison(mc_data, coverages, os.path.join(PLOTS_DIR, "fig3_uncertainty_signals_comparison.png"))
+    signal_lifts = plot_fig3_signal_comparison(
+        mc_data, coverages, os.path.join(PLOTS_DIR, "fig3_uncertainty_signals_comparison.png"),
+        env["compute_accuracy"], env["compute_roc_auc"],
+    )
     plot_fig4_entropy_correctness(mc_data, os.path.join(PLOTS_DIR, "fig4_entropy_by_correctness.png"))
     plot_fig5_trajectory(mc_data, os.path.join(PLOTS_DIR, "fig5_uncertainty_trajectory.png"))
     plot_fig6_paper_comparison_summary(summary, os.path.join(PLOTS_DIR, "fig6_paper_vs_cognify_summary.png"))
@@ -676,7 +845,6 @@ def main():
     summary["targeting_error_ratio_by_difficulty_quartile"] = targeting
     summary["signal_auc_lift80_pp"] = signal_lifts
 
-    summary_path = os.path.join(RESULTS_DIR, "paper_comparison_summary.json")
     with open(summary_path, "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=4)
 
