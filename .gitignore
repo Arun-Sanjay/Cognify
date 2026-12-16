@@ -11,3 +11,12 @@ DerivedData/
 build/
 
 .DS_Store
+
+# Python (kt_model)
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Knowledge tracing experiments
+kt_model/runs/

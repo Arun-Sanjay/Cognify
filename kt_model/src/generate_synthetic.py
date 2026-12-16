@@ -15,7 +15,12 @@ parser = argparse.ArgumentParser(description="Generate Synthetic Spiral Curricul
 parser.add_argument("--train-students", type=int, default=20000, help="Number of training/validation students (default: 20000)")
 parser.add_argument("--test-students", type=int, default=5000, help="Number of test students (default: 5000)")
 parser.add_argument("--seed", type=int, default=42, help="Random seed (default: 42)")
+parser.add_argument("--output-dir", help="Write a new simulation to this directory")
+parser.add_argument("--oracle", action="store_true", help="Save the expected accuracy of the simulator-state oracle")
+parser.add_argument("--disable-prerequisites", action="store_true")
 args = parser.parse_args()
+if (args.oracle or args.disable_prerequisites) and not args.output_dir:
+    parser.error("Research simulations require --output-dir")
 
 random.seed(args.seed)
 np.random.seed(args.seed)
@@ -26,7 +31,14 @@ DATA_DIR = os.path.join(KT_MODEL_DIR, "data", "synthetic")
 MODELS_DIR = os.path.join(KT_MODEL_DIR, "models")
 RESULTS_DIR = os.path.join(KT_MODEL_DIR, "results")
 
-os.makedirs(DATA_DIR, exist_ok=True)
+if args.output_dir:
+    requested = os.path.abspath(args.output_dir)
+    if os.path.realpath(requested) == os.path.realpath(DATA_DIR):
+        parser.error("--output-dir must differ from the tracked benchmark dataset")
+    DATA_DIR = requested
+    os.makedirs(DATA_DIR, exist_ok=False)
+else:
+    os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(MODELS_DIR, exist_ok=True)
 os.makedirs(RESULTS_DIR, exist_ok=True)
 
@@ -193,6 +205,7 @@ def simulate_student(student_id):
         c = random.choice(curriculum)
         phases.append(("quiz", c, 1))
 
+    oracle_sum, oracle_count = 0., 0
     for phase_type, cid, n_items in phases:
         cand_qs = QUESTIONS_BY_CONCEPT.get(cid)
         if not cand_qs:
@@ -208,7 +221,7 @@ def simulate_student(student_id):
 
             # Prerequisite effect
             prereq_factor = 1.0
-            for p in PREREQUISITES.get(cid, []):
+            for p in (() if args.disable_prerequisites else PREREQUISITES.get(cid, [])):
                 if mastery.get(p, 0.5) < 0.50:
                     prereq_factor *= 0.70
 
@@ -222,6 +235,9 @@ def simulate_student(student_id):
             p_correct = guess + (1.0 - guess - slip) * p_know
             p_correct = float(np.clip(p_correct, 0.05, 0.96))
 
+            if seq_responses and args.oracle:
+                oracle_sum += max(p_correct, 1 - p_correct)
+                oracle_count += 1
             correct = 1 if random.random() < p_correct else 0
 
             seq_questions.append(str(q["question_id"]))
@@ -237,6 +253,8 @@ def simulate_student(student_id):
         "questions": ",".join(seq_questions),
         "concepts": ",".join(seq_concepts),
         "responses": ",".join(seq_responses),
+        "oracle_sum": oracle_sum,
+        "oracle_count": oracle_count,
         "tier": tier,
         "length": len(seq_questions),
     }
@@ -246,6 +264,7 @@ def simulate_student(student_id):
 # -----------------------------------------------------------------------------
 def generate_and_write_csv(filepath, prefix, n_students):
     total_interactions = 0
+    oracle_sum, oracle_count = 0., 0
     min_len = float("inf")
     max_len = 0
     t0 = time.time()
@@ -255,6 +274,8 @@ def generate_and_write_csv(filepath, prefix, n_students):
         for i in range(n_students):
             s = simulate_student(f"{prefix}_{i}")
             writer.writerow([s["uid"], s["questions"], s["concepts"], s["responses"]])
+            oracle_sum += s["oracle_sum"]
+            oracle_count += s["oracle_count"]
             l = s["length"]
             total_interactions += l
             if l < min_len:
@@ -263,6 +284,12 @@ def generate_and_write_csv(filepath, prefix, n_students):
                 max_len = l
             if (i + 1) % 5000 == 0 or (i + 1) == n_students:
                 print(f"  [{prefix}] {i + 1:,}/{n_students:,} students ({total_interactions:,} interactions) in {time.time() - t0:.1f}s")
+    if args.oracle:
+        with open(filepath + ".oracle.json", "w", encoding="utf-8") as output:
+            json.dump({
+                "targets": oracle_count,
+                "expected_accuracy": oracle_sum / oracle_count if oracle_count else None,
+            }, output)
     return total_interactions, int(min_len), int(max_len)
 
 train_csv_path = os.path.join(DATA_DIR, "train_valid.csv")

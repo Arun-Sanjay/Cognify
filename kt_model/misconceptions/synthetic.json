@@ -1,0 +1,98 @@
+{
+  "math_limits": [
+    "A limit must equal the assigned function value.",
+    "A jump discontinuity has a two-sided limit."
+  ],
+  "math_derivatives": [
+    "A zero derivative guarantees a local extremum.",
+    "The derivative of a product equals the product of derivatives."
+  ],
+  "math_integration": [
+    "A definite integral always gives unsigned area.",
+    "Every antiderivative of a function is identical."
+  ],
+  "math_linear_algebra": [
+    "Matrix multiplication commutes.",
+    "Every square matrix has an inverse."
+  ],
+  "math_diff_eq": [
+    "One arbitrary constant suffices for every differential equation.",
+    "Every separable equation has only nonconstant solutions."
+  ],
+  "math_prob_stats": [
+    "Mutually exclusive events are independent.",
+    "A high conditional probability can always be reversed."
+  ],
+  "phys_mechanics": [
+    "Constant velocity requires a net forward force.",
+    "Heavier objects fall faster in a vacuum."
+  ],
+  "phys_thermo": [
+    "Heat and temperature measure the same thing.",
+    "An isothermal process always transfers zero heat."
+  ],
+  "phys_electromagnet": [
+    "RMS voltage equals peak voltage.",
+    "A magnetic force can change the speed of a free point charge acting alone."
+  ],
+  "phys_modern": [
+    "Increasing light intensity raises maximum photoelectron kinetic energy at fixed frequency.",
+    "A p-type semiconductor has a net positive charge."
+  ],
+  "prog_c_syntax": [
+    "Integer division rounds to the nearest integer.",
+    "An if condition using assignment compares the two operands."
+  ],
+  "prog_pointers": [
+    "Copying a pointer duplicates the object.",
+    "Freeing an allocation clears every alias to it."
+  ],
+  "prog_data_structs": [
+    "Stacks remove the earliest inserted element first.",
+    "Every binary tree is a binary search tree."
+  ],
+  "prog_algorithms": [
+    "Binary search works on unsorted arrays.",
+    "All algorithms that contain nested loops are quadratic."
+  ],
+  "prog_oop": [
+    "Overloading and overriding are interchangeable.",
+    "Inheritance is required to reuse behavior."
+  ],
+  "prog_sql": [
+    "WHERE can filter aggregate groups directly.",
+    "NULL equals NULL in a conventional SQL comparison."
+  ],
+  "eng_electrical": [
+    "A series resistor consumes some of the current.",
+    "KCL applies only at junctions with exactly three branches."
+  ],
+  "eng_electronics": [
+    "A reverse-biased diode always has exactly zero current.",
+    "A bipolar transistor has the same current gain at all operating points."
+  ],
+  "eng_strength_mat": [
+    "Stress equals force regardless of cross-sectional area.",
+    "Elastic deformation remains after unloading."
+  ],
+  "eng_fluid_mech": [
+    "Higher flow speed always means higher static pressure.",
+    "Volumetric flow increases through every narrowing in a steady incompressible pipe."
+  ],
+  "eng_drawing": [
+    "Hidden edges should be drawn as visible solid lines.",
+    "First-angle and third-angle projections place the top view on the same side."
+  ],
+  "eng_tech_writing": [
+    "A conclusion should introduce new evidence.",
+    "Reproducible methods can omit the measurement units."
+  ],
+  "eng_reading_comp": [
+    "A correlation alone establishes causation.",
+    "A statistically significant result must have a large practical effect."
+  ],
+  "eng_time_mgmt": [
+    "Rereading notes proves the material can be recalled unaided.",
+    "The highest-mark problem should always be attempted first."
+  ]
+}
