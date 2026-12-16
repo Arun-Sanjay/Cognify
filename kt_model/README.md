@@ -38,3 +38,19 @@ The first learner study should compare targeted contrast questions with the curr
 ## Verification
 
 Run `PYTHONPATH=src python -m pytest tests` from `kt_model`. Run `python backend/scripts/test_misconception_graph.py` from the root. Backend quiz integration tests live in `backend/tests/test_quiz.py`.
+
+## Cross-model ensembles
+
+After the benchmark commands above, run two additional feature-based AKT seeds and compare nine prediction streams.
+
+```bash
+for seed in 43 44; do
+    python src/benchmark.py akt --seed "$seed" --epochs 5 --batch-size 96 --lr .0007 \
+      --warmup --item-bias --history-features --run "runs/akt-features-$seed"
+done
+python src/ensemble.py runs/akt-replay runs/akt-selected runs/akt-features-43 runs/akt-features-44 \
+  runs/dkt-replay runs/bkt runs/sakt-128-seed42 runs/sakt-128-seed43 runs/sakt-128-seed44 \
+  --baseline runs/akt-blend --output runs/ensemble
+```
+
+The runner compares an equal probability mean, nonnegative weights that sum to one and minimize log loss, and logistic regression on clipped logits. Each validation student belongs to one of five folds. The combiner learns on four folds and predicts the fifth. The runner ranks methods by pooled out-of-fold accuracy at 0.5, using log loss to resolve ties, then fits on all validation students for the test comparison. Base checkpoint selection also used validation, so the fold scores describe combiner selection only. The summary includes model order, fitted coefficients and a paired student bootstrap against the two-AKT blend.

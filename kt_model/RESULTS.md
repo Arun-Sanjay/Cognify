@@ -36,3 +36,15 @@ The graph prior needs more seeds and an evaluation with the simulator’s prereq
 ## Misconception graph
 
 The graph indexes the five synthetic subjects, 24 concepts, 288 items and 48 misconception hypotheses. It also indexes all 697 Operating Systems questions across 11 topics and preserves existing traps and distractor feedback as authoring evidence. Four authored OS misconceptions have explicit response patterns and remediation links. The backend exposes these through a labeled local preview. Independent review and learner outcome evaluation are pending.
+
+## Cross-model ensemble follow-up
+
+Nine prediction streams included four AKT checkpoints, three SAKT seeds, DKT and BKT. Two additional AKT runs trained for five epochs each. The ensemble fits used five validation folds grouped by student. Each combiner was refitted on the 3,000 validation students before test scoring. This follow-up reused the existing synthetic test set.
+
+| Method | Validation accuracy | Test accuracy | F1 | ROC-AUC | Brier | ECE | Log loss |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Equal mean | 79.8236% | 79.51% | .8552 | .8483 | .1421 | .0179 | .4412 |
+| Weighted mean | 80.0108% | 79.68% | .8565 | .8494 | .1412 | .0115 | .4389 |
+| Logistic stacking | 80.0102% | 79.72% | .8553 | .8496 | .1409 | .0028 | .4383 |
+
+The validation selection rule favored the weighted mean by one correct prediction over stacking. It gained 0.164 percentage points over the two-AKT blend on test (paired 95% student bootstrap interval +0.110 to +0.218 percentage points). Stacking had the highest observed test accuracy and lowest calibration error. Both remained below 80% full-coverage test accuracy.
