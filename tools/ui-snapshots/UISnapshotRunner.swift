@@ -32,6 +32,9 @@ enum UISnapshotRegistry {
             + mapSnapshotCases()
             + habitsSnapshotCases()
             + onboardingSnapshotCases()
+            + stageSnapshotCases()
+            + subjectSnapshotCases()
+            + todaySnapshotCases()
     }
 }
 

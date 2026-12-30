@@ -7,7 +7,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { boards } from "./canvasGallery.mjs";
+import { boards, longLesson } from "./canvasGallery.mjs";
 import { openCanvasPage, runMarkers, showBoard } from "./renderBoards.mjs";
 
 const outputDirectory = process.env.COGNIFY_CANVAS_CHECK_OUTPUT ?? path.join(path.dirname(fileURLToPath(import.meta.url)), "output");
@@ -149,6 +149,99 @@ const saved = await page.evaluate(() => {
   return { used: used.length, missing: used.filter((fileId) => !scene.files[fileId]).length, leftover: scene.elements.filter((element) => "cognifyImageDataURL" in element).length };
 });
 record("every typeset formula is saved with the board", saved.used > 5 && saved.missing === 0 && saved.leftover === 0, JSON.stringify(saved));
+// The view: a lesson is taught on a page that keeps its size, and a view the user takes is theirs.
+const long = (await runMarkers(longLesson)).slice(1);
+const view = () =>
+  page.evaluate(() => {
+    const { scrollX, scrollY, zoom, width, height } = window.cognifyCanvas.api.getAppState();
+    return { scrollX, scrollY, zoom: zoom.value, width, height, controls: document.querySelector(".cognify-board-controls")?.innerText.replace(/\s+/g, " ") ?? "" };
+  });
+const draw = async (change, settle = 1000) => {
+  await page.evaluate((update) => window.cognifyCanvas.applyClaudeElements(update), { skeletons: change.skeletons, revealIds: change.revealIds });
+  await wait(settle);
+};
+const openEmpty = (key) => page.evaluate((canvasKey) => window.cognifyCanvas.load({ canvasKey, mode: "board", theme: "dark", scene: null, skeletons: [] }), key);
+const panel = (name) =>
+  page.evaluate((id) => {
+    const { scrollX, scrollY, zoom } = window.cognifyCanvas.api.getAppState();
+    const box = window.cognifyCanvas.getScene().elements.find((element) => element.id === id);
+    return { x: (box.x + scrollX) * zoom.value, y: (box.y + scrollY) * zoom.value, width: box.width * zoom.value };
+  }, `cognify:${name}`);
+await openEmpty("view#1");
+const zooms = new Set();
+const places = new Set();
+for (const change of long) {
+  await draw(change, 60);
+  const now = await view();
+  if (change !== long[0]) zooms.add(now.zoom.toFixed(3));
+}
+await wait(1000);
+for (const name of ["data", "plot2"]) {
+  const box = await panel(name);
+  places.add(`${name} ${box.x >= 0 && box.x + box.width <= (await view()).width}`);
+}
+record("a long lesson never zooms out", zooms.size === 1, `zoom ${[...zooms].join(", ")}`);
+record("it turns to a fresh page instead", /Page 2 of 2/.test((await view()).controls) && places.has("plot2 true") && places.has("data false"), `${(await view()).controls}; ${[...places].join(", ")}`);
+await page.screenshot({ path: path.join(outputDirectory, "view-second-page.png") });
+
+await openEmpty("view#2");
+const firstTable = long.findIndex((change) => /draw:math rules/.test(change.marker));
+for (const change of long.slice(0, firstTable + 1)) await draw(change, 60);
+await wait(900);
+const { width: paneWidth } = await view();
+await page.mouse.move(Math.min(220, paneWidth / 3), 220);
+await page.keyboard.down("Control");
+for (let notch = 0; notch < 6; notch++) await page.mouse.wheel({ deltaY: -60 });
+await page.keyboard.up("Control");
+await wait(300);
+const zoomedIn = await view();
+const tableBefore = await panel("data");
+for (const change of long.slice(firstTable + 1)) await draw(change, 60);
+await wait(1000);
+const afterMore = await view();
+const tableAfter = await panel("data");
+record("zoomed in by the user, the board offers a way back", zoomedIn.controls.includes("Follow Cognify"), zoomedIn.controls);
+record("and stays on what they're looking at while Cognify draws on", Math.abs(tableAfter.x - tableBefore.x) < 2 && Math.abs(tableAfter.y - tableBefore.y) < 2 && Math.abs(tableAfter.width - tableBefore.width) < 3, `${JSON.stringify(tableBefore)} → ${JSON.stringify(tableAfter)}, ${afterMore.controls}`);
+await page.screenshot({ path: path.join(outputDirectory, "view-held.png") });
+await page.click(".cognify-follow");
+await wait(900);
+const followed = await view();
+record("Follow Cognify goes to the page being drawn on", !followed.controls.includes("Follow") && /Page 2 of 2/.test(followed.controls) && Math.abs(followed.zoom - Number([...zooms][0])) < 0.002, `${followed.controls}, zoom ${followed.zoom.toFixed(3)}`);
+await page.click('.cognify-board-controls button[aria-label="Previous page"]');
+await wait(900);
+record("turning back a page stays there too", /Page 1 of 2.*Follow Cognify/.test((await view()).controls), (await view()).controls);
+await page.setViewport({ width: 700, height: 620, deviceScaleFactor: 2 });
+await wait(400);
+await page.click(".cognify-follow");
+await wait(900);
+const narrow = await panel("plot2");
+record("in a smaller pane the whole page still fits", narrow.x >= 0 && narrow.x + narrow.width <= 700, JSON.stringify(narrow));
+await page.setViewport({ width: 1180, height: 800, deviceScaleFactor: 2 });
+await wait(300);
+
+// The user's ink on a figure stays on it when the figure is made smaller.
+await openEmpty("view#3");
+const beforeShrink = long.slice(0, firstTable + 1);
+for (const change of beforeShrink) await draw(change, 40);
+await wait(900);
+const inkOn = await page.evaluate(() => {
+  const api = window.cognifyCanvas;
+  const table = api.getScene().elements.find((element) => element.id === "cognify:data");
+  const ink = { id: "ink", type: "ellipse", x: table.x + 100, y: table.y + 100, width: 60, height: 30, angle: 0, strokeColor: "#1e1e1e", backgroundColor: "transparent", fillStyle: "solid", strokeWidth: 2, strokeStyle: "solid", roughness: 1, opacity: 100, groupIds: [], frameId: null, roundness: null, seed: 7, version: 1, versionNonce: 1, isDeleted: false, boundElements: null, updated: 1, link: null, locked: false, index: null };
+  api.api.updateScene({ elements: [...api.api.getSceneElements(), ink] });
+  return { width: table.width };
+});
+for (const change of long.slice(firstTable + 1)) await draw(change, 40);
+await wait(900);
+const inkAfter = await page.evaluate(() => {
+  const elements = window.cognifyCanvas.getScene().elements;
+  const table = elements.find((element) => element.id === "cognify:data");
+  const ink = elements.find((element) => element.id === "ink");
+  return { tableWidth: table.width, dx: ink.x - table.x, dy: ink.y - table.y, width: ink.width };
+});
+const shrunk = inkAfter.tableWidth / inkOn.width;
+record("the user's ink on a figure shrinks and stays with it", shrunk < 0.95 && Math.abs(inkAfter.dx - 100 * shrunk) < 1 && Math.abs(inkAfter.dy - 100 * shrunk) < 1 && Math.abs(inkAfter.width - 60 * shrunk) < 1, `${shrunk.toFixed(2)}× ${JSON.stringify(inkAfter)}`);
+
 record("no errors in the page", errors.length === 0, errors.slice(0, 3).join(" | "));
 
 await close();

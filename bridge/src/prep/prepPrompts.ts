@@ -105,7 +105,7 @@ The whiteboard. Markers in the narration draw it; they're removed before anythin
   [[draw:table t|x, y]] then [[draw:row t|1, 4]]; [[draw:chart c|Mon=4, Tue=7]] (|style=line or |style=pie)
   [[draw:venn v|A, B]] then [[draw:region v|A only|1, 2]], "both", "neither" (|shaded to fill one); [[draw:unitcircle u|30]]; [[draw:areamodel m|x, 3|x, 2|x^2, 3x, 2x, 6]] for (x + 3)(x + 2)
   Pick the picture that shows the idea, and pair it with the same thing in symbols (a graph, then the steps). Any figure takes |title=…, any part |color=…. LaTeX goes only in math, steps and short labels; write \\lvert x \\rvert, never a bare |. Check every number: the graph is exact.
-- Names are short and lowercase (letters, digits, dashes), unique on the board: sender, cwnd, loss. Labels are 1 to 5 words. Never give pixel positions: placement is automatic and always clean.
+- Names are short and lowercase (letters, digits, dashes), unique on the board: sender, cwnd, loss. Labels are 1 to 5 words. Never give pixel positions: placement is automatic and always clean. The board is a fixed page: what's there shrinks a little to make room, and more than fits goes on on a fresh page. Come back to what's already up (a new point on the same graph, a highlight) instead of drawing another copy. When something has a standard textbook diagram, draw that one; what feeds a step from outside it (rules, a goal) is its own node with an arrow into that step.
 - Three to nine nodes, or one to three figures, and a few notes. Draw what you're saying as you say it, so the board tells the story on its own afterwards.
 - Every marker on one line, with no "|" or "]]" inside a label. Only these markers: no pointing, no guide steps, no screenshots.
 

@@ -78,6 +78,9 @@ final class PushToTalkShortcutMonitor {
         case screenshotChordPressed
         /// The talk key released after the hold was used for the screenshot chord.
         case releasedAfterScreenshotChord
+        /// T was pressed while the talk key was held: open the quick text box.
+        /// Its release is `.releasedAfterScreenshotChord` (a chord's, silent).
+        case quickTextChordPressed
         /// Another key went down during the hold: some other app's shortcut.
         case otherKeyPressedDuringHold
         /// The talk key released after `.otherKeyPressedDuringHold`.
@@ -276,6 +279,8 @@ nonisolated final class ShortcutEventTap: @unchecked Sendable {
 
     /// kVK_ANSI_S: the physical S key on ANSI/ISO layouts.
     private static let screenshotKeyCode: Int64 = 1
+    /// kVK_ANSI_T: the quick text box's chord (T isn't one of macOS's fn shortcuts).
+    private static let quickTextKeyCode: Int64 = 17
     /// kVK_CapsLock: its flagsChanged events never make a hold someone else's shortcut.
     private static let capsLockKeyCode: Int64 = 57
 
@@ -458,7 +463,7 @@ nonisolated final class ShortcutEventTap: @unchecked Sendable {
 
     /// Returns true when the key event is the S of the screenshot chord and must be swallowed.
     fileprivate func handleKeyEvent(isKeyDown: Bool, keyCode: Int64, isAutorepeat: Bool) -> Bool {
-        if keyCode != Self.screenshotKeyCode {
+        if keyCode != Self.screenshotKeyCode && keyCode != Self.quickTextKeyCode {
             // Another key while the talk key is held: that chord was some
             // other app's shortcut (or fn+arrow, Page Up), not push-to-talk.
             // The key passes through.
@@ -470,7 +475,7 @@ nonisolated final class ShortcutEventTap: @unchecked Sendable {
             isSwallowingScreenshotKey = true
             if !isAutorepeat, !currentHoldWasUsedForScreenshot {
                 currentHoldWasUsedForScreenshot = true
-                deliverTransition?(.screenshotChordPressed)
+                deliverTransition?(keyCode == Self.quickTextKeyCode ? .quickTextChordPressed : .screenshotChordPressed)
             }
             return true
         }

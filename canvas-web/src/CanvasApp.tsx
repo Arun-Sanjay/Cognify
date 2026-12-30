@@ -20,6 +20,7 @@ import {
   convertToExcalidrawElements,
   Excalidraw,
   exportToBlob,
+  getCommonBounds,
   reconcileElements,
   restoreElements,
 } from "@excalidraw/excalidraw";
@@ -278,14 +279,22 @@ function shiftLinearEnds(x: number, y: number, points: readonly (readonly number
  */
 function followBoundUserElements(userElements: readonly ExcalidrawElement[], previousById: Map<string, ExcalidrawElement>, finalClaudeElements: readonly ExcalidrawElement[]): ExcalidrawElement[] {
   const shifts = new Map<string, Point>();
+  // Figures that moved or were drawn smaller to make room: what the user wrote on one stays on it.
+  const figureChanges: Array<{ from: Rect; to: Rect; scale: number }> = [];
   for (const finalElement of finalClaudeElements) {
     const previousElement = previousById.get(finalElement.id);
     if (!previousElement) continue;
+    if (pageOf(finalElement)) {
+      const scale = figureScale(finalElement) / figureScale(previousElement);
+      if (Math.abs(finalElement.x - previousElement.x) > 0.5 || Math.abs(finalElement.y - previousElement.y) > 0.5 || Math.abs(scale - 1) > 0.001) {
+        figureChanges.push({ from: rectOf(previousElement), to: rectOf(finalElement), scale });
+      }
+    }
     const shiftX = finalElement.x + finalElement.width / 2 - (previousElement.x + previousElement.width / 2);
     const shiftY = finalElement.y + finalElement.height / 2 - (previousElement.y + previousElement.height / 2);
     if (Math.abs(shiftX) > 0.5 || Math.abs(shiftY) > 0.5) shifts.set(finalElement.id, { x: shiftX, y: shiftY });
   }
-  if (shifts.size === 0) return [...userElements];
+  if (shifts.size === 0 && figureChanges.length === 0) return [...userElements];
   return userElements.map((element) => {
     if (element.isDeleted) return element;
     const linear = element as unknown as { points?: [number, number][]; startBinding?: { elementId: string } | null; endBinding?: { elementId: string } | null };
@@ -298,9 +307,55 @@ function followBoundUserElements(userElements: readonly ExcalidrawElement[], pre
     const containerId = "containerId" in element ? (element.containerId as string | null) : null;
     const containerShift = containerId ? shifts.get(containerId) : undefined;
     if (containerShift) return { ...element, x: element.x + containerShift.x, y: element.y + containerShift.y, version: element.version + 1 } as ExcalidrawElement;
-    return element;
+    const middle = { x: element.x + element.width / 2, y: element.y + element.height / 2 };
+    const change = figureChanges.find(({ from }) => middle.x >= from.x && middle.x <= from.x + from.width && middle.y >= from.y && middle.y <= from.y + from.height);
+    if (!change) return element;
+    const followed: Record<string, unknown> = {
+      ...element,
+      x: change.to.x + (element.x - change.from.x) * change.scale,
+      y: change.to.y + (element.y - change.from.y) * change.scale,
+      width: element.width * change.scale,
+      height: element.height * change.scale,
+      version: element.version + 1,
+    };
+    if (linear.points) followed.points = linear.points.map(([x, y]) => [x * change.scale, y * change.scale]);
+    if (element.type === "text") followed.fontSize = element.fontSize * change.scale;
+    return followed as unknown as ExcalidrawElement;
   });
 }
+
+// MARK: The view
+
+/** The fixed page a lesson's figure is drawn on (bridge/src/canvasLayout.ts, boardPage); null for other diagrams. */
+type BoardPage = Rect & { index: number };
+
+function pageOf(element: { customData?: Record<string, unknown> | undefined }): BoardPage | null {
+  const page = element.customData?.cognifyPage as BoardPage | undefined;
+  return page && typeof page.index === "number" ? page : null;
+}
+
+/** How small a figure is drawn to fit its page (1: full size). */
+function figureScale(element: { customData?: Record<string, unknown> | undefined }): number {
+  const scale = element.customData?.cognifyScale;
+  return typeof scale === "number" && scale > 0 ? scale : 1;
+}
+
+function rectOf(element: { x: number; y: number; width: number; height: number }): Rect {
+  return { x: element.x, y: element.y, width: element.width, height: element.height };
+}
+
+/** What a diagram other than a lesson is first seen at; it grows in steps (diagramViewStep), so the view rarely moves. */
+const diagramView = { width: 900, height: 700 };
+const diagramViewStep = 1.25;
+/** The space kept clear around the view, in screen points. */
+const viewMargin = 22;
+/** Under a lesson's page, room for the page buttons (kept even with one page, so the view doesn't change when a second comes). */
+const pageControlsHeight = 50;
+
+type Camera = { scrollX: number; scrollY: number; zoom: number };
+
+/** What the board's own controls show (BoardControls). */
+export type BoardViewState = { pageCount: number; shownPage: number; activePage: number; isHeldByUser: boolean };
 
 function easeOutCubic(progress: number): number {
   return 1 - Math.pow(1 - progress, 3);
@@ -348,6 +403,23 @@ class CanvasController {
   private nextReportNumber = 1;
   /** Claude's drawing as last given (load, or Claude's change): views rebuild Claude's elements from it. */
   private lastSkeletons: ExcalidrawElementSkeleton[] = [];
+  /** The part of the board in view: a lesson's page, or the diagram's frame. Null: nothing drawn yet. */
+  private view: Rect | null = null;
+  /** The page Claude drew on last. */
+  private activePage = 0;
+  /** The user zoomed or moved the board: it stays where they put it until they ask to follow again. */
+  private isViewHeldByUser = false;
+  /** Where the page itself last put the camera: anywhere else is the user's doing. */
+  private expectedCamera: Camera | null = null;
+  /** The last few places the page put it: Excalidraw reports each a moment later. */
+  private recentCameras: Camera[] = [];
+  private cameraToken = 0;
+  private viewportSize = { width: 0, height: 0 };
+  /** The figure being drawn or added to: a soft ring shows where to look. */
+  private focusedFigureId: string | null = null;
+  private focusTimer: number | null = null;
+  onViewStateChange: (state: BoardViewState) => void = () => {};
+  onFocusChange: (rect: Rect | null) => void = () => {};
 
   constructor(
     private readonly api: ExcalidrawImperativeAPI,
@@ -367,7 +439,14 @@ class CanvasController {
     this.isAnimating = false;
 
     // The same canvas loaded again: this page's own changes still on their way to the app stay in force.
-    if (config.canvasKey !== this.canvasKey) this.localUserChanges = [];
+    const isSameCanvas = config.canvasKey === this.canvasKey;
+    if (!isSameCanvas) {
+      this.localUserChanges = [];
+      this.isViewHeldByUser = false;
+      this.view = null;
+      this.activePage = 0;
+      this.setFocus(null);
+    }
     this.canvasKey = config.canvasKey;
     this.mode = config.mode;
     this.theme = config.theme;
@@ -399,7 +478,7 @@ class CanvasController {
     // Order: the screenshot at the bottom, Claude's drawing, the user's ink on top.
     this.api.updateScene({
       elements: [...backgroundElements, ...claudeElements, ...followingUserElements],
-      appState: { ...this.modeAppState(), ...this.viewportAppState() } as unknown as AppStateUpdate,
+      appState: { ...this.modeAppState(), ...this.viewportAppState(), ...(isSameCanvas ? {} : { selectedElementIds: {}, selectedGroupIds: {} }) } as unknown as AppStateUpdate,
       captureUpdate: CaptureUpdateAction.NEVER,
     });
     this.api.setActiveTool({ type: "selection" });
@@ -412,7 +491,13 @@ class CanvasController {
     const loadedClaudeIds = claudeElements.map((element) => element.id).sort().join("|");
     const savedClaudeIds = [...savedClaudeElements.keys()].sort().join("|");
     if (loadedClaudeIds !== savedClaudeIds || (config.backgroundImage && !config.scene?.files?.[config.backgroundImage.fileId])) this.scheduleSceneReport(false);
-    if (config.mode !== "live") window.setTimeout(() => this.fitContent(false), 30);
+    if (config.mode !== "live" && !this.isViewHeldByUser) {
+      this.activePage = this.pages().at(-1)?.index ?? 0;
+      window.setTimeout(() => {
+        if (!this.isViewHeldByUser) this.showActiveView(false);
+      }, 30);
+    }
+    this.announceViewState();
   }
 
   /**
@@ -454,6 +539,14 @@ class CanvasController {
     this.userChangedDuringAnimation = false;
     this.userSignatureAtAnimationStart = fullSignature(this.api.getSceneElementsIncludingDeleted().filter((element) => !isClaudeElement(element)));
 
+    // The view goes to the page being drawn on as the drawing starts, the way
+    // a teacher steps over to it. A view the user is holding stays on what
+    // they're looking at, even when that figure is made smaller.
+    this.followDrawing(finalClaudeElements, finalClaudeElements.filter(isRevealed));
+    const heldFigure = this.isViewHeldByUser ? this.figureInMiddleOfView([...currentClaudeElements.values()]) : null;
+    const heldCamera = heldFigure ? this.camera() : null;
+    const heldToken = this.cameraToken;
+
     const drawFrame = (progress: number) => {
       const eased = easeOutCubic(progress);
       frameNumber += 1;
@@ -466,13 +559,20 @@ class CanvasController {
         // Versions always rise, so Excalidraw redraws every frame.
         const version = Math.max(previousElement?.version ?? 1, finalElement.version) + frameNumber;
         if (progress >= 1) return { ...finalElement, version } as ExcalidrawElement;
-        if (previousElement && (previousElement.x !== finalElement.x || previousElement.y !== finalElement.y)) {
+        const isResized = previousElement && !isLinearElement(finalElement) && (Math.abs(previousElement.width - finalElement.width) > 0.5 || Math.abs(previousElement.height - finalElement.height) > 0.5);
+        if (previousElement && (isResized || previousElement.x !== finalElement.x || previousElement.y !== finalElement.y)) {
           const glided: Record<string, unknown> = {
             ...finalElement,
             version,
             x: previousElement.x + (finalElement.x - previousElement.x) * eased,
             y: previousElement.y + (finalElement.y - previousElement.y) * eased,
           };
+          if (isResized) {
+            const between = (from: number, to: number) => from + (to - from) * eased;
+            glided.width = between(previousElement.width, finalElement.width);
+            glided.height = between(previousElement.height, finalElement.height);
+            if (previousElement.type === "text" && finalElement.type === "text") glided.fontSize = between(previousElement.fontSize, finalElement.fontSize);
+          }
           const previousPoints = (previousElement as { points?: readonly (readonly [number, number])[] }).points;
           const finalPoints = (finalElement as { points?: readonly (readonly [number, number])[] }).points;
           if (previousPoints && finalPoints && previousPoints.length === finalPoints.length) {
@@ -497,7 +597,19 @@ class CanvasController {
       let otherUserElements: readonly ExcalidrawElement[] = otherElements.filter((element) => element.id !== backgroundElementId);
       // The last frame: the user's arrows and text on Claude's boxes follow the boxes that moved.
       if (progress >= 1) otherUserElements = followBoundUserElements(otherUserElements, currentClaudeElements, frameClaudeElements);
-      this.api.updateScene({ elements: [...backgroundElements, ...frameClaudeElements, ...otherUserElements], captureUpdate: CaptureUpdateAction.NEVER });
+      let heldAppState: AppStateUpdate | undefined;
+      const heldNow = heldFigure && this.isViewHeldByUser ? frameClaudeElements.find((element) => element.id === heldFigure.id) : undefined;
+      const heldFinal = heldFigure ? finalClaudeElements.find((element) => element.id === heldFigure.id) : undefined;
+      if (heldFigure && heldCamera && heldNow && heldFinal && heldToken === this.cameraToken) {
+        const scale = 1 + (figureScale(heldFinal) / figureScale(heldFigure) - 1) * (progress >= 1 ? 1 : eased);
+        const zoom = heldCamera.zoom / scale;
+        // Its corner stays at the same spot on screen.
+        const scrollX = ((heldFigure.x + heldCamera.scrollX) * heldCamera.zoom) / zoom - heldNow.x;
+        const scrollY = ((heldFigure.y + heldCamera.scrollY) * heldCamera.zoom) / zoom - heldNow.y;
+        this.noteCamera({ scrollX, scrollY, zoom });
+        heldAppState = { scrollX, scrollY, zoom: { value: zoom } } as unknown as AppStateUpdate;
+      }
+      this.api.updateScene({ elements: [...backgroundElements, ...frameClaudeElements, ...otherUserElements], ...(heldAppState ? { appState: heldAppState } : {}), captureUpdate: CaptureUpdateAction.NEVER });
       // What our own frame did to the user's elements (Excalidraw re-indexes
       // them as Claude's elements come in, bumping their versions; the last
       // frame moves their bound arrows) isn't the user's doing: the next
@@ -512,7 +624,8 @@ class CanvasController {
       this.finishAnimationNow = null;
       this.resetClaudeBaseline(this.api.getSceneElements().filter(isClaudeElement));
       this.expectedSignature = sceneSignature(this.api.getSceneElements());
-      if (this.mode !== "live") this.fitContentIfOutOfView();
+      this.refreshFocus();
+      this.announceViewState();
       this.scheduleSceneReport(this.userChangedDuringAnimation);
     };
     this.finishAnimationNow = finish;
@@ -616,8 +729,14 @@ class CanvasController {
 
   /** The scene rendered to a PNG (base64), at most `maximumSide` pixels on its long side; "" when empty. */
   async exportPNG(maximumSide = 1600): Promise<string> {
-    const elements = this.api.getSceneElements().filter((element) => !element.isDeleted);
-    if (elements.length === 0) return "";
+    const allElements = this.api.getSceneElements().filter((element) => !element.isDeleted);
+    if (allElements.length === 0) return "";
+    // Of a lesson with several pages, the one in view: side by side they'd be too small to read.
+    const pages = this.pages();
+    const shownPage = this.shownPage();
+    const nearestPage = (element: ExcalidrawElement) => pages.reduce((best, page) => (Math.abs(element.x + element.width / 2 - page.x - page.width / 2) < Math.abs(element.x + element.width / 2 - best.x - best.width / 2) ? page : best), pages[0]);
+    const onShownPage = pages.length > 1 ? allElements.filter((element) => nearestPage(element).index === shownPage) : allElements;
+    const elements = onShownPage.length > 0 ? onShownPage : allElements;
     const blob = await exportToBlob({
       elements,
       files: this.api.getFiles(),
@@ -642,11 +761,32 @@ class CanvasController {
     return btoa(binary);
   }
 
+  /** The fit button, and "Follow": back to where Cognify is drawing, and the view follows it again. */
   fitContent(animate: boolean): void {
     if (this.mode === "live") return;
-    const elements = this.api.getSceneElements();
-    if (elements.length === 0) return;
-    this.api.scrollToContent(elements, { fitToViewport: true, viewportZoomFactor: 0.88, animate, duration: 320 });
+    this.isViewHeldByUser = false;
+    this.showActiveView(animate);
+    this.announceViewState(this.activePage);
+  }
+
+  /** The user turns to a page. Away from the one being drawn on, the view stays there until they follow again. */
+  showPage(index: number): void {
+    const page = this.pages().find((candidate) => candidate.index === index);
+    if (!page) return;
+    this.isViewHeldByUser = index !== this.activePage;
+    this.moveCamera(page, true);
+    this.announceViewState(index);
+  }
+
+  /** Excalidraw's onScrollChange. Anything but the page's own move is the user zooming or panning. */
+  handleScroll(scrollX: number, scrollY: number, zoom: number): void {
+    if (this.mode === "live") return;
+    this.refreshFocus();
+    if (!this.expectedCamera || this.recentCameras.some((camera) => this.isAt({ scrollX, scrollY, zoom }, camera))) return;
+    this.cameraToken += 1; // a move under way gives way to the user's hand
+    this.noteCamera({ scrollX, scrollY, zoom });
+    this.isViewHeldByUser = true;
+    this.announceViewState();
   }
 
   /**
@@ -688,6 +828,14 @@ class CanvasController {
       if (appState.scrollX !== expected.scrollX || appState.scrollY !== expected.scrollY || appState.zoom.value !== 1) {
         window.setTimeout(() => this.api.updateScene({ appState: expected as unknown as AppStateUpdate, captureUpdate: CaptureUpdateAction.NEVER }), 0);
       }
+    }
+    // The pane changed size: the same part of the board, at the size that fits now.
+    if (this.mode !== "live" && (appState.width !== this.viewportSize.width || appState.height !== this.viewportSize.height)) {
+      this.viewportSize = { width: appState.width, height: appState.height };
+      window.setTimeout(() => {
+        if (this.view && !this.isViewHeldByUser) this.moveCamera(this.view, false);
+        this.refreshFocus();
+      }, 0);
     }
     const isEditingText = appState.editingTextElement !== null && appState.editingTextElement !== undefined;
     if (isEditingText !== this.isEditingText) {
@@ -982,19 +1130,167 @@ class CanvasController {
     return { scrollX: -this.viewport.x, scrollY: -this.viewport.y, zoom: { value: 1 } };
   }
 
-  private fitContentIfOutOfView(): void {
-    const appState = this.api.getAppState();
-    const elements = this.api.getSceneElements();
-    if (elements.length === 0) return;
-    const zoom = appState.zoom.value;
-    const viewLeft = -appState.scrollX;
-    const viewTop = -appState.scrollY;
-    const viewRight = viewLeft + appState.width / zoom;
-    const viewBottom = viewTop + appState.height / zoom;
-    const isOutOfView = elements.some(
-      (element) => element.x < viewLeft || element.y < viewTop || element.x + element.width > viewRight || element.y + element.height > viewBottom,
-    );
-    if (isOutOfView) this.fitContent(true);
+  /** Where the camera is, or is about to be (Excalidraw applies a change a moment later). */
+  private camera(): Camera {
+    if (this.expectedCamera) return this.expectedCamera;
+    const { scrollX, scrollY, zoom } = this.api.getAppState();
+    return { scrollX, scrollY, zoom: zoom.value };
+  }
+
+  private noteCamera(camera: Camera): void {
+    this.expectedCamera = camera;
+    this.recentCameras = [...this.recentCameras.slice(-11), camera];
+  }
+
+  private isAt(first: Camera, second: Camera): boolean {
+    return Math.abs(first.zoom - second.zoom) < 0.002 && Math.abs(first.scrollX - second.scrollX) * first.zoom < 1.5 && Math.abs(first.scrollY - second.scrollY) * first.zoom < 1.5;
+  }
+
+  /** A lesson's pages, in order; empty for other diagrams. */
+  private pages(): BoardPage[] {
+    const byIndex = new Map<number, BoardPage>();
+    for (const element of this.api.getSceneElements()) {
+      const page = pageOf(element);
+      if (page) byIndex.set(page.index, page);
+    }
+    return [...byIndex.values()].sort((first, second) => first.index - second.index);
+  }
+
+  /** The page in the middle of the view. */
+  private shownPage(): number {
+    const pages = this.pages();
+    if (pages.length === 0) return 0;
+    const { scrollX, zoom } = this.camera();
+    const middle = this.api.getAppState().width / zoom / 2 - scrollX;
+    return pages.reduce((best, page) => (Math.abs(page.x + page.width / 2 - middle) < Math.abs(best.x + best.width / 2 - middle) ? page : best)).index;
+  }
+
+  private announceViewState(shownPage = this.shownPage()): void {
+    this.onViewStateChange({ pageCount: this.mode === "board" ? this.pages().length : 0, shownPage, activePage: this.activePage, isHeldByUser: this.isViewHeldByUser && this.mode === "board" });
+  }
+
+  /**
+   * The part of the board to show, for these elements: the whole page Claude
+   * is on. A diagram has no page: its frame stays as it is until something
+   * falls outside, and then grows by a step with room to spare, instead of
+   * a little with every box.
+   */
+  private viewFor(elements: readonly ExcalidrawElement[], isCentred = false): Rect | null {
+    const page = elements.map(pageOf).find((candidate) => candidate?.index === this.activePage) ?? null;
+    if (page) return rectOf(page);
+    const live = elements.filter((element) => !element.isDeleted);
+    if (live.length === 0) return null;
+    const [left, top, right, bottom] = getCommonBounds(live);
+    const isInside = (view: Rect) => left >= view.x && top >= view.y && right <= view.x + view.width && bottom <= view.y + view.height;
+    if (this.mode === "screenshot") {
+      const padding = 0.06 * Math.max(right - left, bottom - top);
+      return { x: left - padding, y: top - padding, width: right - left + 2 * padding, height: bottom - top + 2 * padding };
+    }
+    if (this.view && isInside(this.view)) return this.view;
+    let { width, height } = diagramView;
+    while (right - left > width * 0.94 || bottom - top > height * 0.94) {
+      width *= diagramViewStep;
+      height *= diagramViewStep;
+    }
+    // While it's being drawn, more room after it than before: diagrams grow right and down.
+    return { x: left - (width - (right - left)) * (isCentred ? 0.5 : 0.35), y: top - (height - (bottom - top)) * (isCentred ? 0.5 : 0.3), width, height };
+  }
+
+  private showActiveView(animate: boolean): void {
+    // Asked for afresh: the frame is worked out again around what's there.
+    this.view = null;
+    const view = this.viewFor(this.api.getSceneElements(), true);
+    if (view) this.moveCamera(view, animate);
+  }
+
+  /** Claude is about to draw: which page it's on, and the view goes there unless the user is holding it. */
+  private followDrawing(finalElements: readonly ExcalidrawElement[], revealed: readonly ExcalidrawElement[]): void {
+    if (this.mode === "live") return;
+    const byId = new Map(finalElements.map((element) => [element.id, element]));
+    const figures = revealed.map((element) => {
+      const ownerIds = (element.customData as { cognifyOwnerIds?: string[] } | undefined)?.cognifyOwnerIds ?? [];
+      return [element.id, figureOf(element), ...ownerIds].map((id) => (id ? byId.get(id) : undefined)).find((candidate) => candidate && pageOf(candidate));
+    });
+    const figure = figures.filter((candidate) => candidate !== undefined).at(-1);
+    if (figure) this.activePage = pageOf(figure)!.index;
+    if (figure) this.setFocus(figure.id);
+    if (this.isViewHeldByUser) return;
+    const others = this.api.getSceneElements().filter((element) => !isClaudeElement(element));
+    const view = this.viewFor([...finalElements, ...others]);
+    if (!view) return;
+    const isSameView = this.view && this.view.x === view.x && this.view.y === view.y && this.view.width === view.width && this.view.height === view.height;
+    // The first thing on an empty board is simply there; after that, the view glides.
+    if (!isSameView) this.moveCamera(view, this.view !== null, figure !== undefined);
+  }
+
+  /** Puts `view` in the middle of the pane, as large as it fits. */
+  private moveCamera(view: Rect, animate: boolean, isPage = false): void {
+    this.view = view;
+    const token = ++this.cameraToken;
+    const { width, height } = this.api.getAppState();
+    if (width <= 0 || height <= 0) return; // handleChange comes back once the pane has a size
+    const bottomMargin = this.pages().length > 0 || isPage ? pageControlsHeight : viewMargin;
+    const zoom = Math.max(0.1, Math.min((width - 2 * viewMargin) / view.width, (height - viewMargin - bottomMargin) / view.height, 3));
+    const target: Camera = { scrollX: width / zoom / 2 - view.x - view.width / 2, scrollY: (height + viewMargin - bottomMargin) / zoom / 2 - view.y - view.height / 2, zoom };
+    const start = this.camera();
+    const put = (camera: Camera) => {
+      this.noteCamera(camera);
+      this.api.updateScene({ appState: { scrollX: camera.scrollX, scrollY: camera.scrollY, zoom: { value: camera.zoom } } as unknown as AppStateUpdate, captureUpdate: CaptureUpdateAction.NEVER });
+    };
+    const arrive = () => {
+      put(target);
+      this.announceViewState();
+    };
+    if (!animate || this.isAt(start, target) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return arrive();
+    const duration = 520;
+    const startedAt = performance.now();
+    // Between the two middles, so a zoom doesn't swing sideways.
+    const middleOf = (camera: Camera) => ({ x: width / camera.zoom / 2 - camera.scrollX, y: height / camera.zoom / 2 - camera.scrollY });
+    const from = middleOf(start);
+    const to = middleOf(target);
+    const step = (now: number) => {
+      if (token !== this.cameraToken) return;
+      const progress = Math.min(1, Math.max(0, (now - startedAt) / duration));
+      if (progress >= 1) return arrive();
+      const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+      const currentZoom = start.zoom * (target.zoom / start.zoom) ** eased;
+      put({ zoom: currentZoom, scrollX: width / currentZoom / 2 - (from.x + (to.x - from.x) * eased), scrollY: height / currentZoom / 2 - (from.y + (to.y - from.y) * eased) });
+      window.requestAnimationFrame(step);
+    };
+    window.requestAnimationFrame(step);
+    // A hidden web view may never run animation frames: it ends there regardless.
+    window.setTimeout(() => {
+      if (token === this.cameraToken && this.expectedCamera !== target) arrive();
+    }, duration + 250);
+  }
+
+  /** The figure the user is looking at: the one in the middle of their view, or the nearest on screen. */
+  private figureInMiddleOfView(elements: readonly ExcalidrawElement[]): ExcalidrawElement | null {
+    const { width, height } = this.api.getAppState();
+    const { scrollX, scrollY, zoom } = this.camera();
+    const middle = { x: width / zoom / 2 - scrollX, y: height / zoom / 2 - scrollY };
+    const distance = (element: ExcalidrawElement) =>
+      Math.hypot(Math.max(element.x - middle.x, 0, middle.x - element.x - element.width), Math.max(element.y - middle.y, 0, middle.y - element.y - element.height));
+    const nearest = elements.filter((element) => pageOf(element)).sort((first, second) => distance(first) - distance(second))[0];
+    return nearest && distance(nearest) * zoom < Math.max(width, height) / 2 ? nearest : null;
+  }
+
+  private setFocus(figureId: string | null): void {
+    if (this.focusTimer !== null) window.clearTimeout(this.focusTimer);
+    this.focusTimer = null;
+    this.focusedFigureId = figureId;
+    if (figureId !== null) {
+      this.focusTimer = window.setTimeout(() => this.setFocus(null), 3500);
+    }
+    this.refreshFocus();
+  }
+
+  /** The ring around the focused figure, in the pane's own points. */
+  private refreshFocus(): void {
+    const figure = this.focusedFigureId === null ? undefined : this.api.getSceneElements().find((element) => element.id === this.focusedFigureId);
+    if (!figure || this.mode !== "board") return this.onFocusChange(null);
+    const { scrollX, scrollY, zoom } = this.camera();
+    this.onFocusChange({ x: (figure.x + scrollX) * zoom, y: (figure.y + scrollY) * zoom, width: figure.width * zoom, height: figure.height * zoom });
   }
 
   /**
@@ -1028,18 +1324,58 @@ declare global {
   }
 }
 
+/**
+ * At the foot of the board, only when there's something to say: the lesson's
+ * pages, and a way back to Cognify's drawing after the user took the view.
+ */
+function BoardControls({ state, showPage, follow }: { state: BoardViewState; showPage: (index: number) => void; follow: () => void }) {
+  const { pageCount, shownPage, isHeldByUser } = state;
+  if (pageCount < 2 && !isHeldByUser) return null;
+  return (
+    <div className="cognify-board-controls">
+      {pageCount > 1 && (
+        <>
+          <button type="button" aria-label="Previous page" disabled={shownPage === 0} onClick={() => showPage(shownPage - 1)}>
+            ‹
+          </button>
+          <span aria-live="polite">
+            Page {shownPage + 1} of {pageCount}
+          </span>
+          <button type="button" aria-label="Next page" disabled={shownPage >= pageCount - 1} onClick={() => showPage(shownPage + 1)}>
+            ›
+          </button>
+        </>
+      )}
+      {isHeldByUser && (
+        <button type="button" className="cognify-follow" onClick={follow}>
+          Follow Cognify
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function CanvasApp() {
   const initialMode = initialModeFromURL();
   const [excalidrawAPI, setExcalidrawAPI] = useState<ExcalidrawImperativeAPI | null>(null);
   const [theme, setTheme] = useState<"dark" | "light">(initialMode === "board" ? "dark" : "light");
   const [mode, setMode] = useState<CanvasMode>(initialMode);
   const controllerRef = useRef<CanvasController | null>(null);
+  const focusRingRef = useRef<HTMLDivElement | null>(null);
+  const [viewState, setViewState] = useState<BoardViewState>({ pageCount: 0, shownPage: 0, activePage: 0, isHeldByUser: false });
 
   useEffect(() => {
     if (!excalidrawAPI || controllerRef.current) return;
     const controller = new CanvasController(excalidrawAPI, setTheme, setMode);
     controllerRef.current = controller;
     window.cognifyCanvas = controller;
+    controller.onViewStateChange = (state) => setViewState((current) => (JSON.stringify(current) === JSON.stringify(state) ? current : state));
+    controller.onFocusChange = (rect) => {
+      const ring = focusRingRef.current;
+      if (!ring) return;
+      ring.style.opacity = rect ? "1" : "0";
+      if (rect) Object.assign(ring.style, { left: `${rect.x - 3}px`, top: `${rect.y - 3}px`, width: `${rect.width + 6}px`, height: `${rect.height + 6}px` });
+    };
     // Claude's labels are measured as they're made: the font has to be there first (with a limit, so a board always opens).
     void boardFontsReady().then(() => postToHost({ kind: "ready" }));
   }, [excalidrawAPI]);
@@ -1057,6 +1393,10 @@ export function CanvasApp() {
     controllerRef.current?.handleChange(elements, appState);
   }, []);
 
+  const handleScroll = useCallback((scrollX: number, scrollY: number, zoom: AppState["zoom"]) => {
+    controllerRef.current?.handleScroll(scrollX, scrollY, zoom.value);
+  }, []);
+
   // The first frame already has the right background (a live layer is transparent from the start).
   const initialBackground = initialMode === "live" ? "transparent" : initialMode === "board" ? "#ffffff" : "#0a0a0b";
   return (
@@ -1065,6 +1405,7 @@ export function CanvasApp() {
         excalidrawAPI={setExcalidrawAPI}
         theme={theme}
         onChange={handleChange}
+        onScrollChange={handleScroll}
         zenModeEnabled
         gridModeEnabled={false}
         detectScroll={false}
@@ -1075,6 +1416,8 @@ export function CanvasApp() {
         }}
         initialData={{ appState: { viewBackgroundColor: initialBackground, currentItemFontFamily: 5 } as unknown as AppState }}
       />
+      <div ref={focusRingRef} className="cognify-focus-ring" aria-hidden="true" />
+      <BoardControls state={viewState} showPage={(index) => controllerRef.current?.showPage(index)} follow={() => controllerRef.current?.fitContent(true)} />
     </div>
   );
 }

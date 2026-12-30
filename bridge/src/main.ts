@@ -71,7 +71,7 @@ import {
 } from "./bridgePaths.js";
 import { ChatStore } from "./chatStore.js";
 import { ClaudeChatSession, claudeSessionsAreEphemeral, type UserMessageContent } from "./claudeChatSession.js";
-import { describeClaudeAuthentication } from "./claudeAuthentication.js";
+import { claudeAuthenticationForChat, describeClaudeAuthentication, setChatClaudeSignIn } from "./claudeAuthentication.js";
 import { backUpTranscript, ensureTranscriptAvailableForResume } from "./claudeTranscriptFiles.js";
 import { buildCompanionSystemPrompt, formatUserMessageWithInputMode, type CompanionProjectContext } from "./companionPersona.js";
 import { createCompanionToolServer, makeScreenshotContent, type ClaudePrepRequest, type CompanionToolContext } from "./companionToolServer.js";
@@ -817,6 +817,16 @@ class BridgeController {
         return {};
       }
 
+      case "get_chat_sign_in":
+        return { mode: claudeAuthenticationForChat(command.sessionId).mode };
+
+      case "set_chat_sign_in": {
+        setChatClaudeSignIn(command.sessionId, command.mode);
+        // The chat on screen starts again with it now (never mid-reply: its next message picks it up).
+        if (this.activeChatSession?.sessionId === command.sessionId) await this.activateChatSession(command.sessionId, { refreshContext: true });
+        return { mode: claudeAuthenticationForChat(command.sessionId).mode };
+      }
+
       case "set_model":
         this.selectedModelAlias = command.model;
         await this.activeChatSession?.setModel(command.model);
@@ -1015,7 +1025,8 @@ class BridgeController {
     const projectId = this.projectStore.projectIdForChatFolder(await this.chatStore.resolveChatFolderPath(sessionId));
     const isTutorChat = await this.tutorSessions.hasSession(sessionId).catch(() => false);
     const promptOptions = isTutorChat ? { tutorSession: true } : {};
-    const keyPrefix = isTutorChat ? "tutor session|" : "";
+    // The sign-in is part of the key: switching a chat between Terminal and API starts its session again.
+    const keyPrefix = (isTutorChat ? "tutor session|" : "") + `sign-in ${claudeAuthenticationForChat(sessionId).mode}|`;
     if (projectId) {
       try {
         const [project, materials] = await Promise.all([this.projectStore.getProject(projectId), this.materialIndex.listMaterials(projectId)]);

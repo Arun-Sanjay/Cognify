@@ -165,6 +165,11 @@ final class CompanionCoordinator: ObservableObject {
     /// The light round the screen's edges (Settings → Companion → Screen-edge glow). On by default.
     @Published private(set) var screenEdgeGlowEnabled: Bool =
         UserDefaults.standard.object(forKey: CompanionCoordinator.screenEdgeGlowEnabledDefaultsKey) as? Bool ?? true
+    /// Text-voice: typed messages go as if spoken, so the reply is a short
+    /// spoken-style answer, read aloud (the composer's waveform button,
+    /// Settings → Companion). Off by default.
+    @Published private(set) var textVoiceModeEnabled: Bool =
+        UserDefaults.standard.bool(forKey: CompanionCoordinator.textVoiceModeEnabledDefaultsKey)
 
     /// Screenshot-chord (fn+S) captures waiting to go with the next message.
     @Published private(set) var queuedManualScreenSets: [CapturedScreenSet] = []
@@ -337,6 +342,8 @@ final class CompanionCoordinator: ObservableObject {
     /// Accurate mode: the utterance's audio, collected while the key is held
     /// (appended from the recorder's processing queue, hence the lock).
     private let recordedUtteranceAudio = OSAllocatedUnfairLock(initialState: Data())
+    /// This voice turn already fell back from an empty live transcript to one batch request (it's tried once).
+    private var currentVoiceTurnTriedBatchFallback = false
     private var batchTranscriptionTask: Task<Void, Never>?
     /// Identifies the current push-to-talk turn, so a transcript that arrives
     /// late for an earlier, abandoned turn is ignored.
@@ -474,6 +481,7 @@ final class CompanionCoordinator: ObservableObject {
     private static let pushToTalkKeyDefaultsKey = "pushToTalkKey"
     private static let obsidianVaultPathDefaultsKey = "obsidianVaultPath"
     private static let screenEdgeGlowEnabledDefaultsKey = "screenEdgeGlowEnabled"
+    private static let textVoiceModeEnabledDefaultsKey = "textVoiceModeEnabled"
     /// How long the island shows a voice-turn problem (spec: auto-dismiss after 3 s).
     private static let islandProblemFlashNanoseconds: UInt64 = 3_000_000_000
     /// How long the island's check shows after a spoken reply, before the wings fold.
@@ -536,6 +544,9 @@ final class CompanionCoordinator: ObservableObject {
             case .released: self?.handlePushToTalkReleased()
             case .screenshotChordPressed: self?.handleScreenshotChordPressed()
             case .releasedAfterScreenshotChord: break
+            case .quickTextChordPressed:
+                self?.abandonPushToTalkHold()
+                if let self { QuickTextPanelController.shared.toggle(companionCoordinator: self) }
             case .otherKeyPressedDuringHold: self?.handleOtherShortcutDuringHold()
             case .releasedAfterOtherShortcut: break
             }
@@ -693,6 +704,35 @@ final class CompanionCoordinator: ObservableObject {
         }
     }
 
+    // MARK: - Sign-in per chat
+
+    /// How the active chat's Claude signs in, for the Terminal | API switch at
+    /// the top of a chat: "subscription" (the terminal login) or "api_key"
+    /// (.env's key). Nil until the bridge has said. Both get the same instructions.
+    @Published private(set) var activeChatSignIn: String?
+
+    /// Asks the bridge for the active chat's sign-in (when the chat on screen changes).
+    func refreshActiveChatSignIn() async {
+        guard let sessionID = activeChatSessionID else { activeChatSignIn = nil; return }
+        let mode = try? await claudeBridgeClient.chatSignIn(sessionID: sessionID)
+        if activeChatSessionID == sessionID { activeChatSignIn = mode }
+    }
+
+    /// Switches the active chat's sign-in; its session starts again with it, resuming the conversation.
+    func setActiveChatSignIn(_ mode: String) {
+        guard let sessionID = activeChatSessionID else { return }
+        activeChatSignIn = mode
+        Task {
+            do {
+                let confirmedMode = try await claudeBridgeClient.setChatSignIn(sessionID: sessionID, mode: mode)
+                if activeChatSessionID == sessionID { activeChatSignIn = confirmedMode }
+            } catch {
+                lastErrorMessage = "Could not switch how Claude signs in: \(error.localizedDescription)"
+                await refreshActiveChatSignIn()
+            }
+        }
+    }
+
     // MARK: - Push-To-Talk
     //
     // fn, the talk key, is also half of the Mac's own chords: fn+arrow is Page
@@ -805,10 +845,13 @@ final class CompanionCoordinator: ObservableObject {
             : nil
         currentScribeSession = realtimeScribeSession
 
-        // Accurate mode collects the whole utterance for one batch request on release.
+        // The whole utterance is kept in both modes: Accurate sends it in one
+        // batch request on release, and Fast falls back to that request when the
+        // live transcript comes back empty (a slow network: the live socket
+        // answered nothing within its wait).
         let recordedUtteranceAudio = recordedUtteranceAudio
         recordedUtteranceAudio.withLock { $0.removeAll(keepingCapacity: true) }
-        let collectsWholeUtterance = transcriptionMode == .accurate
+        let collectsWholeUtterance = true
 
         do {
             try pushToTalkAudioRecorder.startRecording(
@@ -924,6 +967,7 @@ final class CompanionCoordinator: ObservableObject {
         // A rehearsal gets no reply: nothing to time.
         if !isRehearsal { voiceTurnLatencyRecorder.recordKeyReleased(modelAlias: selectedModelAlias) }
         activityState = .transcribing
+        currentVoiceTurnTriedBatchFallback = false
 
         switch voiceTranscriptionMode {
         case .fast:
@@ -1096,6 +1140,15 @@ final class CompanionCoordinator: ObservableObject {
             voiceRehearsalTranscriptHandler(cleanedTranscriptText)
             return
         }
+        // Fast mode heard nothing live: try the whole recording once more in one
+        // batch request before giving up (it works on networks too slow for the live socket).
+        if cleanedTranscriptText.isEmpty, voiceTranscriptionMode == .fast, !currentVoiceTurnTriedBatchFallback, batchTranscriber != nil,
+           recordedUtteranceAudio.withLock({ $0.count }) >= 24_000 {
+            currentVoiceTurnTriedBatchFallback = true
+            CognifyDebugLog.write("📝 Live transcript empty: trying the whole recording in one batch request")
+            transcribeRecordedUtteranceInBatch()
+            return
+        }
         guard !cleanedTranscriptText.isEmpty else {
             voiceTurnLatencyRecorder.discardCurrentTurn()
             // Pressed without saying anything, mid-guide: the next steps.
@@ -1237,6 +1290,11 @@ final class CompanionCoordinator: ObservableObject {
     func setScreenEdgeGlowEnabled(_ isEnabled: Bool) {
         screenEdgeGlowEnabled = isEnabled
         UserDefaults.standard.set(isEnabled, forKey: Self.screenEdgeGlowEnabledDefaultsKey)
+    }
+
+    func setTextVoiceModeEnabled(_ isEnabled: Bool) {
+        textVoiceModeEnabled = isEnabled
+        UserDefaults.standard.set(isEnabled, forKey: Self.textVoiceModeEnabledDefaultsKey)
     }
 
     // MARK: - Screen-Edge Glow
@@ -2499,8 +2557,9 @@ final class CompanionCoordinator: ObservableObject {
 
     // MARK: - Sending Messages
 
+    /// The composer's message: typed, or as if spoken while text-voice is on.
     func sendTypedMessage(_ messageText: String) {
-        sendMessage(messageText, inputMode: .typed)
+        sendMessage(messageText, inputMode: textVoiceModeEnabled ? .voice : .typed)
     }
 
     /// Sends `text` to the active chat as typed, or as if it had been spoken:

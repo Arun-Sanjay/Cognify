@@ -33,6 +33,8 @@ const questions = {
   limits: ["typed", "Why does (x^2 - 1)/(x - 1) have a limit at x = 1 if it isn't defined there?"],
   percent: ["voice", "If something goes up 20 percent and then down 20 percent, why isn't it back where it started?"],
   binary: ["typed", "Explain how binary search works and draw it."],
+  agent: ["typed", "Draw a simple reflex agent and a goal-based agent, the way I'd draw them in an exam."],
+  kmeans: ["typed", "Teach me k-means with k = 2 on these points, every iteration by hand: (1,1), (2,1), (1,2), (5,4), (6,5), (5,6)."],
   partialfractions: ["typed", "How do I split 1/(x^2 - 1) into partial fractions?"],
   kannada: ["typed", "ಭಿನ್ನರಾಶಿ 3/4 ಮತ್ತು 2/3 ರಲ್ಲಿ ಯಾವುದು ದೊಡ್ಡದು? ಚಿತ್ರ ಬರೆದು ತೋರಿಸು."],
 };

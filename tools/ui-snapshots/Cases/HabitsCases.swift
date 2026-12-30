@@ -296,6 +296,9 @@ private struct HabitsSettingsSheet: View {
                 dataRow(title: "Erase my learning data", detail: "Deletes it from this Mac. Your chats and subjects stay.") {
                     Button("Erase…", role: .destructive) {}
                 }
+                dataRow(title: SettingsStartOverWords.title, detail: SettingsStartOverWords.detail) {
+                    Button("Start Over…", role: .destructive) {}
+                }
                 SettingsDataResultRow(result: .downloaded(folderURL: URL(fileURLWithPath: "/Users/student/Downloads/Cognify learning data 2026-11-13"), fileCount: 7)) { _ in }
                 SettingsDataResultRow(result: .erased) { _ in }
                 SettingsDataResultRow(result: .problem("Downloading your data isn't built yet.")) { _ in }

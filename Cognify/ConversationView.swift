@@ -72,6 +72,8 @@ struct ConversationMessageList: View {
 
     private static let streamingReplyAnchorID = "streaming-reply"
     private static let bottomAnchorID = "conversation-bottom"
+    /// How many of the newest messages are always laid out (see the body).
+    private static let recentMessageCount = 24
 
     private var learning: LearningController { companionCoordinator.learning }
 
@@ -101,53 +103,55 @@ struct ConversationMessageList: View {
                     }
 
                     let showsMathAsText = isTutorChat
-                    ForEach(companionCoordinator.activeChatMessages) { chatMessage in
-                        ConversationMessageRow(
-                            chatMessage: chatMessage,
-                            screenshots: screenshots(for: chatMessage),
-                            screenshotsFolderPath: companionCoordinator.activeChatScreenshotsFolderPath,
-                            openScreenshot: companionCoordinator.openScreenshot(number:),
-                            canvases: (chatMessage.canvasNumbers ?? []).compactMap { canvasSession.canvas(number: $0) },
-                            openCanvas: { canvasNumber in Task { await canvasSession.openCanvas(number: canvasNumber) } },
-                            lessonUnitLabel: lessonUnitLabel(for: chatMessage),
-                            showsMathAsText: showsMathAsText
-                        )
-                        .id(chatMessage.id)
+                    let messages = companionCoordinator.activeChatMessages
+                    ForEach(messages.dropLast(Self.recentMessageCount)) { chatMessage in
+                        messageRow(chatMessage, showsMathAsText: showsMathAsText)
                     }
 
-                    if isShowingLiveTranscript {
-                        // What they're saying, as they say it: a ghost of the bubble it becomes.
-                        UserMessageBubble(text: companionCoordinator.liveTranscriptText, wasSpoken: true)
-                            .opacity(0.5)
-                    }
-
-                    if companionCoordinator.isReplyInProgress {
-                        Group {
-                            if companionCoordinator.streamingReplyText.isEmpty {
-                                ReplyThinkingIndicator()
-                                    .padding(.vertical, 4)
-                            } else {
-                                AssistantMessageText(text: companionCoordinator.streamingReplyText)
-                            }
+                    // The end of the chat is laid out whole, not lazily: a lazy
+                    // stack guesses the height of what it hasn't drawn, and when
+                    // a long streaming reply became a message (or the pane changed
+                    // width) the list could be left scrolled past its end, blank.
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(messages.suffix(Self.recentMessageCount)) { chatMessage in
+                            messageRow(chatMessage, showsMathAsText: showsMathAsText)
                         }
-                        .id(Self.streamingReplyAnchorID)
-                    }
 
-                    // The tutor's open problem, after everything said about it so far.
-                    if let tutorCard {
-                        TutorPracticeCardContainer(
-                            learning: learning,
-                            card: tutorCard,
-                            style: tutorCardStyle,
-                            pushToTalkKeyName: companionCoordinator.pushToTalkKey.nameInText,
-                            onAnswerFieldFocusChange: onAnswerFieldFocusChange
-                        )
-                        .padding(.top, 4)
-                        .id("tutor-card-\(tutorCard.itemId)")
-                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
-                    }
+                        if isShowingLiveTranscript {
+                            // What they're saying, as they say it: a ghost of the bubble it becomes.
+                            UserMessageBubble(text: companionCoordinator.liveTranscriptText, wasSpoken: true)
+                                .opacity(0.5)
+                        }
 
-                    Color.clear.frame(height: 1).id(Self.bottomAnchorID)
+                        if companionCoordinator.isReplyInProgress {
+                            Group {
+                                if companionCoordinator.streamingReplyText.isEmpty {
+                                    ReplyThinkingIndicator()
+                                        .padding(.vertical, 4)
+                                } else {
+                                    AssistantMessageText(text: companionCoordinator.streamingReplyText)
+                                }
+                            }
+                            .id(Self.streamingReplyAnchorID)
+                        }
+
+                        // The tutor's open problem, after everything said about it so far.
+                        if let tutorCard {
+                            TutorPracticeCardContainer(
+                                learning: learning,
+                                card: tutorCard,
+                                style: tutorCardStyle,
+                                pushToTalkKeyName: companionCoordinator.pushToTalkKey.nameInText,
+                                onAnswerFieldFocusChange: onAnswerFieldFocusChange
+                            )
+                            .padding(.top, 4)
+                            .id("tutor-card-\(tutorCard.itemId)")
+                            .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
+                        }
+
+                        Color.clear.frame(height: 1).id(Self.bottomAnchorID)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.horizontal, horizontalPadding)
                 .padding(.vertical, 12)
@@ -199,6 +203,20 @@ struct ConversationMessageList: View {
         guard let lessonUnitID = chatMessage.lessonUnitId else { return nil }
         guard let unitTitle = projectsSession.activeChatLesson?.units.first(where: { $0.unitID == lessonUnitID })?.title else { return "Lesson" }
         return "Lesson · \(unitTitle)"
+    }
+
+    private func messageRow(_ chatMessage: CompanionChatMessage, showsMathAsText: Bool) -> some View {
+        ConversationMessageRow(
+            chatMessage: chatMessage,
+            screenshots: screenshots(for: chatMessage),
+            screenshotsFolderPath: companionCoordinator.activeChatScreenshotsFolderPath,
+            openScreenshot: companionCoordinator.openScreenshot(number:),
+            canvases: (chatMessage.canvasNumbers ?? []).compactMap { canvasSession.canvas(number: $0) },
+            openCanvas: { canvasNumber in Task { await canvasSession.openCanvas(number: canvasNumber) } },
+            lessonUnitLabel: lessonUnitLabel(for: chatMessage),
+            showsMathAsText: showsMathAsText
+        )
+        .id(chatMessage.id)
     }
 
     private var isShowingLiveTranscript: Bool {
@@ -506,6 +524,7 @@ struct ConversationComposer: View {
                 HStack(alignment: .bottom, spacing: 10) {
                     talkControl
                     typeField
+                    textVoiceToggle
                 }
             }
             Text(isListening ? "Release to send" : " ")
@@ -589,6 +608,26 @@ struct ConversationComposer: View {
             .glassControl(in: Capsule())
             .help("Hold \(companionCoordinator.pushToTalkKey.nameInText) anywhere and talk; let go to send")
         }
+    }
+
+    // MARK: Text-voice
+
+    /// Text-voice: typed messages are answered like voice ones, short and spoken aloud.
+    private var textVoiceToggle: some View {
+        let isOn = companionCoordinator.textVoiceModeEnabled
+        return Button(action: { companionCoordinator.setTextVoiceModeEnabled(!isOn) }) {
+            Image(systemName: "waveform")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(isOn ? CognifyDesign.Palette.textOnAccent : CognifyDesign.Palette.secondaryText)
+                .frame(width: Self.controlHeight, height: Self.controlHeight)
+                .background(Circle().fill(isOn ? CognifyDesign.Palette.accent : Color.clear))
+                .glassControl(in: Circle())
+        }
+        .buttonStyle(.plain)
+        .pointingHandCursorOnHover()
+        .help(isOn ? "Text-voice is on: typed messages get spoken replies. Click to turn it off." : "Text-voice: answer typed messages out loud, like a voice conversation")
+        .accessibilityLabel("Text-voice")
+        .accessibilityValue(isOn ? "On" : "Off")
     }
 
     // MARK: Type

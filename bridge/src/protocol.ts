@@ -191,6 +191,10 @@ export type BridgeCommand =
   /** Interrupts the in-progress turn for a chat, if any. */
   | { type: "cancel_turn"; requestId: string; sessionId: string }
   | { type: "set_model"; requestId: string; model: CompanionModelAlias }
+  /** How a chat's Claude signs in (the Terminal | API switch at the top of a chat). Reply: { mode }. */
+  | { type: "get_chat_sign_in"; requestId: string; sessionId: string }
+  /** Sets it; the chat's session starts again with it, resuming its conversation. Reply: { mode }. */
+  | { type: "set_chat_sign_in"; requestId: string; sessionId: string; mode: "api_key" | "subscription" }
   /** Returns the active session's init details (tools, model, credential source). Used by the harness. */
   | { type: "get_session_diagnostics"; requestId: string; sessionId: string }
   /** The app's answer to a capture_screens_requested event. */

@@ -621,7 +621,18 @@ final class LearningController {
     /// Deletes the local student's learning data. Ask the student first.
     @discardableResult
     func eraseData() async -> Bool {
-        guard let reply = await perform(.dataErasure, { try await $0.eraseLearnerData() }) else { return false }
+        await eraseDataReply()?.erased ?? false
+    }
+
+    /// "Start over as a new student": the same erasure, where having nobody
+    /// enrolled is fine too (a language chosen for whoever enrols next still
+    /// goes). Returns false only when the bridge couldn't do it.
+    func eraseDataToStartOver() async -> Bool {
+        await eraseDataReply() != nil
+    }
+
+    private func eraseDataReply() async -> LearnerEraseReply? {
+        guard let reply = await perform(.dataErasure, { try await $0.eraseLearnerData() }) else { return nil }
         pendingEnglishStageSuggestion = nil
         placement = nil
         placementAcknowledgement = nil
@@ -634,7 +645,7 @@ final class LearningController {
         forgetTutorSession()
         presentedFlow = nil
         await refreshAll()
-        return reply.erased
+        return reply
     }
 
     // MARK: - The explanation language

@@ -126,6 +126,11 @@ struct OnboardingChecks {
         record.markFinished()
         recorder.check(record.hasFinished && record.savedStep == nil, "finishing sets the flag and forgets the step")
         recorder.check(record.launchAction(allPermissionsGranted: true) == .nothing, "a finished tour doesn't open at launch")
+        record.chatSessionID = "chat-1"
+        record.reset()
+        recorder.check(!record.hasFinished && record.savedStep == nil && record.chatSessionID == nil, "starting over forgets the finished flag, the step and the tour's chat")
+        recorder.check(record.launchAction(allPermissionsGranted: true) == .showTour(startingAt: .welcome), "after starting over, launch shows the tour from the welcome")
+        record.markFinished()
         defaults.set("not-a-step", forKey: OnboardingTourRecord.currentStepDefaultsKey)
         recorder.check(record.savedStep == nil, "an unknown saved step reads as none")
         recorder.check(OnboardingTourRecord.finishedDefaultsKey == "onboardingTourFinished", "the flag's key is the one the user's reset command deletes")

@@ -1216,6 +1216,18 @@ final class ClaudeBridgeClient: ObservableObject {
         _ = try await sendCommand(["type": "set_model", "model": modelAlias], replyType: SetModelReply.self)
     }
 
+    /// How a chat's Claude signs in: "subscription" (the terminal login) or "api_key" (.env's key).
+    func chatSignIn(sessionID: String) async throws -> String {
+        struct ChatSignInReply: Decodable { let mode: String }
+        return try await sendCommand(["type": "get_chat_sign_in", "sessionId": sessionID], replyType: ChatSignInReply.self).mode
+    }
+
+    /// Switches it; the chat's session starts again with it, resuming the conversation.
+    func setChatSignIn(sessionID: String, mode: String) async throws -> String {
+        struct ChatSignInReply: Decodable { let mode: String }
+        return try await sendCommand(["type": "set_chat_sign_in", "sessionId": sessionID, "mode": mode], replyType: ChatSignInReply.self).mode
+    }
+
     /// For replies whose parts stay raw JSON (canvas scenes): the reply's data as an object.
     private func sendCommandForJSONObject(_ commandFields: [String: Any]) async throws -> [String: Any] {
         let replyData = try await sendCommandForData(commandFields)

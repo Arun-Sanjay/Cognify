@@ -16,7 +16,7 @@ import {
   type WarmQuery,
 } from "@anthropic-ai/claude-agent-sdk";
 import { claudeSessionWorkingDirectory } from "./bridgePaths.js";
-import { currentClaudeAuthentication, expectedApiKeySource, makeClaudeCodeEnvironment } from "./claudeAuthentication.js";
+import { claudeAuthenticationForChat, expectedApiKeySource, makeClaudeCodeEnvironment } from "./claudeAuthentication.js";
 import { findLiveTranscriptPath } from "./claudeTranscriptFiles.js";
 import { buildCompanionSystemPrompt } from "./companionPersona.js";
 import type { CompanionModelAlias, TurnInputMode, TurnLatencyMeasurement } from "./protocol.js";
@@ -260,7 +260,7 @@ export class ClaudeChatSession {
       ...sessionIdentityOptions,
       cwd: claudeSessionWorkingDirectory,
       model: this.modelAlias,
-      env: makeClaudeCodeEnvironment(),
+      env: makeClaudeCodeEnvironment(this.sessionId),
       systemPrompt: { type: "custom", prompt: this.systemPrompt, snapshot: false },
       // Load no user/project/local settings, so nothing from the user's own
       // Claude Code setup (hooks, permissions, CLAUDE.md, plugins) applies here.
@@ -592,10 +592,11 @@ export class ClaudeChatSession {
     if (unexpectedToolNames.length > 0) {
       console.error(`[session] WARNING built-in tools present: ${unexpectedToolNames.join(", ")}`);
     }
-    const expectedSource = expectedApiKeySource(currentClaudeAuthentication());
+    const authentication = claudeAuthenticationForChat(this.sessionId);
+    const expectedSource = expectedApiKeySource(authentication);
     if (diagnostics.apiKeySource !== expectedSource) {
       console.error(
-        `[session] WARNING using credential source "${diagnostics.apiKeySource}", expected "${expectedSource}" (COGNIFY_CLAUDE_AUTH=${currentClaudeAuthentication().mode})`,
+        `[session] WARNING using credential source "${diagnostics.apiKeySource}", expected "${expectedSource}" (this chat signs in with ${authentication.mode})`,
       );
     }
   }
