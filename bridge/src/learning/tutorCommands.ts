@@ -36,7 +36,7 @@ import {
 } from "./learningProtocol.js";
 import type { LearningRuntime } from "./learningRuntime.js";
 import type { TutorSessions, TutorTurnAction } from "./tutorSessions.js";
-import type { ChatSummary } from "../protocol.js";
+import { isBoardPresentation, type ChatSummary } from "../protocol.js";
 
 /** What a tutor turn gives back once its action is applied (its reply streams on as events). */
 export type TutorTurnRunResult = { turnId: string; tutor: TutorStateView; feedback: AnswerFeedback | null };
@@ -114,6 +114,7 @@ function turnFieldsOf(command: TutorTurnFields): TutorTurnFields {
     displayText: command.displayText,
     ...(command.canvasState ? { canvasState: command.canvasState } : {}),
     ...(command.interruptedReplyHeardText !== undefined ? { interruptedReplyHeardText: command.interruptedReplyHeardText } : {}),
+    ...(isBoardPresentation(command.presentation) ? { presentation: command.presentation } : {}),
   };
 }
 

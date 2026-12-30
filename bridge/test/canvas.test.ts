@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { parseCanvasMarker, parseDrawMarker, type CanvasLayoutKind } from "../src/canvasMarkers.js";
-import { findBackEdgeNames, layoutCanvas, rectsOverlap, titleElementId, type CanvasDiagram, type CanvasEdge, type CanvasNode, type Rect } from "../src/canvasLayout.js";
+import { findBackEdgeNames, layoutCanvas, rectsOverlap, titleElementId, type CanvasDiagram, type CanvasEdge, type CanvasNode, type ElementSkeleton, type Rect } from "../src/canvasLayout.js";
 import { ReplyMarkerStreamParser } from "../src/replyMarkers.js";
 import { CanvasStore, type CanvasTurnContext } from "../src/canvasStore.js";
 import type { StoredScreenshot } from "../src/protocol.js";
@@ -440,7 +440,7 @@ test("arrow syntax: a->b is a to b; arrows can be removed by name", async () => 
   assert.equal(canvas.diagram.nodes.length, 2);
 });
 
-test("a loop back is drawn as an arc and doesn't flip the order", () => {
+test("a loop back runs along a lane of its own and doesn't flip the order", () => {
   const nodes = [makeNode("request", "Request", 1), makeNode("server", "Server", 2), makeNode("reply", "Reply", 3)];
   const edges = [
     { from: "request", to: "server", style: "arrow" as const, label: null },
@@ -452,7 +452,11 @@ test("a loop back is drawn as an arc and doesn't flip the order", () => {
   const { boxesByName, skeletons } = layoutCanvas({ title: "Loop", layout: "flowchart", direction: "right", theme: "dark", nodes, edges, extras: [] });
   assert.ok(boxesByName.get("request")!.x < boxesByName.get("server")!.x && boxesByName.get("server")!.x < boxesByName.get("reply")!.x, "left to right as written");
   const loopArrow = skeletons.find((skeleton) => skeleton.id === "cognify:reply>request")!;
-  assert.equal((loopArrow.points as number[][]).length, 3, "an arc");
+  const ackArrow = skeletons.find((skeleton) => skeleton.id === "cognify:server>request")!;
+  const laneOf = (arrow: ElementSkeleton) => Math.max(...(arrow.points as number[][]).map((point) => Math.abs(point[1])));
+  assert.ok(laneOf(loopArrow) > 30 && laneOf(ackArrow) > 30, "clear of the boxes");
+  const reach = (arrow: ElementSkeleton) => (arrow.points as number[][]).map((point) => arrow.y + point[1]);
+  assert.ok(Math.abs(Math.min(...reach(loopArrow)) - Math.min(...reach(ackArrow))) > 20 || Math.abs(Math.max(...reach(loopArrow)) - Math.max(...reach(ackArrow))) > 20, "two loops don't share a lane");
   const forward = skeletons.find((skeleton) => skeleton.id === "cognify:request>server")!;
   const backward = skeletons.find((skeleton) => skeleton.id === "cognify:server>request")!;
   assert.notDeepEqual(forward.points, backward.points, "a pair going both ways doesn't overlap");
@@ -864,4 +868,33 @@ test("a box beside a group frame is the user's, not an annotation; a word beside
   assert.match(description, /u1 rectangle/);
   const shapes = (store as unknown as { userShapesFrom: (canvas: unknown, elements: unknown[]) => Array<{ name: string; isAnnotation?: boolean }> }).userShapesFrom(after.canvas, after.scene!.elements);
   assert.deepEqual(shapes.map((shape) => [shape.name, shape.isAnnotation]), [["u1", false], ["u2", true]]);
+});
+
+test("what feeds a later step sits beside it, as a textbook draws it, and no arrow runs through a box", () => {
+  const names = ["env", "sensors", "now", "state", "evolves", "predict", "does", "act", "goals", "actuators"];
+  const nodes = names.map((name, index) => makeNode(name, `The ${name} step`, index + 1));
+  const pairs = ["env>sensors", "sensors>now", "state>now", "evolves>now", "now>predict", "does>predict", "predict>act", "goals>act", "act>actuators", "actuators>env", "sensors>act"];
+  const edges = pairs.map((pair) => ({ from: pair.split(">")[0], to: pair.split(">")[1], style: "arrow" as const, label: null }));
+  for (const direction of ["down", "right"] as const) {
+    const { boxesByName, skeletons } = layoutCanvas({ title: "Agent", layout: "flowchart", direction, theme: "dark", nodes, edges, extras: [] });
+    const along = (name: string) => (direction === "down" ? boxesByName.get(name)!.y + boxesByName.get(name)!.height / 2 : boxesByName.get(name)!.x + boxesByName.get(name)!.width / 2);
+    for (const [input, step] of [["does", "predict"], ["goals", "act"]]) assert.ok(Math.abs(along(input) - along(step)) < 2, `${direction}: ${input} is level with ${step}`);
+    assert.ok(Math.abs((along("state") + along("evolves")) / 2 - along("now")) < 25, `${direction}: two inputs, either side of level`);
+    const boxes = names.map((name) => boxesByName.get(name)!);
+    boxes.forEach((first, index) => boxes.slice(index + 1).forEach((second) => assert.ok(!rectsOverlap(first, second, 4), `${direction}: boxes apart`)));
+    for (const pair of pairs) {
+      const arrow = skeletons.find((skeleton) => skeleton.id === `cognify:${pair}`)!;
+      const points = (arrow.points as number[][]).map((point) => ({ x: arrow.x + point[0], y: arrow.y + point[1] }));
+      for (const name of names.filter((candidate) => !pair.split(">").includes(candidate))) {
+        const box = boxesByName.get(name)!;
+        points.slice(1).forEach((point, index) => {
+          for (let step = 0; step <= 20; step++) {
+            const x = points[index].x + ((point.x - points[index].x) * step) / 20;
+            const y = points[index].y + ((point.y - points[index].y) * step) / 20;
+            assert.ok(!(x > box.x && x < box.x + box.width && y > box.y && y < box.y + box.height), `${direction}: ${pair} runs through ${name}`);
+          }
+        });
+      }
+    }
+  }
 });

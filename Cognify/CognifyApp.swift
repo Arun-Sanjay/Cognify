@@ -57,7 +57,10 @@ final class CognifyAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         cursorOverlayController = CursorOverlayController(companionCoordinator: companionCoordinator)
         cursorOverlayController?.start()
-        settingsWindowController = SettingsWindowController(companionCoordinator: companionCoordinator)
+        settingsWindowController = SettingsWindowController(
+            companionCoordinator: companionCoordinator,
+            onStartOver: { [weak self] in self?.startOverWithWelcomeTour() }
+        )
         onboardingWindowController = OnboardingWindowController(
             companionCoordinator: companionCoordinator,
             onShowFullWindow: { [weak self] in self?.showFullApp() },
@@ -104,6 +107,12 @@ final class CognifyAppDelegate: NSObject, NSApplicationDelegate {
 
     func showSettings() { settingsWindowController?.show() }
     func showWelcomeTour(startingAt step: OnboardingStep) { onboardingWindowController?.show(startingAt: step) }
+    /// The student's data is already erased (Settings). The tour opens before
+    /// Settings closes, so the Dock icon never flickers off in between.
+    func startOverWithWelcomeTour() {
+        onboardingWindowController?.restartFromTheBeginning()
+        settingsWindowController?.close()
+    }
     func showFullApp(growingFrom sourceFrame: CGRect? = nil) { fullAppWindowController?.show(growingFrom: sourceFrame) }
     func createNewChat() { Task { await companionCoordinator.createNewChat() } }
 

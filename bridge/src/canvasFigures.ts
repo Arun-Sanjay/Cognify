@@ -268,7 +268,18 @@ function overlapArea(first: Box, second: Box): number {
   return Math.max(0, Math.min(first.x + first.width, second.x + second.width) - Math.max(first.x, second.x)) * Math.max(0, Math.min(first.y + first.height, second.y + second.height) - Math.max(first.y, second.y));
 }
 
-type LabelSpot = { x: number; y: number; isCrowded: boolean };
+/** Where a label goes. `leader`: it stands off from its point, and this line joins the two. */
+type LabelSpot = { x: number; y: number; isCrowded: boolean; leader?: [PlanePoint, PlanePoint] };
+
+/** How far from a dot's middle its leader starts: just outside the dot. */
+const leaderStartsAt = 8;
+
+/** The line from a point to a label standing off from it: from just outside the dot to the nearest edge of the label. */
+function leaderTo(anchor: PlanePoint, label: Box): [PlanePoint, PlanePoint] {
+  const edge = { x: Math.min(Math.max(anchor.x, label.x - 3), label.x + label.width + 3), y: Math.min(Math.max(anchor.y, label.y), label.y + label.height) };
+  const length = Math.hypot(edge.x - anchor.x, edge.y - anchor.y) || 1;
+  return [{ x: anchor.x + ((edge.x - anchor.x) * leaderStartsAt) / length, y: anchor.y + ((edge.y - anchor.y) * leaderStartsAt) / length }, edge];
+}
 
 /** Finds room for labels: clear of the curves, of each other and of the edge. */
 class LabelPlacer {
@@ -302,14 +313,36 @@ class LabelPlacer {
     return this.inkIn(box) + this.taken.reduce((sum, other) => sum + overlapArea(box, other), 0);
   }
 
-  /** The best spot beside any of the anchors, the earlier ones preferred. `toward` leans it one way (out of a polygon). */
-  place(size: { width: number; height: number }, anchors: readonly PlanePoint[], gap: number, toward?: PlanePoint): LabelSpot {
+  /**
+   * What a leader from `anchor` would run through: labels and dots already
+   * there (not the anchor's own dot, which it starts beside), and how much
+   * of what's drawn it would lie along.
+   */
+  private crossedBy(leader: readonly [PlanePoint, PlanePoint], anchor: PlanePoint): { labels: number; ink: number } {
+    const [from, to] = leader;
+    const count = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 3));
+    const along = Array.from({ length: count + 1 }, (_, step) => ({ x: from.x + ((to.x - from.x) * step) / count, y: from.y + ((to.y - from.y) * step) / count }));
+    const isIn = (point: PlanePoint, box: Box, margin: number) => point.x > box.x - margin && point.x < box.x + box.width + margin && point.y > box.y - margin && point.y < box.y + box.height + margin;
+    const labels = this.taken.filter((box) => !isIn(anchor, box, 0) && along.some((point) => isIn(point, box, 2))).length;
+    const ink = this.inkPoints.filter((inkPoint) => along.some((point) => Math.abs(point.x - inkPoint.x) < 3 && Math.abs(point.y - inkPoint.y) < 3)).length;
+    return { labels, ink };
+  }
+
+  /**
+   * The best spot beside any of the anchors, the earlier ones preferred.
+   * `toward` leans it one way (out of a polygon). `mayStandOff`: where the
+   * spots beside it are taken, it can go further out, joined to its point by
+   * a line (the spot's `leader`, for the caller to draw). A leader never runs
+   * through another label where there's any other way: a line through a
+   * letter reads as that letter struck out.
+   */
+  place(size: { width: number; height: number }, anchors: readonly PlanePoint[], gap: number, toward?: PlanePoint, mayStandOff = false): LabelSpot {
     const diagonal = Math.SQRT1_2;
     const directions: [number, number][] = [[diagonal, -diagonal], [-diagonal, -diagonal], [diagonal, diagonal], [-diagonal, diagonal], [1, 0], [0, -1], [-1, 0], [0, 1]];
     let best: LabelSpot = { x: anchors[0].x + gap, y: anchors[0].y - gap - size.height, isCrowded: false };
     let lowestCost = Number.POSITIVE_INFINITY;
     anchors.forEach((anchor, anchorIndex) => {
-      for (const distance of [gap, gap * 2]) {
+      for (const distance of mayStandOff ? [gap, gap * 3, gap * 4.5, gap * 6, gap * 8] : [gap, gap * 2]) {
         directions.forEach(([directionX, directionY], directionIndex) => {
           const spot = {
             x: anchor.x + directionX * distance + (directionX > 0.2 ? 0 : directionX < -0.2 ? -size.width : -size.width / 2),
@@ -321,10 +354,13 @@ class LabelPlacer {
           const ink = this.inkIn(padded);
           const covered = this.taken.reduce((sum, other) => sum + overlapArea(padded, other), 0);
           const leaning = toward ? (1 - (directionX * toward.x + directionY * toward.y)) * 40 : 0;
-          const cost = outside * 4 + ink * 30 + covered * 3 + leaning + anchorIndex * 4 + directionIndex * 0.5 + (distance > gap ? 10 : 0);
+          const leader = mayStandOff && distance > gap ? leaderTo(anchor, box) : undefined;
+          const crossed = leader ? this.crossedBy(leader, anchor) : { labels: 0, ink: 0 };
+          const cost =
+            outside * 4 + ink * 30 + covered * 3 + leaning + anchorIndex * 4 + directionIndex * 0.5 + (distance > gap ? (mayStandOff ? 25 + distance / 4 : 10) : 0) + crossed.labels * 400 + crossed.ink * 6;
           if (cost < lowestCost - 1e-9) {
             lowestCost = cost;
-            best = { ...spot, isCrowded: ink > 0 };
+            best = { ...spot, isCrowded: ink > 0, ...(leader ? { leader } : {}) };
           }
         });
       }
@@ -611,8 +647,14 @@ function drawPlane(sketch: Sketch, figure: Extract<FigureSpec, { kind: "plane" }
         }
         if (content.label) {
           const label = measureLabel(content.label, 15);
-          const place = placer.place(label, [spot], 10);
-          sketch.placedLabel(label, place, boardColors.text);
+          const place = placer.place(label, [spot], 10, undefined, true);
+          if (place.leader) {
+            sketch.path(place.leader, { color: part.color ? color : boardColors.faint, width: 1 });
+            // Later labels, and later leaders, keep off it.
+            placer.avoidPath(place.leader);
+          }
+          // Coloured like its point when Claude chose the colour: which dot it names is plain in a crowd.
+          sketch.placedLabel(label, place, part.color ? color : boardColors.text);
         }
         break;
       }

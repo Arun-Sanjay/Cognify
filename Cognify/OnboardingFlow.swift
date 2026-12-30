@@ -205,6 +205,15 @@ nonisolated struct OnboardingTourRecord {
         defaults.removeObject(forKey: Self.currentStepDefaultsKey)
     }
 
+    /// "Start over as a new student": as if the tour had never been shown.
+    /// A relaunch part-way (Screen Recording) resumes it, and its practice
+    /// gets a new chat.
+    func reset() {
+        defaults.removeObject(forKey: Self.finishedDefaultsKey)
+        defaults.removeObject(forKey: Self.currentStepDefaultsKey)
+        defaults.removeObject(forKey: Self.chatSessionIDDefaultsKey)
+    }
+
     static func launchAction(hasFinishedTour: Bool, savedStep: OnboardingStep?, allPermissionsGranted: Bool) -> OnboardingLaunchAction {
         if !hasFinishedTour { return .showTour(startingAt: savedStep ?? .welcome) }
         return allPermissionsGranted ? .nothing : .openSettingsForPermissions

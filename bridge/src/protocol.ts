@@ -15,6 +15,18 @@ export type CompanionModelAlias = "sonnet" | "opus" | "haiku";
 /** How the user produced a message. Controls the reply style the persona uses. */
 export type TurnInputMode = "voice" | "typed";
 
+/**
+ * Where the reply is shown, when it isn't the ordinary chat: "board" while
+ * "Teach on the Board" is showing (the board full screen, the voice teaching,
+ * a slim bar to type). send_message and every tutor turn command carry it.
+ */
+export type MessagePresentation = "board";
+
+/** Only the exact value counts: anything else (an older or newer app's) is the ordinary chat. */
+export function isBoardPresentation(value: unknown): value is MessagePresentation {
+  return value === "board";
+}
+
 export type ChatSummary = {
   sessionId: string;
   /** Folder name if the user renamed it, otherwise the auto-generated title. */
@@ -187,10 +199,20 @@ export type BridgeCommand =
        * drawing (saved as a screenshot and shown to Claude as such).
        */
       liveCanvasScreenSet?: CapturedScreenSet;
+      /**
+       * Sent while "Teach on the Board" is showing: Claude teaches one part
+       * aloud as the board builds (boardLectureNote.ts), and boards made from
+       * then on use the stage's page. Left out, the chat is back in the window.
+       */
+      presentation?: MessagePresentation;
     }
   /** Interrupts the in-progress turn for a chat, if any. */
   | { type: "cancel_turn"; requestId: string; sessionId: string }
   | { type: "set_model"; requestId: string; model: CompanionModelAlias }
+  /** How a chat's Claude signs in (the Terminal | API switch at the top of a chat). Reply: { mode }. */
+  | { type: "get_chat_sign_in"; requestId: string; sessionId: string }
+  /** Sets it; the chat's session starts again with it, resuming its conversation. Reply: { mode }. */
+  | { type: "set_chat_sign_in"; requestId: string; sessionId: string; mode: "api_key" | "subscription" }
   /** Returns the active session's init details (tools, model, credential source). Used by the harness. */
   | { type: "get_session_diagnostics"; requestId: string; sessionId: string }
   /** The app's answer to a capture_screens_requested event. */

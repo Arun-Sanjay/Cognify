@@ -21,11 +21,15 @@ const { CanvasStore } = await import(path.join(bridgeBuildDirectory, "src/canvas
 
 const contentTypes = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2" };
 
-/** What the bridge sends the app for each marker, in order; `problem` when one was dropped or ignored. */
-export async function runMarkers(markers) {
+/**
+ * What the bridge sends the app for each marker, in order; `problem` when one was dropped or ignored.
+ * `pagePreset`: the page new boards get ("stage" while the chat is taught on the full-screen board).
+ */
+export async function runMarkers(markers, { pagePreset = "window" } = {}) {
   const folder = await mkdtemp(path.join(os.tmpdir(), "cognify-boards-"));
   try {
     const store = new CanvasStore(async () => folder);
+    await store.setPagePresetForNewBoards("chat", pagePreset);
     const context = { thisTurnScreenshots: new Map(), findScreenshot: async () => null, screenshotImagePath: async () => null, drawingCanvas: { number: null } };
     const changes = [];
     for (const marker of markers) {

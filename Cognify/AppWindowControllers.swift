@@ -240,13 +240,18 @@ final class FullAppWindowController: NSObject, NSWindowDelegate {
 @MainActor
 final class SettingsWindowController: NSObject, NSWindowDelegate {
     private let companionCoordinator: CompanionCoordinator
+    /// "Start over as a new student", once the learning data is erased: the welcome tour (the app delegate's).
+    private let onStartOver: () -> Void
     private var window: NSWindow?
     /// See FullAppWindowController.isCountedAsOpen.
     private var isCountedAsOpen = false
 
-    init(companionCoordinator: CompanionCoordinator) {
+    init(companionCoordinator: CompanionCoordinator, onStartOver: @escaping () -> Void) {
         self.companionCoordinator = companionCoordinator
+        self.onStartOver = onStartOver
     }
+
+    func close() { window?.close() }
 
     func show() {
         if window == nil { createWindow() }
@@ -264,7 +269,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     }
 
     private func createWindow() {
-        let hostingController = NSHostingController(rootView: SettingsView(companionCoordinator: companionCoordinator))
+        let hostingController = NSHostingController(rootView: SettingsView(companionCoordinator: companionCoordinator, onStartOver: onStartOver))
         let createdWindow = NSWindow(contentViewController: hostingController)
         createdWindow.styleMask = [.titled, .closable]
         createdWindow.title = "Cognify Settings"

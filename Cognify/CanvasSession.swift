@@ -579,12 +579,16 @@ final class CanvasSession: ObservableObject {
 }
 
 /// Typed replies: canvas changes land as the text arrives, but at most one
-/// every 350 ms, so a diagram visibly builds up instead of appearing at once.
+/// every 650 ms (350 with a long queue), so a diagram visibly builds up instead of appearing at once.
 @MainActor
 final class CanvasActionPacer {
     private var waitingActions: [() -> Void] = []
     private var isWaitingBetweenActions = false
-    private static let minimumIntervalNanoseconds: UInt64 = 350_000_000
+    /// Long enough to see each thing go up (a box takes 420 ms, a curve 900) before the next.
+    private static let intervalNanoseconds: UInt64 = 650_000_000
+    /// With a lot still to draw (a long table), it picks up the pace.
+    private static let hurriedIntervalNanoseconds: UInt64 = 350_000_000
+    private static let longQueueCount = 10
 
     func run(_ action: @escaping () -> Void) {
         waitingActions.append(action)
@@ -608,8 +612,9 @@ final class CanvasActionPacer {
         isWaitingBetweenActions = true
         let nextAction = waitingActions.removeFirst()
         nextAction()
+        let interval = waitingActions.count > Self.longQueueCount ? Self.hurriedIntervalNanoseconds : Self.intervalNanoseconds
         Task { [weak self] in
-            try? await Task.sleep(nanoseconds: Self.minimumIntervalNanoseconds)
+            try? await Task.sleep(nanoseconds: interval)
             guard let self else { return }
             self.isWaitingBetweenActions = false
             self.runNextIfIdle()

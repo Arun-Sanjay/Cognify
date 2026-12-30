@@ -71,7 +71,7 @@ import {
 } from "./bridgePaths.js";
 import { ChatStore } from "./chatStore.js";
 import { ClaudeChatSession, claudeSessionsAreEphemeral, type UserMessageContent } from "./claudeChatSession.js";
-import { describeClaudeAuthentication } from "./claudeAuthentication.js";
+import { claudeAuthenticationForChat, describeClaudeAuthentication, setChatClaudeSignIn } from "./claudeAuthentication.js";
 import { backUpTranscript, ensureTranscriptAvailableForResume } from "./claudeTranscriptFiles.js";
 import { buildCompanionSystemPrompt, formatUserMessageWithInputMode, type CompanionProjectContext } from "./companionPersona.js";
 import { createCompanionToolServer, makeScreenshotContent, type ClaudePrepRequest, type CompanionToolContext } from "./companionToolServer.js";
@@ -113,7 +113,10 @@ import type {
   StoredScreenshot,
   TurnInputMode,
   TurnLatencyMeasurement,
+  MessagePresentation,
 } from "./protocol.js";
+import { isBoardPresentation } from "./protocol.js";
+import { boardLectureNote } from "./boardLectureNote.js";
 import { describeScreenshotForFileName } from "./screenshotNamer.js";
 import { locateTargetOnScreen } from "./screenTargetLocator.js";
 import { ScreenshotStore } from "./screenshotStore.js";
@@ -250,6 +253,8 @@ type UserTurnRequest = {
   lessonTurnCutOffOnArrival: LessonTurnRecord | null;
   /** A tutor command's action (an answer, a hint request, "go on"); a plain message in a tutor chat has none. */
   tutorAction?: TutorTurnAction;
+  /** "board" while "Teach on the Board" is showing: the board-lecture note, and stage pages for new boards. */
+  presentation?: MessagePresentation;
 };
 
 /** What startTurn replies with: send_message's fields, and a tutor turn's state once its action is applied. */
@@ -476,6 +481,7 @@ class BridgeController {
           canvasState: fields.canvasState,
           lessonTurnCutOffOnArrival,
           tutorAction: action,
+          presentation: isBoardPresentation(fields.presentation) ? fields.presentation : undefined,
         }),
       )
       .finally(() => this.changePendingUserMessageCount(fields.sessionId, -1));
@@ -700,6 +706,7 @@ class BridgeController {
               canvasState: command.canvasState,
               liveCanvasScreenSet: command.liveCanvasScreenSet,
               lessonTurnCutOffOnArrival,
+              presentation: isBoardPresentation(command.presentation) ? command.presentation : undefined,
             }),
           )
           .finally(() => this.changePendingUserMessageCount(command.sessionId, -1));
@@ -815,6 +822,16 @@ class BridgeController {
         }
         if (cutOffLessonTurn) await this.reportLessonTurnCutOff(cutOffLessonTurn, 0);
         return {};
+      }
+
+      case "get_chat_sign_in":
+        return { mode: claudeAuthenticationForChat(command.sessionId).mode };
+
+      case "set_chat_sign_in": {
+        setChatClaudeSignIn(command.sessionId, command.mode);
+        // The chat on screen starts again with it now (never mid-reply: its next message picks it up).
+        if (this.activeChatSession?.sessionId === command.sessionId) await this.activateChatSession(command.sessionId, { refreshContext: true });
+        return { mode: claudeAuthenticationForChat(command.sessionId).mode };
       }
 
       case "set_model":
@@ -1015,7 +1032,8 @@ class BridgeController {
     const projectId = this.projectStore.projectIdForChatFolder(await this.chatStore.resolveChatFolderPath(sessionId));
     const isTutorChat = await this.tutorSessions.hasSession(sessionId).catch(() => false);
     const promptOptions = isTutorChat ? { tutorSession: true } : {};
-    const keyPrefix = isTutorChat ? "tutor session|" : "";
+    // The sign-in is part of the key: switching a chat between Terminal and API starts its session again.
+    const keyPrefix = (isTutorChat ? "tutor session|" : "") + `sign-in ${claudeAuthenticationForChat(sessionId).mode}|`;
     if (projectId) {
       try {
         const [project, materials] = await Promise.all([this.projectStore.getProject(projectId), this.materialIndex.listMaterials(projectId)]);
@@ -1109,6 +1127,14 @@ class BridgeController {
     const shownMessageText = tutorTurnPlan?.isFirstTurn && request.tutorAction?.kind === "continue" ? tutorFirstTurnDisplayText : messageText;
     // No brief (an ordinary chat, a finished session): the student's chosen language still travels, as a note.
     const languageNote = tutorTurnPlan?.brief ? null : this.standaloneLanguageNote(sessionId, inputMode);
+    // Teach on the Board: boards made from now on fit the stage (and the window's again once a message comes without it).
+    const isOnBoard = isBoardPresentation(request.presentation);
+    await this.canvasStore.setPagePresetForNewBoards(sessionId, isOnBoard ? "stage" : "window").catch((error) => {
+      console.error(`[canvas] couldn't set the board page for ${sessionId.slice(0, 8)}: ${String(error)}`);
+    });
+    const boardNote = isOnBoard
+      ? boardLectureNote({ isTutorChat: tutorTurnPlan !== null || (await this.tutorSessions.hasSession(sessionId).catch(() => false)) })
+      : null;
     const currentTurn = makeCurrentTurnState(sessionId, turnId, "user");
     currentTurn.tutorReply = tutorTurnPlan ? this.makeTutorReplyState(tutorTurnPlan) : null;
     this.currentTurn = currentTurn;
@@ -1133,6 +1159,7 @@ class BridgeController {
       liveCanvasScreenshot,
       lessonNote,
       tutorBrief: tutorTurnPlan?.brief ?? languageNote,
+      boardNote,
     });
     // Claude draws on the canvas the app has open now (reconciled just above), until its own markers say otherwise.
     currentTurn.drawingCanvas.number = await this.canvasStore.getActiveCanvasNumber(sessionId).catch(() => null);
@@ -1873,8 +1900,10 @@ class BridgeController {
     lessonNote: string | null;
     /** The tutor engine's brief for this turn, or the student's chosen language as a note (null: nothing to say). */
     tutorBrief?: string | null;
+    /** Teach on the Board's note (boardLectureNote.ts), last; null off the board. */
+    boardNote?: string | null;
   }): Promise<UserMessageContent> {
-    const { sessionId, messageText, inputMode, attachedScreenshots, aboutStepId, interruptedReplyHeardText, canvasState, liveCanvasScreenshot, lessonNote, tutorBrief } = params;
+    const { sessionId, messageText, inputMode, attachedScreenshots, aboutStepId, interruptedReplyHeardText, canvasState, liveCanvasScreenshot, lessonNote, tutorBrief, boardNote } = params;
     // The guide as it is now (with the user's ticks and edits) travels with
     // every message, so Claude never works from the version it first wrote.
     const guide = await this.guideStore.getGuide(sessionId);
@@ -1927,8 +1956,10 @@ class BridgeController {
     const lessonContext = lessonNote ? `\n\n${lessonNote}` : "";
     // A tutor session's turn brief (tutor/turnBrief.ts), the same way as the lesson's note.
     const tutorContext = tutorBrief ? `\n\n${tutorBrief}` : "";
+    // Teach on the Board: how long to teach and how to use the board, after the brief (whose step still rules).
+    const boardContext = boardNote ? `\n\n${boardNote}` : "";
     const markedMessageText =
-      formatUserMessageWithInputMode(messageTextForClaude, inputMode) + guideContext + canvasContext + interruptionContext + lessonContext + tutorContext;
+      formatUserMessageWithInputMode(messageTextForClaude, inputMode) + guideContext + canvasContext + interruptionContext + lessonContext + tutorContext + boardContext;
     if (liveCanvasScreenshot) {
       const contentBlocks: Array<Record<string, unknown>> = [{ type: "text", text: markedMessageText }];
       await this.appendScreenshotBlocks(contentBlocks, sessionId, attachedScreenshots, "attached by the user");

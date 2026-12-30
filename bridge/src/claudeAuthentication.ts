@@ -13,9 +13,10 @@
 // is set, so each builder starts from the bridge's own environment.
 
 import path from "node:path";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
+import { appSupportDirectory } from "./bridgePaths.js";
 
 export type ClaudeAuthenticationMode = "api_key" | "subscription";
 
@@ -124,10 +125,65 @@ export function makeSubscriptionOnlyEnvironment(): Record<string, string | undef
   return subprocessEnvironment;
 }
 
-/** The environment for a Claude Code process in the current mode. Every query() and startup() uses this. */
-export function makeClaudeCodeEnvironment(): Record<string, string | undefined> {
-  const authentication = currentClaudeAuthentication();
+/**
+ * The environment for a Claude Code process. Every query() and startup() uses
+ * this. A chat's own choice (the Terminal | API switch at the top of a chat)
+ * wins over `.env`'s mode for that chat's session; everything else uses `.env`.
+ */
+export function makeClaudeCodeEnvironment(sessionId: string | null = null): Record<string, string | undefined> {
+  const authentication = claudeAuthenticationForChat(sessionId);
   return authentication.mode === "api_key" ? makeApiKeyEnvironment(authentication.apiKey) : makeSubscriptionOnlyEnvironment();
+}
+
+// MARK: Each chat's own choice
+
+/**
+ * sessionId → mode, from the switch at the top of a chat. Kept in the bridge's
+ * data folder (chat-sign-in.json), so it holds across restarts. A chat with no
+ * choice uses `.env`'s mode. Both modes get exactly the same prompt and tools.
+ */
+let chatSignInChoices: Map<string, ClaudeAuthenticationMode> | null = null;
+
+function chatSignInFilePath(): string {
+  return path.join(appSupportDirectory, "chat-sign-in.json");
+}
+
+function loadedChatSignInChoices(): Map<string, ClaudeAuthenticationMode> {
+  if (chatSignInChoices) return chatSignInChoices;
+  chatSignInChoices = new Map();
+  try {
+    const stored = JSON.parse(readFileSync(chatSignInFilePath(), "utf8")) as Record<string, unknown>;
+    for (const [sessionId, mode] of Object.entries(stored)) {
+      if (mode === "api_key" || mode === "subscription") chatSignInChoices.set(sessionId, mode);
+    }
+  } catch {
+    // No choices yet (or an unreadable file): every chat uses `.env`'s mode.
+  }
+  return chatSignInChoices;
+}
+
+/** Saves a chat's choice; it applies the next time that chat's Claude Code process starts. */
+export function setChatClaudeSignIn(sessionId: string, mode: ClaudeAuthenticationMode): void {
+  if (mode !== "api_key" && mode !== "subscription") throw new Error(`A chat signs in with "api_key" or "subscription", not "${String(mode)}"`);
+  const choices = loadedChatSignInChoices();
+  choices.set(sessionId, mode);
+  mkdirSync(path.dirname(chatSignInFilePath()), { recursive: true });
+  const temporaryPath = `${chatSignInFilePath()}.partial`;
+  writeFileSync(temporaryPath, JSON.stringify(Object.fromEntries(choices), null, 2));
+  renameSync(temporaryPath, chatSignInFilePath());
+}
+
+/** How a chat's Claude Code signs in: its own choice, else `.env`'s. The API key always comes from `.env`. */
+export function claudeAuthenticationForChat(sessionId: string | null): ClaudeAuthentication {
+  const fromEnvironmentFile = currentClaudeAuthentication();
+  const chosenMode = sessionId ? loadedChatSignInChoices().get(sessionId) : undefined;
+  if (!chosenMode || chosenMode === fromEnvironmentFile.mode) return fromEnvironmentFile;
+  if (chosenMode === "subscription") return { mode: "subscription", apiKey: null };
+  const apiKey = resolveClaudeAuthentication(
+    { ...readEnvironmentFileVariables(claudeAuthenticationEnvironmentFilePath()), COGNIFY_CLAUDE_AUTH: "api_key" },
+    process.env,
+  ).apiKey;
+  return { mode: "api_key", apiKey };
 }
 
 /** One line for the bridge's startup log: the mode, and the key masked ("sk-…a1b2"). */

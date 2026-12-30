@@ -30,8 +30,11 @@ import type { CanvasBackgroundRequest, CanvasColorName, CanvasDirection, CanvasL
 import {
   claudeElementId,
   claudeElementIdPrefix,
+  defaultBoardPagePresetName,
   edgeName,
+  isBoardPagePresetName,
   titleElementId,
+  type BoardPagePresetName,
   type CanvasDiagram,
   type CanvasEdge,
   type CanvasExtra,
@@ -98,6 +101,13 @@ export type StoredCanvas = {
   pinnedTopLefts?: Record<string, { x: number; y: number }>;
   /** The newest user change the app numbered and this canvas has applied (save_canvas.userChangeSequence). */
   lastUserChangeSequence?: number;
+  /**
+   * The page a lesson on this board is laid out on (canvasLayout.ts,
+   * boardPagePresets). A board keeps the page it was made with, wherever
+   * it's shown later; left out, it's the window's (every canvas made before
+   * boards had a choice).
+   */
+  pagePreset?: BoardPagePresetName;
 };
 
 type CanvasIndexFile = {
@@ -107,6 +117,8 @@ type CanvasIndexFile = {
   activeCanvasNumber: number | null;
   /** How many user messages this chat's canvases have seen (see DiagramElementState.generation). */
   messageGeneration?: number;
+  /** The page boards made in this chat from now on get (setPagePresetForNewBoards); left out, the window's. */
+  pagePresetForNewBoards?: BoardPagePresetName;
 };
 
 /**
@@ -271,6 +283,7 @@ export class CanvasStore {
           nextUserElementNumber: 1,
           changedByUserSinceClaudeLooked: false,
           sceneFileName: makeSceneFileName(canvasNumber, marker.title),
+          ...pagePresetOfNewCanvas(index, background),
         };
         index.canvases.push(canvas);
         index.activeCanvasNumber = canvasNumber;
@@ -559,12 +572,38 @@ export class CanvasStore {
         nextUserElementNumber: 1,
         changedByUserSinceClaudeLooked: false,
         sceneFileName: makeSceneFileName(canvasNumber, title),
+        ...pagePresetOfNewCanvas(index, { kind: "board" }),
       };
       index.canvases.push(canvas);
       index.activeCanvasNumber = canvasNumber;
       await this.writeScene(sessionId, canvas, { elements: [], files: {} });
       return this.makeSummary(sessionId, canvas);
     });
+  }
+
+  /**
+   * The page that boards made in this chat from now on are laid out on:
+   * Claude's ([[canvas:new board …]], in a reply or a prepared lesson) and
+   * the user's own alike. "stage" while the chat is taught on the full-screen
+   * stage, "window" again when it's back in the window. Kept with the chat,
+   * so it holds across a bridge restart; a board already made keeps the page
+   * it was made with.
+   */
+  async setPagePresetForNewBoards(sessionId: string, pagePreset: BoardPagePresetName): Promise<void> {
+    if (!isBoardPagePresetName(pagePreset)) throw new Error(`No board page called "${String(pagePreset)}"`);
+    // Every message says which it is: the index is only written when that changes.
+    if ((await this.getPagePresetForNewBoards(sessionId)) === pagePreset) return;
+    return this.change(sessionId, async (index) => {
+      // The window's is what a chat has when nothing is said: its index stays as it always was.
+      if (pagePreset === defaultBoardPagePresetName) delete index.pagePresetForNewBoards;
+      else index.pagePresetForNewBoards = pagePreset;
+    });
+  }
+
+  /** The page a board made in this chat now would get. */
+  async getPagePresetForNewBoards(sessionId: string): Promise<BoardPagePresetName> {
+    await this.pendingOperationBySessionId.get(sessionId)?.catch(() => {});
+    return pagePresetForNewBoardsIn(await this.readIndex(sessionId));
   }
 
   /** The app opened or closed a canvas. */
@@ -910,6 +949,7 @@ export class CanvasStore {
       edges: canvas.diagram.edges.filter((edge) => !edge.erasedByUser && !isWaiting(edge) && !erasedNodeNames.has(edge.from) && !erasedNodeNames.has(edge.to)),
       extras,
       pinnedTopLefts: canvas.pinnedTopLefts ?? {},
+      ...(canvas.pagePreset ? { pagePreset: canvas.pagePreset } : {}),
     };
   }
 
@@ -1138,6 +1178,22 @@ export class CanvasStore {
     this.pendingOperationBySessionId.set(sessionId, thisOperation);
     return thisOperation;
   }
+}
+
+/** The page a chat's new boards get: what it was last told, the window's until then (or if the file names one this build doesn't know). */
+function pagePresetForNewBoardsIn(index: CanvasIndexFile): BoardPagePresetName {
+  return isBoardPagePresetName(index.pagePresetForNewBoards) ? index.pagePresetForNewBoards : defaultBoardPagePresetName;
+}
+
+/**
+ * What a canvas being made records about its page. Only a board has pages,
+ * and the window's page is what a canvas without a record has, so nothing is
+ * written for it: canvases made the way they always were are stored the way
+ * they always were.
+ */
+function pagePresetOfNewCanvas(index: CanvasIndexFile, background: StoredCanvasBackground): { pagePreset?: BoardPagePresetName } {
+  const pagePreset = pagePresetForNewBoardsIn(index);
+  return background.kind === "board" && pagePreset !== defaultBoardPagePresetName ? { pagePreset } : {};
 }
 
 /** A Claude element ID → the building block it is (or belongs to). */

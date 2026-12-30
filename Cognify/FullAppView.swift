@@ -72,6 +72,11 @@ struct FullAppView: View {
     @State private var isGuideInspectorShown = true
     /// The canvas beside the chat, while one is open (the toolbar's canvas menu hides it).
     @State private var isCanvasShown = true
+    /// "Teach on the Board": the board fills the window (full screen, no
+    /// sidebar, no chat), with only the composer as a slim bar at the foot:
+    /// hold the talk key to ask, or type.
+    @State private var isTeachingOnBoard = false
+    @State private var splitViewColumnVisibility: NavigationSplitViewVisibility = .all
     @State private var isCreatingProject = false
     @State private var newProjectName = ""
     /// Subjects whose chats are folded away in the sidebar (remembered across launches).
@@ -202,7 +207,7 @@ struct FullAppView: View {
     /// project, so it isn't rebuilt between them.
     /// The sidebar and the detail pane, with learning's full-window flows over both.
     private var splitViewWithLearningFlows: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $splitViewColumnVisibility) {
             sidebar
                 .searchable(text: $searchText, placement: .sidebar, prompt: "Search")
                 .toolbar {
@@ -309,8 +314,17 @@ struct FullAppView: View {
                 // Each item is switched off under a learning flow itself: the
                 // toolbar sits above the flow's overlay, out of its reach.
                 .toolbar {
+                    ToolbarItem(placement: .primaryAction) { signInSwitch.disabled(isCoveredByLearningFlow) }
                     ToolbarItem(placement: .primaryAction) { modelMenu.disabled(isCoveredByLearningFlow) }
                     ToolbarItem(placement: .primaryAction) { chatActionsMenu.disabled(isCoveredByLearningFlow) }
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { setTeachingOnBoard(!isTeachingOnBoard) } label: {
+                            Label(isTeachingOnBoard ? "Leave Board" : "Teach on the Board",
+                                  systemImage: isTeachingOnBoard ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+                        }
+                        .help(isTeachingOnBoard ? "Leave the board" : "Teach on the Board: the board full screen, hold the talk key to ask")
+                        .disabled(isCoveredByLearningFlow)
+                    }
                     ToolbarItem(placement: .primaryAction) { canvasMenu.disabled(isCoveredByLearningFlow) }
                     ToolbarItem(placement: .primaryAction) { guideToggle.disabled(isCoveredByLearningFlow) }
                 }
@@ -586,7 +600,100 @@ struct FullAppView: View {
 
     /// The right pane: the conversation, and the open canvas beside it.
     /// (The pane is a container: Phase 6 and 7 add lessons and lectures here.)
+    @ViewBuilder
     private var conversationDetail: some View {
+        if isTeachingOnBoard {
+            teachingBoardDetail
+        } else {
+            conversationAndCanvasDetail
+        }
+    }
+
+    /// Teach on the Board: the board edge to edge, what's being said as a
+    /// quiet caption, and the composer as a slim bar (hold the talk key, or type).
+    private var teachingBoardDetail: some View {
+        VStack(spacing: 0) {
+            ZStack(alignment: .topTrailing) {
+                if let activeCanvas = canvasSession.activeCanvas, !activeCanvas.isLive {
+                    CanvasPaneView(canvasSession: companionCoordinator.canvasSession, surfaceKind: .windowPane)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    VStack(spacing: 10) {
+                        Image(systemName: "scribble.variable")
+                            .font(.system(size: 34, weight: .light))
+                            .foregroundStyle(CognifyDesign.Palette.accent)
+                        Text("The board is ready")
+                            .font(.system(size: 22, weight: .semibold))
+                            .foregroundStyle(CognifyDesign.Palette.primaryText)
+                        Text("Hold \(companionCoordinator.pushToTalkKey.nameInText) and ask for a topic. Cognify teaches it here, drawing as it talks.")
+                            .font(.system(size: 14))
+                            .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: 420)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                Button { setTeachingOnBoard(false) } label: {
+                    Label("Leave Board", systemImage: "arrow.down.right.and.arrow.up.left")
+                        .font(.system(size: 12, weight: .semibold))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(Capsule().fill(CognifyDesign.Palette.surface2))
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
+                        .foregroundStyle(CognifyDesign.Palette.primaryText)
+                }
+                .buttonStyle(.plain)
+                .pointingHandCursorOnHover()
+                .accessibilityLabel("Leave the board and show the chat again")
+                .padding(16)
+            }
+            .padding(.horizontal, 14)
+            .padding(.top, 8)
+
+            if companionCoordinator.isReplyInProgress, !companionCoordinator.streamingReplyText.isEmpty {
+                Text(Self.captionTail(of: companionCoordinator.streamingReplyText))
+                    .font(.system(size: 14))
+                    .foregroundStyle(CognifyDesign.Palette.secondaryText)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 760)
+                    .padding(.top, 8)
+                    .transition(.opacity)
+            }
+
+            ConversationComposer(companionCoordinator: companionCoordinator, draft: $draft, showsLessonControls: true)
+                .frame(maxWidth: 720)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 10)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(CognifyDesign.Palette.contentBlack)
+        .environment(\.colorScheme, .dark)
+    }
+
+    /// The end of what's being said, cut at a word: the caption under the board.
+    private static func captionTail(of text: String) -> String {
+        let flattened = text.split(whereSeparator: \.isNewline).joined(separator: " ")
+        guard flattened.count > 180 else { return flattened }
+        let tail = flattened.suffix(180)
+        if let firstSpace = tail.firstIndex(of: " ") { return "…" + tail[tail.index(after: firstSpace)...] }
+        return "…" + tail
+    }
+
+    /// Into or out of Teach on the Board: the sidebar folds away, a board
+    /// opens if none is, and the window goes full screen (and back).
+    private func setTeachingOnBoard(_ isOn: Bool) {
+        isTeachingOnBoard = isOn
+        isCanvasShown = true
+        splitViewColumnVisibility = isOn ? .detailOnly : .all
+        if isOn, canvasSession.activeCanvas == nil || canvasSession.activeCanvas?.isLive == true {
+            Task { await canvasSession.newBoard() }
+        }
+        guard let window = NSApp.keyWindow ?? NSApp.mainWindow else { return }
+        if window.styleMask.contains(.fullScreen) != isOn { window.toggleFullScreen(nil) }
+    }
+
+    private var conversationAndCanvasDetail: some View {
         HStack(spacing: 0) {
             conversationColumn
                 .frame(minWidth: isShowingCanvas ? 340 : nil, idealWidth: isShowingCanvas ? 400 : nil, maxWidth: isShowingCanvas ? 440 : .infinity)
@@ -635,6 +742,8 @@ struct FullAppView: View {
     /// New board, the chat's canvases, show or hide the open one.
     private var canvasMenu: some View {
         Menu {
+            Button(isTeachingOnBoard ? "Leave Board" : "Teach on the Board (Full Screen)") { setTeachingOnBoard(!isTeachingOnBoard) }
+            Divider()
             Button("New Board") { Task { await canvasSession.newBoard() } }
             if !canvasSession.canvasList.isEmpty {
                 Divider()
@@ -712,6 +821,24 @@ struct FullAppView: View {
         }
         .pickerStyle(.menu)
         .help("The Claude model for replies")
+    }
+
+    /// Terminal | API: how this chat's Claude signs in (the terminal login, or
+    /// .env's API key). Same instructions either way; switching starts the
+    /// chat's session again, carrying on the same conversation.
+    private var signInSwitch: some View {
+        Picker("Sign-in", selection: Binding(
+            get: { companionCoordinator.activeChatSignIn ?? "api_key" },
+            set: { companionCoordinator.setActiveChatSignIn($0) }
+        )) {
+            Text("Terminal").tag("subscription")
+            Text("API").tag("api_key")
+        }
+        .pickerStyle(.segmented)
+        .fixedSize()
+        .disabled(companionCoordinator.activeChatSignIn == nil)
+        .help("How this chat's Claude signs in: Terminal uses your Claude Code login, API uses the key in .env. Same instructions either way.")
+        .task(id: companionCoordinator.activeChatSessionID) { await companionCoordinator.refreshActiveChatSignIn() }
     }
 
     @ViewBuilder

@@ -108,6 +108,8 @@ export type CanvasDiagram = {
   markScale?: number;
   /** Notes, items, marks, highlights and titles the user dragged: their top-left, by element ID. */
   pinnedTopLefts?: Record<string, { x: number; y: number }>;
+  /** A lesson board's page (boardPagePresets); left out, the window's. Other layouts have no page. */
+  pagePreset?: BoardPagePresetName;
 };
 
 /** An Excalidraw element skeleton (see Excalidraw's data/transform.ts). Kept loose on purpose. */
@@ -125,6 +127,8 @@ export function claudeElementId(name: string): string {
 const nodeFontSize = 19;
 const smallFontSize = 15;
 const titleFontSize = 28;
+/** The room a board's title takes above the drawing. */
+const titleSpaceAbove = titleFontSize * 2.2;
 
 const nodeMinimumWidth = 150;
 const nodeMaximumTextWidth = 220;
@@ -262,8 +266,31 @@ function computeRanks(nodes: CanvasNode[], edges: CanvasEdge[]): Map<string, num
   return ranks;
 }
 
-function layoutLayered(nodes: CanvasNode[], edges: CanvasEdge[], direction: CanvasDirection, groupIndexByNodeName: Map<string, number> = new Map()): PlacedNode[] {
-  const ranks = computeRanks(nodes, edges);
+/**
+ * What feeds a later step from outside the flow (the rules a decision uses,
+ * the knowledge a state needs): it starts nothing, so at the top with the
+ * first step its arrow would run past, or through, everything in between.
+ * It goes beside the step it feeds, as a textbook draws it. By target name.
+ */
+function findSideInputs(nodes: CanvasNode[], edges: CanvasEdge[], ranks: Map<string, number>): Map<string, CanvasNode[]> {
+  const backEdgeNames = findBackEdgeNames(nodes, edges);
+  const names = new Set(nodes.map((node) => node.name));
+  const directed = edges.filter((edge) => edge.style !== "line" && edge.from !== edge.to && names.has(edge.from) && names.has(edge.to) && !backEdgeNames.has(edgeName(edge)));
+  const inputsByTarget = new Map<string, CanvasNode[]>();
+  for (const node of [...nodes].sort((first, second) => first.addedOrder - second.addedOrder)) {
+    if (edges.some((edge) => edge.to === node.name && edge.from !== node.name)) continue;
+    const targets = directed.filter((edge) => edge.from === node.name).map((edge) => edge.to).sort((first, second) => ranks.get(first)! - ranks.get(second)!);
+    if (targets.length === 0 || ranks.get(targets[0])! < 2) continue;
+    inputsByTarget.set(targets[0], [...(inputsByTarget.get(targets[0]) ?? []), node]);
+  }
+  return inputsByTarget;
+}
+
+function layoutLayered(allNodes: CanvasNode[], edges: CanvasEdge[], direction: CanvasDirection, groupIndexByNodeName: Map<string, number> = new Map()): PlacedNode[] {
+  const ranks = computeRanks(allNodes, edges);
+  const sideInputs = findSideInputs(allNodes, edges, ranks);
+  const besideNames = new Set([...sideInputs.values()].flat().map((node) => node.name));
+  const nodes = allNodes.filter((node) => !besideNames.has(node.name));
   const nodesByRank = new Map<number, CanvasNode[]>();
   for (const node of [...nodes].sort((first, second) => first.addedOrder - second.addedOrder)) {
     const rank = ranks.get(node.name)!;
@@ -288,8 +315,14 @@ function layoutLayered(nodes: CanvasNode[], edges: CanvasEdge[], direction: Canv
     rankNodes.forEach((node, index) => orderInRank.set(node.name, index));
   }
 
-  const sizes = new Map(nodes.map((node) => [node.name, nodeSize(node)]));
+  const sizes = new Map(allNodes.map((node) => [node.name, nodeSize(node)]));
   const placedNodes: PlacedNode[] = [];
+  const mainLength = (node: CanvasNode) => (direction === "right" ? sizes.get(node.name)!.width : sizes.get(node.name)!.height);
+  const sideInputGap = 24;
+  /** How far a step's side inputs reach along the flow, one after another. */
+  const sideInputsLength = (target: CanvasNode) => (sideInputs.get(target.name) ?? []).reduce((sum, input) => sum + mainLength(input) + sideInputGap, -sideInputGap);
+  /** The middle of each rank's band, along the flow. */
+  const bandMiddles = new Map<number, number>();
   // A group's frame reaches past its members (44 above, 22 below and to the
   // sides): where a group starts or ends, neighbours keep clear of it.
   const groupBoundaryGap = direction === "right" ? 84 : 64;
@@ -297,7 +330,8 @@ function layoutLayered(nodes: CanvasNode[], edges: CanvasEdge[], direction: Canv
   let mainAxisPosition = 0;
   for (const rank of sortedRanks) {
     const rankNodes = nodesByRank.get(rank)!;
-    const bandDepth = Math.max(...rankNodes.map((node) => (direction === "right" ? sizes.get(node.name)!.width : sizes.get(node.name)!.height)));
+    const bandDepth = Math.max(...rankNodes.map((node) => Math.max(mainLength(node), sideInputsLength(node))));
+    bandMiddles.set(rank, mainAxisPosition + bandDepth / 2);
     const crossLengths = rankNodes.map((node) => (direction === "right" ? sizes.get(node.name)!.height : sizes.get(node.name)!.width));
     const gapsAfter = rankNodes.map((node, index): number => {
       const nextNode = rankNodes[index + 1];
@@ -318,6 +352,41 @@ function layoutLayered(nodes: CanvasNode[], edges: CanvasEdge[], direction: Canv
       crossPosition += crossLength + gapsAfter[index];
     });
     mainAxisPosition += bandDepth + rankGap;
+  }
+
+  // The side inputs, lined up in a lane beside the flow: to the left of a flow
+  // going down, above one going right; on the other side when something in the
+  // step's own rank is in the way.
+  const crossStart = (rect: Rect) => (direction === "right" ? rect.y : rect.x);
+  const crossEnd = (rect: Rect) => (direction === "right" ? rect.y + rect.height : rect.x + rect.width);
+  const laneGap = direction === "right" ? 70 : 90;
+  const flow = [...placedNodes];
+  const placedByName = new Map(flow.map((placed) => [placed.node.name, placed.rect]));
+  const lanes = [...sideInputs].map(([targetName, inputs]) => {
+    const targetRect = placedByName.get(targetName)!;
+    const neighbours = flow.filter((placed) => placed.node.name !== targetName && ranks.get(placed.node.name) === ranks.get(targetName)).map((placed) => placed.rect);
+    const isBeforeBlocked = neighbours.some((rect) => crossStart(rect) < crossStart(targetRect));
+    const isAfterBlocked = neighbours.some((rect) => crossStart(rect) > crossStart(targetRect));
+    return { targetName, inputs, isBefore: !isBeforeBlocked || isAfterBlocked };
+  });
+  for (const isBefore of [true, false]) {
+    const inLane = lanes.filter((lane) => lane.isBefore === isBefore);
+    const laneRanks = new Set(inLane.map((lane) => ranks.get(lane.targetName)!));
+    const besideRects = flow.filter((placed) => laneRanks.has(ranks.get(placed.node.name)!)).map((placed) => placed.rect);
+    const laneEdge = isBefore ? Math.min(...besideRects.map(crossStart)) - laneGap : Math.max(...besideRects.map(crossEnd)) + laneGap;
+    // Centred on one line, so the lane reads as a column of its own.
+    const laneWidth = Math.max(0, ...inLane.flatMap((lane) => lane.inputs.map((input) => (direction === "right" ? sizes.get(input.name)!.height : sizes.get(input.name)!.width))));
+    const laneMiddle = isBefore ? laneEdge - laneWidth / 2 : laneEdge + laneWidth / 2;
+    for (const lane of inLane) {
+      const target = flow.find((placed) => placed.node.name === lane.targetName)!.node;
+      let position = bandMiddles.get(ranks.get(lane.targetName)!)! - sideInputsLength(target) / 2;
+      for (const input of lane.inputs) {
+        const size = sizes.get(input.name)!;
+        const rect = direction === "right" ? { x: position, y: laneMiddle - size.height / 2, ...size } : { x: laneMiddle - size.width / 2, y: position, ...size };
+        placedNodes.push({ node: input, rect });
+        position += mainLength(input) + sideInputGap;
+      }
+    }
   }
   return placedNodes;
 }
@@ -514,35 +583,191 @@ function layoutCompare(nodes: CanvasNode[], items: Extract<CanvasExtra, { kind: 
 }
 
 /**
- * Figures in reading order, like a page of notes: down a column, then on to
- * the next one. What's already drawn stays where it is as more is added.
+ * A lesson board is a page of a fixed size, like a real whiteboard: the view
+ * shows one whole page and never zooms out as more is drawn. When something
+ * new doesn't fit, what's on the page gets a little smaller to make room
+ * (the page's `scales`); when even that's too small to read, the lesson goes
+ * on on a fresh page, at full size.
+ *
+ * The page's shape belongs to the board (a canvas keeps the one it was made
+ * with, canvasStore.ts): a page is laid out for the place it's shown in, and
+ * a board drawn for one place still reads in another, only with more margin.
  */
-function layoutLesson(nodes: CanvasNode[]): PlacedNode[] {
-  const tallestColumn = 880;
-  const gap = 36;
-  const placedNodes: PlacedNode[] = [];
-  let x = 0;
-  let y = 0;
-  let columnWidth = 0;
-  for (const node of [...nodes].sort((first, second) => first.addedOrder - second.addedOrder)) {
-    const size = nodeSize(node);
-    if (y > 0 && y + size.height > tallestColumn) {
-      x += columnWidth + gap;
-      y = 0;
-      columnWidth = 0;
+export type BoardPagePreset = {
+  width: number;
+  height: number;
+  /**
+   * From one page's left edge to the next's: wide enough that a neighbour
+   * never shows beside the page, however wide the pane.
+   */
+  spacing: number;
+  /** The sizes a page's figures are drawn at: the first while there's room, then down the list to make room. */
+  scales: readonly number[];
+  /**
+   * Where the next figure goes while there's room for either. "down": under
+   * the last one, the way a tall page is read. "across": beside it, so a wide
+   * page is used across before it's used down, the picture and its working
+   * side by side, and working that's still being written has a whole column
+   * to grow in.
+   */
+  fillsFirst: "down" | "across";
+};
+
+export type BoardPagePresetName = "window" | "stage";
+
+export const boardPagePresets: Record<BoardPagePresetName, BoardPagePreset> = {
+  /** The full window's board pane, beside the conversation: taller than wide. */
+  window: { width: 1120, height: 880, spacing: 2800, scales: [1, 0.9, 0.8, 0.72], fillsFirst: "down" },
+  /**
+   * The full-screen teaching stage: a 16:10 display with one slim bar along
+   * the bottom (1512 × 982 points less a 72-point bar, and the page's own
+   * margins, leaves 1468 × 838: 7 to 4). The page is the size of the
+   * window's in area, so it holds as much, and that display shows it at
+   * about 1.15 times its drawn size: a figure's 15-point labels are 17 points
+   * on screen, and 14 at the smallest scale. It stops shrinking sooner than
+   * the window's page (0.8, not 0.72): on a stage, a fresh page beats small writing.
+   */
+  stage: { width: 1280, height: 732, spacing: 2800, scales: [1, 0.9, 0.8], fillsFirst: "across" },
+};
+
+export const defaultBoardPagePresetName: BoardPagePresetName = "window";
+
+export function isBoardPagePresetName(value: unknown): value is BoardPagePresetName {
+  return typeof value === "string" && Object.hasOwn(boardPagePresets, value);
+}
+
+/** The page a board is laid out on. A name this build doesn't know (a canvas from a newer one) is the window's. */
+export function boardPagePresetNamed(name: string | null | undefined): BoardPagePreset {
+  return boardPagePresets[isBoardPagePresetName(name) ? name : defaultBoardPagePresetName];
+}
+
+const pageTopMargin = 8;
+const figureGap = 32;
+
+/** Which page a figure is on, as the canvas page is told (customData.cognifyPage). */
+export type BoardPageFrame = Rect & { index: number };
+
+function boardPageFrame(preset: BoardPagePreset, index: number): BoardPageFrame {
+  return { index, x: index * preset.spacing, y: 0, width: preset.width, height: preset.height };
+}
+
+/** The page something at `rect` is on. */
+function pageAround(preset: BoardPagePreset, rect: Rect): BoardPageFrame {
+  return boardPageFrame(preset, Math.max(0, Math.round((rect.x + rect.width / 2 - preset.width / 2) / preset.spacing)));
+}
+
+/** The size of a note's box. */
+function noteSizeFor(text: string): { width: number; height: number } {
+  const textSize = estimateTextSize(balancedLines(readableLabel(text), smallFontSize, noteMaximumTextWidth), smallFontSize, 10_000);
+  return { width: Math.ceil(textSize.width + 28), height: Math.ceil(textSize.height + 22) };
+}
+
+type LessonPlan = { placedNodes: PlacedNode[]; scaleByName: Map<string, number>; pageByName: Map<string, BoardPageFrame> };
+
+/** A table or working still being written gets at least this much height, so it doesn't start somewhere it will outgrow. */
+const roomToGrow: Partial<Record<FigureSpec["kind"], number>> = { table: 330, steps: 230 };
+
+/**
+ * A lesson's figures on its pages, in reading order. On a page that fills
+ * down first: down a column, then the next column, then whatever room is left
+ * under the earlier ones. On one that fills across first: side by side, then
+ * under each in turn. Each figure is placed knowing only the ones before it,
+ * so what's drawn keeps its column and its page as more is added; to make
+ * room, a page only ever shrinks towards its corner. A figure the user
+ * dragged away leaves its place empty, so nothing else jumps. `obstacles`:
+ * the user's own shapes, which figures go around (and around the dragged
+ * ones, where they are now).
+ */
+function layoutLesson(nodes: CanvasNode[], obstacles: Rect[], hasTitle: boolean, preset: BoardPagePreset): LessonPlan {
+  const plan: LessonPlan = { placedNodes: [], scaleByName: new Map(), pageByName: new Map() };
+  // The size the user gave something is the size it has, whatever the page does.
+  const scaleOf = (node: CanvasNode, pageScale: number) => (node.sizeOverride ? 1 : pageScale);
+  const sizeAt = (node: CanvasNode, pageScale: number) => {
+    const natural = nodeSize(node);
+    return { width: natural.width * scaleOf(node, pageScale), height: natural.height * scaleOf(node, pageScale) };
+  };
+  let page = boardPageFrame(preset, 0);
+  let columns: CanvasNode[][] = [];
+  let scale = preset.scales[0];
+
+  /** Every figure's place with these columns at this size; null when something doesn't fit the page. */
+  const arrange = (candidateColumns: CanvasNode[][], pageScale: number, newest: CanvasNode | null): PlacedNode[] | null => {
+    const top = page.index === 0 && hasTitle ? titleSpaceAbove : pageTopMargin;
+    const dragged = nodes
+      .filter((node) => node.pinnedCenter)
+      .map((node): Rect => {
+        const size = sizeAt(node, pageScale);
+        return { x: node.pinnedCenter!.x - size.width / 2, y: node.pinnedCenter!.y - size.height / 2, ...size };
+      });
+    const placed: PlacedNode[] = [];
+    let x = page.x;
+    for (const column of candidateColumns) {
+      let y = top;
+      let columnWidth = 0;
+      for (const node of column) {
+        const size = sizeAt(node, pageScale);
+        const heightNeeded = node === newest ? Math.max(size.height, ((node.figure ? roomToGrow[node.figure.kind] : 0) ?? 0) * pageScale) : size.height;
+        const blocks = node.pinnedCenter ? [] : [...obstacles, ...dragged];
+        for (let block: Rect | undefined; (block = blocks.find((candidate) => rectsOverlap({ x, y, ...size }, candidate, 20))); ) y = block.y + block.height + 21;
+        if (x + size.width > page.x + page.width || y + heightNeeded > page.height) return null;
+        placed.push({ node, rect: { x, y, ...size } });
+        y += size.height + figureGap * pageScale;
+        columnWidth = Math.max(columnWidth, size.width);
+      }
+      x += columnWidth + figureGap * pageScale;
     }
-    placedNodes.push({ node, rect: { x, y, ...size } });
-    y += size.height + gap;
-    columnWidth = Math.max(columnWidth, size.width);
+    return placed;
+  };
+  const finishPage = (placed: PlacedNode[], pageScale: number) => {
+    for (const entry of placed) {
+      plan.placedNodes.push(entry);
+      plan.scaleByName.set(entry.node.name, scaleOf(entry.node, pageScale));
+      plan.pageByName.set(entry.node.name, page);
+    }
+    page = boardPageFrame(preset, page.index + 1);
+    columns = [];
+    scale = preset.scales[0];
+  };
+  /** Adds a figure to this page where it fits, at the largest size that has room for it. */
+  const add = (node: CanvasNode): boolean => {
+    const width = nodeSize(node).width;
+    const under = (index: number) => columns.map((candidate, candidateIndex) => (candidateIndex === index ? [...candidate, node] : candidate));
+    const underTheLast = columns.length > 0 ? [under(columns.length - 1)] : [];
+    const inAColumnOfItsOwn = [...columns, [node]];
+    // Under an earlier column only if it's no wider: the columns after it stay where they are.
+    const underAnEarlierOne = columns.slice(0, -1).flatMap((column, index) => (width <= Math.max(...column.map((other) => nodeSize(other).width)) ? [under(index)] : []));
+    const places = preset.fillsFirst === "across" ? [inAColumnOfItsOwn, ...underAnEarlierOne, ...underTheLast] : [...underTheLast, inAColumnOfItsOwn, ...underAnEarlierOne];
+    for (const pageScale of preset.scales.filter((candidate) => candidate <= scale)) {
+      const place = places.find((candidate) => arrange(candidate, pageScale, node));
+      if (!place) continue;
+      columns = place;
+      scale = pageScale;
+      return true;
+    }
+    return false;
+  };
+  for (const node of [...nodes].sort((first, second) => first.addedOrder - second.addedOrder)) {
+    if (add(node)) continue;
+    if (columns.length > 0) finishPage(arrange(columns, scale, null)!, scale);
+    if (add(node)) continue;
+    // Too big for a page of its own (or the user's drawing fills it): a page, sized to fit.
+    const top = page.index === 0 && hasTitle ? titleSpaceAbove : pageTopMargin;
+    const natural = nodeSize(node);
+    const fitted = Math.min(1, page.width / natural.width, (page.height - top) / natural.height);
+    finishPage([{ node, rect: { x: page.x, y: top, ...sizeAt(node, fitted) } }], fitted);
   }
-  return placedNodes;
+  if (columns.length > 0) finishPage(arrange(columns, scale, null)!, scale);
+  return plan;
 }
 
 /** Figures with no arrows between them aren't a flow: they're read in order, whatever layout the board was opened with. */
 function effectiveLayout(diagram: CanvasDiagram): CanvasLayoutKind {
   if (diagram.layout !== "flowchart" || !diagram.nodes.some((node) => node.figure)) return diagram.layout;
-  const names = new Set(diagram.nodes.map((node) => node.name));
-  return diagram.edges.some((edge) => names.has(edge.from) && names.has(edge.to)) ? "flowchart" : "lesson";
+  // A board with figures is always a lesson page, arrows or not: laid out as
+  // a flowchart, figures joined by arrows ran down in one long column far past
+  // the pane, and the view zoomed out until nothing could be read. On the page
+  // each figure keeps its place, and the arrows run between them where they sit.
+  return "lesson";
 }
 
 /** Draws every figure (at the size the user gave it), so the layout knows how much room each takes. */
@@ -615,6 +840,17 @@ function center(rect: Rect): { x: number; y: number } {
   return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
 }
 
+/** Whether a straight line passes through a box (or close by). */
+function isLineThrough(start: { x: number; y: number }, end: { x: number; y: number }, rect: Rect): boolean {
+  const steps = Math.max(2, Math.ceil(Math.hypot(end.x - start.x, end.y - start.y) / 8));
+  for (let step = 0; step <= steps; step++) {
+    const x = start.x + ((end.x - start.x) * step) / steps;
+    const y = start.y + ((end.y - start.y) * step) / steps;
+    if (x > rect.x - 4 && x < rect.x + rect.width + 4 && y > rect.y - 4 && y < rect.y + rect.height + 4) return true;
+  }
+  return false;
+}
+
 /** Where the line from the rect's center towards `toward` leaves the rect (or ellipse). */
 function borderPoint(rect: Rect, shape: CanvasNodeShape, toward: { x: number; y: number }): { x: number; y: number } {
   const rectCenter = center(rect);
@@ -670,6 +906,9 @@ export function layoutCanvas(requestedDiagram: CanvasDiagram, userShapes: UserSh
   const mainNodes = diagram.nodes.filter((node) => !detachedNames.has(node.name));
   let placedNodes: PlacedNode[];
   let itemRects = new Map<string, Rect>();
+  /** A lesson board's pages (nothing for the other layouts). */
+  let lesson: LessonPlan | null = null;
+  const pagePreset = boardPagePresetNamed(diagram.pagePreset);
   switch (diagram.layout) {
     case "tree":
       placedNodes = layoutTree(mainNodes, diagram.edges, groupIndexByNodeName);
@@ -689,9 +928,15 @@ export function layoutCanvas(requestedDiagram: CanvasDiagram, userShapes: UserSh
     case "compare":
       ({ placedNodes, itemRects } = layoutCompare(mainNodes, items));
       break;
-    case "lesson":
-      placedNodes = layoutLesson(mainNodes);
+    case "lesson": {
+      lesson = layoutLesson(mainNodes, userShapes.filter((shape) => !shape.isAnnotation).map((shape) => userShapeRects.get(shape.name)!), Boolean(diagram.title), pagePreset);
+      placedNodes = lesson.placedNodes;
+      for (const [name, scale] of lesson.scaleByName) {
+        const figure = figures.get(name);
+        if (figure) figure.scale *= scale;
+      }
       break;
+    }
     case "free":
     case "flowchart":
       placedNodes = layoutLayered(mainNodes, diagram.edges, diagram.direction, groupIndexByNodeName);
@@ -728,9 +973,10 @@ export function layoutCanvas(requestedDiagram: CanvasDiagram, userShapes: UserSh
   //    user's shapes (not their annotations) and of the pieces placed before it.
   //    Layouts with a shape of their own (a stack, a comparison, a timeline,
   //    a sequence, a cycle) move as one piece, so they're never torn apart.
-  const freeNodes = placedNodes.filter((placed) => !placed.node.pinnedCenter);
+  //    A lesson's figures are already in their places on its pages.
+  const freeNodes = placedNodes.filter((placed) => !placed.node.pinnedCenter && !lesson?.pageByName.has(placed.node.name));
   const anchorRects = new Map<string, Rect>([...pinnedNodes.map((placed): [string, Rect] => [placed.node.name, placed.rect]), ...userShapeRects]);
-  const keepsItsShape = ["stack", "compare", "timeline", "sequence", "cycle", "lesson"].includes(diagram.layout);
+  const keepsItsShape = ["stack", "compare", "timeline", "sequence", "cycle"].includes(diagram.layout);
   const pieces = [
     ...splitIntoConnectedPieces(freeNodes.filter((placed) => !detachedNames.has(placed.node.name)), diagram.edges, itemRects, items, keepsItsShape),
     ...detachedParts.flatMap((part) => splitIntoConnectedPieces(freeNodes.filter((placed) => part.has(placed.node.name)), diagram.edges, itemRects, items, true)),
@@ -742,11 +988,12 @@ export function layoutCanvas(requestedDiagram: CanvasDiagram, userShapes: UserSh
     if (candidateOffsets.length > 0) anchoredPieces.push({ piece, candidateOffsets });
     else defaultPieces.push(piece);
   }
-  const titleSpace = isAnnotationCanvas ? 0 : titleFontSize * 2.2;
+  const titleSpace = isAnnotationCanvas ? 0 : titleSpaceAbove;
   const defaultBounds = boundsOf([...defaultPieces.flatMap((piece) => piece.rects), ...(defaultPieces.length > 0 ? pinnedLayoutRects : [])]);
   const placedRects: Rect[] = [
     ...pinnedNodes.map((placed) => placed.rect),
     ...pinnedItemRects,
+    ...(lesson?.placedNodes.filter((placed) => !placed.node.pinnedCenter).map((placed) => placed.rect) ?? []),
     ...userShapes.filter((shape) => !shape.isAnnotation).map((shape) => userShapeRects.get(shape.name)!),
   ];
   const placePiece = (piece: DiagramPiece, initialOffsetX: number, initialOffsetY: number) => {
@@ -785,8 +1032,15 @@ export function layoutCanvas(requestedDiagram: CanvasDiagram, userShapes: UserSh
   for (const placed of placedNodes) {
     boxesByName.set(placed.node.name, placed.rect);
     const figure = figures.get(placed.node.name);
-    if (figure) skeletons.push(...makeFigureSkeletons(placed, figure));
-    else skeletons.push(makeNodeSkeleton(placed, diagram));
+    const nodeSkeletons = figure ? makeFigureSkeletons(placed, figure) : [makeNodeSkeleton(placed, diagram, lesson?.scaleByName.get(placed.node.name) ?? 1)];
+    // The page the view shows while this is being drawn (a dragged figure: the page it was dragged on).
+    if (lesson) nodeSkeletons[0].customData = { ...(nodeSkeletons[0].customData as Record<string, unknown> | undefined), cognifyPage: pageAround(pagePreset, placed.rect), cognifyScale: figure?.scale ?? lesson.scaleByName.get(placed.node.name) ?? 1 };
+    // Like a hand at a board: the arrow from the box before draws first, then
+    // this box comes in at its end (only what's new animates on the page).
+    if (!figure && diagram.edges.some((edge) => edge.to === placed.node.name && edge.from !== edge.to && edge.style !== "line")) {
+      nodeSkeletons[0].customData = { ...(nodeSkeletons[0].customData as Record<string, unknown> | undefined), cognifyDelay: 0.55 };
+    }
+    skeletons.push(...nodeSkeletons);
   }
   for (const [itemName, rect] of itemRects) {
     const item = items.find((candidate) => candidate.name === itemName)!;
@@ -831,6 +1085,7 @@ export function layoutCanvas(requestedDiagram: CanvasDiagram, userShapes: UserSh
       ...[...itemRects].map(([itemName, rect]): [string, Rect] => [itemName, rect]),
       ...userShapes.filter((shape) => !shape.isAnnotation).map((shape): [string, Rect] => [shape.name, userShapeRects.get(shape.name)!]),
     ];
+    const usedLanes: UsedLane[] = [];
     for (const edge of allEdges) {
       const fromRect = placedByName.get(edge.from)?.rect ?? userShapeRects.get(edge.from);
       const toRect = placedByName.get(edge.to)?.rect ?? userShapeRects.get(edge.to);
@@ -845,13 +1100,17 @@ export function layoutCanvas(requestedDiagram: CanvasDiagram, userShapes: UserSh
       else if (backEdgeNames.has(edgeName(edge))) bow = 0.38;
       else if (edgeNames.has(`${edge.to}>${edge.from}`)) bow = 0.12;
       const isSelfLoop = edge.from === edge.to;
+      // An arrow past several steps never runs through one: it bends around.
+      if (bow === 0 && !isSelfLoop && boxRects.some(([name, rect]) => name !== edge.from && name !== edge.to && isLineThrough(borderPoint(fromRect, fromShape, center(toRect)), borderPoint(toRect, toShape, center(fromRect)), rect))) bow = 0.3;
       const obstacles = bow >= 0.3 || isSelfLoop ? boxRects.filter(([name]) => name !== edge.from && name !== edge.to).map(([, rect]) => rect) : [];
       const arc = diagram.layout === "cycle" && !isSelfLoop ? cycleArc(fromRect, toRect, placedNodes.map((placed) => placed.rect)) : null;
-      const arrowSkeleton = makeArrowSkeleton(edge, fromRect, fromShape, toRect, toShape, bow, placedByName.has(edge.from), placedByName.has(edge.to), obstacles, diagram.direction);
+      const arrowSkeleton = makeArrowSkeleton(edge, fromRect, fromShape, toRect, toShape, bow, placedByName.has(edge.from), placedByName.has(edge.to), obstacles, diagram.direction, usedLanes);
       if (arc) Object.assign(arrowSkeleton, { x: arc[0].x, y: arc[0].y, points: arc.map((point) => [point.x - arc[0].x, point.y - arc[0].y]) });
       // Which of Claude's boxes it hangs on: the page drops it with them when the user erases one.
       const ownerIds = [edge.from, edge.to].filter((name) => placedByName.has(name)).map(claudeElementId);
-      arrowSkeleton.customData = { ...(arrowSkeleton.customData as Record<string, unknown> | undefined), cognifyOwnerIds: ownerIds };
+      // A new arrow draws itself out from where it starts, like a pen (the page
+      // animates only what's new), and a box it leads to comes in after it.
+      arrowSkeleton.customData = { ...(arrowSkeleton.customData as Record<string, unknown> | undefined), cognifyOwnerIds: ownerIds, ...(isSelfLoop || arc ? {} : { cognifyDraws: true }) };
       skeletons.push(arrowSkeleton);
     }
   }
@@ -943,8 +1202,8 @@ export function layoutCanvas(requestedDiagram: CanvasDiagram, userShapes: UserSh
     skeletons.push({
       id: titleElementId,
       type: "text",
-      x: pinned?.x ?? contentBounds.x,
-      y: pinned?.y ?? contentBounds.y - titleFontSize * 1.9,
+      x: pinned?.x ?? (lesson ? 0 : contentBounds.x),
+      y: pinned?.y ?? (lesson ? pageTopMargin : contentBounds.y - titleFontSize * 1.9),
       text: diagram.title,
       fontSize: titleFontSize,
       fontFamily: boardFontFamily,
@@ -957,10 +1216,9 @@ export function layoutCanvas(requestedDiagram: CanvasDiagram, userShapes: UserSh
     if (extra.kind === "note") {
       const targetRect = boxesByName.get(extra.target) ?? userShapeRects.get(extra.target);
       if (!targetRect) continue;
-      const textSize = estimateTextSize(balancedLines(readableLabel(extra.text), smallFontSize, noteMaximumTextWidth), smallFontSize, 10_000);
-      const noteSize = { width: Math.ceil(textSize.width + 28), height: Math.ceil(textSize.height + 22) };
+      const noteSize = noteSizeFor(extra.text);
       const pinned = pinnedTopLefts[claudeElementId(extra.name)];
-      const noteRect = pinned ? { x: pinned.x, y: pinned.y, ...noteSize } : findFreeSpotBeside(targetRect, noteSize, occupiedRects, diagram.direction);
+      const noteRect = pinned ? { x: pinned.x, y: pinned.y, ...noteSize } : findFreeSpotBeside(targetRect, noteSize, occupiedRects, diagram.direction, lesson ? pageAround(pagePreset, targetRect) : null);
       occupiedRects.push(noteRect);
       boxesByName.set(extra.name, noteRect);
       skeletons.push({
@@ -1188,7 +1446,7 @@ function obstacleRectsFromSkeletons(skeletons: ElementSkeleton[], groupFrameIds:
 }
 
 /** A spot for a note next to its target: below, above, right, left (in that order for a left-to-right flow), then further out. */
-function findFreeSpotBeside(targetRect: Rect, size: { width: number; height: number }, occupiedRects: Rect[], direction: CanvasDirection): Rect {
+function findFreeSpotBeside(targetRect: Rect, size: { width: number; height: number }, occupiedRects: Rect[], direction: CanvasDirection, page: Rect | null = null): Rect {
   const gap = 34;
   const candidates = (distance: number): Rect[] => {
     const right = { x: targetRect.x + targetRect.width + distance, y: targetRect.y + (targetRect.height - size.height) / 2, ...size };
@@ -1198,6 +1456,26 @@ function findFreeSpotBeside(targetRect: Rect, size: { width: number; height: num
     // In a left-to-right flow the next node is to the right, so try below first.
     return direction === "right" ? [below, above, right, left] : [right, left, below, above];
   };
+  // On a lesson's page: right beside it, else the nearest clear spot on the page.
+  if (page) {
+    const isClear = (rect: Rect) =>
+      rect.x >= page.x && rect.y >= page.y && rect.x + rect.width <= page.x + page.width && rect.y + rect.height <= page.y + page.height && !occupiedRects.some((other) => rectsOverlap(rect, other, 8));
+    const beside = [gap, gap / 2].flatMap(candidates).find(isClear);
+    if (beside) return beside;
+    const target = center(targetRect);
+    let nearest: { rect: Rect; distance: number } | null = null;
+    for (let y = page.y + 8; y + size.height <= page.y + page.height; y += 16) {
+      for (let x = page.x; x + size.width <= page.x + page.width; x += 16) {
+        const rect = { x, y, ...size };
+        const gapX = Math.max(targetRect.x - x - size.width, x - targetRect.x - targetRect.width, 0);
+        const gapY = Math.max(targetRect.y - y - size.height, y - targetRect.y - targetRect.height, 0);
+        // Beside it counts most; then level with its middle.
+        const distance = Math.hypot(gapX, gapY) + 0.1 * Math.hypot(x + size.width / 2 - target.x, y + size.height / 2 - target.y);
+        if ((!nearest || distance < nearest.distance) && isClear(rect)) nearest = { rect, distance };
+      }
+    }
+    if (nearest) return nearest.rect;
+  }
   for (let distance = gap; distance < gap + 800; distance += 30) {
     const freeSpot = candidates(distance).find((candidate) => !occupiedRects.some((rect) => rectsOverlap(candidate, rect, 10)));
     if (freeSpot) return freeSpot;
@@ -1248,7 +1526,7 @@ function cycleArc(fromRect: Rect, toRect: Rect, boxes: Rect[]): { x: number; y: 
   return visible.length >= 8 ? Array.from({ length: 5 }, (_, index) => visible[Math.round((index * (visible.length - 1)) / 4)]) : null;
 }
 
-function makeNodeSkeleton(placed: PlacedNode, diagram: CanvasDiagram): ElementSkeleton {
+function makeNodeSkeleton(placed: PlacedNode, diagram: CanvasDiagram, scale = 1): ElementSkeleton {
   const { node, rect } = placed;
   const color = node.color ?? colorByPlace(node, diagram);
   const tone = color ? toneColors[color] : null;
@@ -1262,7 +1540,7 @@ function makeNodeSkeleton(placed: PlacedNode, diagram: CanvasDiagram): ElementSk
     strokeWidth: 1.5,
     roughness: 0,
     ...(node.shape === "rectangle" ? { roundness: { type: 3, value: 14 } } : { roundness: { type: 2 } }),
-    label: { id: claudeElementId(`${node.name}/label`), text: wrappedNodeLabel(node), fontSize: nodeFontSize, fontFamily: boardFontFamily, strokeColor },
+    label: { id: claudeElementId(`${node.name}/label`), text: wrappedNodeLabel(node), fontSize: nodeFontSize * scale, fontFamily: boardFontFamily, strokeColor },
   };
 }
 
@@ -1282,6 +1560,7 @@ function makeArrowSkeleton(
   bindsEnd: boolean,
   obstacles: Rect[] = [],
   direction: CanvasDirection = "right",
+  usedLanes: UsedLane[] = [],
 ): ElementSkeleton {
   const name = edgeName(edge);
   const arrowheads = edge.style === "both" ? { startArrowhead: "triangle", endArrowhead: "triangle" } : edge.style === "arrow" ? { endArrowhead: "triangle" } : {};
@@ -1327,11 +1606,21 @@ function makeArrowSkeleton(
   let start = borderPoint(fromRect, fromShape, center(toRect));
   let end = borderPoint(toRect, toShape, center(fromRect));
   let points: number[][] = [[0, 0]];
-  if (bow !== 0) {
+  let isCurve = bow !== 0;
+  const lane = bow >= 0.3 ? routeAroundBoxes(fromRect, toRect, obstacles, direction, usedLanes, edge.label) : null;
+  if (lane && lane.crossings === 0) {
+    // Out of the side, along the boxes and back in: clear of the arrows between them.
+    usedLanes.push(lane.used);
+    const route = withRoundCorners(lane.route);
+    start = route[0];
+    end = route[route.length - 1];
+    points = route.slice(0, -1).map((point) => [point.x - start.x, point.y - start.y]);
+    isCurve = false;
+  } else if (bow !== 0) {
     const arc = chooseArcMiddle(start, end, bow, obstacles);
-    if (arc.crossings > 0 && bow >= 0.3) {
+    if (arc.crossings > 0 && lane) {
       // No single bow clears the boxes in between: go around all of them.
-      const route = routeAroundBoxes(fromRect, toRect, obstacles, direction);
+      const { route } = lane;
       start = route[0];
       end = route[route.length - 1];
       points = route.slice(0, -1).map((point) => [point.x - start.x, point.y - start.y]);
@@ -1349,7 +1638,7 @@ function makeArrowSkeleton(
     strokeColor: edge.styleOverride?.strokeColor ?? connectorColor,
     strokeWidth: 2,
     roughness: 0,
-    ...(bow !== 0 ? { roundness: { type: 2 } } : {}),
+    ...(isCurve ? { roundness: { type: 2 } } : {}),
     ...arrowheads,
     ...(bindsStart ? { start: { id: claudeElementId(edge.from) } } : {}),
     ...(bindsEnd ? { end: { id: claudeElementId(edge.to) } } : {}),
@@ -1409,14 +1698,40 @@ function chooseArcMiddle(start: { x: number; y: number }, end: { x: number; y: n
   return { middle: bestMiddle, crossings: fewestCrossings };
 }
 
+/** A lane an arrow already runs along: its side of the flow, and the stretch it covers. */
+type UsedLane = { isAbove: boolean; start: number; end: number };
+
+/** A route's square corners, rounded: straight stretches with a short arc at each turn. */
+function withRoundCorners(route: Array<{ x: number; y: number }>): Array<{ x: number; y: number }> {
+  const rounded = [route[0]];
+  for (let index = 1; index < route.length - 1; index++) {
+    const [before, corner, after] = [route[index - 1], route[index], route[index + 1]];
+    const lengthIn = Math.hypot(corner.x - before.x, corner.y - before.y);
+    const lengthOut = Math.hypot(after.x - corner.x, after.y - corner.y);
+    const radius = Math.min(18, lengthIn / 2, lengthOut / 2);
+    const from = { x: corner.x + ((before.x - corner.x) * radius) / (lengthIn || 1), y: corner.y + ((before.y - corner.y) * radius) / (lengthIn || 1) };
+    const to = { x: corner.x + ((after.x - corner.x) * radius) / (lengthOut || 1), y: corner.y + ((after.y - corner.y) * radius) / (lengthOut || 1) };
+    for (const along of [0, 0.25, 0.5, 0.75, 1]) {
+      const rest = 1 - along;
+      rounded.push({ x: rest * rest * from.x + 2 * rest * along * corner.x + along * along * to.x, y: rest * rest * from.y + 2 * rest * along * corner.y + along * along * to.y });
+    }
+  }
+  return [...rounded, route[route.length - 1]];
+}
+
 /**
- * A loop back that no bow clears: out of the source's outer side, along a
- * lane past every box between the two, and back into the target. Left to
- * right the lane runs above (or below) the boxes; top to bottom, beside them.
- * The lane on the side with fewer boxes in the way wins.
+ * A loop back, or an arrow past several steps: out of the source's side,
+ * along a lane past every box between the two, and back into the target. Left
+ * to right the lane runs above (or below) the boxes; top to bottom, beside
+ * them. The side with fewer boxes in the way wins, then the shorter way
+ * round. Arrows that share a side each get a lane of their own.
  */
-function routeAroundBoxes(fromRect: Rect, toRect: Rect, obstacles: Rect[], direction: CanvasDirection): Array<{ x: number; y: number }> {
-  const laneGap = 40;
+function routeAroundBoxes(fromRect: Rect, toRect: Rect, obstacles: Rect[], direction: CanvasDirection, usedLanes: UsedLane[] = [], label: string | null = null): { route: Array<{ x: number; y: number }>; crossings: number; used: UsedLane } {
+  // Past a group's frame (22), and far enough for the arrow's own label to clear it.
+  const labelSize = label ? estimateTextSize(readableLabel(label), smallFontSize, 10_000) : { width: 0, height: 0 };
+  const laneGap = 40 + (direction === "right" ? labelSize.height : labelSize.width) / 2;
+  const stretch = direction === "right" ? { start: Math.min(fromRect.x, toRect.x), end: Math.max(fromRect.x + fromRect.width, toRect.x + toRect.width) } : { start: Math.min(fromRect.y, toRect.y), end: Math.max(fromRect.y + fromRect.height, toRect.y + toRect.height) };
+  const sharing = (isAbove: boolean) => usedLanes.filter((used) => used.isAbove === isAbove && used.start < stretch.end && used.end > stretch.start).length;
   const spanned = (rect: Rect) =>
     direction === "right"
       ? rect.x + rect.width > Math.min(fromRect.x, toRect.x) && rect.x < Math.max(fromRect.x + fromRect.width, toRect.x + toRect.width)
@@ -1432,14 +1747,18 @@ function routeAroundBoxes(fromRect: Rect, toRect: Rect, obstacles: Rect[], direc
           { lane: Math.max(...between.map((rect) => rect.x + rect.width)) + laneGap, isAbove: false },
           { lane: Math.min(...between.map((rect) => rect.x)) - laneGap, isAbove: true },
         ];
-  const routeFor = ({ lane, isAbove }: { lane: number; isAbove: boolean }) => {
+  const routeFor = ({ lane: nearestLane, isAbove }: { lane: number; isAbove: boolean }) => {
+    const others = sharing(isAbove);
+    const lane = nearestLane + (isAbove ? -1 : 1) * 30 * others;
+    // Ends a little apart too, so two arrowheads never land on one spot.
+    const nudge = 14 * others;
     if (direction === "right") {
-      const startPoint = { x: fromRect.x + fromRect.width / 2, y: isAbove ? fromRect.y : fromRect.y + fromRect.height };
-      const endPoint = { x: toRect.x + toRect.width / 2, y: isAbove ? toRect.y : toRect.y + toRect.height };
+      const startPoint = { x: fromRect.x + fromRect.width / 2 - Math.min(nudge, fromRect.width / 3), y: isAbove ? fromRect.y : fromRect.y + fromRect.height };
+      const endPoint = { x: toRect.x + toRect.width / 2 + Math.min(nudge, toRect.width / 3), y: isAbove ? toRect.y : toRect.y + toRect.height };
       return [startPoint, { x: startPoint.x, y: lane }, { x: endPoint.x, y: lane }, endPoint];
     }
-    const startPoint = { x: isAbove ? fromRect.x : fromRect.x + fromRect.width, y: fromRect.y + fromRect.height / 2 };
-    const endPoint = { x: isAbove ? toRect.x : toRect.x + toRect.width, y: toRect.y + toRect.height / 2 };
+    const startPoint = { x: isAbove ? fromRect.x : fromRect.x + fromRect.width, y: fromRect.y + fromRect.height / 2 - Math.min(nudge, fromRect.height / 3) };
+    const endPoint = { x: isAbove ? toRect.x : toRect.x + toRect.width, y: toRect.y + toRect.height / 2 + Math.min(nudge, toRect.height / 3) };
     return [startPoint, { x: lane, y: startPoint.y }, { x: lane, y: endPoint.y }, endPoint];
   };
   const crossingsOf = (route: Array<{ x: number; y: number }>) =>
@@ -1454,8 +1773,12 @@ function routeAroundBoxes(fromRect: Rect, toRect: Rect, obstacles: Rect[], direc
         return false;
       }),
     ).length;
-  const routes = candidates.map(routeFor);
-  return routes.reduce((best, route) => (crossingsOf(route) < crossingsOf(best) ? route : best), routes[0]);
+  const lengthOf = (route: Array<{ x: number; y: number }>) => route.slice(1).reduce((sum, point, index) => sum + Math.hypot(point.x - route[index].x, point.y - route[index].y), 0);
+  const routes = candidates.map((candidate) => {
+    const route = routeFor(candidate);
+    return { route, crossings: crossingsOf(route), length: lengthOf(route), used: { isAbove: candidate.isAbove, ...stretch } };
+  });
+  return routes.reduce((best, route) => (route.crossings < best.crossings || (route.crossings === best.crossings && route.length < best.length - 1) ? route : best), routes[0]);
 }
 
 /** Lifelines under each party, and one horizontal message per arrow, going down in the order written. */

@@ -4,7 +4,7 @@
 //
 //  The welcome tour's window. The app delegate shows it on a first launch
 //  (instead of Settings) and from the menu bar icon's "Show the Welcome
-//  Tour Again". An ordinary window like Settings: while it's open Cognify
+//  Tour Again" or Settings' "Start Over…". An ordinary window like Settings: while it's open Cognify
 //  has a Dock icon and takes focus (AppWindowPresence).
 //
 //  Closing it with its close button counts as skipping the tour (it won't
@@ -61,6 +61,18 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         }
         if window.isMiniaturized { window.deminiaturize(nil) }
         window.makeKeyAndOrderFront(nil)
+    }
+
+    /// Settings' "Start over as a new student": the tour from its first step,
+    /// as on a first launch. One already open closes first, because it belongs
+    /// to the student just erased.
+    func restartFromTheBeginning() {
+        if let window {
+            isClosingFromTour = true
+            window.close()
+        }
+        OnboardingTourRecord().reset()
+        show(startingAt: .welcome)
     }
 
     private func createWindow(startingAt step: OnboardingStep) {

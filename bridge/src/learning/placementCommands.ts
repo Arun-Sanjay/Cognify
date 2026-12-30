@@ -245,7 +245,9 @@ export function handlePlacementStart(command: PlacementStartCommand, context: Le
     itemBank: graph.placementItemBank(),
     studentId: student.studentId,
     now: runtime.now,
-    seed: state.settings.placementSeed,
+    // A fixed seed: a new student on the same route who gives the same answers
+    // always gets the same test (the owner demos it from a written answer key).
+    seed: state.settings.placementSeed ?? 7,
   });
   state.placement = session;
   const placement = sessionState(runtime, session);

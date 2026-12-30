@@ -144,6 +144,44 @@ export const boards = [
     ],
   },
   {
+    name: "crowded-points",
+    markers: [
+      "[[canvas:new board lesson|k-means, k = 2]]",
+      "[[draw:plot f||x=0..7|y=0..7|title=The data]]",
+      ...["1,1|A", "2,1|B", "1,2|C", "5,4|D", "6,5|E", "5,6|F"].map((point) => `[[draw:point f|${point}]]`),
+      "[[draw:point f|1,1|c1 start|color=red]]",
+      "[[draw:point f|2,1|c2 start|color=blue]]",
+      "[[draw:point f|1,1.5|c1 after 1|color=red]]",
+      "[[draw:point f|4.5,4|c2 after 1|color=blue]]",
+      "[[draw:point f|1.33,1.33|c1 final|color=red]]",
+      "[[draw:point f|5.33,5|c2 final|color=blue]]",
+      "[[draw:vector f|2,1 > 4.5,4|c2 moves]]",
+    ],
+  },
+  {
+    name: "goal-based-agent",
+    markers: [
+      "[[canvas:new board flowchart down|Goal-based agent]]",
+      "[[draw:node env|Environment]]",
+      "[[draw:node sensors|Sensors]]",
+      "[[draw:arrow env>sensors|Percepts]]",
+      "[[draw:node now|What the world is like now]]",
+      "[[draw:arrow sensors>now]]",
+      "[[draw:node state|State|shape=ellipse]]",
+      "[[draw:node evolves|How the world evolves|shape=ellipse]]",
+      "[[draw:arrow state>now]]",
+      "[[draw:arrow evolves>now]]",
+      "[[draw:node act|What action I should do now]]",
+      "[[draw:arrow now>act]]",
+      "[[draw:node goals|Goals|shape=ellipse]]",
+      "[[draw:arrow goals>act]]",
+      "[[draw:node actuators|Actuators]]",
+      "[[draw:arrow act>actuators]]",
+      "[[draw:arrow actuators>env|Actions]]",
+      "[[draw:group agent|Agent|sensors,now,state,evolves,act,goals,actuators]]",
+    ],
+  },
+  {
     name: "flowchart",
     markers: [
       "[[canvas:new board flowchart right|How DNS finds a website]]",
@@ -242,4 +280,20 @@ export const boards = [
       "[[draw:node surd|Surds|under=irrational]]",
     ],
   },
+];
+
+const customers = ["1, 2", "2, 1", "2, 3", "3, 2", "6, 5", "7, 7", "8, 6", "7, 4"];
+const customerTable = (name, title) => [`[[draw:table ${name}|customer, visits, spend|title=${title}]]`, ...customers.map((values, index) => `[[draw:row ${name}|P${index + 1}, ${values}]]`)];
+const customerPlot = (name, title) => [`[[draw:plot ${name}||x=0..9|y=0..8|title=${title}]]`, ...customers.map((values, index) => `[[draw:point ${name}|${values.replace(" ", "")}|P${index + 1}]]`)];
+/** A long lesson: more than one page holds. The board's view is checked over it. */
+export const longLesson = [
+  "[[canvas:new board lesson|K-means, round by round]]",
+  ...customerTable("data", "Training set"),
+  "[[draw:math rules|d^2 = (x-\\mu_x)^2 + (y-\\mu_y)^2 \\qquad \\mu_j = \\text{mean of } C_j|title=The two rules]]",
+  ...customerTable("assign1", "Round 1: assign"),
+  ...customerPlot("plot1", "After round 1"),
+  "[[draw:steps update1|Round 1: update]]",
+  "[[draw:step update1|\\mu_1 = \\frac{(1,2)+(2,1)}{2} = (1.5, 1.5)|mean of P1, P2]]",
+  ...customerTable("assign2", "Round 2: assign"),
+  ...customerPlot("plot2", "After round 2"),
 ];

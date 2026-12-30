@@ -7,7 +7,7 @@
 //  (and how much English), voice (microphone,
 //  transcription, ElevenLabs voice and key), screenshots, the shortcuts (the
 //  talk key: fn or Right Option, applied live), permissions, and the
-//  student's learning data (download it, or erase it). Keys live in the gitignored cognify.local.json and are only
+//  student's learning data (download it, erase it, or erase it and play the welcome tour again). Keys live in the gitignored cognify.local.json and are only
 //  ever shown masked; the file is read at launch, so key and voice changes
 //  apply after a restart.
 //
@@ -47,6 +47,8 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var companionCoordinator: CompanionCoordinator
+    /// Opens the welcome tour from its first step, after Start Over has erased the learning data.
+    let onStartOver: () -> Void
 
     @State private var voiceIDText = CognifyLocalConfiguration.shared.elevenLabsVoiceID ?? ""
     @State private var isEditingAPIKey = false
@@ -58,6 +60,7 @@ struct SettingsView: View {
     @State private var examResultMessage: String?
     @State private var dataResult: SettingsDataResult?
     @State private var isConfirmingErase = false
+    @State private var isConfirmingStartOver = false
     @State private var languageResultMessage: String?
 
     private let launchConfiguration = CognifyLocalConfiguration.shared
@@ -362,6 +365,20 @@ struct SettingsView: View {
                 Text("Erase my learning data")
                 Text("Deletes it from this Mac. Your chats and subjects stay.")
             }
+            LabeledContent {
+                Button("Start Over…", role: .destructive) { isConfirmingStartOver = true }
+                    .disabled(learning.isLoading(.dataErasure))
+                    // On the button: the section already carries Erase's dialog.
+                    .confirmationDialog("Start over as a new student?", isPresented: $isConfirmingStartOver) {
+                        Button("Erase and Start Over", role: .destructive, action: startOver)
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("This deletes your route, placement results, answers, reviews, streak, exam date and explanation language from this Mac, then opens the welcome tour from the beginning. Your chats and subjects stay. It can't be undone, so download your data first if you want a copy.")
+                    }
+            } label: {
+                Text(SettingsStartOverWords.title)
+                Text(SettingsStartOverWords.detail)
+            }
             if !learning.hasStudent, dataResult == nil {
                 Text("Nothing to download or erase yet: your learning data starts when you pick your route.")
                     .foregroundStyle(.secondary)
@@ -418,6 +435,19 @@ struct SettingsView: View {
                 dataResult = .erased
             } else {
                 dataResult = .problem(problemMessage(during: .dataErasure, errorBefore: errorBefore, notBuiltText: "Erasing your data isn't built yet."))
+            }
+        }
+    }
+
+    /// Erases, then the tour. If erasing failed, the tour doesn't open: it would show the old student's route.
+    private func startOver() {
+        let errorBefore = learning.lastError?.id
+        Task {
+            if await learning.eraseDataToStartOver() {
+                dataResult = nil
+                onStartOver()
+            } else {
+                dataResult = .problem(problemMessage(during: .dataErasure, errorBefore: errorBefore, notBuiltText: "Starting over isn't built yet."))
             }
         }
     }
@@ -877,6 +907,12 @@ struct SettingsExamCountdownRow: View {
         }
         .accessibilityElement(children: .combine)
     }
+}
+
+/// The Start Over row's words (Settings and its snapshot).
+enum SettingsStartOverWords {
+    static let title = "Start over as a new student"
+    static let detail = "Erases your learning data and plays the welcome tour again. Your chats and subjects stay."
 }
 
 /// What the last download or erase did.

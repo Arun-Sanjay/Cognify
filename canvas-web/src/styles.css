@@ -40,3 +40,69 @@ body,
 .cognify-mode-live .excalidraw .excalidraw-container {
   background: transparent !important;
 }
+
+/* Where Cognify is drawing now: a soft ring that fades once it's done. */
+.cognify-canvas {
+  position: relative;
+}
+.cognify-focus-ring {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1.5px rgba(165, 107, 255, 0.75), 0 0 22px rgba(165, 107, 255, 0.28);
+  transition: opacity 0.45s ease;
+}
+
+/* The lesson's pages, and "Follow Cognify". Cognify's ink, hairline and Violet (DesignSystem.swift). */
+.cognify-board-controls {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #1b1b22;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.64);
+  font: 500 12px -apple-system, system-ui, sans-serif;
+  white-space: nowrap;
+  user-select: none;
+}
+.cognify-board-controls span {
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+.cognify-board-controls button {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #f5f5f7;
+  font: inherit;
+  cursor: pointer;
+}
+.cognify-board-controls button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+.cognify-board-controls button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.cognify-board-controls button:focus-visible {
+  outline: 2px solid #a56bff;
+}
+.cognify-board-controls .cognify-follow,
+.cognify-board-controls .cognify-follow:hover:not(:disabled) {
+  padding: 0 12px;
+  background: #a56bff;
+  color: #0b0b0f;
+  font-weight: 600;
+}

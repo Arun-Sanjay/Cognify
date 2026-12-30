@@ -15,7 +15,7 @@ import { CanvasStore, type CanvasTurnContext } from "../src/canvasStore.js";
 import { latexForLabel, readableLabel, typesetMaths } from "../src/canvasTypesetting.js";
 import { buildCompanionSystemPrompt } from "../src/companionPersona.js";
 import * as prepPrompts from "../src/prep/prepPrompts.js";
-import type { ElementSkeleton } from "../src/canvasLayout.js";
+import { layoutCanvas, rectsOverlap, type ElementSkeleton } from "../src/canvasLayout.js";
 
 const valueAt = (expression: string, x: number): number | null => {
   const relation = parseRelation(expression);
@@ -280,7 +280,7 @@ test("figures sit clear of each other, in order, and only on a board", async () 
     const apart = first.x + Number(first.width) <= second.x || second.x + Number(second.width) <= first.x || first.y + Number(first.height) <= second.y || second.y + Number(second.height) <= first.y;
     assert.ok(apart, `${first.id} and ${second.id} overlap`);
   }));
-  assert.ok(boxes[1].y > boxes[0].y, "the second graph is under the first");
+  assert.ok(boxes[1].y > boxes[0].y && boxes[1].x === boxes[0].x, "the second graph is under the first");
   const outcome = await board.store.applyDrawMarker("chat", parseDrawMarker("[[draw:step a|x = 1]]")!, board.context);
   assert.ok(outcome.kind === "ignored" && /doesn't go in a/.test(outcome.reason));
   await board.close();
@@ -293,4 +293,54 @@ test("a closing bracket in the wrong place is mended, so a step isn't lost", asy
   const marker = pieces.find((piece) => piece.kind === "marker");
   assert.ok(marker?.kind === "marker" && marker.raw === "[[draw:step s|2^3 = 8|three 2s|result]]");
   assert.equal(pieces.filter((piece) => piece.kind === "text").map((piece) => (piece.kind === "text" ? piece.text : "")).join(""), "So.\n\nAnd on.");
+});
+
+test("a lesson board is a page of a fixed size: what's drawn keeps its place, shrinks a little, and then a fresh page starts", async () => {
+  const board = await openBoard();
+  type Placed = { name: string; page: { index: number; x: number; y: number; width: number; height: number }; scale: number; x: number; y: number; width: number; height: number };
+  const placed = (skeletons: ElementSkeleton[]): Placed[] =>
+    skeletons.flatMap((skeleton) => {
+      const data = skeleton.customData as { cognifyPage?: Placed["page"]; cognifyScale?: number } | undefined;
+      return data?.cognifyPage ? [{ name: skeleton.id, page: data.cognifyPage, scale: data.cognifyScale ?? 1, x: skeleton.x, y: skeleton.y, width: Number(skeleton.width), height: Number(skeleton.height) }] : [];
+    });
+  const markers: string[] = [];
+  for (let index = 1; index <= 5; index++) {
+    markers.push(`[[draw:table t${index}|point, distance one, distance two, cluster|title=Round ${index}]]`, ...["A, 1, 2, 1", "B, 3, 4, 2", "C, 5, 6, 1", "D, 7, 8, 2", "E, 9, 1, 1"].map((row) => `[[draw:row t${index}|${row}]]`));
+    markers.push(`[[draw:plot p${index}|x^2|x=-3..3]]`, `[[draw:steps s${index}|Round ${index}]]`, `[[draw:step s${index}|x = ${index}|the mean]]`);
+  }
+  let before: Placed[] = [];
+  let pageCount = 0;
+  for (const marker of markers) {
+    const now = placed(await board.draw(marker));
+    for (const figure of now) {
+      const { page } = figure;
+      assert.deepEqual([page.width, page.height, page.y], [1120, 880, 0], "every page is the same size");
+      assert.ok(figure.x >= page.x && figure.y >= page.y && figure.x + figure.width <= page.x + page.width + 0.01 && figure.y + figure.height <= page.y + page.height + 0.01, `${figure.name} is on its page`);
+      assert.ok(figure.scale >= 0.72, `${figure.name} is still readable`);
+    }
+    for (const earlier of before) {
+      const later = now.find((figure) => figure.name === earlier.name)!;
+      if (marker.includes(` ${earlier.name.slice("cognify:".length)}|`)) continue; // still being written
+      assert.equal(later.page.index, earlier.page.index, `${marker}: ${earlier.name} stays on its page`);
+      assert.ok(later.scale <= earlier.scale, "nothing grows back");
+      if (later.scale === earlier.scale) assert.ok(Math.abs(later.x - earlier.x) < 0.01 && Math.abs(later.y - earlier.y) < 0.01, `${marker}: ${earlier.name} doesn't move`);
+    }
+    pageCount = Math.max(pageCount, ...now.map((figure) => figure.page.index + 1));
+    before = now;
+  }
+  assert.ok(pageCount >= 2 && pageCount <= 5, `${pageCount} pages for 15 figures`);
+  const withNote = placed(await board.draw("[[draw:note p1|The lowest point is at zero]]"));
+  assert.deepEqual(withNote, before, "a note added later moves no figure");
+  await board.close();
+});
+
+test("figures go around what the user drew, and a dragged one leaves the rest alone", async () => {
+  const node = (name: string, order: number, pinnedCenter: { x: number; y: number } | null = null) => ({ name, label: "", shape: "rectangle" as const, color: null, parent: null, isColumn: false, addedOrder: order, pinnedCenter, figure: { kind: "plane" as const, title: null, x: parseRange("-2..2"), y: null, hasAxes: true, curves: ["x"] } });
+  const diagram = (nodes: ReturnType<typeof node>[]) => ({ title: "T", layout: "lesson" as const, direction: "right" as const, theme: "dark" as const, nodes, edges: [], extras: [] });
+  const first = layoutCanvas(diagram([node("a", 1), node("b", 2)]));
+  const sketch = { name: "u1", x: 20, y: 500, width: 200, height: 120, label: null };
+  const around = layoutCanvas(diagram([node("a", 1), node("b", 2)]), [sketch]);
+  for (const name of ["a", "b"]) assert.ok(!rectsOverlap(around.boxesByName.get(name)!, sketch), `${name} is clear of the user's drawing`);
+  const dragged = layoutCanvas(diagram([node("a", 1, { x: 850, y: 600 }), node("b", 2)]));
+  assert.deepEqual(dragged.boxesByName.get("b"), first.boxesByName.get("b"), "the other figure stays where it was");
 });

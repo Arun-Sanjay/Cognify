@@ -29,7 +29,7 @@ import type { SegmentOutcome, TutorStep } from "../tutor/stepMachine.js";
 import type { ExplanationLanguage, HintLevel } from "../tutor/tutorTypes.js";
 import type { EnglishStage, LanguageProfile } from "../languages/languageTypes.js";
 import type { SpeechChoice } from "../languages/speechLanguages.js";
-import type { AppCanvasStateRecord, ChatSummary, TurnInputMode } from "../protocol.js";
+import type { AppCanvasStateRecord, ChatSummary, MessagePresentation, TurnInputMode } from "../protocol.js";
 
 export type {
   AttemptOutcome,
@@ -1046,6 +1046,8 @@ export type TutorTurnFields = {
   displayText: string;
   canvasState?: AppCanvasStateRecord;
   interruptedReplyHeardText?: string;
+  /** "board" while "Teach on the Board" is showing, as on send_message (protocol.ts). */
+  presentation?: MessagePresentation;
 };
 
 export type SubmitAnswerCommand = TutorTurnFields & {

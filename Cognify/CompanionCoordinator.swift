@@ -337,6 +337,8 @@ final class CompanionCoordinator: ObservableObject {
     /// Accurate mode: the utterance's audio, collected while the key is held
     /// (appended from the recorder's processing queue, hence the lock).
     private let recordedUtteranceAudio = OSAllocatedUnfairLock(initialState: Data())
+    /// This voice turn already fell back from an empty live transcript to one batch request (it's tried once).
+    private var currentVoiceTurnTriedBatchFallback = false
     private var batchTranscriptionTask: Task<Void, Never>?
     /// Identifies the current push-to-talk turn, so a transcript that arrives
     /// late for an earlier, abandoned turn is ignored.
@@ -693,6 +695,35 @@ final class CompanionCoordinator: ObservableObject {
         }
     }
 
+    // MARK: - Sign-in per chat
+
+    /// How the active chat's Claude signs in, for the Terminal | API switch at
+    /// the top of a chat: "subscription" (the terminal login) or "api_key"
+    /// (.env's key). Nil until the bridge has said. Both get the same instructions.
+    @Published private(set) var activeChatSignIn: String?
+
+    /// Asks the bridge for the active chat's sign-in (when the chat on screen changes).
+    func refreshActiveChatSignIn() async {
+        guard let sessionID = activeChatSessionID else { activeChatSignIn = nil; return }
+        let mode = try? await claudeBridgeClient.chatSignIn(sessionID: sessionID)
+        if activeChatSessionID == sessionID { activeChatSignIn = mode }
+    }
+
+    /// Switches the active chat's sign-in; its session starts again with it, resuming the conversation.
+    func setActiveChatSignIn(_ mode: String) {
+        guard let sessionID = activeChatSessionID else { return }
+        activeChatSignIn = mode
+        Task {
+            do {
+                let confirmedMode = try await claudeBridgeClient.setChatSignIn(sessionID: sessionID, mode: mode)
+                if activeChatSessionID == sessionID { activeChatSignIn = confirmedMode }
+            } catch {
+                lastErrorMessage = "Could not switch how Claude signs in: \(error.localizedDescription)"
+                await refreshActiveChatSignIn()
+            }
+        }
+    }
+
     // MARK: - Push-To-Talk
     //
     // fn, the talk key, is also half of the Mac's own chords: fn+arrow is Page
@@ -805,10 +836,13 @@ final class CompanionCoordinator: ObservableObject {
             : nil
         currentScribeSession = realtimeScribeSession
 
-        // Accurate mode collects the whole utterance for one batch request on release.
+        // The whole utterance is kept in both modes: Accurate sends it in one
+        // batch request on release, and Fast falls back to that request when the
+        // live transcript comes back empty (a slow network: the live socket
+        // answered nothing within its wait).
         let recordedUtteranceAudio = recordedUtteranceAudio
         recordedUtteranceAudio.withLock { $0.removeAll(keepingCapacity: true) }
-        let collectsWholeUtterance = transcriptionMode == .accurate
+        let collectsWholeUtterance = true
 
         do {
             try pushToTalkAudioRecorder.startRecording(
@@ -924,6 +958,7 @@ final class CompanionCoordinator: ObservableObject {
         // A rehearsal gets no reply: nothing to time.
         if !isRehearsal { voiceTurnLatencyRecorder.recordKeyReleased(modelAlias: selectedModelAlias) }
         activityState = .transcribing
+        currentVoiceTurnTriedBatchFallback = false
 
         switch voiceTranscriptionMode {
         case .fast:
@@ -1094,6 +1129,15 @@ final class CompanionCoordinator: ObservableObject {
             }
             CognifyDebugLog.write("⌨️ Rehearsal transcript (\(cleanedTranscriptText.count) characters) went to the welcome tour")
             voiceRehearsalTranscriptHandler(cleanedTranscriptText)
+            return
+        }
+        // Fast mode heard nothing live: try the whole recording once more in one
+        // batch request before giving up (it works on networks too slow for the live socket).
+        if cleanedTranscriptText.isEmpty, voiceTranscriptionMode == .fast, !currentVoiceTurnTriedBatchFallback, batchTranscriber != nil,
+           recordedUtteranceAudio.withLock({ $0.count }) >= 24_000 {
+            currentVoiceTurnTriedBatchFallback = true
+            CognifyDebugLog.write("📝 Live transcript empty: trying the whole recording in one batch request")
+            transcribeRecordedUtteranceInBatch()
             return
         }
         guard !cleanedTranscriptText.isEmpty else {
